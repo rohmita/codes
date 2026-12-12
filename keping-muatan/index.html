@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keping Muatan</title>
+<meta name="claude:search" content="Simulasi matematika interaktif keping muatan (integer chips) untuk operasi bilangan bulat SD-SMP. Papan bebas untuk membuat nilai dengan keping positif dan negatif serta pasangan nol, mode Peraga yang memperagakan langkah demi langkah soal penjumlahan, pengurangan, perkalian, dan pembagian bilangan bulat, serta Latihan bertahap 8 level berbintang. Ramah anak, offline, mode terang/gelap.">
+<script>
+/* Pasang tema sebelum halaman dilukis agar tidak berkedip. Kunci dipakai bersama semua simulasi. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA (satu-satunya sumber warna, juga untuk kanvas)
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 20px;
+  --gap: 12px;
+  --tap: 48px;
+}
+[data-theme="light"] {
+  --bg-app: #eaf2fb;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --border-panel: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --on-accent: #ffffff;
+  --go: #15803d;
+  --on-go: #ffffff;
+  --track: #cbd5e1;
+  --star: #d97706;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+  /* warna kanvas */
+  --cv-bg: #f8fafc;
+  --cv-grid: rgba(15, 23, 42, 0.07);
+  --cv-mat: #e6f0fa;
+  --cv-mat-edge: rgba(3, 105, 161, 0.28);
+  --cv-text: #0f172a;
+  --cv-text2: #475569;
+  --cv-pill: rgba(255, 255, 255, 0.94);
+  --cv-pos: #facc15;          /* keping positif */
+  --cv-pos-edge: #a16207;
+  --cv-pos-ink: #422006;
+  --cv-neg: #ef4444;          /* keping negatif */
+  --cv-neg-edge: #991b1b;
+  --cv-neg-ink: #ffffff;
+  --cv-new: #0284c7;          /* sorot keping baru */
+  --cv-bad: #dc2626;          /* keping yang diambil */
+  --cv-ok: #16a34a;
+  --cv-box: #7c3aed;          /* kotak kelompok */
+  --cv-zero: #64748b;         /* kapsul pasangan nol */
+}
+[data-theme="dark"] {
+  --bg-app: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.90);
+  --border-panel: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --on-accent: #04121f;
+  --go: #22c55e;
+  --on-go: #052e14;
+  --track: #334155;
+  --star: #fbbf24;
+  --ok: #4ade80;
+  --bad: #f87171;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --cv-bg: #0b1220;
+  --cv-grid: rgba(148, 163, 184, 0.09);
+  --cv-mat: #111c31;
+  --cv-mat-edge: rgba(56, 189, 248, 0.30);
+  --cv-text: #f8fafc;
+  --cv-text2: #cbd5e1;
+  --cv-pill: rgba(15, 23, 42, 0.90);
+  --cv-pos: #fbbf24;
+  --cv-pos-edge: #fef3c7;
+  --cv-pos-ink: #422006;
+  --cv-neg: #f87171;
+  --cv-neg-edge: #fee2e2;
+  --cv-neg-ink: #450a0a;
+  --cv-new: #38bdf8;
+  --cv-bad: #fb7185;
+  --cv-ok: #4ade80;
+  --cv-box: #c4b5fd;
+  --cv-zero: #94a3b8;
+}
+
+/* =========================================================
+   2. TATA LETAK: pas satu layar, aman bila layar sempit
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  width: 100%;
+  height: 100vh; height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--gap);
+}
+.stage {
+  position: relative;
+  min-height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cv-bg);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow);
+}
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding-bottom: 2px;
+}
+
+@media (max-width: 820px) {
+  .main { flex: none; grid-template-columns: 1fr; }
+  .stage { min-height: 58vh; min-height: 58dvh; }
+  .panel { overflow: visible; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (min-width: 821px) and (max-height: 560px) {
+  .main { min-height: 300px; }
+  .stage { min-height: 300px; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+
+/* =========================================================
+   3. KOMPONEN
+   ========================================================= */
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+}
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ico.wide { width: 36px; }
+
+.btn {
+  position: relative;
+  min-width: var(--tap); min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: 800 17px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-go {
+  min-height: 64px; min-width: 170px; padding: 0 30px;
+  border-radius: 999px; border-color: transparent;
+  background: var(--go); color: var(--on-go);
+  font-size: 22px;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .35);
+}
+.btn-go .ico { width: 28px; height: 28px; }
+.btn-go:hover { border-color: transparent; filter: brightness(1.06); }
+
+/* Header */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px; }
+.title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 22px; font-weight: 800; padding-left: 6px; }
+.title .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); }
+.title .logo .ico { width: 34px; height: 24px; }
+.tools-right { display: flex; gap: 8px; margin-left: auto; }
+
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); }
+.seg button {
+  min-height: 48px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-secondary); font: 800 18px var(--font-ui); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* Ajakan lembut ke tombol yang dibutuhkan misi */
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); } 50% { box-shadow: 0 0 0 5px var(--star); } }
+
+@media (max-width: 640px) {
+  .topbar .seg { order: 3; width: 100%; justify-content: center; }
+  .seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .title { font-size: 19px; }
+}
+@media (max-width: 420px) {
+  .btn .lbl-hide { display: none; }
+  .seg button .ico { display: none; }
+  .title .logo { display: none; }
+}
+@media (max-width: 520px) {
+  .dock .lbl-dock { display: none; }
+  .dock .btn:not(.btn-go) { width: 56px; min-height: 56px; padding: 0; }
+  .btn-go { min-width: 150px; }
+}
+
+/* Telemetri di atas kanvas */
+.hud { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 16px; border: 2px solid var(--border-panel); }
+.chip .ico { width: 26px; height: 26px; color: var(--accent); }
+.num { font: 800 24px var(--font-num); font-variant-numeric: tabular-nums; min-width: 2.4ch; text-align: right; }
+.unit { font-size: 16px; color: var(--text-secondary); }
+@media (max-width: 820px) {
+  .hud { flex-direction: row; flex-wrap: wrap; right: 12px; }
+  .chip { padding: 6px 10px; gap: 6px; }
+  .num { font-size: 21px; min-width: 2ch; }
+}
+
+/* Petunjuk & spanduk (di bawah kanvas, tidak menangkap sentuhan) */
+.hint, .banner {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-size: 18px;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  max-width: calc(100% - 120px); text-align: center;
+}
+.hint { white-space: nowrap; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.banner { border: 3px solid var(--accent); font-size: 19px; font-weight: 800; border-radius: 22px; line-height: 1.25; }
+.banner .ico { width: 28px; height: 28px; color: var(--accent); }
+.banner.ok { border-color: var(--ok); } .banner.ok .ico { color: var(--ok); }
+.banner.bad { border-color: var(--bad); } .banner.bad .ico { color: var(--bad); }
+.banner.show { animation: pop .35s ease; }
+@keyframes pop { 40% { transform: translateX(-50%) scale(1.05); } }
+@media (max-width: 520px) { .banner { font-size: 17px; padding: 8px 12px; max-width: calc(100% - 96px); left: 12px; transform: none; } .banner.show { animation: none; } }
+
+/* Panel kanan */
+.card { padding: 14px 16px; display: grid; gap: 12px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.card-title .ico { color: var(--accent); }
+.card-title .count { margin-left: auto; font: 800 16px var(--font-num); color: var(--text-secondary); }
+.mission-text { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 800; }
+.stars { margin-left: auto; display: flex; gap: 2px; color: var(--track); }
+.stars .ico { width: 20px; height: 20px; stroke: none; fill: currentColor; color: inherit; }
+.stars .on { color: var(--star); }
+.win { animation: popc .5s ease; }
+@keyframes popc { 40% { transform: scale(1.04); } }
+
+/* Keping: Tambah / Ambil */
+.chipgrid { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 8px; align-items: center; }
+.rowlbl { font-size: 16px; color: var(--text-secondary); padding-right: 2px; }
+.chipgrid .btn { min-height: 56px; padding: 0; }
+.chipgrid .btn .ico { width: 34px; height: 34px; }
+.chipgrid .btn .ico.wide { width: 48px; height: 32px; }
+
+.toolbox { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.toolbox .btn { min-height: 56px; font-size: 16px; }
+
+/* Peraga: soal */
+.opseg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.opseg .btn { min-height: 54px; padding: 0; font: 800 32px/1 var(--font-ui); }
+.stepper { display: grid; grid-template-columns: 52px 1fr 52px 52px; gap: 6px; align-items: center; }
+.stepper .btn { padding: 0; min-height: 52px; min-width: 0; }
+.stepper output {
+  min-height: 52px; display: grid; place-items: center; border-radius: 12px;
+  background: var(--accent-soft); font: 800 28px var(--font-num); font-variant-numeric: tabular-nums;
+}
+.stepper .pm { font: 800 24px/1 var(--font-num); }
+.row2 { display: flex; gap: 8px; flex-wrap: wrap; }
+.row2 .btn { flex: 1; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.3; padding: 6px 8px; border-radius: 12px; color: var(--text-secondary); }
+.steps li .n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 15px var(--font-num); background: var(--track); color: var(--text-primary); }
+.steps li .n .ico { width: 16px; height: 16px; stroke-width: 3.5; }
+.steps li.past .n { background: var(--ok); color: var(--bg-app); }
+.steps li.cur { background: var(--accent-soft); color: var(--text-primary); }
+.steps li.cur .n { background: var(--accent); color: var(--on-accent); }
+.steps .empty { font-size: 16px; color: var(--text-secondary); }
+.tip { margin: 0; font-size: 16px; line-height: 1.35; padding: 8px 12px; border-radius: 12px; border: 2px dashed var(--star); }
+
+/* Latihan */
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.levels .btn { flex-direction: column; min-height: 68px; gap: 4px; padding: 4px; font: 800 24px/1 var(--font-num); }
+.levels .btn .ico { width: 20px; height: 20px; }
+.mini { display: flex; gap: 1px; color: var(--track); }
+.mini .ico { width: 14px !important; height: 14px !important; stroke: none; fill: currentColor; }
+.mini .on { color: var(--star); }
+.lvl-name { margin: 0; font-size: 18px; font-weight: 800; color: var(--accent); }
+.lvl-row { display: flex; align-items: center; gap: 8px; }
+.dots { display: flex; gap: 8px; flex: 1; }
+.dot { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--track); display: grid; place-items: center; }
+.dot.cur { border-color: var(--accent); }
+.dot.ok { background: var(--ok); border-color: var(--ok); }
+.answer {
+  min-height: 60px; border-radius: 14px; display: grid; place-items: center;
+  font: 800 36px var(--font-num); background: var(--accent-soft); color: var(--accent);
+  border: 3px solid transparent;
+}
+.answer.ok { border-color: var(--ok); color: var(--ok); }
+.answer.bad { border-color: var(--bad); color: var(--bad); animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.keypad .btn { min-height: 50px; padding: 0; font: 800 24px var(--font-num); min-width: 0; }
+.make-note { margin: 0; font-size: 17px; line-height: 1.35; }
+
+/* Dock bawah */
+.dock { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Ikon SVG sebaris: tampil sama di semua perangkat, tanpa unduhan -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:var(--cv-pos);stroke:var(--cv-pos-edge);stroke-width:2"/><path d="M12 7.5v9M7.5 12h9" style="stroke:var(--cv-pos-ink);stroke-width:2.8"/></symbol>
+    <symbol id="i-neg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:var(--cv-neg);stroke:var(--cv-neg-edge);stroke-width:2"/><path d="M7.5 12h9" style="stroke:var(--cv-neg-ink);stroke-width:2.8"/></symbol>
+    <symbol id="i-pair" viewBox="0 0 36 24"><circle cx="10" cy="12" r="8" style="fill:var(--cv-pos);stroke:var(--cv-pos-edge);stroke-width:2"/><path d="M10 8v8M6 12h8" style="stroke:var(--cv-pos-ink);stroke-width:2.6"/><circle cx="26" cy="12" r="8" style="fill:var(--cv-neg);stroke:var(--cv-neg-edge);stroke-width:2"/><path d="M22 12h8" style="stroke:var(--cv-neg-ink);stroke-width:2.6"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="10" r="2"/><circle cx="15.5" cy="10" r="2"/><circle cx="12" cy="15.5" r="2"/></symbol>
+    <symbol id="i-steps" viewBox="0 0 24 24"><path d="M4 6h9M4 12h9M4 18h5"/><path d="M16 13l5 3.5-5 3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="M3.5 6l8 6-8 6zM12.5 6l8 6-8 6z" fill="currentColor"/></symbol>
+    <symbol id="i-equal" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="M2 13h20M5 10v6M12 10v6M19 10v6"/><path d="M12 3.5v3M10.5 5.5L12 7l1.5-1.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></symbol>
+    <symbol id="i-bksp" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-levels" viewBox="0 0 24 24"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- HEADER: judul | modul | tema, suara, ulang -->
+  <header class="topbar glass">
+    <a class="btn btn-icon" id="btnHome" href="#" aria-label="Beranda" title="Beranda" hidden><svg class="ico"><use href="#i-home"/></svg></a>
+    <div class="title"><span class="logo" aria-hidden="true"><svg class="ico wide"><use href="#i-pair"/></svg></span><span>Keping Muatan</span></div>
+
+    <div class="seg" role="group" aria-label="Pilih kegiatan" id="segMod">
+      <button type="button" data-mod="bebas" aria-pressed="true"><svg class="ico"><use href="#i-board"/></svg>Papan</button>
+      <button type="button" data-mod="peraga" aria-pressed="false"><svg class="ico"><use href="#i-steps"/></svg>Peraga</button>
+      <button type="button" data-mod="latihan" aria-pressed="false"><svg class="ico"><use href="#i-target"/></svg>Latihan</button>
+    </div>
+
+    <div class="tools-right">
+      <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button type="button" class="btn btn-icon" id="btnSound" aria-label="Matikan suara" title="Suara" aria-pressed="false"><svg class="ico"><use href="#i-sound"/></svg></button>
+      <button type="button" class="btn" id="btnReset" title="Ulang semua"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-hide">Ulang</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- KANVAS + overlay -->
+    <section class="stage" id="stage">
+      <canvas id="sim" role="img" aria-label="Papan keping. Keping kuning bernilai +1, keping merah bernilai −1."></canvas>
+
+      <div class="hud" aria-live="off">
+        <div class="chip glass" aria-label="Jumlah keping plus"><svg class="ico"><use href="#i-pos"/></svg><span class="num" id="hudP">0</span></div>
+        <div class="chip glass" aria-label="Jumlah keping minus"><svg class="ico"><use href="#i-neg"/></svg><span class="num" id="hudN">0</span></div>
+        <div class="chip glass" id="chipVal" aria-label="Nilai papan"><svg class="ico"><use href="#i-equal"/></svg><span class="num" id="hudV">0</span><span class="unit">nilai</span></div>
+      </div>
+
+      <div class="banner glass" id="banner" role="status" hidden><svg class="ico"><use href="#i-check"/></svg><span id="bannerText"></span></div>
+      <div class="hint glass" id="hint"><svg class="ico"><use href="#i-hand"/></svg><span id="hintText">Tekan + atau −</span></div>
+    </section>
+
+    <!-- PANEL -->
+    <aside class="panel">
+      <section class="card glass" id="missionCard" data-mods="bebas peraga" aria-live="polite">
+        <div class="card-title"><svg class="ico"><use href="#i-flag"/></svg>Misi<span class="stars" id="stars" aria-label="Bintang"></span></div>
+        <p class="mission-text" id="missionText">…</p>
+      </section>
+
+      <!-- LATIHAN: level -->
+      <section class="card glass" id="cardLevel" data-mods="latihan">
+        <div class="card-title"><svg class="ico"><use href="#i-levels"/></svg>Level<span class="stars" id="lvlStars" aria-label="Bintang level"></span></div>
+        <div id="lvlPick">
+          <div class="levels" id="levelGrid" role="group" aria-label="Pilih level"></div>
+        </div>
+        <div id="lvlPlay" hidden>
+          <p class="lvl-name" id="lvlName">…</p>
+          <div class="lvl-row">
+            <div class="dots" id="dots" aria-label="Soal"></div>
+            <button type="button" class="btn btn-icon" id="btnLevels" aria-label="Pilih level lain" title="Pilih level"><svg class="ico"><use href="#i-levels"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card glass" id="cardAnswer" data-mods="latihan" hidden>
+        <div class="card-title"><svg class="ico"><use href="#i-check"/></svg>Jawab</div>
+        <div id="answerWrap">
+          <div class="answer" id="answer" aria-live="polite">?</div>
+        </div>
+        <div class="keypad" id="keypad">
+          <button type="button" class="btn" data-k="7">7</button><button type="button" class="btn" data-k="8">8</button><button type="button" class="btn" data-k="9">9</button>
+          <button type="button" class="btn" data-k="bk" aria-label="Hapus angka"><svg class="ico"><use href="#i-bksp"/></svg></button>
+          <button type="button" class="btn" data-k="4">4</button><button type="button" class="btn" data-k="5">5</button><button type="button" class="btn" data-k="6">6</button>
+          <button type="button" class="btn" data-k="pm" aria-label="Ganti tanda plus minus">±</button>
+          <button type="button" class="btn" data-k="1">1</button><button type="button" class="btn" data-k="2">2</button><button type="button" class="btn" data-k="3">3</button>
+          <button type="button" class="btn" data-k="0">0</button>
+        </div>
+        <p class="make-note" id="makeNote" hidden>Buat nilainya di papan, lalu tekan Cek.</p>
+      </section>
+
+      <!-- PAPAN & LATIHAN: keping -->
+      <section class="card glass" id="cardChips" data-mods="bebas latihan">
+        <div class="card-title"><svg class="ico wide"><use href="#i-pair"/></svg>Keping</div>
+        <div class="chipgrid">
+          <span class="rowlbl">Tambah</span>
+          <button type="button" class="btn" data-act="add+" aria-label="Tambah keping plus" title="Tambah keping +"><svg class="ico"><use href="#i-pos"/></svg></button>
+          <button type="button" class="btn" data-act="add-" aria-label="Tambah keping minus" title="Tambah keping −"><svg class="ico"><use href="#i-neg"/></svg></button>
+          <button type="button" class="btn" data-act="add0" aria-label="Tambah pasangan nol" title="Tambah pasangan nol"><svg class="ico wide"><use href="#i-pair"/></svg></button>
+          <span class="rowlbl">Ambil</span>
+          <button type="button" class="btn" data-act="take+" aria-label="Ambil keping plus" title="Ambil keping +"><svg class="ico"><use href="#i-pos"/></svg></button>
+          <button type="button" class="btn" data-act="take-" aria-label="Ambil keping minus" title="Ambil keping −"><svg class="ico"><use href="#i-neg"/></svg></button>
+          <button type="button" class="btn" data-act="take0" aria-label="Hapus semua pasangan nol" title="Hapus pasangan nol"><svg class="ico wide"><use href="#i-pair"/></svg></button>
+        </div>
+      </section>
+
+      <section class="card glass" id="cardTools" data-mods="bebas">
+        <div class="card-title"><svg class="ico"><use href="#i-tools"/></svg>Alat</div>
+        <div class="toolbox">
+          <button type="button" class="btn" data-tool="val" aria-pressed="true"><svg class="ico"><use href="#i-eye"/></svg>Nilai</button>
+          <button type="button" class="btn" data-tool="line" aria-pressed="true"><svg class="ico"><use href="#i-line"/></svg>Garis</button>
+        </div>
+      </section>
+
+      <!-- PERAGA: soal & langkah -->
+      <section class="card glass" id="cardSoal" data-mods="peraga">
+        <div class="card-title"><svg class="ico"><use href="#i-steps"/></svg>Soal</div>
+        <div class="opseg" id="opSeg" role="group" aria-label="Pilih operasi">
+          <button type="button" class="btn" data-op="+" aria-label="Tambah" title="Tambah" aria-pressed="true">+</button>
+          <button type="button" class="btn" data-op="-" aria-label="Kurang" title="Kurang" aria-pressed="false">−</button>
+          <button type="button" class="btn" data-op="x" aria-label="Kali" title="Kali" aria-pressed="false">×</button>
+          <button type="button" class="btn" data-op=":" aria-label="Bagi" title="Bagi" aria-pressed="false">:</button>
+        </div>
+        <div class="stepper" data-key="a">
+          <button type="button" class="btn" data-d="-1" aria-label="Angka pertama kurangi"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <output id="valA" aria-label="Angka pertama">3</output>
+          <button type="button" class="btn" data-d="1" aria-label="Angka pertama tambah"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <button type="button" class="btn pm" data-d="flip" aria-label="Angka pertama ganti tanda">±</button>
+        </div>
+        <div class="stepper" data-key="b">
+          <button type="button" class="btn" data-d="-1" aria-label="Angka kedua kurangi"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <output id="valB" aria-label="Angka kedua">−5</output>
+          <button type="button" class="btn" data-d="1" aria-label="Angka kedua tambah"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <button type="button" class="btn pm" data-d="flip" aria-label="Angka kedua ganti tanda">±</button>
+        </div>
+        <div class="row2">
+          <button type="button" class="btn" id="btnRand"><svg class="ico"><use href="#i-dice"/></svg>Acak</button>
+          <button type="button" class="btn" id="btnBackLat" hidden><svg class="ico"><use href="#i-prev"/></svg>Latihan</button>
+        </div>
+      </section>
+
+      <section class="card glass" id="cardSteps" data-mods="peraga">
+        <div class="card-title"><svg class="ico"><use href="#i-steps"/></svg>Langkah<span class="count" id="stepCount">0/0</span></div>
+        <ol class="steps" id="stepList"></ol>
+        <p class="tip" id="stepTip" hidden></p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- DOCK: kiri | aksi utama | kanan (isi berganti per modul) -->
+  <footer class="dock glass">
+    <button type="button" class="btn" id="btnL"><svg class="ico"><use href="#i-trash"/></svg><span class="lbl-dock">Kosong</span></button>
+    <button type="button" class="btn btn-go" id="btnGo"><svg class="ico"><use href="#i-sort"/></svg><span>Susun</span></button>
+    <button type="button" class="btn" id="btnR"><svg class="ico"><use href="#i-dice"/></svg><span class="lbl-dock">Acak</span></button>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   KONFIGURASI
+   ========================================================= */
+const CONFIG = {
+  homeUrl: null,                 // isi mis. 'index.html' bila bagian dari koleksi
+  VW: 1200, VH: 680,             // ruang koordinat virtual
+  SAFE: { cx: 600, w: 540 },     // lebar inti yang selalu terlihat
+  CX: 600,
+  EQ_Y: 96,                      // kalimat soal di atas kanvas
+  AREA_Y0: 148, AREA_Y1: 494,    // area tempat keping disusun
+  LINE_Y: 548,                   // garis bilangan
+  maxDpr: 2,
+  freeR: 24,                     // jari-jari keping di Papan & Latihan
+  perR: [30, 26, 22, 19, 16],    // jari-jari keping Peraga (dipilih yang muat)
+  maxChips: 40,
+  autoDelay: 2.4,                // detik per langkah saat Otomatis
+  levelSize: 5,                  // soal per level
+};
+const SYM = { '+': '+', '-': '−', 'x': '×', ':': ':' };
+const RANGE = {
+  '+': { a: [-10, 10], b: [-10, 10] },
+  '-': { a: [-10, 10], b: [-10, 10] },
+  'x': { a: [-4, 4], b: [-5, 5] },
+  ':': { a: [-20, 20], b: [-5, 5] },
+};
+const DEFAULTS = Object.freeze({ mod: 'bebas', op: '+', a: 3, b: -5, tools: { val: true, line: true } });
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rs = () => (Math.random() < 0.5 ? -1 : 1);
+const neg = (x) => (x === 0 ? 0 : -x);
+const fmt = (n) => (n < 0 ? '−' + Math.abs(n) : String(Math.abs(n)));
+const par = (n) => (n < 0 ? '(' + fmt(n) + ')' : fmt(n));
+const expr = (op, a, b) => `${fmt(a)} ${SYM[op]} ${par(b)}`;
+const calc = (op, a, b) => (op === '+' ? a + b : op === '-' ? a - b : op === 'x' ? a * b : a / b);
+const sw = (s) => (s > 0 ? '+' : '−');
+const kep = (n, s) => `${n} keping ${sw(s)}`;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stemsim-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('stemsim-' + k, v); } catch (e) {} },
+};
+function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   SUARA (Web Audio, prosedural, volume rendah)
+   ========================================================= */
+const Sound = {
+  ctx: null, on: store.get('sound', 'on') !== 'off', last: 0,
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12) {
+    if (!this.on) return; const c = this.ensure(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  click() { this.tone(700, 0.05, 'triangle', 0.06); },
+  tick() { this.tone(1150, 0.03, 'triangle', 0.035); },
+  place() { this.tone(620, 0.06, 'sine', 0.08); setTimeout(() => this.tone(930, 0.05, 'sine', 0.05), 40); },
+  pop() {
+    const now = performance.now(); if (now - this.last < 60) return; this.last = now;
+    this.tone(480, 0.07, 'sine', 0.1); setTimeout(() => this.tone(240, 0.09, 'triangle', 0.06), 50);
+  },
+  ding() { this.tone(880, 0.12, 'sine', 0.12); setTimeout(() => this.tone(1320, 0.18, 'sine', 0.11), 90); },
+  buzz() { this.tone(220, 0.12, 'triangle', 0.1); setTimeout(() => this.tone(165, 0.2, 'triangle', 0.1), 110); },
+  win() { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.12), k * 110)); },
+};
+
+/* =========================================================
+   TEMA → warna kanvas dibaca dari CSS variable
+   ========================================================= */
+const PAL = {};
+const PAL_KEYS = ['cv-bg', 'cv-grid', 'cv-mat', 'cv-mat-edge', 'cv-text', 'cv-text2', 'cv-pill', 'cv-pos', 'cv-pos-edge', 'cv-pos-ink',
+  'cv-neg', 'cv-neg-edge', 'cv-neg-ink', 'cv-new', 'cv-bad', 'cv-ok', 'cv-box', 'cv-zero'];
+let FONT = 'sans-serif', FONT_NUM = 'monospace';
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach((k) => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+  FONT = getComputedStyle(document.body).fontFamily;
+  FONT_NUM = cs.getPropertyValue('--font-num').trim() || 'monospace';
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  readPalette();
+  const dark = t === 'dark', b = $('btnTheme');
+  b.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  b.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+  b.title = dark ? 'Mode terang' : 'Mode gelap';
+}
+
+/* =========================================================
+   KANVAS: ukuran, DPR, koordinat virtual
+   ========================================================= */
+const stage = $('stage'), canvas = $('sim'), ctx = canvas.getContext('2d');
+const view = { w: 1, h: 1, dpr: 1, scale: 1, ox: 0, oy: 0 };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
+  view.dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  view.scale = Math.min(view.w / CONFIG.SAFE.w, view.h / CONFIG.VH);
+  view.ox = view.w / 2 - CONFIG.SAFE.cx * view.scale;
+  view.oy = (view.h - CONFIG.VH * view.scale) / 2;
+}
+function bounds() {
+  return { x0: -view.ox / view.scale, x1: (view.w - view.ox) / view.scale, y0: -view.oy / view.scale, y1: (view.h - view.oy) / view.scale };
+}
+function areaRect() {
+  const B = bounds();
+  return { x0: Math.max(B.x0 + 28, CONFIG.CX - 400), x1: Math.min(B.x1 - 28, CONFIG.CX + 400), y0: CONFIG.AREA_Y0, y1: CONFIG.AREA_Y1 };
+}
+function toV(e) {
+  const r = canvas.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  return { x: (sx - view.ox) / view.scale, y: (sy - view.oy) / view.scale, sx, sy };
+}
+
+/* =========================================================
+   PAPAN & KEPING
+   ========================================================= */
+let UID = 1;
+function newBoard(r) { return { chips: [], fx: [], boxes: [], caps: [], r }; }
+const boards = { bebas: newBoard(CONFIG.freeR), peraga: newBoard(30), latihan: newBoard(CONFIG.freeR) };
+function newChip(s, x, y, id) {
+  return { id: id != null ? id : UID++, s, prevS: s, x, y, dx: x, dy: y - 26, born: reduceMotion ? 1 : 0, flip: 0, mark: null, dieT: null, zeroFx: false, drag: false };
+}
+const live = (B) => B.chips.filter((c) => c.dieT == null);
+function counts(B) {
+  let p = 0, n = 0;
+  for (const c of B.chips) if (c.dieT == null) { if (c.s > 0) p++; else n++; }
+  return { p, n, v: p - n };
+}
+function killChip(c, zero, t) {
+  if (c.dieT != null) return;
+  c.dieT = t == null ? 0.16 : t; c.zeroFx = !!zero; c.mark = null;
+}
+function updateBoard(B, dt) {
+  const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 11);
+  let popped = false;
+  for (const c of B.chips) {
+    if (!c.drag) { c.dx += (c.x - c.dx) * k; c.dy += (c.y - c.dy) * k; }
+    c.born = Math.min(1, c.born + dt / 0.28);
+    if (c.flip > 0) c.flip = reduceMotion ? 0 : Math.max(0, c.flip - dt / 0.5);
+    if (c.dieT != null) {
+      c.dieT -= dt;
+      if (c.dieT <= 0) { c.dead = true; popped = true; B.fx.push({ x: c.dx, y: c.dy, t: 0, s: c.s, zero: c.zeroFx }); }
+    }
+  }
+  if (popped) { B.chips = B.chips.filter((c) => !c.dead); Sound.pop(); }
+  for (const f of B.fx) f.t += dt / 0.7;
+  B.fx = B.fx.filter((f) => f.t < 1);
+}
+const curBoard = () => boards[S.mod];
+
+/* Susun keping berbaris. bands: daftar pita; tiap pita berisi unit (1 keping, atau 2 = pasangan nol).
+   Mengembalikan pasangan id untuk kapsul pasangan nol. */
+let OVER = false;
+function layoutBands(bands, d, A) {
+  const W = A.x1 - A.x0, C = Math.max(1, Math.floor(W / d));
+  const info = bands.filter((u) => u.length).map((units) => {
+    const uh = Math.max(...units.map((u) => u.length));
+    const rows = Math.ceil(units.length / C), rg = uh > 1 ? d * 0.25 : 0;
+    return { units, uh, rows, rg, cols: Math.min(C, units.length), h: rows * uh * d + (rows - 1) * rg };
+  });
+  const gap = d * 0.4;
+  const total = info.reduce((s, b) => s + b.h, 0) + gap * Math.max(0, info.length - 1);
+  if (total > A.y1 - A.y0 + 1) OVER = true;
+  let y = A.y0 + Math.max(0, (A.y1 - A.y0 - total) / 2);
+  const cx = (A.x0 + A.x1) / 2, caps = [];
+  for (const b of info) {
+    const xs = cx - (b.cols - 1) * d / 2;
+    b.units.forEach((u, k) => {
+      const row = Math.floor(k / C), col = k % C, uy = y + row * (b.uh * d + b.rg);
+      u.forEach((c, i) => { c.x = xs + col * d; c.y = uy + i * d + d / 2; });
+      if (u.length === 2) caps.push([u[0].id, u[1].id]);
+    });
+    y += b.h + gap;
+  }
+  return caps;
+}
+/* Kotak kelompok (untuk × dan :), opsional sisa keping di bawahnya */
+function layoutBoxes(groups, rest, d, A) {
+  const n = Math.max(1, ...groups.map((g) => g.length));
+  const k = n <= 3 ? n : Math.ceil(Math.sqrt(n)), rowsIn = Math.ceil(n / k);
+  const pad = d * 0.22, bw = k * d + pad * 2, bh = rowsIn * d + pad * 2, g = d * 0.3;
+  const W = A.x1 - A.x0;
+  const per = Math.max(1, Math.floor((W + g) / (bw + g)));
+  const brows = Math.ceil(groups.length / per);
+  const boxesH = brows * bh + (brows - 1) * g;
+  const C = Math.max(1, Math.floor(W / d));
+  const restH = rest.length ? Math.ceil(rest.length / C) * d : 0, gap = rest.length ? d * 0.45 : 0;
+  const total = boxesH + gap + restH;
+  if (total > A.y1 - A.y0 + 1 || bw > W + 1) OVER = true;
+  let y = A.y0 + Math.max(0, (A.y1 - A.y0 - total) / 2);
+  const cx = (A.x0 + A.x1) / 2, boxes = [];
+  groups.forEach((grp, gi) => {
+    const br = Math.floor(gi / per), bc = gi % per, inRow = Math.min(per, groups.length - br * per);
+    const bx = cx - (inRow * bw + (inRow - 1) * g) / 2 + bc * (bw + g), by = y + br * (bh + g);
+    boxes.push({ x: bx, y: by, w: bw, h: bh, hl: false, n: gi + 1 });
+    grp.forEach((c, i) => { c.x = bx + pad + (i % k) * d + d / 2; c.y = by + pad + Math.floor(i / k) * d + d / 2; });
+  });
+  y += boxesH + gap;
+  if (rest.length) {
+    const cols = Math.min(C, rest.length), xs = cx - (cols - 1) * d / 2;
+    rest.forEach((c, i) => { c.x = xs + (i % C) * d; c.y = y + Math.floor(i / C) * d + d / 2; });
+  }
+  return boxes;
+}
+/* Tempat kosong untuk keping baru: + dari atas, − dari bawah */
+function gridOf(B) {
+  const A = areaRect(), d = 2 * B.r + 6;
+  const C = Math.max(1, Math.floor((A.x1 - A.x0) / d)), R = Math.max(2, Math.floor((A.y1 - A.y0) / d));
+  return { A, d, C, R, x0: (A.x0 + A.x1) / 2 - (C - 1) * d / 2, y0: A.y0 + ((A.y1 - A.y0) - R * d) / 2 + d / 2 };
+}
+function isFree(B, x, y, d) { return B.chips.every((c) => c.dieT != null || Math.hypot(c.x - x, c.y - y) > d * 0.8); }
+function freeSpot(B, s) {
+  const G = gridOf(B);
+  const rows = [...Array(G.R).keys()]; if (s < 0) rows.reverse();
+  for (const r of rows) for (let c = 0; c < G.C; c++) {
+    const x = G.x0 + c * G.d, y = G.y0 + r * G.d;
+    if (isFree(B, x, y, G.d)) return { x, y };
+  }
+  return { x: (G.A.x0 + G.A.x1) / 2 + (Math.random() - 0.5) * 200, y: (G.A.y0 + G.A.y1) / 2 + (Math.random() - 0.5) * 120 };
+}
+function pairSpot(B) {
+  const G = gridOf(B), mid = (G.R - 2) / 2;
+  const rows = [...Array(G.R - 1).keys()].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+  for (const r of rows) for (let c = 0; c < G.C; c++) {
+    const x = G.x0 + c * G.d, y = G.y0 + r * G.d;
+    if (isFree(B, x, y, G.d) && isFree(B, x, y + G.d, G.d)) return { x, y, d: G.d };
+  }
+  const p = freeSpot(B, 1); return { x: p.x, y: p.y, d: G.d };
+}
+function scatterSpot(B) {
+  const A = areaRect(), d = 2 * B.r + 8;
+  for (let t = 0; t < 120; t++) {
+    const x = A.x0 + B.r + Math.random() * (A.x1 - A.x0 - 2 * B.r), y = A.y0 + B.r + Math.random() * (A.y1 - A.y0 - 2 * B.r);
+    if (B.chips.every((c) => Math.hypot(c.x - x, c.y - y) > d)) return { x, y };
+  }
+  return freeSpot(B, 1);
+}
+function clampBoards() {
+  const Bd = bounds();
+  for (const key of ['bebas', 'latihan']) {
+    const B = boards[key];
+    for (const c of B.chips) { c.x = clamp(c.x, Bd.x0 + B.r, Bd.x1 - B.r); c.y = clamp(c.y, Bd.y0 + B.r, Bd.y1 - B.r); }
+  }
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  mod: DEFAULTS.mod,
+  tools: { ...DEFAULTS.tools },
+  drag: null,
+  flags: { zero: false, per25: false },
+  missionIdx: 0,
+  confetti: [],
+  hints: { bebas: true, peraga: false, latihan: false },
+  lineV: 0,
+};
+const per = { op: DEFAULTS.op, a: DEFAULTS.a, b: DEFAULTS.b, steps: [], idx: -1, auto: false, autoT: 0, fromLat: false, areaKey: '' };
+const lat = { phase: 'pick', level: 0, qi: 0, list: [], q: null, input: '', mistakes: 0, wrong: 0, best: [], unlocked: 1, token: 0, fb: '' };
+
+/* =========================================================
+   AKSI PAPAN (Papan bebas & Latihan)
+   ========================================================= */
+function editable() { return S.mod === 'bebas' || (S.mod === 'latihan' && lat.phase === 'ask'); }
+function roomFor(B, n) {
+  if (live(B).length + n <= CONFIG.maxChips) return true;
+  showBanner('bad', 'Papan penuh', 1500); Sound.buzz(); return false;
+}
+function addChip(s) {
+  if (!editable()) return;
+  const B = curBoard(); if (!roomFor(B, 1)) return;
+  const p = freeSpot(B, s); B.chips.push(newChip(s, p.x, p.y)); Sound.place(); afterEdit();
+}
+function addPair() {
+  if (!editable()) return;
+  const B = curBoard(); if (!roomFor(B, 2)) return;
+  const p = pairSpot(B);
+  B.chips.push(newChip(1, p.x, p.y), newChip(-1, p.x, p.y + p.d));
+  B.caps.push([B.chips[B.chips.length - 2].id, B.chips[B.chips.length - 1].id]);
+  Sound.place(); afterEdit();
+}
+function takeChip(s) {
+  if (!editable()) return;
+  const B = curBoard(), list = live(B).filter((c) => c.s === s);
+  if (!list.length) { showBanner('bad', `Tidak ada keping ${sw(s)}. Tambah pasangan nol dulu`, 2600); Sound.buzz(); return; }
+  killChip(list[list.length - 1], false); afterEdit();
+}
+function removeZeros() {
+  if (!editable()) return;
+  const B = curBoard(), L = live(B), P = L.filter((c) => c.s > 0), N = L.filter((c) => c.s < 0);
+  const k = Math.min(P.length, N.length);
+  if (!k) { showBanner('bad', 'Tidak ada pasangan nol', 1600); Sound.buzz(); return; }
+  const used = new Set(); let made = 0;
+  for (const p of P) {
+    if (made >= k) break;
+    let best = null, bd = Infinity;
+    for (const n of N) if (!used.has(n)) { const dd = Math.hypot(n.x - p.x, n.y - p.y); if (dd < bd) { bd = dd; best = n; } }
+    if (!best) break;
+    used.add(best); made++;
+    const mx = (p.x + best.x) / 2, my = (p.y + best.y) / 2;
+    p.x = best.x = mx; p.y = best.y = my;
+    killChip(p, true, 0.4); killChip(best, false, 0.4);
+  }
+  if (S.mod === 'bebas') S.flags.zero = true;
+  showBanner('ok', `${made} pasangan nol dihapus`, 1600);
+  afterEdit();
+}
+function susun(silent) {
+  const B = curBoard(), L = live(B);
+  if (!L.length) { if (!silent) { showBanner('info', 'Papan kosong. Tekan + atau −', 1600); Sound.buzz(); } return; }
+  const P = L.filter((c) => c.s > 0), N = L.filter((c) => c.s < 0), k = Math.min(P.length, N.length);
+  const pairs = []; for (let i = 0; i < k; i++) pairs.push([P[i], N[i]]);
+  const rest = P.slice(k).concat(N.slice(k)).map((c) => [c]);
+  B.caps = layoutBands([pairs, rest], 2 * B.r + 8, areaRect());
+  Sound.click();
+  if (!silent) showBanner('info', k ? `${k} pasangan nol · sisa ${rest.length} keping` : `Tidak ada pasangan nol · ${rest.length} keping`, 2000);
+  afterEdit();
+}
+function clearBoard() {
+  const B = curBoard();
+  if (!live(B).length) return;
+  B.chips.forEach((c) => killChip(c, false, 0.05 + Math.random() * 0.15));
+  B.caps = []; Sound.click(); afterEdit();
+}
+function randomBoard() {
+  const B = boards.bebas;
+  B.chips = []; B.caps = []; B.fx = [];
+  const P = ri(2, 8), N = ri(1, 7);
+  for (let i = 0; i < P + N; i++) { const p = scatterSpot(B); B.chips.push(newChip(i < P ? 1 : -1, p.x, p.y)); }
+  Sound.place(); afterEdit();
+}
+function afterEdit() { hideHint(); if (S.mod === 'latihan' && lat.fb) { lat.fb = ''; renderAnswer(); } }
+
+/* =========================================================
+   PERAGA: langkah demi langkah untuk soal apa pun
+   ========================================================= */
+function buildSteps(op, a, b, r) {
+  const d = 2 * r + 10, A = areaRect(), steps = [];
+  let uid = 0;
+  const mk = (s) => ({ id: 'q' + (uid++), s, x: 0, y: 0, mark: null });
+  const many = (v) => Array.from({ length: Math.abs(v) }, () => mk(Math.sign(v) || 1));
+  const units = (arr) => arr.map((c) => [c]);
+  const push = (cap, chips, ex = {}) => steps.push({ cap, chips: chips.map((c) => ({ ...c })), boxes: (ex.boxes || []).map((x) => ({ ...x })), caps: ex.caps || [], done: !!ex.done, zero: !!ex.zero, tip: ex.tip || '' });
+  const mark = (arr, m) => arr.forEach((c) => { c.mark = m; });
+  const sa = Math.sign(a), sb = Math.sign(b), res = calc(op, a, b);
+  const finalCap = (arr) => (arr.length ? `Sisa ${kep(arr.length, arr[0].s)} → hasil ${fmt(res)}` : 'Papan kosong → hasil 0');
+
+  if (op === '+') {
+    const Ac = many(a); layoutBands([units(Ac)], d, A); mark(Ac, 'new');
+    push(a === 0 ? 'Mulai dari 0: papan kosong' : `Taruh ${fmt(a)}: ${kep(Ac.length, sa)}`, Ac); mark(Ac, null);
+    const Bc = many(b); layoutBands([units(Ac), units(Bc)], d, A); mark(Bc, 'new');
+    push(b === 0 ? 'Tambah 0: tidak ada keping baru' : `Tambah ${fmt(b)}: ${kep(Bc.length, sb)}`, Ac.concat(Bc)); mark(Bc, null);
+    let cur = Ac.concat(Bc);
+    if (sa * sb < 0) {
+      const P = cur.filter((c) => c.s > 0), N = cur.filter((c) => c.s < 0), k = Math.min(P.length, N.length);
+      const pairs = []; for (let i = 0; i < k; i++) pairs.push([P[i], N[i]]);
+      const rest = P.slice(k).concat(N.slice(k));
+      const caps = layoutBands([pairs, units(rest)], d, A);
+      mark(pairs.flat(), 'out');
+      push(`+ bertemu −: ada ${k} pasangan nol`, pairs.flat().concat(rest), { caps }); mark(cur, null);
+      layoutBands([units(rest)], d, A);
+      push(`Hapus ${k} pasangan nol`, rest, { zero: true });
+      cur = rest;
+      push(finalCap(cur), cur, { done: true, tip: 'Satu + dan satu − nilainya 0, jadi boleh dihapus.' });
+    } else {
+      push(cur.length ? `Hitung semua: ${kep(cur.length, cur[0].s)} → hasil ${fmt(res)}` : 'Papan kosong → hasil 0', cur,
+        { done: true, tip: 'Tanda sama: gabungkan saja, tanda tetap.' });
+    }
+  } else if (op === '-') {
+    const Ac = many(a); layoutBands([units(Ac)], d, A); mark(Ac, 'new');
+    push(a === 0 ? 'Mulai dari 0: papan kosong' : `Taruh ${fmt(a)}: ${kep(Ac.length, sa)}`, Ac); mark(Ac, null);
+    let cur = Ac.slice(), caps = [];
+    if (b === 0) {
+      push('Kurang 0: tidak ada yang diambil', cur);
+      push(finalCap(cur), cur, { done: true });
+    } else {
+      const need = Math.abs(b), have = cur.filter((c) => c.s === sb).length;
+      if (have < need) {
+        const k = need - have, pairs = [];
+        for (let i = 0; i < k; i++) pairs.push([mk(1), mk(-1)]);
+        caps = layoutBands([units(cur), pairs], d, A); mark(pairs.flat(), 'new');
+        push(`Keping ${sw(sb)} kurang. Tambah ${k} pasangan nol (nilai tetap ${fmt(a)})`, cur.concat(pairs.flat()), { caps });
+        mark(pairs.flat(), null); cur = cur.concat(pairs.flat());
+      }
+      const take = cur.filter((c) => c.s === sb).slice(-need);
+      mark(take, 'out');
+      push(`Ambil ${fmt(b)}: ambil ${kep(need, sb)}`, cur, { caps }); mark(take, null);
+      const rest = cur.filter((c) => !take.includes(c));
+      layoutBands([units(rest)], d, A);
+      push(finalCap(rest), rest, { done: true, tip: `Mengurangi ${par(b)} sama dengan menambah ${par(neg(b))}: ${fmt(a)} + ${par(neg(b))} = ${fmt(res)}` });
+    }
+  } else if (op === 'x') {
+    if (a === 0 || b === 0) {
+      push(a === 0 ? '0 kelompok: papan tetap kosong' : `${fmt(a)} kelompok berisi 0: kosong`, []);
+      push('Papan kosong → hasil 0', [], { done: true, tip: 'Bilangan apa pun dikali 0 hasilnya 0.' });
+    } else if (a > 0) {
+      const groups = [];
+      for (let g = 1; g <= a; g++) {
+        groups.push(many(b));
+        const boxes = layoutBoxes(groups, [], d, A); mark(groups[g - 1], 'new');
+        push(`Kelompok ${g}: ${kep(Math.abs(b), sb)}`, groups.flat(), { boxes }); mark(groups[g - 1], null);
+      }
+      const boxes = layoutBoxes(groups, [], d, A);
+      push(`${a} kelompok × ${Math.abs(b)} = ${kep(a * Math.abs(b), sb)} → hasil ${fmt(res)}`, groups.flat(),
+        { boxes, done: true, tip: `${fmt(a)} × ${par(b)} artinya ${a} kelompok ${fmt(b)}.` });
+    } else {
+      const n = Math.abs(a) * Math.abs(b);
+      push(`Pengali negatif: AMBIL ${Math.abs(a)} kelompok ${fmt(b)}`, []);
+      const pairs = []; for (let i = 0; i < n; i++) pairs.push([mk(1), mk(-1)]);
+      const caps = layoutBands([pairs], d, A); mark(pairs.flat(), 'new');
+      push(`Papan kosong. Tambah ${n} pasangan nol (nilai tetap 0)`, pairs.flat(), { caps }); mark(pairs.flat(), null);
+      const take = pairs.map((p) => (sb > 0 ? p[0] : p[1])), rest = pairs.map((p) => (sb > 0 ? p[1] : p[0]));
+      const groups = []; for (let g = 0; g < Math.abs(a); g++) groups.push(take.slice(g * Math.abs(b), (g + 1) * Math.abs(b)));
+      const boxes = layoutBoxes(groups, rest, d, A); mark(take, 'out');
+      push(`Ambil ${Math.abs(a)} kelompok ${fmt(b)}`, take.concat(rest), { boxes }); mark(take, null);
+      layoutBands([units(rest)], d, A);
+      push(finalCap(rest), rest, { done: true, tip: `${fmt(a)} × ${par(b)}: tanda minus pada pengali berarti mengambil kelompok.` });
+    }
+  } else {
+    if (a === 0) {
+      push(`0 dibagi ${par(b)}: papan kosong`, []);
+      push('Papan kosong → hasil 0', [], { done: true, tip: '0 dibagi bilangan apa pun (bukan 0) hasilnya 0.' });
+    } else {
+      const Ac = many(a); layoutBands([units(Ac)], d, A); mark(Ac, 'new');
+      push(`Taruh ${fmt(a)}: ${kep(Ac.length, sa)}`, Ac); mark(Ac, null);
+      const m = Math.abs(b), q1 = a / m, per1 = Math.abs(q1);
+      const groups = []; for (let g = 0; g < m; g++) groups.push(Ac.slice(g * per1, (g + 1) * per1));
+      let boxes = layoutBoxes(groups, [], d, A);
+      push(`Bagi ke ${m} kelompok sama banyak`, Ac, { boxes });
+      boxes = layoutBoxes(groups, [], d, A); boxes[0].hl = true; mark(groups[0], 'new');
+      if (b > 0) {
+        push(`Satu kelompok = ${kep(per1, sa)} → hasil ${fmt(res)}`, Ac, { boxes, done: true, tip: `${fmt(a)} : ${b} artinya bagi ke ${b} kelompok sama banyak.` });
+      } else {
+        push(`Satu kelompok = ${fmt(q1)}`, Ac, { boxes }); mark(groups[0], null);
+        Ac.forEach((c) => { c.s = -c.s; }); mark(groups[0], 'new');
+        push(`Pembagi negatif: balik semua tanda → satu kelompok = ${fmt(res)}`, Ac, { boxes, done: true, tip: 'Dibagi bilangan negatif: tanda hasilnya dibalik.' });
+      }
+    }
+  }
+  return steps;
+}
+function makeSteps() {
+  const list = CONFIG.perR;
+  for (let i = 0; i < list.length; i++) {
+    OVER = false;
+    const st = buildSteps(per.op, per.a, per.b, list[i]);
+    if (!OVER || i === list.length - 1) { boards.peraga.r = list[i]; return st; }
+  }
+  return [];
+}
+function applySnap(B, snap, forward) {
+  const map = new Map(B.chips.filter((c) => c.dieT == null).map((c) => [c.id, c]));
+  const keep = new Set();
+  snap.chips.forEach((sc) => {
+    let c = map.get(sc.id);
+    if (!c) { c = newChip(sc.s, sc.x, sc.y, sc.id); B.chips.push(c); }
+    else if (c.s !== sc.s) { c.prevS = c.s; c.s = sc.s; c.flip = 1; }
+    c.x = sc.x; c.y = sc.y; c.mark = sc.mark; keep.add(sc.id);
+  });
+  B.chips.forEach((c) => { if (c.dieT == null && !keep.has(c.id)) killChip(c, forward && snap.zero && c.s > 0, forward ? 0.22 : 0.08); });
+  B.boxes = snap.boxes; B.caps = snap.caps;
+}
+function fixPer() {
+  const R = RANGE[per.op];
+  per.a = clamp(per.a, R.a[0], R.a[1]); per.b = clamp(per.b, R.b[0], R.b[1]);
+  if (per.op === ':') {
+    if (per.b === 0) per.b = 2;
+    const lim = Math.floor(20 / Math.abs(per.b));
+    per.a = per.b * clamp(Math.round(per.a / per.b), -lim, lim);
+  }
+  if (Object.is(per.a, -0)) per.a = 0;
+  if (Object.is(per.b, -0)) per.b = 0;
+}
+function rebuild() {
+  per.steps = makeSteps(); per.auto = false; per.autoT = 0;
+  goStep(-1);
+  renderPer();
+}
+function goStep(i) {
+  const prev = per.idx, B = boards.peraga;
+  per.idx = i; per.autoT = 0;
+  if (i < 0) { B.chips.forEach((c) => killChip(c, false, 0.06)); B.boxes = []; B.caps = []; }
+  else {
+    const st = per.steps[i];
+    applySnap(B, st, i > prev);
+    if (i > prev) {
+      if (st.done) { Sound.ding(); } else Sound.click();
+      if (st.done && per.op === '-' && per.a === 2 && per.b === 5) S.flags.per25 = true;
+    }
+    if (st.done) per.auto = false;
+  }
+  if (S.mod === 'peraga') showPerCaption();
+  renderSteps(); updateDock();
+}
+function perNext() {
+  hideHint();
+  const last = per.steps.length - 1;
+  if (per.idx < last) goStep(per.idx + 1);
+  else { goStep(-1); goStep(0); }
+}
+function perPrev() { if (per.idx >= 0) { Sound.click(); per.auto = false; goStep(per.idx - 1); } }
+function toggleAuto() {
+  Sound.click();
+  per.auto = !per.auto; per.autoT = 0;
+  if (per.auto) { if (per.idx >= per.steps.length - 1) { goStep(-1); goStep(0); } else if (per.idx < 0) goStep(0); }
+  updateDock();
+}
+function showPerCaption() {
+  if (per.idx < 0) { showBanner('info', `${expr(per.op, per.a, per.b)} = ?  Tekan Mulai`); return; }
+  const st = per.steps[per.idx];
+  showBanner(st.done ? 'ok' : 'info', st.cap);
+}
+function setOp(op) {
+  per.op = op; per.fromLat = false; fixPer(); rebuild();
+}
+function stepVal(key, d) {
+  if (key === 'a') per.a += per.op === ':' ? d * Math.abs(per.b) : d;
+  else { per.b += d; if (per.op === ':' && per.b === 0) per.b += d; }
+  per.fromLat = false; fixPer(); rebuild();
+}
+function flipVal(key) { per[key] = neg(per[key]); per.fromLat = false; fixPer(); rebuild(); }
+function randPer() {
+  const R = RANGE[per.op];
+  if (per.op === ':') { per.b = rs() * ri(1, 5); per.a = per.b * rs() * ri(0, Math.min(5, Math.floor(20 / Math.abs(per.b)))); }
+  else { per.a = ri(R.a[0], R.a[1]); per.b = ri(R.b[0], R.b[1]); }
+  per.fromLat = false; fixPer(); rebuild(); Sound.click();
+}
+function openPeraga(op, a, b) {
+  per.op = op; per.a = a; per.b = b; fixPer();
+  setMod('peraga'); rebuild(); per.fromLat = true; renderPer();
+  per.auto = true; goStep(0);
+}
+
+/* =========================================================
+   LATIHAN BERTAHAP
+   ========================================================= */
+const ab = (a, b) => ({ a, b, key: a + ',' + b });
+const LEVELS = [
+  { name: 'Hitung nilai papan', type: 'count', gen() { let P, N; do { P = ri(0, 7); N = ri(0, 7); } while (P + N < 3 || P + N > 11); return { P, N, ans: P - N, key: P + ',' + N }; } },
+  { name: 'Buat nilai', type: 'make', gen() { const t = ri(-6, 6), n = Math.random() < 0.5 ? 0 : Math.abs(t) + 2 * ri(1, 2); return { t, n, key: t + ',' + n }; } },
+  { name: 'Tambah, tanda sama', type: 'op', op: '+', gen() { const s = rs(); return ab(s * ri(1, 8), s * ri(1, 8)); } },
+  { name: 'Tambah, tanda beda', type: 'op', op: '+', gen() { const s = rs(); return ab(s * ri(1, 9), -s * ri(1, 9)); } },
+  { name: 'Kurang (keping cukup)', type: 'op', op: '-', gen() { const s = rs(), A = ri(2, 9); return ab(s * A, s * ri(1, A)); } },
+  { name: 'Kurang + pasangan nol', type: 'op', op: '-', gen() {
+      const k = ri(0, 2);
+      if (k === 0) { const A = ri(0, 5); return ab(A, ri(A + 1, 9)); }
+      if (k === 1) { const A = ri(0, 5); return ab(neg(A), -ri(A + 1, 9)); }
+      const s = rs(); return ab(s * ri(1, 6), -s * ri(1, 6));
+    } },
+  { name: 'Perkalian', type: 'op', op: 'x', gen() { return ab(rs() * ri(1, 4), rs() * ri(1, 5)); } },
+  { name: 'Pembagian', type: 'op', op: ':', gen() { const b = rs() * ri(1, 5), q = rs() * ri(1, Math.min(5, Math.floor(20 / Math.abs(b)))); return ab(b * q, b); } },
+];
+lat.best = LEVELS.map(() => 0);
+function makeList(L) {
+  const lv = LEVELS[L], seen = new Set(), out = [];
+  let guard = 0;
+  while (out.length < CONFIG.levelSize && guard++ < 400) {
+    const q = lv.gen();
+    if (seen.has(q.key)) continue;
+    seen.add(q.key);
+    q.type = lv.type; q.op = lv.op;
+    if (lv.type === 'op') q.ans = calc(q.op, q.a, q.b);
+    out.push(q);
+  }
+  return out;
+}
+function suggestLevel() {
+  for (let i = 0; i < lat.unlocked; i++) if (!lat.best[i]) return i;
+  return Math.min(lat.unlocked, LEVELS.length) - 1;
+}
+function startLevel(i) {
+  if (i >= lat.unlocked) return;
+  lat.level = i; lat.qi = 0; lat.mistakes = 0; lat.list = makeList(i); lat.token++;
+  loadQ();
+}
+function loadQ() {
+  lat.q = lat.list[lat.qi]; lat.input = ''; lat.wrong = 0; lat.fb = ''; lat.phase = 'ask';
+  presetBoard(); hideBanner(); renderLat();
+}
+function presetBoard() {
+  const B = boards.latihan, q = lat.q;
+  B.chips = []; B.fx = []; B.caps = []; B.boxes = [];
+  if (!q) return;
+  if (q.type === 'count') {
+    for (let i = 0; i < q.P + q.N; i++) { const p = scatterSpot(B); B.chips.push(newChip(i < q.P ? 1 : -1, p.x, p.y)); }
+  } else if (q.type === 'op' && q.op !== 'x' && q.a !== 0) {
+    const s = Math.sign(q.a);
+    for (let i = 0; i < Math.abs(q.a); i++) { const p = freeSpot(B, s); B.chips.push(newChip(s, p.x, p.y)); }
+  }
+}
+function latKey(k) {
+  if (lat.phase !== 'ask' || !lat.q || lat.q.type === 'make') return;
+  let s = lat.input;
+  if (k === 'bk') s = s.slice(0, -1);
+  else if (k === 'pm') s = s.startsWith('-') ? s.slice(1) : '-' + s;
+  else {
+    const digits = s.replace('-', '');
+    if (digits === '0') s = s.replace('0', k);
+    else if (digits.length < 3) s += k;
+  }
+  lat.input = s; lat.fb = ''; Sound.tick(); renderAnswer();
+}
+function checkAns() {
+  const q = lat.q; if (!q || lat.phase !== 'ask') return;
+  let ok, msg;
+  if (q.type === 'make') {
+    const c = counts(boards.latihan), n = c.p + c.n;
+    ok = c.v === q.t && (!q.n || n === q.n);
+    msg = c.v !== q.t ? `Nilai papan ${fmt(c.v)}, bukan ${fmt(q.t)}` : `Nilainya pas, tapi pakai ${q.n} keping`;
+  } else {
+    if (lat.input === '' || lat.input === '-') { showBanner('info', 'Ketik jawaban dulu', 1500); Sound.buzz(); return; }
+    ok = parseInt(lat.input, 10) === q.ans;
+    msg = 'Belum tepat. Coba lagi';
+  }
+  if (ok) {
+    lat.phase = 'right'; lat.fb = 'ok'; Sound.ding();
+    showBanner('ok', lat.qi + 1 < CONFIG.levelSize ? 'Benar!' : 'Benar! Level selesai');
+    const tk = ++lat.token;
+    setTimeout(() => { if (tk === lat.token && lat.phase === 'right') nextQ(); }, 1300);
+  } else {
+    lat.mistakes++; lat.wrong++; lat.fb = 'bad'; Sound.buzz();
+    showBanner('bad', lat.wrong >= 2 ? msg + ' · tekan Bantu' : msg, 2600);
+  }
+  renderLat();
+}
+function nextQ() {
+  lat.token++; lat.qi++;
+  if (lat.qi >= CONFIG.levelSize) { levelDone(); return; }
+  loadQ();
+}
+function levelDone() {
+  const st = lat.mistakes === 0 ? 3 : lat.mistakes <= 2 ? 2 : 1;
+  lat.best[lat.level] = Math.max(lat.best[lat.level], st);
+  lat.unlocked = Math.max(lat.unlocked, Math.min(LEVELS.length, lat.level + 2));
+  lat.phase = 'done'; lat.q = null;
+  showBanner('ok', `Level ${lat.level + 1} selesai! ${st} bintang`);
+  Sound.win(); burstConfetti(); renderLat();
+}
+function bantu() {
+  const q = lat.q; if (!q || lat.phase !== 'ask') return;
+  Sound.click();
+  if (q.type === 'count') { susun(true); showBanner('info', 'Pasangan nol = 0. Hitung sisanya', 2800); }
+  else if (q.type === 'make') showBanner('info', 'Keping + menambah 1, keping − mengurangi 1', 2800);
+  else openPeraga(q.op, q.a, q.b);
+}
+function latGo() {
+  hideHint();
+  if (lat.phase === 'pick') { Sound.click(); startLevel(suggestLevel()); }
+  else if (lat.phase === 'ask') checkAns();
+  else if (lat.phase === 'right') { Sound.click(); nextQ(); }
+  else if (lat.phase === 'done') {
+    Sound.click();
+    if (lat.level + 1 < LEVELS.length) startLevel(lat.level + 1);
+    else { lat.phase = 'pick'; hideBanner(); renderLat(); }
+  }
+}
+
+/* =========================================================
+   MISI
+   ========================================================= */
+const MISSIONS = [
+  { text: 'Buat nilai 3 di papan', mod: 'bebas', done: () => { const c = counts(boards.bebas); return c.v === 3 && c.p + c.n > 0; } },
+  { text: 'Satukan + dan −. Jadi apa?', mod: 'bebas', done: () => S.flags.zero },
+  { text: 'Buat −2 pakai 6 keping', mod: 'bebas', done: () => { const c = counts(boards.bebas); return c.v === -2 && c.p + c.n === 6; } },
+  { text: 'Peragakan 2 − 5', mod: 'peraga', op: '-', done: () => S.flags.per25 },
+  { text: 'Lulus Level 1 di Latihan', mod: 'latihan', done: () => lat.best[0] > 0 },
+];
+function renderMission() {
+  const all = S.missionIdx >= MISSIONS.length;
+  setText($('missionText'), all ? 'Hebat! Semua misi selesai.' : MISSIONS[S.missionIdx].text);
+  const st = $('stars');
+  st.innerHTML = MISSIONS.map((_, i) => `<svg class="ico ${i < S.missionIdx ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  st.setAttribute('aria-label', `${S.missionIdx} dari ${MISSIONS.length} bintang`);
+  renderNudges();
+}
+function renderNudges() {
+  const m = MISSIONS[S.missionIdx];
+  document.querySelectorAll('#segMod button').forEach((b) => b.classList.toggle('nudge', !!(m && m.mod !== S.mod && b.dataset.mod === m.mod)));
+  document.querySelectorAll('#opSeg button').forEach((b) => b.classList.toggle('nudge', !!(m && m.op && m.op !== per.op && b.dataset.op === m.op)));
+}
+function checkMission() {
+  if (S.missionIdx >= MISSIONS.length) return;
+  if (MISSIONS[S.missionIdx].done()) {
+    S.missionIdx++;
+    setTimeout(() => Sound.win(), 350); burstConfetti();
+    const card = $('missionCard'); card.classList.remove('win'); void card.offsetWidth; card.classList.add('win');
+    renderMission();
+  }
+}
+
+/* =========================================================
+   KONFETI
+   ========================================================= */
+function burstConfetti() {
+  if (reduceMotion) return;
+  const cols = ['#f97316', '#0ea5e9', '#22c55e', '#eab308', '#ec4899'];
+  for (let i = 0; i < 70; i++) {
+    S.confetti.push({ x: view.w / 2, y: view.h * 0.3, vx: (Math.random() - 0.5) * 520, vy: -Math.random() * 420 - 120,
+      r: 4 + Math.random() * 4, c: cols[i % cols.length], life: 1.6 + Math.random() * 0.6, a: Math.random() * 6 });
+  }
+}
+function updateConfetti(dt) {
+  for (const p of S.confetti) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a += dt * 8; }
+  S.confetti = S.confetti.filter((p) => p.life > 0 && p.y < view.h + 20);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function rr(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const easeBack = (t) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+function render() {
+  const { dpr, scale } = view, px = 1 / scale;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.ox, dpr * view.oy);
+  const Bd = bounds(), A = areaRect(), B = curBoard();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+  // titik kisi halus di seluruh latar
+  ctx.fillStyle = PAL['cv-grid'];
+  const G = 40;
+  for (let x = CONFIG.CX + Math.floor((Bd.x0 - CONFIG.CX) / G) * G; x < Bd.x1; x += G)
+    for (let y = Math.floor(Bd.y0 / G) * G; y < Bd.y1; y += G) ctx.fillRect(x - 1.5 * px, y - 1.5 * px, 3 * px, 3 * px);
+
+  // alas papan
+  rr(A.x0 - 14, A.y0 - 14, A.x1 - A.x0 + 28, A.y1 - A.y0 + 28, 24);
+  ctx.fillStyle = PAL['cv-mat']; ctx.fill();
+  ctx.save(); ctx.setLineDash([10 * px, 8 * px]); ctx.strokeStyle = PAL['cv-mat-edge']; ctx.lineWidth = 2 * px; ctx.stroke(); ctx.restore();
+
+  drawEquation(px, Bd);
+  if (S.tools.line && S.mod !== 'latihan') drawLine(px, Bd);
+
+  // kotak kelompok
+  for (const bx of B.boxes) {
+    rr(bx.x, bx.y, bx.w, bx.h, 16);
+    ctx.save(); ctx.globalAlpha = bx.hl ? 0.18 : 0.08; ctx.fillStyle = PAL['cv-box']; ctx.fill(); ctx.restore();
+    ctx.save(); if (!bx.hl) ctx.setLineDash([9 * px, 7 * px]);
+    ctx.strokeStyle = PAL['cv-box']; ctx.lineWidth = (bx.hl ? 4.5 : 3) * px; ctx.stroke(); ctx.restore();
+    ctx.fillStyle = PAL['cv-box']; ctx.beginPath(); ctx.arc(bx.x + 4 * px, bx.y + 4 * px, 13 * px, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PAL['cv-bg']; ctx.font = `800 ${15 * px}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(bx.n), bx.x + 4 * px, bx.y + 5 * px);
+  }
+
+  // kapsul pasangan nol
+  const byId = new Map(B.chips.map((c) => [c.id, c]));
+  const r = B.r;
+  for (const [ia, ib] of B.caps) {
+    const p = byId.get(ia), n = byId.get(ib);
+    if (!p || !n || p.dieT != null || n.dieT != null) continue;
+    if (Math.abs(p.dx - n.dx) > r * 0.4 || Math.abs(Math.abs(p.dy - n.dy) - (2 * r + 9)) > r * 0.6) continue;
+    const top = Math.min(p.dy, n.dy), m = r + 5 * px;
+    rr(p.dx - m, top - m, 2 * m, Math.abs(p.dy - n.dy) + 2 * m, m);
+    ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = PAL['cv-zero']; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.setLineDash([6 * px, 5 * px]); ctx.strokeStyle = PAL['cv-zero']; ctx.lineWidth = 2.5 * px; ctx.stroke(); ctx.restore();
+  }
+
+  // keping
+  const drag = S.drag && S.drag.B === B ? S.drag : null;
+  for (const c of B.chips) if (!c.drag) drawChip(c, r, px);
+  if (drag && drag.partner) {
+    ctx.strokeStyle = PAL['cv-ok']; ctx.lineWidth = 5 * px;
+    ctx.beginPath(); ctx.arc(drag.partner.dx, drag.partner.dy, r + 8 * px, 0, Math.PI * 2); ctx.stroke();
+  }
+  for (const c of B.chips) if (c.drag) drawChip(c, r, px);
+
+  // efek pecah (+ dan − menjadi 0)
+  for (const f of B.fx) {
+    const a = 1 - f.t;
+    ctx.save(); ctx.globalAlpha = a * 0.8;
+    ctx.strokeStyle = f.s > 0 ? PAL['cv-pos-edge'] : PAL['cv-neg']; ctx.lineWidth = 3 * px;
+    ctx.beginPath(); ctx.arc(f.x, f.y, r * (0.6 + f.t), 0, Math.PI * 2); ctx.stroke();
+    if (f.zero) {
+      ctx.globalAlpha = a;
+      ctx.font = `800 ${30 * px}px ${FONT_NUM}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const y = f.y - f.t * 46 * px;
+      ctx.lineWidth = 6 * px; ctx.strokeStyle = PAL['cv-bg']; ctx.strokeText('0', f.x, y);
+      ctx.fillStyle = PAL['cv-ok']; ctx.fillText('0', f.x, y);
+    }
+    ctx.restore();
+  }
+
+  // tempat sampah (layar, pojok kanan bawah)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (S.mod === 'bebas' || S.mod === 'latihan') drawTrash(drag && drag.trash);
+
+  if (S.confetti.length) {
+    for (const p of S.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawChip(c, r, px) {
+  let sc = easeBack(clamp(c.born, 0, 1));
+  if (c.dieT != null && c.dieT < 0.14) sc *= clamp(c.dieT / 0.14, 0, 1);
+  if (sc <= 0.01) return;
+  const f = c.flip, sx = f > 0 ? Math.max(0.04, Math.abs(Math.cos(Math.PI * f))) : 1;
+  const s = f > 0.5 ? c.prevS : c.s, big = c.drag ? 1.1 : 1;
+  ctx.save();
+  ctx.translate(c.dx, c.dy);
+  if (c.mark === 'out') ctx.globalAlpha = 0.55;
+  ctx.scale(sx * sc * big, sc * big);
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.beginPath(); ctx.ellipse(0, r * 0.14, r, r * 0.96, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fillStyle = s > 0 ? PAL['cv-pos'] : PAL['cv-neg']; ctx.fill();
+  ctx.strokeStyle = s > 0 ? PAL['cv-pos-edge'] : PAL['cv-neg-edge']; ctx.lineWidth = 2.5 * px; ctx.stroke();
+  ctx.save(); ctx.globalAlpha *= 0.45; ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2); ctx.lineWidth = 1.8 * px; ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = s > 0 ? PAL['cv-pos-ink'] : PAL['cv-neg-ink']; ctx.lineWidth = Math.max(r * 0.2, 2.5 * px); ctx.lineCap = 'round';
+  const L = r * 0.42;
+  ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(L, 0); if (s > 0) { ctx.moveTo(0, -L); ctx.lineTo(0, L); } ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(-r * 0.42, -r * 0.44, r * 0.13, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  if (c.mark === 'out' && c.dieT == null) {
+    const k = r * 0.78;
+    ctx.save(); ctx.strokeStyle = PAL['cv-bad']; ctx.lineWidth = 5 * px; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(c.dx - k, c.dy - k); ctx.lineTo(c.dx + k, c.dy + k); ctx.moveTo(c.dx + k, c.dy - k); ctx.lineTo(c.dx - k, c.dy + k); ctx.stroke();
+    ctx.restore();
+  } else if (c.mark === 'new' && c.dieT == null) {
+    ctx.strokeStyle = PAL['cv-new']; ctx.lineWidth = 3.5 * px;
+    ctx.beginPath(); ctx.arc(c.dx, c.dy, r + 6 * px, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+function eqParts() {
+  if (S.mod === 'peraga') {
+    const st = per.steps[per.idx], done = !!(st && st.done);
+    return [{ t: expr(per.op, per.a, per.b) + ' = ' }, { t: done ? fmt(calc(per.op, per.a, per.b)) : '?', c: done ? 'cv-ok' : 'cv-new' }];
+  }
+  if (S.mod === 'latihan') {
+    if (lat.phase === 'pick') return [{ t: 'Pilih level, lalu Mulai' }];
+    if (lat.phase === 'done') return [{ t: `Level ${lat.level + 1} selesai!`, c: 'cv-ok' }];
+    const q = lat.q; if (!q) return [];
+    const ansCol = lat.fb === 'ok' ? 'cv-ok' : lat.fb === 'bad' ? 'cv-bad' : 'cv-new';
+    const inp = lat.input === '' ? '?' : lat.input.replace('-', '−');
+    if (q.type === 'count') return [{ t: 'Nilai papan = ' }, { t: inp, c: ansCol }];
+    if (q.type === 'make') return [{ t: 'Buat ' }, { t: fmt(q.t), c: 'cv-new' }].concat(q.n ? [{ t: ` pakai ${q.n} keping`, c: 'cv-text2' }] : []);
+    return [{ t: expr(q.op, q.a, q.b) + ' = ' }, { t: inp, c: ansCol }];
+  }
+  return [];
+}
+function drawEquation(px, Bd) {
+  const parts = eqParts(); if (!parts.length) return;
+  let size = 46;
+  const maxW = Math.min(Bd.x1 - Bd.x0 - 40, 900);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const measure = () => { ctx.font = `800 ${size}px ${FONT_NUM}`; return parts.reduce((s, p) => s + ctx.measureText(p.t).width, 0); };
+  let w = measure();
+  if (w > maxW) { size *= maxW / w; w = measure(); }
+  const x0 = CONFIG.CX - w / 2, y = CONFIG.EQ_Y, h = size * 1.5;
+  rr(x0 - size * 0.5, y - h / 2, w + size, h, h / 2);
+  ctx.fillStyle = PAL['cv-pill']; ctx.fill();
+  ctx.strokeStyle = PAL['cv-mat-edge']; ctx.lineWidth = 2 * px; ctx.stroke();
+  let x = x0;
+  for (const p of parts) { ctx.fillStyle = PAL[p.c || 'cv-text']; ctx.fillText(p.t, x, y + 1); x += ctx.measureText(p.t).width; }
+}
+function drawLine(px, Bd) {
+  let half = Math.min(CONFIG.CX - Bd.x0 - 40, Bd.x1 - CONFIG.CX - 40, 420);
+  const y = CONFIG.LINE_Y;
+  if (S.mod !== 'peraga') {   // jangan bertumpuk dengan tempat sampah di pojok kanan bawah
+    const T = trashPos(), tTop = (T.y - 40 - view.oy) / view.scale, tLeft = (T.x - 40 - view.ox) / view.scale;
+    if (y + 40 * px > tTop) half = Math.min(half, tLeft - CONFIG.CX - 6);
+  }
+  const x0 = CONFIG.CX - half, x1 = CONFIG.CX + half;
+  const R = 20, u = (x1 - x0) / (2 * R + 1.2), cx = (x0 + x1) / 2;
+  ctx.strokeStyle = PAL['cv-text2']; ctx.lineWidth = 2.5 * px;
+  ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y);
+  ctx.moveTo(x0 + 10 * px, y - 7 * px); ctx.lineTo(x0, y); ctx.lineTo(x0 + 10 * px, y + 7 * px);
+  ctx.moveTo(x1 - 10 * px, y - 7 * px); ctx.lineTo(x1, y); ctx.lineTo(x1 - 10 * px, y + 7 * px);
+  for (let k = -R; k <= R; k++) { const x = cx + k * u, t = (k % 5 === 0 ? 8 : 4) * px; ctx.moveTo(x, y - t); ctx.lineTo(x, y + t); }
+  ctx.stroke();
+  ctx.fillStyle = PAL['cv-text2']; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let k = -R; k <= R; k += 5) { ctx.font = `${k === 0 ? 800 : 700} ${15 * px}px ${FONT_NUM}`; ctx.fillText(fmt(k), cx + k * u, y + 12 * px); }
+  const v = counts(curBoard()).v, vv = clamp(S.lineV, -R - 0.5, R + 0.5), mx = cx + vv * u;
+  const col = v > 0 ? PAL['cv-pos-edge'] : v < 0 ? PAL['cv-neg'] : PAL['cv-text'];
+  // jejak dari 0
+  ctx.strokeStyle = col; ctx.lineWidth = 6 * px; ctx.globalAlpha = 0.5;
+  ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(mx, y); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(mx, y - 4 * px); ctx.lineTo(mx - 9 * px, y - 18 * px); ctx.lineTo(mx + 9 * px, y - 18 * px); ctx.closePath(); ctx.fill();
+  ctx.font = `800 ${17 * px}px ${FONT_NUM}`; ctx.textBaseline = 'bottom';
+  ctx.lineWidth = 5 * px; ctx.strokeStyle = PAL['cv-bg']; ctx.strokeText(fmt(v), mx, y - 20 * px);
+  ctx.fillStyle = PAL['cv-text']; ctx.fillText(fmt(v), mx, y - 20 * px);
+}
+function trashPos() { return { x: view.w - 46, y: view.h - 46 }; }
+function drawTrash(hot) {
+  const T = trashPos(), dragging = !!S.drag;
+  ctx.save();
+  ctx.globalAlpha = dragging ? 1 : 0.7;
+  ctx.beginPath(); ctx.arc(T.x, T.y, hot ? 36 : 30, 0, Math.PI * 2);
+  ctx.fillStyle = hot ? PAL['cv-bad'] : PAL['cv-pill']; ctx.fill();
+  ctx.strokeStyle = hot ? PAL['cv-bad'] : PAL['cv-mat-edge']; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = hot ? PAL['cv-bg'] : PAL['cv-text2']; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.translate(T.x - 12, T.y - 12);
+  ctx.beginPath();
+  ctx.moveTo(4, 7); ctx.lineTo(20, 7); ctx.moveTo(9.5, 7); ctx.lineTo(9.5, 4.5); ctx.lineTo(14.5, 4.5); ctx.lineTo(14.5, 7);
+  ctx.moveTo(6, 7); ctx.lineTo(7, 20); ctx.lineTo(17, 20); ctx.lineTo(18, 7); ctx.moveTo(10, 11); ctx.lineTo(10, 16); ctx.moveTo(14, 11); ctx.lineTo(14, 16);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const ui = { hudP: $('hudP'), hudN: $('hudN'), hudV: $('hudV'), chipVal: $('chipVal'), dockKey: '' };
+function updateHud() {
+  const c = counts(curBoard());
+  setText(ui.hudP, String(c.p)); setText(ui.hudN, String(c.n)); setText(ui.hudV, fmt(c.v));
+  ui.chipVal.hidden = S.mod === 'latihan' || (S.mod === 'bebas' && !S.tools.val);
+  updateDock();
+}
+function updateDock() {
+  let L, G, R;
+  if (S.mod === 'bebas') {
+    L = ['#i-trash', 'Kosong', 'Kosongkan papan']; G = ['#i-sort', 'Susun']; R = ['#i-dice', 'Acak', 'Keping acak'];
+  } else if (S.mod === 'peraga') {
+    const last = per.steps.length - 1;
+    L = ['#i-prev', 'Mundur', 'Langkah sebelumnya', per.idx < 0];
+    G = per.idx < 0 ? ['#i-play', 'Mulai'] : per.idx < last ? ['#i-next', 'Lanjut'] : ['#i-reset', 'Lagi'];
+    R = ['#i-auto', 'Otomatis', 'Putar otomatis', false, per.auto];
+  } else {
+    const ask = lat.phase === 'ask';
+    L = ['#i-bulb', 'Bantu', 'Bantuan', !ask]; R = ['#i-undo', 'Ulangi', 'Ulangi papan soal ini', !ask];
+    G = lat.phase === 'pick' ? ['#i-play', 'Mulai'] : ask ? ['#i-check', 'Cek'] : lat.phase === 'right' ? ['#i-next', 'Lanjut']
+      : (lat.level + 1 < LEVELS.length ? ['#i-next', 'Lanjut'] : ['#i-levels', 'Level']);
+  }
+  const key = JSON.stringify([L, G, R]);
+  if (key === ui.dockKey) return;
+  ui.dockKey = key;
+  const set = (btn, cfg, labelSel) => {
+    btn.querySelector('use').setAttribute('href', cfg[0]);
+    btn.querySelector(labelSel).textContent = cfg[1];
+  };
+  const bL = $('btnL'), bG = $('btnGo'), bR = $('btnR');
+  set(bL, L, '.lbl-dock'); set(bR, R, '.lbl-dock'); set(bG, G, 'span');
+  bL.setAttribute('aria-label', L[2]); bL.title = L[2]; bL.disabled = !!L[3];
+  bR.setAttribute('aria-label', R[2]); bR.title = R[2]; bR.disabled = !!R[3];
+  if (R[4] !== undefined) bR.setAttribute('aria-pressed', String(!!R[4])); else bR.removeAttribute('aria-pressed');
+  bL.classList.toggle('nudge', S.mod === 'latihan' && lat.phase === 'ask' && lat.wrong >= 2);
+}
+let bannerTimer = 0;
+function showBanner(kind, text, ms) {
+  const el = $('banner');
+  el.className = 'banner glass ' + kind;
+  el.querySelector('use').setAttribute('href', kind === 'ok' ? '#i-check' : kind === 'bad' ? '#i-x' : '#i-star');
+  $('bannerText').textContent = text;
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  $('hint').hidden = true;
+  clearTimeout(bannerTimer);
+  if (ms) bannerTimer = setTimeout(() => { hideBanner(); if (S.mod === 'peraga') showPerCaption(); }, ms);
+}
+function hideBanner() { clearTimeout(bannerTimer); $('banner').hidden = true; }
+function hideHint() { S.hints[S.mod] = false; $('hint').hidden = true; }
+function showHintFor(mod) {
+  if (!S.hints[mod]) { $('hint').hidden = true; return; }
+  $('hintText').textContent = 'Tekan + atau −, lalu seret';
+  $('hint').hidden = false;
+}
+
+function renderPer() {
+  setText($('valA'), fmt(per.a)); setText($('valB'), fmt(per.b));
+  document.querySelectorAll('#opSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.op === per.op)));
+  const R = RANGE[per.op], stA = per.op === ':' ? Math.abs(per.b) : 1;
+  const aLim = per.op === ':' ? Math.abs(per.b) * Math.floor(20 / Math.abs(per.b)) : R.a[1];
+  const q = (k, d) => document.querySelector(`.stepper[data-key="${k}"] [data-d="${d}"]`);
+  q('a', '-1').disabled = per.a - stA < -aLim; q('a', '1').disabled = per.a + stA > aLim;
+  q('b', '-1').disabled = per.b - 1 < R.b[0] || (per.op === ':' && per.b - 2 < R.b[0] && per.b - 1 === 0);
+  q('b', '1').disabled = per.b + 1 > R.b[1] || (per.op === ':' && per.b + 2 > R.b[1] && per.b + 1 === 0);
+  $('btnBackLat').hidden = !per.fromLat;
+  renderSteps(); renderNudges();
+}
+function renderSteps() {
+  const list = $('stepList');
+  list.innerHTML = per.steps.map((st, i) => {
+    const cls = i < per.idx ? 'past' : i === per.idx ? 'cur' : '';
+    const n = i < per.idx ? '<svg class="ico"><use href="#i-check"/></svg>' : String(i + 1);
+    return `<li class="${cls}"><span class="n">${n}</span><span>${st.cap}</span></li>`;
+  }).join('');
+  setText($('stepCount'), `${Math.max(0, per.idx + 1)}/${per.steps.length}`);
+  const st = per.steps[per.idx], tip = $('stepTip');
+  tip.hidden = !(st && st.done && st.tip);
+  if (st && st.tip) tip.textContent = st.tip;
+  // panel menggulir sendiri (layar lebar): jaga langkah aktif tetap terlihat, tanpa menggulir halaman
+  const panel = document.querySelector('.panel'), cur = list.querySelector('li.cur') || (st && st.done ? tip : null);
+  if (S.mod === 'peraga' && cur && panel.scrollHeight > panel.clientHeight + 2) {
+    const pr = panel.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+    if (cr.bottom > pr.bottom - 8) panel.scrollTop += cr.bottom - pr.bottom + 12;
+    else if (cr.top < pr.top + 8) panel.scrollTop -= pr.top - cr.top + 12;
+  }
+}
+function renderLevels() {
+  const g = $('levelGrid'), sug = suggestLevel();
+  g.innerHTML = LEVELS.map((lv, i) => {
+    const lock = i >= lat.unlocked, b = lat.best[i];
+    const inner = lock ? '<svg class="ico"><use href="#i-lock"/></svg>'
+      : '<span class="mini">' + [0, 1, 2].map((k) => `<svg class="ico ${k < b ? 'on' : ''}"><use href="#i-star"/></svg>`).join('') + '</span>';
+    return `<button type="button" class="btn ${!lock && i === sug && lat.phase === 'pick' ? 'nudge' : ''}" data-lv="${i}" ${lock ? 'disabled' : ''}
+      aria-label="Level ${i + 1}: ${lv.name}${lock ? ', terkunci' : ''}" title="${lv.name}">${i + 1}${inner}</button>`;
+  }).join('');
+  g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { Sound.click(); startLevel(+b.dataset.lv); }));
+}
+function renderAnswer() {
+  const el = $('answer');
+  el.textContent = lat.input === '' ? '?' : lat.input.replace('-', '−');
+  el.classList.remove('ok', 'bad'); void el.offsetWidth;
+  if (lat.fb) el.classList.add(lat.fb);
+}
+function renderLat() {
+  const pick = lat.phase === 'pick', lv = LEVELS[lat.level];
+  $('lvlPick').hidden = !pick; $('lvlPlay').hidden = pick;
+  if (pick) renderLevels();
+  setText($('lvlName'), `${lat.level + 1}. ${lv.name}`);
+  $('dots').innerHTML = Array.from({ length: CONFIG.levelSize }, (_, i) => {
+    const ok = i < lat.qi || (i === lat.qi && (lat.phase === 'right')) || lat.phase === 'done';
+    return `<span class="dot ${ok ? 'ok' : i === lat.qi ? 'cur' : ''}"></span>`;
+  }).join('');
+  $('dots').setAttribute('aria-label', `Soal ${Math.min(lat.qi + 1, CONFIG.levelSize)} dari ${CONFIG.levelSize}`);
+  const st = $('lvlStars');
+  st.hidden = pick;
+  st.innerHTML = [0, 1, 2].map((k) => `<svg class="ico ${k < lat.best[lat.level] ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  const showAns = !pick && lat.phase !== 'done';
+  if (S.mod === 'latihan') $('cardAnswer').hidden = !showAns;
+  const make = !!(lat.q && lat.q.type === 'make');
+  $('keypad').hidden = make; $('answerWrap').hidden = make; $('makeNote').hidden = !make;
+  document.querySelectorAll('#keypad button').forEach((b) => { b.disabled = lat.phase !== 'ask'; });
+  document.querySelectorAll('#cardChips button').forEach((b) => { b.disabled = S.mod === 'latihan' && lat.phase !== 'ask'; });
+  renderAnswer(); updateDock();
+}
+function setPressed(sel, attr, val) {
+  document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+}
+
+/* =========================================================
+   KONTROL
+   ========================================================= */
+function setMod(m) {
+  if (S.drag) endDrag({ pointerId: S.drag.pid });
+  S.mod = m;
+  setPressed('#segMod button', 'mod', m);
+  document.querySelectorAll('[data-mods]').forEach((el) => { el.hidden = !el.dataset.mods.split(' ').includes(m); });
+  hideBanner();
+  if (m === 'peraga') { renderPer(); showPerCaption(); }
+  if (m === 'latihan') renderLat();
+  else document.querySelectorAll('#cardChips button').forEach((b) => { b.disabled = false; });
+  canvas.setAttribute('aria-label', m === 'peraga' ? 'Peragaan langkah demi langkah dengan keping plus dan minus.'
+    : 'Papan keping. Keping kuning bernilai +1, keping merah bernilai −1. Seret keping untuk memindahkan.');
+  canvas.style.cursor = m === 'peraga' ? 'default' : 'grab';
+  S.lineV = counts(curBoard()).v;
+  showHintFor(m); renderNudges(); updateDock();
+}
+function setTool(name, on) {
+  S.tools[name] = on;
+  document.querySelector(`[data-tool="${name}"]`).setAttribute('aria-pressed', String(on));
+}
+function goAction() {
+  Sound.ensure();
+  if (S.mod === 'bebas') susun();
+  else if (S.mod === 'peraga') { Sound.click(); perNext(); }
+  else latGo();
+}
+function dockL() {
+  if (S.mod === 'bebas') clearBoard();
+  else if (S.mod === 'peraga') perPrev();
+  else bantu();
+}
+function dockR() {
+  if (S.mod === 'bebas') { randomBoard(); }
+  else if (S.mod === 'peraga') toggleAuto();
+  else if (lat.phase === 'ask') { Sound.click(); presetBoard(); lat.fb = ''; renderAnswer(); }
+}
+function chipAct(act) {
+  Sound.ensure();
+  if (act === 'add+') addChip(1); else if (act === 'add-') addChip(-1); else if (act === 'add0') addPair();
+  else if (act === 'take+') takeChip(1); else if (act === 'take-') takeChip(-1); else if (act === 'take0') removeZeros();
+}
+function resetAll() {
+  Sound.click();
+  if (S.drag) endDrag({ pointerId: S.drag.pid });
+  boards.bebas = newBoard(CONFIG.freeR); boards.latihan = newBoard(CONFIG.freeR); boards.peraga = newBoard(30);
+  Object.keys(DEFAULTS.tools).forEach((k) => setTool(k, DEFAULTS.tools[k]));
+  per.op = DEFAULTS.op; per.a = DEFAULTS.a; per.b = DEFAULTS.b; per.fromLat = false; per.idx = -1;
+  rebuild();
+  lat.phase = 'pick'; lat.q = null; lat.input = ''; lat.fb = ''; lat.token++;
+  S.confetti = []; S.lineV = 0;
+  S.hints.bebas = true;
+  setMod(DEFAULTS.mod); renderLat();
+  // bintang misi dan bintang level sengaja dipertahankan
+}
+
+/* =========================================================
+   INTERAKSI KANVAS (Pointer Events: mouse + sentuh)
+   ========================================================= */
+canvas.addEventListener('pointerdown', (e) => {
+  Sound.ensure();
+  if (!editable()) return;
+  hideHint();
+  const B = curBoard(), p = toV(e), hitR = B.r + 16 / view.scale;
+  let best = null, bd = hitR;
+  for (const c of B.chips) if (c.dieT == null) { const dd = Math.hypot(c.dx - p.x, c.dy - p.y); if (dd <= bd) { bd = dd; best = c; } }
+  if (!best) return;
+  B.chips.splice(B.chips.indexOf(best), 1); B.chips.push(best);
+  best.drag = true; best.mark = null;
+  S.drag = { pid: e.pointerId, B, c: best, ox: best.dx - p.x, oy: best.dy - p.y, partner: null, trash: false };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+  Sound.tick();
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => {
+  const D = S.drag;
+  if (!D) {
+    if (!editable() || e.pointerType !== 'mouse') return;
+    const B = curBoard(), p = toV(e);
+    const over = B.chips.some((c) => c.dieT == null && Math.hypot(c.dx - p.x, c.dy - p.y) <= B.r + 4);
+    canvas.style.cursor = over ? 'grab' : 'default';
+    return;
+  }
+  if (e.pointerId !== D.pid) return;
+  const B = D.B, c = D.c, p = toV(e), Bd = bounds();
+  c.x = c.dx = clamp(p.x + D.ox, Bd.x0 + B.r, Bd.x1 - B.r);
+  c.y = c.dy = clamp(p.y + D.oy, Bd.y0 + B.r, Bd.y1 - B.r);
+  const T = trashPos();
+  D.trash = Math.hypot(p.sx - T.x, p.sy - T.y) < 46;
+  D.partner = null;
+  if (!D.trash) {
+    let bd = B.r * 1.5;
+    for (const o of B.chips) if (o !== c && o.dieT == null && o.s !== c.s) { const dd = Math.hypot(o.dx - c.dx, o.dy - c.dy); if (dd < bd) { bd = dd; D.partner = o; } }
+  }
+});
+function endDrag(e) {
+  const D = S.drag;
+  if (!D || e.pointerId !== D.pid) return;
+  S.drag = null; D.c.drag = false;
+  canvas.style.cursor = 'grab';
+  if (D.trash) { killChip(D.c, false, 0.05); afterEdit(); }
+  else if (D.partner && D.partner.dieT == null) {
+    const o = D.partner, mx = (o.x + D.c.x) / 2, my = (o.y + D.c.y) / 2;
+    D.c.x = o.x = mx; D.c.y = o.y = my;
+    killChip(D.c, true, 0.22); killChip(o, false, 0.22);
+    if (D.B === boards.bebas) S.flags.zero = true;
+    afterEdit();
+  }
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* Tombol tekan-tahan untuk stepper (mengulang saat ditahan) */
+function holdRepeat(btn, fn) {
+  let t1 = 0, t2 = 0;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); };
+  btn.addEventListener('pointerdown', (e) => {
+    if (btn.disabled) return;
+    e.preventDefault(); Sound.ensure(); fn();
+    t1 = setTimeout(() => { t2 = setInterval(() => { if (btn.disabled) stop(); else fn(); }, 110); }, 420);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, stop));
+  btn.addEventListener('click', (e) => { if (e.detail === 0) fn(); });   // keyboard
+}
+
+/* =========================================================
+   PASANG EVENT
+   ========================================================= */
+function bind() {
+  if (CONFIG.homeUrl) { const h = $('btnHome'); h.href = CONFIG.homeUrl; h.hidden = false; }
+  $('btnGo').addEventListener('click', goAction);
+  $('btnL').addEventListener('click', () => { Sound.ensure(); dockL(); });
+  $('btnR').addEventListener('click', () => { Sound.ensure(); dockR(); });
+  $('btnReset').addEventListener('click', resetAll);
+  $('btnTheme').addEventListener('click', () => { Sound.click(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('btnSound').addEventListener('click', () => { Sound.on = !Sound.on; store.set('sound', Sound.on ? 'on' : 'off'); updateSoundBtn(); Sound.click(); });
+  document.querySelectorAll('#segMod button').forEach((b) => b.addEventListener('click', () => { Sound.click(); if (S.mod !== b.dataset.mod) setMod(b.dataset.mod); }));
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { Sound.click(); setTool(b.dataset.tool, !S.tools[b.dataset.tool]); }));
+  document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => chipAct(b.dataset.act)));
+  document.querySelectorAll('#opSeg button').forEach((b) => b.addEventListener('click', () => { Sound.click(); if (per.op !== b.dataset.op) setOp(b.dataset.op); }));
+  document.querySelectorAll('.stepper').forEach((row) => {
+    const key = row.dataset.key;
+    row.querySelectorAll('button').forEach((b) => {
+      if (b.dataset.d === 'flip') b.addEventListener('click', () => { Sound.click(); flipVal(key); });
+      else holdRepeat(b, () => { Sound.tick(); stepVal(key, +b.dataset.d); });
+    });
+  });
+  $('btnRand').addEventListener('click', randPer);
+  $('btnBackLat').addEventListener('click', () => { Sound.click(); setMod('latihan'); });
+  $('btnLevels').addEventListener('click', () => { Sound.click(); lat.phase = 'pick'; lat.q = null; lat.token++; boards.latihan.chips = []; boards.latihan.caps = []; hideBanner(); renderLat(); });
+  document.querySelectorAll('#keypad button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); latKey(b.dataset.k); }));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const onBtn = e.target.closest('button, a');
+    if (S.mod === 'latihan' && lat.phase === 'ask' && lat.q && lat.q.type !== 'make') {
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); latKey(e.key); return; }
+      if (e.key === '-' || e.key === 'Subtract') { e.preventDefault(); latKey('pm'); return; }
+      if (e.key === 'Backspace') { e.preventDefault(); latKey('bk'); return; }
+    }
+    if (e.key === 'Enter' && S.mod === 'latihan' && !onBtn) { e.preventDefault(); goAction(); return; }
+    if (e.code === 'Space' && !onBtn) { e.preventDefault(); goAction(); return; }
+    if (S.mod === 'peraga') {
+      if (e.code === 'ArrowRight') { e.preventDefault(); Sound.click(); perNext(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); perPrev(); }
+    } else if (S.mod === 'bebas' && !onBtn) {
+      if (e.key === '+' || e.key === '=') addChip(1);
+      else if (e.key === '-') addChip(-1);
+      else if (e.key === '0') addPair();
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && per.auto) { per.auto = false; updateDock(); } });
+
+  const onResize = () => {
+    resize();
+    const A = areaRect(), key = Math.round(A.x0) + ',' + Math.round(A.x1);
+    if (key !== per.areaKey) {
+      per.areaKey = key;
+      per.steps = makeSteps();
+      if (per.idx >= per.steps.length) per.idx = per.steps.length - 1;
+      if (per.idx >= 0) applySnap(boards.peraga, per.steps[per.idx], false);
+      renderSteps();
+    }
+    clampBoards();
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(stage);
+  window.addEventListener('resize', onResize);
+  onResize();
+}
+function updateSoundBtn() {
+  const b = $('btnSound');
+  b.querySelector('use').setAttribute('href', Sound.on ? '#i-sound' : '#i-mute');
+  b.setAttribute('aria-label', Sound.on ? 'Matikan suara' : 'Nyalakan suara');
+  b.setAttribute('aria-pressed', String(!Sound.on));
+}
+
+/* =========================================================
+   LOOP UTAMA
+   ========================================================= */
+let lastTs = 0;
+function frame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts;
+  for (const k in boards) updateBoard(boards[k], dt);
+  if (per.auto && S.mod === 'peraga' && per.idx < per.steps.length - 1) {
+    per.autoT += dt;
+    if (per.autoT >= CONFIG.autoDelay) perNext();
+  }
+  const v = counts(curBoard()).v;
+  S.lineV += (v - S.lineV) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 8));
+  updateConfetti(dt);
+  checkMission();
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* MULAI */
+applyTheme(document.documentElement.dataset.theme);
+updateSoundBtn();
+resize();
+per.steps = makeSteps();
+bind();
+setMod(DEFAULTS.mod);
+renderPer();
+renderLat();
+renderMission();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
