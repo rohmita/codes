@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indra Penglihatan: Mata</title>
+<meta name="claude:search" content="Simulasi IPA interaktif untuk murid SD tentang indra penglihatan (mata) dan cara merawatnya. Murid mengetuk bagian-bagian mata tampak samping dan depan (kornea, iris, pupil, lensa, retina, saraf mata, alis, bulu mata, kelopak), bermain tebak bagian, melihat bagaimana cahaya dari benda masuk ke mata, membentuk bayangan terbalik di retina, lalu dikirim saraf ke otak, mencoba gelap-terang, rabun jauh dan kacamata, serta memilah kebiasaan baik dan buruk untuk kesehatan mata. Panca indra, media interaktif, mode terang/gelap.">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA (satu-satunya sumber warna, juga untuk kanvas)
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 20px;
+  --gap: 12px;
+  --tap: 48px;
+}
+[data-theme="light"] {
+  --bg-app: #eef2fb;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --border-panel: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #4338ca;
+  --accent-soft: #e0e7ff;
+  --on-accent: #ffffff;
+  --go: #15803d;
+  --track: #cbd5e1;
+  --star: #d97706;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+  /* warna kanvas */
+  --cv-bg: #f8fafc;
+  --cv-edge: #334155;
+  --cv-text: #0f172a;
+  --cv-soft: #475569;
+  --cv-pill: rgba(255, 255, 255, 0.95);
+  --cv-hl: #4f46e5;
+  --cv-ok: #16a34a;
+  --cv-bad: #dc2626;
+  --cv-sclera: #ffffff;
+  --cv-ray1: #ea580c;
+  --cv-ray2: #0284c7;
+  --cv-light: #eab308;
+  --cv-bubble: #ffffff;
+  --cv-card: #ffffff;
+  --cv-shade: rgba(15, 23, 42, 0.12);
+  --cv-ground: #bbf7d0;
+}
+[data-theme="dark"] {
+  --bg-app: #070a16;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --border-panel: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent: #a5b4fc;
+  --accent-soft: rgba(165, 180, 252, 0.16);
+  --on-accent: #111633;
+  --go: #22c55e;
+  --track: #334155;
+  --star: #fbbf24;
+  --ok: #4ade80;
+  --bad: #f87171;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --cv-bg: #0b1020;
+  --cv-edge: #cbd5e1;
+  --cv-text: #f8fafc;
+  --cv-soft: #cbd5e1;
+  --cv-pill: rgba(15, 23, 42, 0.95);
+  --cv-hl: #a5b4fc;
+  --cv-ok: #4ade80;
+  --cv-bad: #f87171;
+  --cv-sclera: #e2e8f0;
+  --cv-ray1: #fb923c;
+  --cv-ray2: #38bdf8;
+  --cv-light: #fde047;
+  --cv-bubble: #1e293b;
+  --cv-card: #1e293b;
+  --cv-shade: rgba(0, 0, 0, 0.35);
+  --cv-ground: #14532d;
+}
+
+/* =========================================================
+   2. TATA LETAK
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui); font-size: 16px; font-weight: 700;
+  color: var(--text-primary); background: var(--bg-app);
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  width: 100%; height: 100vh; height: 100dvh;
+  overflow-x: hidden; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--gap);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: var(--gap); }
+.stage {
+  position: relative; min-height: 320px; border-radius: var(--radius); overflow: hidden;
+  background: var(--cv-bg); border: 1px solid var(--border-panel); box-shadow: var(--shadow);
+}
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.panel { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); }
+@media (max-width: 820px) {
+  .main { flex: none; grid-template-columns: 1fr; }
+  .stage { min-height: 56vh; min-height: 56dvh; }
+  .panel { overflow: visible; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (min-width: 821px) and (max-height: 560px) {
+  .main { flex: none; }
+  .stage { min-height: 380px; }
+}
+
+/* =========================================================
+   3. KOMPONEN
+   ========================================================= */
+.glass { background: var(--bg-panel); border: 1px solid var(--border-panel); border-radius: var(--radius); box-shadow: var(--shadow); }
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+}
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.btn {
+  position: relative; min-width: var(--tap); min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px; border-radius: 14px;
+  border: 2px solid var(--border-panel); background: var(--bg-panel); color: var(--text-primary);
+  font: 800 17px/1 var(--font-ui); cursor: pointer; user-select: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-go { min-height: 64px; min-width: 150px; padding: 0 22px; font-size: 20px; border: 0; background: var(--go); color: #fff; }
+.btn-go:hover { filter: brightness(1.08); }
+.btn-go .ico { width: 28px; height: 28px; }
+.btn-pick { min-height: 64px; min-width: 150px; font-size: 20px; border-width: 3px; }
+.btn-pick .ico { width: 30px; height: 30px; stroke-width: 3; }
+.btn-pick.bad .ico { color: var(--bad); } .btn-pick.bad { border-color: var(--bad); }
+.btn-pick.good .ico { color: var(--ok); } .btn-pick.good { border-color: var(--ok); }
+
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px; }
+.title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 22px; font-weight: 800; padding-left: 6px; }
+.title .logo { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: #818cf8; color: #111633; }
+.tools-right { display: flex; gap: 8px; margin-left: auto; }
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); }
+.seg button {
+  min-height: 48px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-secondary); font: 800 18px var(--font-ui); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); } 50% { box-shadow: 0 0 0 5px var(--star); } }
+@media (max-width: 640px) {
+  .topbar .seg { order: 3; width: 100%; }
+  .topbar .seg button { flex: 1; padding: 0 8px; }
+  .title { font-size: 19px; }
+}
+@media (max-width: 420px) { .btn .lbl-hide { display: none; } .title .logo { display: none; } .title { font-size: 18px; } .topbar .seg button .ico { display: none; } }
+
+/* Telemetri */
+.hud { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 16px; border: 2px solid var(--border-panel); }
+.chip .ico { width: 26px; height: 26px; color: var(--accent); }
+.num { font: 800 24px var(--font-num); font-variant-numeric: tabular-nums; }
+.unit { font-size: 16px; color: var(--text-secondary); }
+@media (max-width: 820px) {
+  .hud { flex-direction: row; flex-wrap: wrap; right: 12px; }
+  .chip { padding: 6px 10px; }
+  .num { font-size: 21px; }
+}
+
+.hint, .banner {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-size: 18px;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  width: max-content; max-width: calc(100% - 24px); text-align: center;
+}
+.hint { white-space: nowrap; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.banner { border: 3px solid var(--accent); font-size: 19px; font-weight: 800; border-radius: 22px; }
+.banner .ico { width: 28px; height: 28px; color: var(--accent); }
+.banner.ok { border-color: var(--ok); } .banner.ok .ico { color: var(--ok); }
+.banner.bad { border-color: var(--bad); } .banner.bad .ico { color: var(--bad); }
+.banner.off { border-color: var(--text-secondary); } .banner.off .ico { color: var(--text-secondary); }
+.banner.show { animation: popb .35s ease; }
+@keyframes popb { 40% { transform: translateX(-50%) scale(1.06); } }
+
+/* Panel */
+.card { padding: 14px 16px; display: grid; gap: 12px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.card-title .ico { color: var(--accent); }
+.mission-text { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 800; }
+.stars { margin-left: auto; display: flex; gap: 2px; color: var(--track); }
+.stars .ico { width: 20px; height: 20px; stroke: none; fill: currentColor; color: inherit; }
+.stars .on { color: var(--star); }
+.mission.win { animation: popc .5s ease; }
+@keyframes popc { 40% { transform: scale(1.04); } }
+.info-name { margin: 0; font-size: 24px; font-weight: 800; color: var(--accent); }
+.info-text { margin: 0; font-size: 18px; line-height: 1.4; }
+.note { margin: 0; font-size: 16px; color: var(--text-secondary); line-height: 1.4; }
+.toolbox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.toolbox .btn { flex-direction: column; min-height: 76px; padding: 8px 4px; font-size: 15px; gap: 6px; }
+.toolbox .btn .ico { width: 28px; height: 28px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 16px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--ok); }
+.empty { margin: 0; font-size: 16px; color: var(--text-secondary); }
+
+/* Dock */
+.dock { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 8px; }
+.dgroup { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; width: 100%; }
+.tool { flex-direction: column; min-width: 76px; min-height: 66px; padding: 6px 8px; gap: 4px; font-size: 15px; }
+.tool .ico { width: 28px; height: 28px; }
+.tool[aria-pressed="true"] { border-width: 3px; }
+.dock .seg button { min-height: 56px; font-size: 17px; padding: 0 14px; }
+@media (max-width: 620px) {
+  .dock { gap: 6px; padding: 6px; }
+  .dgroup { gap: 6px; }
+  .dock .lbl-dock { display: none; }
+  .dock .seg button { padding: 0 10px; min-width: 52px; }
+  .tool { min-width: 60px; min-height: 58px; padding: 4px; }
+  .btn-go, .btn-pick { min-width: 0; flex: 1; }
+  .dgroup .btn-go { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-parts" viewBox="0 0 24 24"><circle cx="10" cy="12" r="7"/><path d="M5 8.5c1.5 1 1.5 6 0 7"/><path d="M17 12h5"/><circle cx="22" cy="12" r=".5"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 5 2V5a2 2 0 0 0-2-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-5 2V5a2 2 0 0 1 2-1z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/></symbol>
+    <symbol id="i-side" viewBox="0 0 24 24"><circle cx="11" cy="12" r="7"/><path d="M4.5 9.5a7 7 0 0 0 0 5"/><path d="M18 12h4"/></symbol>
+    <symbol id="i-front" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M5 4.5c4-2 10-2 14 0"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-near" viewBox="0 0 24 24"><path d="M3 12h7M7 8l4 4-4 4"/><path d="M14 5v14"/><path d="M18 7v10"/></symbol>
+    <symbol id="i-far" viewBox="0 0 24 24"><path d="M3 18l6-8 4 5 3-3 5 6z"/><circle cx="17" cy="6" r="2"/></symbol>
+    <symbol id="i-blur" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5" stroke-dasharray="2 2.5"/><circle cx="15" cy="12" r="5" stroke-dasharray="2 2.5"/></symbol>
+    <symbol id="i-glasses" viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="4"/><circle cx="17.5" cy="14" r="4"/><path d="M10.5 13.5c1-1 2-1 3 0M2.5 13L4 7M21.5 13L20 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 1-2-2z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="3" width="13" height="17" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+    <!-- gambar kartu kebiasaan (warna tetap) -->
+    <symbol id="c-lamp" viewBox="0 0 48 48"><path d="M8 43h22" stroke="#475569" stroke-width="4" stroke-linecap="round"/><path d="M19 43V27l9-10" stroke="#475569" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 9l15 8-9 9z" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><path d="M36 28l5 5M40 23l6 1M31 32l1 6" stroke="#facc15" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="c-book" viewBox="0 0 48 48"><path d="M24 12C18 8 10 8 4 10v28c6-2 14-2 20 2 6-4 14-4 20-2V10c-6-2-14-2-20 2z" fill="#fef3c7" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 12v28" stroke="#92400e" stroke-width="2"/><path d="M9 17h10M9 22h10M9 27h8M29 17h10M29 22h10M29 27h8" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="c-phone" viewBox="0 0 48 48"><rect x="13" y="4" width="22" height="40" rx="4" fill="#1f2937"/><rect x="16" y="9" width="16" height="28" rx="1.5" fill="#60a5fa"/><circle cx="24" cy="40.5" r="1.8" fill="#9ca3af"/><path d="M20 18l7 4-7 4z" fill="#fff"/></symbol>
+    <symbol id="c-mountain" viewBox="0 0 48 48"><circle cx="36" cy="12" r="5" fill="#facc15"/><path d="M2 40l14-22 9 13 6-8 15 17z" fill="#22c55e" stroke="#15803d" stroke-width="2" stroke-linejoin="round"/><path d="M16 18l4 6-4-1-3 2z" fill="#f8fafc"/></symbol>
+    <symbol id="c-carrot" viewBox="0 0 48 48"><path d="M30 12c4-6 9-7 12-6-2 3-5 5-8 6 4 0 7 2 8 4-4 1-8 0-10-2z" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/><path d="M33 16L8 41c-2 2-4 0-3-2l21-29c3-3 9 2 7 6z" fill="#f97316" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/><path d="M17 24l4 3M13 31l3 2M22 18l3 2" stroke="#c2410c" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="c-hand" viewBox="0 0 48 48"><path d="M4 18s5-8 14-8 14 8 14 8-5 8-14 8S4 18 4 18z" fill="#fff" stroke="#334155" stroke-width="2"/><circle cx="18" cy="18" r="5" fill="#8b5a2b"/><circle cx="18" cy="18" r="2.4" fill="#111827"/><path d="M26 44V30a3 3 0 0 1 6 0v-3a3 3 0 0 1 6 0v2a3 3 0 0 1 6 0v8c0 4-3 7-7 7z" fill="#f3c7a3" stroke="#b07a55" stroke-width="2" stroke-linejoin="round"/><path d="M27 31l-5-6" stroke="#b07a55" stroke-width="5" stroke-linecap="round"/><path d="M26 31l-5-6" stroke="#f3c7a3" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="c-sun" viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" fill="#facc15" stroke="#ea580c" stroke-width="2"/><g stroke="#f97316" stroke-width="3.4" stroke-linecap="round"><path d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M9 39l4-4M35 13l4-4"/></g></symbol>
+    <symbol id="c-shades" viewBox="0 0 48 48"><path d="M4 18h40" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/><path d="M6 18h14l-1 8c-1 4-11 4-12 0z" fill="#1f2937"/><path d="M28 18h14l-1 8c-1 4-11 4-12 0z" fill="#1f2937"/><path d="M9 21l4-2M31 21l4-2" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/><circle cx="39" cy="9" r="4" fill="#facc15"/></symbol>
+    <symbol id="c-moon" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="10" fill="#1e293b"/><path d="M30 10a13 13 0 1 0 8 22 11 11 0 0 1-8-22z" fill="#fde68a"/><circle cx="12" cy="12" r="1.4" fill="#fff"/><circle cx="20" cy="36" r="1.2" fill="#fff"/><circle cx="9" cy="28" r="1" fill="#fff"/></symbol>
+    <symbol id="c-bed" viewBox="0 0 48 48"><path d="M4 36V14M44 36V26" stroke="#78350f" stroke-width="3.4" stroke-linecap="round"/><rect x="4" y="26" width="40" height="8" rx="2" fill="#60a5fa"/><rect x="7" y="20" width="12" height="7" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/><path d="M28 6h7l-7 7h7M36 14h5l-5 5h5" stroke="#6366f1" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="topbar glass">
+    <a class="btn btn-icon" id="btnHome" href="#" aria-label="Beranda" title="Beranda" hidden><svg class="ico"><use href="#i-home"/></svg></a>
+    <div class="title"><span class="logo" aria-hidden="true"><svg class="ico"><use href="#i-eye"/></svg></span><span>Mata</span></div>
+    <div class="seg" role="group" aria-label="Pilih kegiatan" id="segMod">
+      <button type="button" data-mod="bagian" aria-pressed="true"><svg class="ico"><use href="#i-parts"/></svg>Bagian</button>
+      <button type="button" data-mod="lihat" aria-pressed="false"><svg class="ico"><use href="#i-brain"/></svg>Melihat</button>
+      <button type="button" data-mod="rawat" aria-pressed="false"><svg class="ico"><use href="#i-heart"/></svg>Rawat</button>
+    </div>
+    <div class="tools-right">
+      <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button type="button" class="btn btn-icon" id="btnSound" aria-label="Matikan suara" title="Suara" aria-pressed="false"><svg class="ico"><use href="#i-sound"/></svg></button>
+      <button type="button" class="btn" id="btnReset" title="Ulang semua"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-hide">Ulang</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage">
+      <canvas id="sim" role="img" aria-label="Gambar bagian-bagian mata"></canvas>
+      <div class="hud" id="hud" aria-live="off"></div>
+      <div class="banner glass" id="banner" role="status" hidden><svg class="ico"><use href="#i-check"/></svg><span id="bannerText"></span></div>
+      <div class="hint glass" id="hint"><svg class="ico"><use href="#i-hand"/></svg><span id="hintText"></span></div>
+    </section>
+
+    <aside class="panel">
+      <section class="card glass mission" id="missionCard" aria-live="polite">
+        <div class="card-title"><svg class="ico"><use href="#i-flag"/></svg>Misi<span class="stars" id="stars" aria-label="Bintang"></span></div>
+        <p class="mission-text" id="missionText">…</p>
+      </section>
+
+      <section class="card glass" data-mod="bagian" aria-live="polite">
+        <div class="card-title"><svg class="ico"><use href="#i-info"/></svg><span id="infoTitle">Info</span></div>
+        <p class="info-name" id="infoName">Ketuk satu bagian</p>
+        <p class="info-text" id="infoText">Pilih bagian mata di gambar.</p>
+      </section>
+
+      <section class="card glass" data-mod="lihat" hidden>
+        <div class="card-title"><svg class="ico"><use href="#i-tool"/></svg>Alat</div>
+        <div class="toolbox">
+          <button type="button" class="btn" id="btnMyopia" aria-pressed="false"><svg class="ico"><use href="#i-blur"/></svg>Rabun</button>
+          <button type="button" class="btn" id="btnGlasses" aria-pressed="false" hidden><svg class="ico"><use href="#i-glasses"/></svg>Kacamata</button>
+        </div>
+        <p class="note">Kita bisa melihat benda karena cahaya dari benda masuk ke mata.</p>
+      </section>
+
+      <section class="card glass" data-mod="rawat" hidden>
+        <div class="card-title"><svg class="ico"><use href="#i-list"/></svg>Kebiasaan baik</div>
+        <div class="chips" id="goodList"><p class="empty">Belum ada</p></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="dock glass" id="dock">
+    <div class="dgroup" data-mod="bagian">
+      <div class="seg" role="group" aria-label="Arah lihat" id="segView">
+        <button type="button" data-view="samping" aria-pressed="true"><svg class="ico"><use href="#i-side"/></svg><span class="lbl-dock">Samping</span></button>
+        <button type="button" data-view="depan" aria-pressed="false"><svg class="ico"><use href="#i-front"/></svg><span class="lbl-dock">Depan</span></button>
+      </div>
+      <button type="button" class="btn tool" id="btnNames" aria-pressed="true" aria-label="Nama"><svg class="ico"><use href="#i-tag"/></svg><span class="lbl-dock">Nama</span></button>
+      <button type="button" class="btn tool" id="btnQuiz" aria-pressed="false" aria-label="Tebak"><svg class="ico"><use href="#i-quiz"/></svg><span class="lbl-dock">Tebak</span></button>
+    </div>
+    <div class="dgroup" data-mod="lihat" hidden>
+      <div class="seg" role="group" aria-label="Cahaya" id="segLight">
+        <button type="button" data-light="0" aria-pressed="false" aria-label="Gelap"><svg class="ico"><use href="#i-moon"/></svg><span class="lbl-dock">Gelap</span></button>
+        <button type="button" data-light="1" aria-pressed="true" aria-label="Redup"><svg class="ico"><use href="#i-cloud"/></svg><span class="lbl-dock">Redup</span></button>
+        <button type="button" data-light="2" aria-pressed="false" aria-label="Terang"><svg class="ico"><use href="#i-sun"/></svg><span class="lbl-dock">Terang</span></button>
+      </div>
+      <div class="seg" role="group" aria-label="Jarak benda" id="segDist">
+        <button type="button" data-near="1" aria-pressed="true" aria-label="Dekat"><svg class="ico"><use href="#i-near"/></svg><span class="lbl-dock">Dekat</span></button>
+        <button type="button" data-near="0" aria-pressed="false" aria-label="Jauh"><svg class="ico"><use href="#i-far"/></svg><span class="lbl-dock">Jauh</span></button>
+      </div>
+      <button type="button" class="btn btn-go" id="btnSee"><svg class="ico"><use href="#i-play"/></svg>Lihat</button>
+    </div>
+    <div class="dgroup" data-mod="rawat" hidden>
+      <button type="button" class="btn btn-pick bad" id="btnBad"><svg class="ico"><use href="#i-x"/></svg>Buruk</button>
+      <button type="button" class="btn btn-pick good" id="btnGood"><svg class="ico"><use href="#i-check"/></svg>Baik</button>
+      <button type="button" class="btn btn-go" id="btnAgain" hidden><svg class="ico"><use href="#i-reset"/></svg>Main lagi</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   KONFIGURASI
+   ========================================================= */
+const CONFIG = { homeUrl: null, MINW: 820, MINH: 620, maxDpr: 2 };
+/* Bagian mata. Koordinat lokal: tampak samping berpusat di tengah bola mata (jari-jari 150),
+   tampak depan berpusat di tengah pupil. label = letak tulisan nama. */
+const PARTS = {
+  samping: [
+    { id: 'kornea', name: 'Kornea', info: 'Lapisan bening paling depan. Cahaya masuk lewat sini.', anchor: [-180, -40], label: [-300, -130] },
+    { id: 'iris', name: 'Iris', info: 'Selaput berwarna. Mengatur besar kecilnya pupil.', anchor: [-112, -70], label: [-170, -205] },
+    { id: 'pupil', name: 'Pupil', info: 'Lubang di tengah iris, tempat cahaya masuk.', anchor: [-112, 0], label: [-310, 20] },
+    { id: 'lensa', name: 'Lensa', info: 'Membelokkan cahaya agar bayangan tajam di retina.', anchor: [-85, -45], label: [-20, -210] },
+    { id: 'badan', name: 'Badan bening', info: 'Cairan bening yang menjaga bentuk bola mata.', anchor: [30, 50], label: [-10, 205] },
+    { id: 'retina', name: 'Retina', info: 'Layar di belakang mata. Bayangan benda jatuh di sini.', anchor: [118, -70], label: [230, -170] },
+    { id: 'saraf', name: 'Saraf mata', info: 'Membawa pesan dari retina ke otak.', anchor: [225, 36], label: [300, 130] },
+  ],
+  depan: [
+    { id: 'alis', name: 'Alis', info: 'Menahan keringat agar tidak masuk ke mata.', anchor: [-70, -182], label: [-310, -205] },
+    { id: 'bulu', name: 'Bulu mata', info: 'Menahan debu dan kotoran agar tidak masuk.', anchor: [-130, -82], label: [-320, -95] },
+    { id: 'kelopak', name: 'Kelopak mata', info: 'Berkedip untuk melindungi dan membasahi mata.', anchor: [40, -125], label: [300, -175] },
+    { id: 'kelenjar', name: 'Kelenjar air mata', info: 'Membuat air mata untuk membersihkan mata.', anchor: [150, -95], label: [310, -60] },
+    { id: 'putih', name: 'Bagian putih', info: 'Lapisan kuat yang melindungi bola mata.', anchor: [-145, 10], label: [-320, 70] },
+    { id: 'iris2', name: 'Iris', info: 'Bagian berwarna. Warnanya beda pada tiap orang.', anchor: [42, 38], label: [300, 110] },
+    { id: 'pupil2', name: 'Pupil', info: 'Lubang hitam. Mengecil saat terang, membesar saat gelap.', anchor: [0, 10], label: [-120, 190] },
+  ],
+};
+const PUPIL = [34, 24, 12];            // ukuran pupil: gelap, redup, terang
+const LIGHT_NAME = ['Gelap', 'Redup', 'Terang'];
+const CARDS = [
+  { text: 'Membaca di tempat terang', good: true, icon: 'lamp', why: 'Cahaya cukup membuat mata tidak cepat lelah.' },
+  { text: 'Membaca terlalu dekat', good: false, icon: 'book', why: 'Mata cepat lelah. Jaga jarak sekitar 30 cm.' },
+  { text: 'Main HP berjam-jam', good: false, icon: 'phone', why: 'Mata jadi lelah dan kering. Istirahatlah.' },
+  { text: 'Istirahat, lihat yang jauh', good: true, icon: 'mountain', why: 'Otot mata jadi santai kembali.' },
+  { text: 'Makan wortel dan sayur', good: true, icon: 'carrot', why: 'Vitamin A baik untuk mata.' },
+  { text: 'Mengucek mata', good: false, icon: 'hand', why: 'Kuman dari tangan bisa membuat mata sakit.' },
+  { text: 'Menatap matahari langsung', good: false, icon: 'sun', why: 'Cahayanya terlalu kuat dan merusak retina.' },
+  { text: 'Pakai kacamata hitam saat terik', good: true, icon: 'shades', why: 'Melindungi mata dari silau matahari.' },
+  { text: 'Membaca di tempat gelap', good: false, icon: 'moon', why: 'Mata bekerja terlalu keras dan cepat lelah.' },
+  { text: 'Tidur cukup', good: true, icon: 'bed', why: 'Saat tidur, mata ikut beristirahat.' },
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  mod: 'bagian', view: 'samping', names: true, sel: null, explored: new Set(),
+  quiz: { on: false, q: null, score: 0 },
+  see: { light: 1, near: true, myopia: false, glasses: false, t: -1, pupil: PUPIL[1], lensRx: 21, said: {} },
+  care: null,
+  flags: { seen: false, dark: false, fixed: false },
+  missionIdx: 0, confetti: [], hints: { bagian: true, lihat: true, rawat: true }, time: 0, drag: null,
+};
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const D2R = Math.PI / 180;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stemsim-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('stemsim-' + k, v); } catch (e) {} },
+};
+function setText(el, t) { if (el.textContent !== t) el.textContent = t; }
+function setHTML(el, h) { if (el._h !== h) { el._h = h; el.innerHTML = h; } }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* =========================================================
+   SUARA
+   ========================================================= */
+const Sound = {
+  ctx: null, on: store.get('sound', 'on') !== 'off',
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12, slide = 0) {
+    if (!this.on) return; const c = this.ensure(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  click() { this.tone(700, 0.05, 'triangle', 0.06); },
+  ok() { this.tone(660, 0.08, 'sine', 0.1); setTimeout(() => this.tone(990, 0.12, 'sine', 0.09), 70); },
+  buzz() { this.tone(150, 0.22, 'sawtooth', 0.05); },
+  whoosh() { this.tone(300, 0.5, 'sine', 0.06, 2.2); },
+  tick() { this.tone(1200, 0.04, 'square', 0.025); },
+  pop() { this.tone(520, 0.12, 'triangle', 0.1, 1.6); },
+  win() { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.12), k * 110)); },
+};
+
+/* =========================================================
+   TEMA
+   ========================================================= */
+const PAL = {};
+const PAL_KEYS = ['cv-bg', 'cv-edge', 'cv-text', 'cv-soft', 'cv-pill', 'cv-hl', 'cv-ok', 'cv-bad', 'cv-sclera', 'cv-ray1', 'cv-ray2',
+  'cv-light', 'cv-bubble', 'cv-card', 'cv-shade', 'cv-ground'];
+let FONT = 'sans-serif', FONT_NUM = 'monospace';
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach((k) => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+  FONT = getComputedStyle(document.body).fontFamily;
+  FONT_NUM = cs.getPropertyValue('--font-num').trim();
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  readPalette();
+  const dark = t === 'dark', b = $('btnTheme');
+  b.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  b.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+  b.title = dark ? 'Mode terang' : 'Mode gelap';
+}
+
+/* =========================================================
+   KANVAS: ruang virtual minimal 820 × 620, melebar mengikuti layar
+   ========================================================= */
+const stage = $('stage'), canvas = $('sim'), ctx = canvas.getContext('2d');
+const view = { w: 1, h: 1, dpr: 1, scale: 1, VW: CONFIG.MINW, VH: CONFIG.MINH };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
+  view.dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  view.scale = Math.min(view.w / CONFIG.MINW, view.h / CONFIG.MINH);
+  view.VW = view.w / view.scale; view.VH = view.h / view.scale;
+}
+function toVirtual(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left) / view.scale, (e.clientY - r.top) / view.scale];
+}
+/* Daerah gambar: di bawah chip atas, di atas pita petunjuk bawah */
+function contentBox() {
+  const t = 64 / view.scale, b = 72 / view.scale;
+  return { x: 12, y: t, w: view.VW - 24, h: view.VH - t - b };
+}
+const icons = {};
+function buildIcons() {
+  CARDS.forEach((c) => {
+    const sym = document.getElementById('c-' + c.icon);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="192" height="192">${sym.innerHTML}</svg>`;
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    icons[c.icon] = img;
+  });
+}
+const iconReady = (id) => icons[id] && icons[id].complete && icons[id].naturalWidth > 0;
+
+/* =========================================================
+   BAGIAN MATA: geometri & uji ketuk
+   ========================================================= */
+const EYE = { R: 150, cC: -100, cR: 90, irisX: -112, lensX: -85, lensRy: 55, retR: 138 };
+const NERVE = [[128, 14], [190, 20], [222, 40], [262, 42]];       // kurva Bézier saraf (lokal mata)
+const FR = { top: -150, bot: 130, iris: 62 };
+const yTop = (x) => { const t = (x + 200) / 400; return 2 * t * (1 - t) * FR.top; };
+const yBot = (x) => { const t = (x + 200) / 400; return 2 * t * (1 - t) * FR.bot; };
+function bez(P, t) {
+  const a = 1 - t;
+  return [a * a * a * P[0][0] + 3 * a * a * t * P[1][0] + 3 * a * t * t * P[2][0] + t * t * t * P[3][0],
+          a * a * a * P[0][1] + 3 * a * a * t * P[1][1] + 3 * a * t * t * P[2][1] + t * t * t * P[3][1]];
+}
+function distToBez(P, p) { let d = 1e9; for (let i = 0; i <= 24; i++) { const q = bez(P, i / 24); d = Math.min(d, Math.hypot(p[0] - q[0], p[1] - q[1])); } return d; }
+const BROW = [[-190, -150], [-60, -215], [80, -215], [200, -140]];
+function hitSide(p, pupil) {
+  const [x, y] = p, r = Math.hypot(x, y);
+  if (Math.abs(x - EYE.irisX) < 12 && Math.abs(y) < pupil + 4) return 'pupil';
+  if (Math.abs(x - EYE.irisX) < 12 && Math.abs(y) < 100) return 'iris';
+  if (((x - EYE.lensX) / 26) ** 2 + (y / EYE.lensRy) ** 2 < 1) return 'lensa';
+  if (x < -118 && Math.abs(Math.hypot(x - EYE.cC, y) - EYE.cR) < 16) return 'kornea';
+  if (distToBez(NERVE, p) < 22 && x > 140) return 'saraf';
+  if (r > 124 && r < 158 && x > 30) return 'retina';
+  if (r < 126 && x > -78) return 'badan';
+  return null;
+}
+function hitFront(p, pupil) {
+  const [x, y] = p, d = Math.hypot(x, y), inAlmond = Math.abs(x) < 200 && y > yTop(x) && y < yBot(x);
+  if (inAlmond && d < pupil + 4) return 'pupil2';
+  if (inAlmond && d < FR.iris) return 'iris2';
+  if (((x - 150) / 40) ** 2 + ((y + 95) / 26) ** 2 < 1) return 'kelenjar';
+  if (distToBez(BROW, p) < 26) return 'alis';
+  if (Math.abs(x) < 195 && y < yTop(x) && y > yTop(x) - 30) return 'bulu';
+  if (inAlmond) return 'putih';
+  if (Math.abs(x) < 230 && ((y < yTop(x) - 30 && y > yTop(x) - 100) || (y > yBot(x) && y < yBot(x) + 40))) return 'kelopak';
+  return null;
+}
+
+/* =========================================================
+   MELIHAT: tata letak & jalannya cahaya
+   ========================================================= */
+const LAYOUTS = {
+  wide: { W: 1000, H: 520, lamp: [110, 70], tx: { near: 300, far: 160 }, th: { near: 150, far: 95 }, eye: { x: 560, y: 270, k: 0.72 },
+    brain: [880, 380], br: 78, bubble: [870, 140], bb: 88 },
+  tall: { W: 640, H: 690, lamp: [70, 50], tx: { near: 175, far: 75 }, th: { near: 130, far: 85 }, eye: { x: 420, y: 250, k: 0.74 },
+    brain: [455, 560], br: 78, bubble: [175, 545], bb: 82 },
+};
+function seeFit() {
+  const B = contentBox(), L = B.w / B.h >= 1.15 ? LAYOUTS.wide : LAYOUTS.tall;
+  const s = Math.min(B.w / L.W, B.h / L.H);
+  return { L, s, ox: B.x + (B.w - L.W * s) / 2, oy: B.y + (B.h - L.H * s) / 2 };
+}
+const eyeToL = (E, p) => [E.x + p[0] * E.k, E.y + p[1] * E.k];
+function nervePath(L) {
+  const E = L.eye, pts = [];
+  for (let i = 0; i <= 12; i++) pts.push(eyeToL(E, bez(NERVE, i / 12)));
+  const a = pts[pts.length - 1], wide = L === LAYOUTS.wide;
+  const tgt = wide ? [L.brain[0] - L.br * 0.75, L.brain[1] - L.br * 0.35] : [L.brain[0] + L.br * 0.1, L.brain[1] - L.br * 0.8];
+  const P = wide ? [a, [a[0] + 50, a[1]], [tgt[0] - 30, tgt[1] - 50], tgt] : [a, [a[0] + 40, a[1] + 60], [tgt[0] + 40, tgt[1] - 120], tgt];
+  for (let i = 1; i <= 24; i++) pts.push(bez(P, i / 24));
+  const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { pts, len, total: len[len.length - 1], ext: P };
+}
+function alongPath(N, f) {
+  const d = clamp(f, 0, 1) * N.total;
+  let i = 1; while (i < N.len.length - 1 && N.len[i] < d) i++;
+  const k = (d - N.len[i - 1]) / Math.max(1e-6, N.len[i] - N.len[i - 1]);
+  return [lerp(N.pts[i - 1][0], N.pts[i][0], k), lerp(N.pts[i - 1][1], N.pts[i][1], k)];
+}
+/* Optik sederhana: bayangan lewat titik tengah lensa jatuh di retina (terbalik).
+   Rabun jauh + benda jauh tanpa kacamata: titik fokus di depan retina → kabur. */
+function optics(L) {
+  const E = L.eye, k = E.k, V = S.see, far = !V.near;
+  const Lc = eyeToL(E, [EYE.lensX, 0]), retX = E.x + (EYE.retR - 6) * k;
+  const tx = far ? L.tx.far : L.tx.near, th = far ? L.th.far : L.th.near;
+  const blur = V.myopia && far && !V.glasses;
+  const a = V.pupil * k * 0.85;
+  const src = [[tx, E.y - th * 0.43], [tx, E.y + th * 0.47]];
+  const rays = src.map((P) => {
+    const fx = blur ? Lc[0] + (retX - Lc[0]) * 0.72 : retX;
+    const m = (fx - Lc[0]) / (Lc[0] - P[0]);
+    const F = [Lc[0] + (Lc[0] - P[0]) * m, Lc[1] + (Lc[1] - P[1]) * m];
+    return [-1, 0, 1].map((j) => {
+      const A = [Lc[0], Lc[1] + a * j];
+      const pts = [P, A, F];
+      if (blur) { const u = (retX - A[0]) / (F[0] - A[0]); pts.push([A[0] + (F[0] - A[0]) * u, A[1] + (F[1] - A[1]) * u]); }
+      return pts;
+    });
+  });
+  const mImg = (retX - Lc[0]) / (Lc[0] - tx);
+  return { Lc, retX, tx, th, blur, a, src, rays, img: { cy: E.y + (E.y - (src[0][1] + src[1][1]) / 2) * mImg, h: th * mImg },
+    spread: a * 0.28 / 0.72 };
+}
+const SEQ = { lamp: 0.6, rays: 1.6, img: 1.9, nerve: 3.0, end: 3.1 };
+function startSee() {
+  S.see.t = reduceMotion ? SEQ.end : 0; S.see.doneFired = false;
+  hideHint(); Sound.whoosh();
+}
+function seeDone() {
+  const V = S.see, o = optics(seeFit().L);
+  if (V.light === 0) { S.flags.dark = true; showBanner('bad', 'Gelap! Tanpa cahaya, mata tidak bisa melihat', 4500); Sound.buzz(); return; }
+  Sound.pop();
+  if (o.blur) showBanner('bad', 'Bayangan jatuh di depan retina. Jadi kabur!', 4500);
+  else if (V.myopia && !V.near && V.glasses) { S.flags.fixed = true; showBanner('ok', 'Kacamata membuat bayangan tepat di retina', 4500); }
+  else if (!V.said.flip) { V.said.flip = true; showBanner('ok', 'Bayangan di retina terbalik. Otak membaliknya!', 5000); }
+  else showBanner('ok', 'Otak menerima pesan: itu pohon!', 2500);
+  S.flags.seen = true;
+}
+
+/* =========================================================
+   RAWAT: permainan pilah kebiasaan
+   ========================================================= */
+function makeCare() {
+  return { deck: shuffle(CARDS.map((_, i) => i)), i: 0, correct: 0, total: 0, health: 50, mood: 0, fly: null, enter: 0, good: new Set(), best: 0 };
+}
+function careGeom() {
+  const B = contentBox(), bw = clamp(view.VW * 0.18, 130, 240);
+  const binL = { x: 12, y: B.y, w: bw, h: B.h }, binR = { x: view.VW - 12 - bw, y: B.y, w: bw, h: B.h };
+  const colW = view.VW - 2 * bw - 60, cx = view.VW / 2;
+  const mh = Math.min(B.h * 0.32, 200), cw = Math.min(colW * 0.95, 460), ch = Math.min(B.h - mh - 16, 300);
+  const mr = Math.min(mh * 0.34, (mh - 30 / view.scale) / 2.2);
+  return { binL, binR, cx, mascot: [cx, B.y + mr + 4], mr, card: { w: cw, h: ch, cx, cy: B.y + mh + 12 + ch / 2 } };
+}
+function answer(good) {
+  const C = S.care; if (!C || C.fly || C.i >= C.deck.length) return;
+  const card = CARDS[C.deck[C.i]], right = card.good === good;
+  C.total++;
+  if (right) { C.correct++; C.health = Math.min(100, C.health + 10); C.mood = 1; Sound.ok(); }
+  else { C.health = Math.max(0, C.health - 10); C.mood = -1; Sound.buzz(); }
+  if (card.good) C.good.add(C.deck[C.i]);
+  showBanner(right ? 'ok' : 'bad', (right ? 'Benar! ' : 'Kurang tepat. ') + card.why, 4000);
+  const g = careGeom(), bin = good ? g.binR : g.binL;
+  C.fly = { t: 0, from: [g.card.cx + (S.drag ? S.drag.dx : 0), g.card.cy + (S.drag ? S.drag.dy : 0)], to: [bin.x + bin.w / 2, bin.y + bin.h / 2] };
+  S.drag = null; hideHint(); renderGood();
+}
+function nextCard() {
+  const C = S.care; C.fly = null; C.i++; C.enter = 0;
+  if (C.i >= C.deck.length) { C.best = Math.max(C.best, C.correct); renderCareDock(); showBanner('ok', `Selesai! Benar ${C.correct} dari ${C.deck.length}`, 5000); }
+}
+function renderGood() {
+  const C = S.care, items = [...C.good].map((i) => `<span class="tag">${CARDS[i].text}</span>`);
+  setHTML($('goodList'), items.join('') || '<p class="empty">Belum ada</p>');
+}
+function renderCareDock() {
+  const end = S.care.i >= S.care.deck.length;
+  $('btnBad').hidden = end; $('btnGood').hidden = end; $('btnAgain').hidden = !end;
+}
+
+/* =========================================================
+   MISI
+   ========================================================= */
+const MISSIONS = [
+  { text: 'Ketuk 4 bagian mata', mod: 'bagian', done: () => S.explored.size >= 4 },
+  { text: 'Tekan Lihat. Ke mana cahayanya?', mod: 'lihat', done: () => S.flags.seen },
+  { text: 'Pilih Gelap. Bisa melihat?', mod: 'lihat', done: () => S.flags.dark },
+  { text: 'Nyalakan Rabun, benda jauh. Perbaiki!', mod: 'lihat', done: () => S.flags.fixed },
+  { text: 'Pilah kebiasaan: benar 6 kali', mod: 'rawat', done: () => S.care.correct >= 6 || S.care.best >= 6 },
+];
+function renderMission() {
+  const all = S.missionIdx >= MISSIONS.length;
+  setText($('missionText'), all ? 'Hebat! Semua misi selesai.' : MISSIONS[S.missionIdx].text);
+  $('stars').innerHTML = MISSIONS.map((_, i) => `<svg class="ico ${i < S.missionIdx ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  $('stars').setAttribute('aria-label', `${S.missionIdx} dari ${MISSIONS.length} bintang`);
+  renderNudges();
+}
+function renderNudges() {
+  const i = S.missionIdx, m = MISSIONS[i], V = S.see;
+  document.querySelectorAll('#segMod button').forEach((b) => b.classList.toggle('nudge', !!(m && m.mod !== S.mod && b.dataset.mod === m.mod)));
+  const nud = (el, on) => { if (el && el.classList.contains('nudge') !== on) el.classList.toggle('nudge', on); };
+  const running = V.t >= 0 && V.t < SEQ.end;
+  nud($('btnSee'), (i === 1 || (i === 2 && V.light === 0) || (i === 3 && V.glasses && !V.near)) && !running);
+  nud(document.querySelector('[data-light="0"]'), i === 2 && V.light !== 0);
+  nud($('btnMyopia'), i === 3 && !V.myopia);
+  nud(document.querySelector('[data-near="0"]'), i === 3 && V.myopia && V.near);
+  nud($('btnGlasses'), i === 3 && V.myopia && !V.near && !V.glasses);
+  if (i === 3 && V.light === 0) nud(document.querySelector('[data-light="1"]'), true); else nud(document.querySelector('[data-light="1"]'), false);
+}
+function checkMission() {
+  if (S.missionIdx >= MISSIONS.length) return;
+  if (MISSIONS[S.missionIdx].done()) {
+    S.missionIdx++;
+    setTimeout(() => Sound.win(), 300); burstConfetti();
+    const card = $('missionCard'); card.classList.remove('win'); void card.offsetWidth; card.classList.add('win');
+    renderMission();
+  }
+}
+
+/* =========================================================
+   KONFETI
+   ========================================================= */
+function burstConfetti() {
+  if (reduceMotion) return;
+  const cols = ['#f97316', '#0ea5e9', '#22c55e', '#eab308', '#ec4899'];
+  for (let i = 0; i < 70; i++) {
+    S.confetti.push({ x: view.w / 2, y: view.h * 0.3, vx: (Math.random() - 0.5) * 520, vy: -Math.random() * 420 - 120,
+      r: 4 + Math.random() * 4, c: cols[i % cols.length], life: 1.6 + Math.random() * 0.6, a: Math.random() * 6 });
+  }
+}
+function updateConfetti(dt) {
+  for (const p of S.confetti) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a += dt * 8; }
+  S.confetti = S.confetti.filter((p) => p.life > 0 && p.y < view.h + 20);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+let U = 1;                       // satuan lokal per 1 piksel layar
+function withT(x, y, s, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); const prev = U; U = prev / s; fn(); U = prev; ctx.restore(); }
+function rr(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function font(sz, w = 800, num = false) { ctx.font = `${w} ${sz * U}px ${num ? FONT_NUM : FONT}`; }
+function pill(text, X, Y, color, sz = 16) {
+  font(sz);
+  const w = ctx.measureText(text).width + 16 * U, h = (sz + 12) * U;
+  rr(X - w / 2, Y - h / 2, w, h, 9 * U); ctx.fillStyle = PAL['cv-pill']; ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 2 * U; ctx.stroke();
+  ctx.fillStyle = PAL['cv-text']; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, X, Y + 1 * U);
+  return w;
+}
+function bezPath(P) { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); ctx.bezierCurveTo(P[1][0], P[1][1], P[2][0], P[2][1], P[3][0], P[3][1]); }
+function corneaPath() { ctx.beginPath(); ctx.arc(EYE.cC, 0, EYE.cR, 104.2 * D2R, 255.8 * D2R); }
+
+/* --- Mata tampak samping (lokal) --- */
+function drawEyeSide(o) {
+  const pupil = o.pupil, lrx = o.lensRx;
+  // saraf mata
+  ctx.lineCap = 'round';
+  bezPath(NERVE); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 34; ctx.stroke();
+  bezPath(NERVE); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 27; ctx.stroke();
+  // bola mata (bagian putih)
+  ctx.beginPath(); ctx.arc(0, 0, EYE.R, 0, Math.PI * 2); ctx.fillStyle = PAL['cv-sclera']; ctx.fill();
+  ctx.strokeStyle = PAL['cv-edge']; ctx.lineWidth = 3 * U; ctx.stroke();
+  // badan bening
+  ctx.beginPath(); ctx.arc(0, 0, 130, 0, Math.PI * 2); ctx.fillStyle = 'rgba(147, 197, 253, 0.35)'; ctx.fill();
+  // retina
+  ctx.beginPath(); ctx.arc(0, 0, EYE.retR, -75 * D2R, 75 * D2R); ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 12; ctx.stroke();
+  // kornea
+  corneaPath(); ctx.closePath(); ctx.fillStyle = 'rgba(125, 211, 252, 0.45)'; ctx.fill();
+  corneaPath(); ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 6; ctx.stroke();
+  // iris (dua sisi) dengan celah pupil
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(EYE.irisX - 6, -97, 12, 97 - pupil); ctx.fillRect(EYE.irisX - 6, pupil, 12, 97 - pupil);
+  // lensa
+  ctx.beginPath(); ctx.ellipse(EYE.lensX, 0, lrx, EYE.lensRy, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(254, 243, 199, 0.92)'; ctx.fill(); ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 3 * U; ctx.stroke();
+  if (o.hl) highlightSide(o.hl, pupil, lrx);
+}
+function highlightSide(id, pupil, lrx) {
+  ctx.save(); ctx.strokeStyle = PAL['cv-hl']; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const glow = (w) => { ctx.globalAlpha = 0.3; ctx.lineWidth = w + 12 * U; ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = w; ctx.stroke(); };
+  if (id === 'kornea') { corneaPath(); glow(8 * U); }
+  if (id === 'iris') { ctx.beginPath(); ctx.rect(EYE.irisX - 8, -99, 16, 99 - pupil); ctx.rect(EYE.irisX - 8, pupil, 16, 99 - pupil); glow(4 * U); }
+  if (id === 'pupil') { ctx.beginPath(); ctx.rect(EYE.irisX - 10, -pupil, 20, pupil * 2); glow(4 * U); }
+  if (id === 'lensa') { ctx.beginPath(); ctx.ellipse(EYE.lensX, 0, lrx + 3, EYE.lensRy + 3, 0, 0, Math.PI * 2); glow(4 * U); }
+  if (id === 'badan') { ctx.beginPath(); ctx.arc(0, 0, 128, -110 * D2R, 110 * D2R); glow(4 * U); }
+  if (id === 'retina') { ctx.beginPath(); ctx.arc(0, 0, EYE.retR, -75 * D2R, 75 * D2R); glow(6 * U); }
+  if (id === 'saraf') { bezPath(NERVE); ctx.globalAlpha = 0.45; ctx.lineWidth = 44; ctx.stroke(); ctx.globalAlpha = 1; }
+  ctx.restore();
+}
+/* --- Mata tampak depan (lokal) --- */
+function almondPath() { ctx.beginPath(); ctx.moveTo(-200, 0); ctx.quadraticCurveTo(0, FR.top, 200, 0); ctx.quadraticCurveTo(0, FR.bot, -200, 0); ctx.closePath(); }
+function drawEyeFront(o) {
+  const pupil = o.pupil;
+  ctx.beginPath(); ctx.ellipse(0, -35, 300, 210, 0, 0, Math.PI * 2); ctx.fillStyle = '#f3c7a3'; ctx.fill();
+  // lipatan kelopak
+  ctx.beginPath(); ctx.moveTo(-215, -8); ctx.quadraticCurveTo(0, -235, 215, -8); ctx.strokeStyle = '#d29b76'; ctx.lineWidth = 5; ctx.stroke();
+  // kelenjar air mata (di balik kelopak)
+  ctx.save(); ctx.setLineDash([7, 6]);
+  ctx.beginPath(); ctx.ellipse(150, -95, 36, 20, -0.35, 0, Math.PI * 2); ctx.fillStyle = 'rgba(244, 114, 182, 0.35)'; ctx.fill();
+  ctx.strokeStyle = '#db2777'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  // alis
+  ctx.lineCap = 'round'; bezPath(BROW); ctx.strokeStyle = '#4a2c17'; ctx.lineWidth = 26; ctx.stroke();
+  // bola mata
+  almondPath(); ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.save(); almondPath(); ctx.clip();
+  ctx.beginPath(); ctx.arc(0, 0, FR.iris, 0, Math.PI * 2); ctx.fillStyle = '#8b5a2b'; ctx.fill();
+  ctx.strokeStyle = '#5b3716'; ctx.lineWidth = 2.5;
+  for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * (pupil + 6), Math.sin(a) * (pupil + 6)); ctx.lineTo(Math.cos(a) * (FR.iris - 4), Math.sin(a) * (FR.iris - 4)); ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(0, 0, pupil, 0, Math.PI * 2); ctx.fillStyle = '#0b0b0f'; ctx.fill();
+  ctx.beginPath(); ctx.arc(-pupil * 0.45 - 6, -pupil * 0.5 - 6, 9, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+  ctx.restore();
+  // tepi kelopak & bulu mata
+  ctx.beginPath(); ctx.moveTo(-200, 0); ctx.quadraticCurveTo(0, FR.bot, 200, 0); ctx.strokeStyle = '#e0a07c'; ctx.lineWidth = 9; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-200, 0); ctx.quadraticCurveTo(0, FR.top, 200, 0); ctx.strokeStyle = '#4a2c17'; ctx.lineWidth = 6; ctx.stroke();
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 4.5;
+  for (let i = 1; i <= 13; i++) {
+    const t = i / 14, x = -200 + 400 * t, y = yTop(x), dy = 2 * FR.top * (1 - 2 * t), n = Math.hypot(dy, 400);
+    const nx = dy / n + x / 200 * 0.5, ny = -400 / n;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + nx * 14, y + ny * 16, x + nx * 22 + x / 200 * 6, y + ny * 26); ctx.stroke();
+  }
+  if (o.hl) highlightFront(o.hl, pupil);
+}
+function highlightFront(id, pupil) {
+  ctx.save(); ctx.strokeStyle = PAL['cv-hl']; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const glow = (w) => { ctx.globalAlpha = 0.3; ctx.lineWidth = w + 12 * U; ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = w; ctx.stroke(); };
+  if (id === 'pupil2') { ctx.beginPath(); ctx.arc(0, 0, pupil + 2, 0, Math.PI * 2); glow(4 * U); }
+  if (id === 'iris2') { ctx.beginPath(); ctx.arc(0, 0, FR.iris + 2, 0, Math.PI * 2); glow(4 * U); }
+  if (id === 'putih') { almondPath(); glow(4 * U); }
+  if (id === 'alis') { bezPath(BROW); ctx.globalAlpha = 0.45; ctx.lineWidth = 40; ctx.stroke(); ctx.globalAlpha = 1; }
+  if (id === 'bulu') { ctx.beginPath(); for (let x = -195; x <= 195; x += 5) { const y = yTop(x) - 18; x === -195 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.globalAlpha = 0.45; ctx.lineWidth = 32; ctx.stroke(); ctx.globalAlpha = 1; }
+  if (id === 'kelenjar') { ctx.beginPath(); ctx.ellipse(150, -95, 40, 24, -0.35, 0, Math.PI * 2); glow(4 * U); }
+  if (id === 'kelopak') {
+    ctx.beginPath(); for (let x = -215; x <= 215; x += 5) { const y = yTop(x) - 65; x === -215 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.globalAlpha = 0.4; ctx.lineWidth = 60; ctx.stroke();
+    ctx.beginPath(); for (let x = -200; x <= 200; x += 5) { const y = yBot(x) + 18; x === -200 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.lineWidth = 34; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+/* --- Kegiatan Bagian --- */
+function organFit() {
+  const B = contentBox(), s = Math.min(B.w / 820, B.h / 470);
+  return { x: B.x + B.w / 2, y: B.y + B.h / 2 + (S.view === 'depan' ? 10 * s : 0), s };
+}
+function drawBagian() {
+  const O = organFit(), list = PARTS[S.view], hl = S.sel;
+  withT(O.x, O.y, O.s, () => {
+    if (S.view === 'samping') drawEyeSide({ pupil: 24, lensRx: 18, hl });
+    else drawEyeFront({ pupil: 26, hl });
+  });
+  // label nama (dalam satuan virtual, dijepit agar tetap di layar)
+  const showAll = S.names && !S.quiz.on;
+  for (const P of list) {
+    if (!showAll && P.id !== hl) continue;
+    if (S.quiz.on) continue;
+    const A = [O.x + P.anchor[0] * O.s, O.y + P.anchor[1] * O.s];
+    font(16); const w = ctx.measureText(P.name).width + 16 * U, h = 28 * U;
+    const X = clamp(O.x + P.label[0] * O.s, 8 * U + w / 2, view.VW - 8 * U - w / 2);
+    const Y = clamp(O.y + P.label[1] * O.s, contentBox().y + h / 2, view.VH - 76 * U);
+    const on = P.id === hl;
+    ctx.strokeStyle = on ? PAL['cv-hl'] : PAL['cv-soft']; ctx.lineWidth = (on ? 3 : 2) * U;
+    ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(A[0], A[1]); ctx.stroke();
+    ctx.fillStyle = on ? PAL['cv-hl'] : PAL['cv-soft']; ctx.beginPath(); ctx.arc(A[0], A[1], 5 * U, 0, Math.PI * 2); ctx.fill();
+    pill(P.name, X, Y, on ? PAL['cv-hl'] : PAL['cv-soft']);
+  }
+}
+/* --- Pohon, lampu, otak --- */
+function drawTree(x, cy, h, alpha = 1, dark = false) {
+  ctx.save(); ctx.globalAlpha *= alpha;
+  const top = cy - h / 2, cr = h * 0.27;
+  ctx.fillStyle = dark ? '#1e293b' : '#92400e'; ctx.fillRect(x - h * 0.06, cy + h / 2 - h * 0.42, h * 0.12, h * 0.42);
+  ctx.fillStyle = dark ? '#334155' : '#16a34a';
+  for (const [dx, dy, r] of [[0, cr, cr], [-cr * 0.75, cr * 1.45, cr * 0.85], [cr * 0.75, cr * 1.45, cr * 0.85]]) { ctx.beginPath(); ctx.arc(x + dx, top + dy, r, 0, Math.PI * 2); ctx.fill(); }
+  if (!dark) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(x - cr * 0.4, top + cr * 0.55, h * 0.065, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+function drawTreeBlur(x, cy, h, spread, alpha, flip) {
+  ctx.save(); ctx.translate(x, cy); if (flip) ctx.rotate(Math.PI);
+  if (spread > 0.5) { for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; drawTree(Math.cos(a) * spread, Math.sin(a) * spread, h, alpha * 0.22); } }
+  else drawTree(0, 0, h, alpha);
+  ctx.restore();
+}
+function drawLamp(p, light) {
+  const [x, y] = p;
+  if (light > 0) {
+    const R = light === 2 ? 90 : 55, g = ctx.createRadialGradient(x, y, 10, x, y, R);
+    g.addColorStop(0, 'rgba(253, 224, 71, .7)'); g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = light > 0 ? '#fde047' : '#94a3b8'; ctx.strokeStyle = PAL['cv-edge']; ctx.lineWidth = 2.5 * U;
+  ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#64748b'; rr(x - 11, y + 20, 22, 14, 3); ctx.fill(); ctx.stroke();
+}
+function drawBrain(x, y, r, glow) {
+  ctx.save();
+  if (glow) { ctx.shadowColor = '#f472b6'; ctx.shadowBlur = 28 * U * glow; }
+  ctx.fillStyle = '#f9a8d4'; ctx.strokeStyle = '#be185d'; ctx.lineWidth = 3 * U;
+  ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.78, 0, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
+  ctx.lineWidth = 2.5 * U; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y - r * 0.75); ctx.bezierCurveTo(x - r * 0.1, y - r * 0.3, x + r * 0.1, y + r * 0.2, x, y + r * 0.7); ctx.stroke();
+  for (const [a, b, c] of [[-.7, -.3, -.2], [.3, -.4, .65], [-.75, .25, -.2], [.25, .3, .7], [-.5, -.55, -.15], [.15, -.6, .5]]) {
+    ctx.beginPath(); ctx.moveTo(x + r * a, y + r * b); ctx.quadraticCurveTo(x + r * (a + c) / 2, y + r * (b - 0.2), x + r * c, y + r * (b + 0.08)); ctx.stroke();
+  }
+  ctx.restore();
+  pill('Otak', x, y + r * 0.78 + 20 * U, '#db2777');
+}
+/* --- Kegiatan Melihat --- */
+function partial(pts, f) {   // gambar garis patah sebagian (0..1)
+  let total = 0; for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  let left = total * clamp(f, 0, 1);
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length && left > 0; i++) {
+    const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]), k = Math.min(1, left / d);
+    ctx.lineTo(lerp(pts[i - 1][0], pts[i][0], k), lerp(pts[i - 1][1], pts[i][1], k)); left -= d;
+  }
+  ctx.stroke();
+}
+function drawLihat() {
+  const F = seeFit(), L = F.L, V = S.see, t = V.t < 0 ? -1 : V.t;
+  withT(F.ox, F.oy, F.s, () => {
+    const o = optics(L), E = L.eye, dark = V.light === 0, dim = V.light === 1 ? 0.75 : 1;
+    // tanah di bawah pohon
+    ctx.fillStyle = PAL['cv-ground']; ctx.beginPath(); ctx.ellipse(o.tx, E.y + o.th / 2 + 4, o.th * 0.55, o.th * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+    drawLamp(L.lamp, V.light);
+    drawTree(o.tx, E.y, o.th, dark ? 0.9 : 1, dark);
+    // sinar lampu → pohon
+    if (!dark && t >= 0) {
+      ctx.save(); ctx.strokeStyle = PAL['cv-light']; ctx.lineWidth = 3 * U; ctx.setLineDash([10 * U, 8 * U]);
+      for (const dy of [-0.35, 0, 0.3]) partial([L.lamp, [o.tx, E.y + o.th * dy]], t / SEQ.lamp);
+      ctx.restore();
+    }
+    // mata
+    const N = nervePath(L);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(N.ext[0][0], N.ext[0][1]); ctx.bezierCurveTo(N.ext[1][0], N.ext[1][1], N.ext[2][0], N.ext[2][1], N.ext[3][0], N.ext[3][1]);
+    ctx.strokeStyle = '#a16207'; ctx.lineWidth = 34 * E.k; ctx.stroke(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 27 * E.k; ctx.stroke();
+    withT(E.x, E.y, E.k, () => drawEyeSide({ pupil: V.pupil, lensRx: V.lensRx }));
+    // kacamata (lensa cekung)
+    if (V.glasses) {
+      const gx = E.x - 225 * E.k, gh = 120 * E.k, gw = 16 * E.k;
+      ctx.beginPath(); ctx.moveTo(gx - gw, E.y - gh / 2); ctx.quadraticCurveTo(gx - gw * 0.2, E.y, gx - gw, E.y + gh / 2);
+      ctx.lineTo(gx + gw, E.y + gh / 2); ctx.quadraticCurveTo(gx + gw * 0.2, E.y, gx + gw, E.y - gh / 2); ctx.closePath();
+      ctx.fillStyle = 'rgba(147, 197, 253, .55)'; ctx.fill(); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3 * U; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx, E.y - gh / 2); ctx.lineTo(E.x - 40 * E.k, E.y - 150 * E.k); ctx.stroke();
+    }
+    // sinar pohon → mata → retina
+    if (!dark && t > SEQ.lamp) {
+      const f = (t - SEQ.lamp) / (SEQ.rays - SEQ.lamp);
+      ctx.save(); ctx.globalAlpha = dim; ctx.lineWidth = 3 * U; ctx.lineJoin = 'round';
+      o.rays.forEach((bundle, n) => { ctx.strokeStyle = n ? PAL['cv-ray2'] : PAL['cv-ray1']; bundle.forEach((pts) => partial(pts, f)); });
+      ctx.restore();
+    }
+    // bayangan terbalik di retina
+    if (!dark && t > SEQ.rays - 0.1) {
+      const a = clamp((t - SEQ.rays + 0.1) / 0.3, 0, 1) * dim, h = Math.min(o.img.h, 150 * E.k);
+      ctx.save(); ctx.beginPath(); ctx.arc(E.x, E.y, (EYE.retR - 4) * E.k, 0, Math.PI * 2); ctx.clip();
+      const ix = o.retX - h * 0.18, iy = E.y + (o.img.cy - E.y) * h / o.img.h;
+      ctx.translate(ix, iy); ctx.scale(0.55, 1);      // menempel pada retina yang melengkung
+      drawTreeBlur(0, 0, h, o.blur ? o.spread * 1.6 : 0, a, true);
+      ctx.restore();
+    }
+    // pesan berjalan di saraf
+    if (!dark && t > SEQ.img) {
+      const loop = t > SEQ.nerve, base = loop ? ((t - SEQ.nerve) % 1.6) / 1.6 : (t - SEQ.img) / (SEQ.nerve - SEQ.img);
+      for (let k = 0; k < 3; k++) {
+        const f = base - k * 0.12; if (f < 0 || f > 1) continue;
+        const p = alongPath(N, f); ctx.fillStyle = '#fff7ed'; ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 3 * U;
+        ctx.beginPath(); ctx.arc(p[0], p[1], 9 * E.k + 3 * U, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+    drawBrain(L.brain[0], L.brain[1], L.br, t > SEQ.nerve - 0.2 && !dark ? 1 : 0);
+    // gelembung pikiran
+    if (t >= SEQ.nerve - (dark ? 1.4 : 0)) {
+      const [bx, by] = L.bubble, r = L.bb, pop = clamp((t - SEQ.nerve + (dark ? 1.4 : 0)) / 0.25, 0, 1);
+      const dx = L.brain[0] - bx, dy = L.brain[1] - by, dd = Math.hypot(dx, dy);
+      ctx.fillStyle = PAL['cv-bubble']; ctx.strokeStyle = PAL['cv-edge']; ctx.lineWidth = 2.5 * U;
+      for (const [f, rr2] of [[0.62, 9], [0.74, 6]]) { ctx.beginPath(); ctx.arc(bx + dx * f, by + dy * f, rr2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.save(); ctx.translate(bx, by); ctx.scale(pop, pop);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (dark) { font(46); ctx.fillStyle = PAL['cv-soft']; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, 0); }
+      else drawTreeBlur(0, 0, r * 1.25, o.blur ? 7 : 0, dim, false);
+      ctx.restore();
+      void dd;
+    }
+    // keterangan
+    if (!dark && t > SEQ.rays) pill('Bayangan terbalik', o.retX + 10 * E.k, E.y - 120 * E.k - 18 * U, PAL['cv-soft'], 15);
+  });
+}
+/* --- Kegiatan Rawat --- */
+function drawMascot(x, y, r, mood, health) {
+  ctx.save();
+  ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3 * U;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  for (const s of [-1, 1]) {   // dua mata besar
+    const ex = x + s * r * 0.38, ey = y - r * 0.12, er = r * 0.27;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, ey, er, er * (mood < 0 ? 0.7 : 1), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#6d4c2f'; ctx.beginPath(); ctx.arc(ex, ey, er * 0.55, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex, ey, er * 0.28, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - er * 0.18, ey - er * 0.2, er * 0.12, 0, Math.PI * 2); ctx.fill();
+    if (mood < 0) { ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.ellipse(ex + s * er * 0.3, ey + er * 1.1, er * 0.13, er * 0.22, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 4 * U; ctx.lineCap = 'round'; ctx.beginPath();
+  if (mood > 0) ctx.arc(x, y + r * 0.3, r * 0.3, 0.15 * Math.PI, 0.85 * Math.PI);
+  else if (mood < 0) ctx.arc(x, y + r * 0.62, r * 0.25, 1.2 * Math.PI, 1.8 * Math.PI);
+  else { ctx.moveTo(x - r * 0.2, y + r * 0.45); ctx.lineTo(x + r * 0.2, y + r * 0.45); }
+  ctx.stroke();
+  // meter kesehatan mata
+  const bw = r * 2.6, bh = 16 * U, by = y + r + 14 * U;
+  rr(x - bw / 2, by, bw, bh, bh / 2); ctx.fillStyle = PAL['cv-shade']; ctx.fill();
+  const col = health >= 60 ? PAL['cv-ok'] : health >= 30 ? '#f59e0b' : PAL['cv-bad'];
+  if (health > 0) { rr(x - bw / 2, by, bw * health / 100, bh, bh / 2); ctx.fillStyle = col; ctx.fill(); }
+  ctx.restore();
+}
+function wrapText(text, maxW) {
+  const words = text.split(' '), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines;
+}
+function drawCardBody(c, w, h, idx) {
+  rr(-w / 2, -h / 2, w, h, 22 * U); ctx.fillStyle = PAL['cv-card']; ctx.fill();
+  ctx.strokeStyle = PAL['cv-edge']; ctx.lineWidth = 2.5 * U; ctx.stroke();
+  const isz = Math.min(h * 0.45, w * 0.4);
+  if (iconReady(c.icon)) ctx.drawImage(icons[c.icon], -isz / 2, -h / 2 + h * 0.08, isz, isz);
+  font(21); ctx.fillStyle = PAL['cv-text']; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lines = wrapText(c.text, w - 30 * U), lh = 27 * U, y0 = -h / 2 + h * 0.08 + isz + (h * 0.92 - isz) / 2 - (lines.length - 1) * lh / 2;
+  lines.forEach((ln, k) => ctx.fillText(ln, 0, y0 + k * lh));
+  font(15, 700); ctx.fillStyle = PAL['cv-soft']; ctx.textAlign = 'right'; ctx.fillText(`${idx + 1}/${CARDS.length}`, w / 2 - 14 * U, -h / 2 + 18 * U);
+}
+function drawBin(b, good, active) {
+  rr(b.x, b.y, b.w, b.h, 22 * U);
+  ctx.fillStyle = good ? 'rgba(34, 197, 94, .12)' : 'rgba(239, 68, 68, .12)'; ctx.fill();
+  ctx.setLineDash(active ? [] : [12 * U, 9 * U]);
+  ctx.strokeStyle = good ? PAL['cv-ok'] : PAL['cv-bad']; ctx.lineWidth = (active ? 5 : 3) * U; ctx.stroke(); ctx.setLineDash([]);
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = Math.min(b.w * 0.28, 44 * U);
+  ctx.beginPath(); ctx.arc(cx, cy - 18 * U, r, 0, Math.PI * 2); ctx.fillStyle = good ? PAL['cv-ok'] : PAL['cv-bad']; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 6 * U; ctx.lineCap = 'round'; ctx.beginPath();
+  if (good) { ctx.moveTo(cx - r * 0.45, cy - 18 * U); ctx.lineTo(cx - r * 0.1, cy - 18 * U + r * 0.35); ctx.lineTo(cx + r * 0.45, cy - 18 * U - r * 0.35); }
+  else { const q = r * 0.38; ctx.moveTo(cx - q, cy - 18 * U - q); ctx.lineTo(cx + q, cy - 18 * U + q); ctx.moveTo(cx + q, cy - 18 * U - q); ctx.lineTo(cx - q, cy - 18 * U + q); }
+  ctx.stroke();
+  font(20); ctx.fillStyle = PAL['cv-text']; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(good ? 'Baik' : 'Buruk', cx, cy + r + 4 * U);
+}
+function drawRawat() {
+  const C = S.care, g = careGeom(), d = S.drag;
+  const over = d ? (d.dx < -g.card.w * 0.35 ? 'L' : d.dx > g.card.w * 0.35 ? 'R' : null) : null;
+  drawBin(g.binL, false, over === 'L'); drawBin(g.binR, true, over === 'R');
+  drawMascot(g.mascot[0], g.mascot[1], g.mr, C.mood, C.health);
+  const W = g.card.w, H = g.card.h;
+  if (C.fly) {
+    const k = clamp(C.fly.t / 0.35, 0, 1), e = k * k;
+    ctx.save(); ctx.translate(lerp(C.fly.from[0], C.fly.to[0], e), lerp(C.fly.from[1], C.fly.to[1], e)); ctx.scale(1 - 0.7 * e, 1 - 0.7 * e);
+    ctx.globalAlpha = 1 - k * 0.6; drawCardBody(CARDS[C.deck[C.i]], W, H, C.i); ctx.restore();
+  } else if (C.i < C.deck.length) {
+    const e = reduceMotion ? 1 : clamp(C.enter / 0.25, 0, 1);
+    ctx.save(); ctx.translate(g.card.cx + (d ? d.dx : 0), g.card.cy + (d ? d.dy : 0) - (1 - e) * 40 * U);
+    ctx.rotate(d ? d.dx * 0.0012 : 0); ctx.globalAlpha = e;
+    ctx.fillStyle = PAL['cv-shade']; rr(-W / 2 + 6 * U, -H / 2 + 8 * U, W, H, 22 * U); ctx.fill();
+    drawCardBody(CARDS[C.deck[C.i]], W, H, C.i); ctx.restore();
+  } else {
+    ctx.save(); ctx.translate(g.card.cx, g.card.cy);
+    rr(-W / 2, -H / 2, W, H, 22 * U); ctx.fillStyle = PAL['cv-card']; ctx.fill(); ctx.strokeStyle = PAL['cv-ok']; ctx.lineWidth = 4 * U; ctx.stroke();
+    font(30); ctx.fillStyle = PAL['cv-text']; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Selesai!', 0, -H * 0.18);
+    font(24, 800, true); ctx.fillText(`${C.correct} / ${C.deck.length}`, 0, H * 0.08);
+    font(18, 700); ctx.fillStyle = PAL['cv-soft']; ctx.fillText('jawaban benar', 0, H * 0.27);
+    ctx.restore();
+  }
+}
+
+function render() {
+  const { dpr, scale } = view; U = 1 / scale;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  if (S.mod === 'bagian') drawBagian();
+  else if (S.mod === 'lihat') drawLihat();
+  else drawRawat();
+  if (S.confetti.length) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of S.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const chip = (ico, body, label) => `<div class="chip glass" aria-label="${label}"><svg class="ico"><use href="#${ico}"/></svg>${body}</div>`;
+function hudHTML() {
+  if (S.mod === 'bagian') {
+    if (S.quiz.on) return chip('i-quiz', `<span class="unit">Benar</span><span class="num">${S.quiz.score}</span>`, 'Jawaban benar');
+    return chip('i-parts', `<span class="num">${S.explored.size}</span><span class="unit">bagian dikenal</span>`, 'Bagian dikenal');
+  }
+  if (S.mod === 'lihat') {
+    const p = S.see.light === 0 ? 'Besar' : S.see.light === 1 ? 'Sedang' : 'Kecil';
+    return chip('i-eye', `<span class="unit">Pupil</span><span class="num" style="font-size:20px">${p}</span>`, 'Ukuran pupil');
+  }
+  const C = S.care;
+  return chip('i-check', `<span class="unit">Benar</span><span class="num">${C.correct}</span>`, 'Jawaban benar');
+}
+let bannerTimer = 0;
+function showBanner(kind, text, ms) {
+  const el = $('banner');
+  el.className = 'banner glass ' + kind;
+  el.querySelector('use').setAttribute('href', { ok: '#i-check', bad: '#i-warn', off: '#i-info' }[kind] || '#i-hand');
+  $('bannerText').textContent = text;
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  hideHint();
+  clearTimeout(bannerTimer);
+  if (ms) bannerTimer = setTimeout(hideBanner, ms);
+}
+function hideBanner() { clearTimeout(bannerTimer); $('banner').hidden = true; }
+function hideHint() { S.hints[S.mod] = false; $('hint').hidden = true; }
+const HINTS = { bagian: 'Ketuk satu bagian mata', lihat: 'Tekan Lihat di bawah', rawat: 'Seret kartu ke Baik atau Buruk' };
+function showHintFor(m) {
+  if (!S.hints[m]) { $('hint').hidden = true; return; }
+  $('hintText').textContent = HINTS[m]; $('hint').hidden = false;
+}
+function renderInfo() {
+  if (S.quiz.on) {
+    const q = PARTS[S.view].find((p) => p.id === S.quiz.q);
+    setText($('infoTitle'), 'Tebak'); setText($('infoName'), q ? `Mana ${q.name.toLowerCase()}?` : '');
+    setText($('infoText'), 'Ketuk bagian itu di gambar.');
+    return;
+  }
+  setText($('infoTitle'), 'Info');
+  const p = PARTS[S.view].find((x) => x.id === S.sel);
+  setText($('infoName'), p ? p.name : 'Ketuk satu bagian');
+  setText($('infoText'), p ? p.info : 'Pilih bagian mata di gambar.');
+}
+
+/* =========================================================
+   KONTROL
+   ========================================================= */
+const ARIA = {
+  bagian: 'Gambar bagian-bagian mata. Ketuk satu bagian untuk melihat nama dan gunanya.',
+  lihat: 'Cahaya dari pohon masuk ke mata, membentuk bayangan terbalik di retina, lalu saraf membawa pesan ke otak.',
+  rawat: 'Permainan kartu. Pilih apakah kebiasaan itu baik atau buruk untuk mata.',
+};
+function setMod(m) {
+  S.mod = m; S.drag = null; hideBanner();
+  document.querySelectorAll('#segMod button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mod === m)));
+  document.querySelectorAll('.panel [data-mod], .dock [data-mod]').forEach((el) => { el.hidden = el.dataset.mod !== m; });
+  canvas.setAttribute('aria-label', ARIA[m]);
+  showHintFor(m); renderNudges();
+}
+function setView(v) {
+  S.view = v; S.sel = null;
+  document.querySelectorAll('#segView button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  if (S.quiz.on) nextQuestion(); renderInfo();
+}
+function nextQuestion() {
+  const ids = PARTS[S.view].map((p) => p.id).filter((id) => id !== S.quiz.q);
+  S.quiz.q = ids[Math.floor(Math.random() * ids.length)]; renderInfo();
+}
+function tapPart(id) {
+  const P = PARTS[S.view], name = (k) => P.find((p) => p.id === k).name;
+  if (S.quiz.on) {
+    if (!id) return;
+    if (id === S.quiz.q) { S.quiz.score++; Sound.ok(); showBanner('ok', `Benar! Itu ${name(id).toLowerCase()}`, 1800); S.sel = id; nextQuestion(); }
+    else { Sound.buzz(); showBanner('off', `Itu ${name(id).toLowerCase()}. Coba lagi`, 1800); }
+    return;
+  }
+  S.sel = id;
+  if (id) { S.explored.add(S.view + ':' + id); Sound.pop(); }
+  renderInfo();
+}
+function setLight(l) {
+  const V = S.see; if (V.light === l) return;
+  V.light = l;
+  document.querySelectorAll('#segLight button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.light === l)));
+  showBanner('off', ['Gelap: pupil membesar sekali', 'Redup: pupil agak besar', 'Terang: pupil mengecil'][l], 2200);
+  if (V.t >= 0) startSee();
+}
+function setNear(n) {
+  const V = S.see; if (V.near === n) return;
+  V.near = n;
+  document.querySelectorAll('#segDist button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.near === '1') === n)));
+  showBanner('off', n ? 'Benda dekat: lensa menebal' : 'Benda jauh: lensa menipis', 2200);
+  if (V.t >= 0) startSee();
+}
+function updateSeeButtons() {
+  const V = S.see;
+  $('btnMyopia').setAttribute('aria-pressed', String(V.myopia));
+  $('btnGlasses').hidden = !V.myopia; $('btnGlasses').setAttribute('aria-pressed', String(V.glasses));
+}
+function resetAll() {
+  Sound.click();
+  S.view = 'samping'; S.names = true; S.sel = null; S.quiz = { on: false, q: null, score: 0 };
+  document.querySelectorAll('#segView button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === 'samping')));
+  $('btnNames').setAttribute('aria-pressed', 'true'); $('btnQuiz').setAttribute('aria-pressed', 'false');
+  S.see = { light: 1, near: true, myopia: false, glasses: false, t: -1, pupil: PUPIL[1], lensRx: 21, said: {} };
+  document.querySelectorAll('#segLight button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.light === '1')));
+  document.querySelectorAll('#segDist button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.near === '1')));
+  updateSeeButtons();
+  const best = S.care ? S.care.best : 0; S.care = makeCare(); S.care.best = best; renderGood(); renderCareDock();
+  S.confetti = []; S.drag = null; hideBanner(); renderInfo(); renderNudges();
+  // bintang misi sengaja dipertahankan
+}
+
+/* =========================================================
+   INTERAKSI KANVAS
+   ========================================================= */
+canvas.addEventListener('pointerdown', (e) => {
+  Sound.ensure();
+  const p = toVirtual(e);
+  hideHint();
+  if (S.mod === 'bagian') {
+    const O = organFit(), lp = [(p[0] - O.x) / O.s, (p[1] - O.y) / O.s];
+    tapPart(S.view === 'samping' ? hitSide(lp, 24) : hitFront(lp, 26));
+    return;
+  }
+  if (S.mod === 'lihat') { if (!(S.see.t >= 0 && S.see.t < SEQ.end)) startSee(); return; }
+  const C = S.care, g = careGeom();
+  if (C.fly || C.i >= C.deck.length) return;
+  if (Math.abs(p[0] - g.card.cx) < g.card.w / 2 + 20 && Math.abs(p[1] - g.card.cy) < g.card.h / 2 + 20) {
+    S.drag = { id: e.pointerId, sx: p[0], sy: p[1], dx: 0, dy: 0 };
+    canvas.setPointerCapture(e.pointerId); e.preventDefault();
+  } else if (p[0] < g.binL.x + g.binL.w) answer(false);
+  else if (p[0] > g.binR.x) answer(true);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!S.drag || e.pointerId !== S.drag.id) return;
+  const p = toVirtual(e); S.drag.dx = p[0] - S.drag.sx; S.drag.dy = p[1] - S.drag.sy;
+});
+function endDrag(e) {
+  if (!S.drag || e.pointerId !== S.drag.id) return;
+  const g = careGeom(), dx = S.drag.dx;
+  if (e.type !== 'pointercancel' && Math.abs(dx) > g.card.w * 0.35) answer(dx > 0);
+  else S.drag = null;
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* =========================================================
+   PASANG EVENT
+   ========================================================= */
+function bind() {
+  if (CONFIG.homeUrl) { const h = $('btnHome'); h.href = CONFIG.homeUrl; h.hidden = false; }
+  document.querySelectorAll('#segView button').forEach((b) => b.addEventListener('click', () => { Sound.click(); setView(b.dataset.view); }));
+  $('btnNames').addEventListener('click', () => { Sound.click(); S.names = !S.names; $('btnNames').setAttribute('aria-pressed', String(S.names)); });
+  $('btnQuiz').addEventListener('click', () => {
+    Sound.click(); S.quiz.on = !S.quiz.on; $('btnQuiz').setAttribute('aria-pressed', String(S.quiz.on));
+    S.sel = null; if (S.quiz.on) { S.quiz.score = 0; nextQuestion(); } renderInfo(); hideHint();
+  });
+  document.querySelectorAll('#segLight button').forEach((b) => b.addEventListener('click', () => { Sound.click(); setLight(+b.dataset.light); }));
+  document.querySelectorAll('#segDist button').forEach((b) => b.addEventListener('click', () => { Sound.click(); setNear(b.dataset.near === '1'); }));
+  $('btnSee').addEventListener('click', () => { Sound.click(); startSee(); });
+  $('btnMyopia').addEventListener('click', () => {
+    Sound.click(); const V = S.see; V.myopia = !V.myopia; if (!V.myopia) V.glasses = false; updateSeeButtons();
+    showBanner('off', V.myopia ? 'Mata rabun jauh: benda jauh tampak kabur' : 'Mata normal', 2500);
+    if (V.t >= 0) startSee();
+  });
+  $('btnGlasses').addEventListener('click', () => {
+    Sound.click(); const V = S.see; V.glasses = !V.glasses; updateSeeButtons(); if (V.t >= 0) startSee();
+  });
+  $('btnBad').addEventListener('click', () => answer(false));
+  $('btnGood').addEventListener('click', () => answer(true));
+  $('btnAgain').addEventListener('click', () => { Sound.click(); const best = S.care.best; S.care = makeCare(); S.care.best = best; renderGood(); renderCareDock(); hideBanner(); });
+  $('btnReset').addEventListener('click', resetAll);
+  $('btnTheme').addEventListener('click', () => { Sound.click(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('btnSound').addEventListener('click', () => { Sound.on = !Sound.on; store.set('sound', Sound.on ? 'on' : 'off'); updateSoundBtn(); Sound.click(); });
+  document.querySelectorAll('#segMod button').forEach((b) => b.addEventListener('click', () => { Sound.click(); if (S.mod !== b.dataset.mod) setMod(b.dataset.mod); }));
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+}
+function updateSoundBtn() {
+  const b = $('btnSound');
+  b.querySelector('use').setAttribute('href', Sound.on ? '#i-sound' : '#i-mute');
+  b.setAttribute('aria-label', Sound.on ? 'Matikan suara' : 'Nyalakan suara');
+  b.setAttribute('aria-pressed', String(!Sound.on));
+}
+
+/* =========================================================
+   LOOP UTAMA
+   ========================================================= */
+let lastTs = 0, uiTick = 0;
+function frame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts; S.time += dt;
+  const V = S.see;
+  V.pupil = lerp(V.pupil, PUPIL[V.light], reduceMotion ? 1 : Math.min(1, dt * 5));
+  V.lensRx = lerp(V.lensRx, V.near ? 21 : 14, reduceMotion ? 1 : Math.min(1, dt * 5));
+  if (V.t >= 0 && !document.hidden) {
+    const before = V.t; V.t += dt;
+    if (before < SEQ.img && V.t >= SEQ.img && V.light > 0) Sound.tick();
+    if (before < SEQ.end && V.t >= SEQ.end && !V.doneFired) { V.doneFired = true; seeDone(); }
+  }
+  const C = S.care;
+  if (C.fly) { C.fly.t += dt; if (C.fly.t >= 0.35) nextCard(); }
+  else C.enter += dt;
+  updateConfetti(dt);
+  checkMission();
+  render();
+  uiTick += dt;
+  if (uiTick > 0.1) { uiTick = 0; setHTML($('hud'), hudHTML()); renderNudges(); }
+  requestAnimationFrame(frame);
+}
+
+/* MULAI */
+applyTheme(document.documentElement.dataset.theme);
+updateSoundBtn();
+buildIcons();
+S.care = makeCare();
+bind();
+setMod('bagian');
+resize();
+renderInfo(); renderMission(); renderCareDock();
+setHTML($('hud'), hudHTML());
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
