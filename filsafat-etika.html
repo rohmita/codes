@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filsafat Etika</title>
+<meta name="claude:search" content="Carousel slide interaktif berbahasa Indonesia tentang filsafat etika: moral vs etika, tiga cabang etika, konsekuensialisme, deontologi Kant, etika keutamaan Aristoteles, dilema troli, realisme dan relativisme moral, serta etika terapan. Tampilan gelap dengan aksen oranye, mode Slideshow dan Grid, pilihan rasio, dan daftar sumber riset. Mirip presentasi web atau deck kuliah pengantar etika.">
+<!-- Satu-satunya sumber luar: font Inter. Bila gagal dimuat (offline), font sistem dipakai dan tata letak tetap aman. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<style>
+/* =========================================================
+   TOKEN DESAIN — obsidian gelap + oranye
+   ========================================================= */
+:root {
+  --bg-page: #050404;
+  --bg-canvas: #080605;
+  --glow-top: rgba(255, 107, 0, 0.085);
+  --accent: #ff6b00;
+  --accent-hover: #ff7f24;
+  --on-accent: #140800;                 /* teks gelap di atas oranye: kontras ±7:1 */
+  --cta-glow: 0 0 28px rgba(255, 107, 0, 0.38);
+  --text: #ffffff;
+  --muted: #94a3b8;
+  --surface: #131313;
+  --border: #262626;
+  --hl-border: rgba(255, 107, 0, 0.48);
+  --hl-bg: linear-gradient(160deg, rgba(255, 107, 0, 0.17), rgba(255, 107, 0, 0.04));
+  --font: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --font-scale: 1;                      /* 1 = Font: Besar, 1.12 = Font: Ekstra Besar */
+  --ar: 1.3333;                         /* rasio aktif (lebar/tinggi) */
+  --stage-w: 820px;                     /* dihitung JS agar slide selalu muat tinggi layar */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column;
+  background: var(--bg-page); color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; }
+.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* =========================================================
+   TOOLBAR (disembunyikan di mode Slideshow)
+   ========================================================= */
+#toolbar {
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  background: rgba(8, 6, 5, 0.92);
+}
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+.badge { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: var(--cta-glow); flex: none; }
+.brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32ch; }
+.brand-count { font-size: 13px; color: var(--muted); font-weight: 600; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 11px; }
+.seg button {
+  min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: #1f1a17; color: var(--accent); box-shadow: inset 0 0 0 1px var(--hl-border); }
+.tbtn {
+  min-height: 40px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: border-color .15s, background-color .15s;
+}
+.tbtn:hover { border-color: #3a3a3a; background: #181818; }
+.tbtn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: var(--cta-glow); }
+.tbtn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+@media (max-width: 1100px) { .controls { width: 100%; } .controls .tbtn-primary { margin-left: auto; } }
+@media (max-width: 760px) {
+  #toolbar { padding: 10px 12px; }
+  .controls { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .controls::-webkit-scrollbar { display: none; }
+  .seg, .tbtn { flex: none; }
+}
+
+/* =========================================================
+   AREA UTAMA + POSISI CAROUSEL (Kiri / Tengah / Kanan)
+   ========================================================= */
+#main {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 14px; padding: 20px clamp(12px, 3vw, 40px);
+}
+#main.align-left   { align-items: flex-start; }
+#main.align-center { align-items: center; }
+#main.align-right  { align-items: flex-end; }
+#slideStageWrap, #slideControlsFooter, #hint { width: var(--stage-w); max-width: 100%; }
+#stage { position: relative; width: 100%; aspect-ratio: var(--ar); touch-action: pan-y; overflow: hidden; border-radius: 18px; }
+
+/* Footer: tombol, titik progres, nomor — selebar slide agar titik tepat di bawahnya */
+#slideControlsFooter { display: flex; align-items: center; gap: 12px; }
+.navbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; flex: none; }
+.navbtn:hover { border-color: var(--hl-border); color: var(--accent); }
+.navbtn:disabled { opacity: .3; cursor: default; }
+#dots { flex: 1; display: flex; justify-content: center; align-items: center; gap: 2px; flex-wrap: wrap; }
+.dot { width: 22px; height: 22px; border: 0; padding: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.dot::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: #3a3a3a; transition: width .2s, background-color .2s; }
+.dot[aria-current="true"]::before { width: 22px; background: var(--accent); }
+@media (max-width: 520px) { .dot { width: 15px; } .dot[aria-current="true"]::before { width: 15px; } #hint { display: none; } }
+#counter { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+#hint { font-size: 12.5px; color: #6b7280; text-align: center; }
+
+/* Mode Slideshow: hanya slide + footer + ikon keluar samar */
+body.slideshow-active #toolbar, body.slideshow-active #hint { display: none; }
+#exitSlideshow {
+  position: fixed; top: 14px; right: 14px; z-index: 20; width: 40px; height: 40px; border-radius: 10px;
+  border: 1px solid var(--border); background: rgba(19, 19, 19, 0.6); color: var(--text);
+  display: none; place-items: center; cursor: pointer; opacity: .22; transition: opacity .2s;
+}
+#exitSlideshow:hover, #exitSlideshow:focus-visible { opacity: .95; }
+body.slideshow-active #exitSlideshow { display: grid; }
+
+/* Grid view */
+body.view-grid #slideStageWrap, body.view-grid #slideControlsFooter, body.view-grid #hint { display: none; }
+#gridView { display: none; width: 100%; }
+body.view-grid #main { justify-content: flex-start; overflow-y: auto; }
+body.view-grid #gridView { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; padding-bottom: 20px; }
+.grid-item { display: grid; gap: 8px; cursor: pointer; border-radius: 14px; }
+.grid-item .slide-card { width: 100%; aspect-ratio: var(--ar); border-radius: 12px; transition: border-color .15s, transform .15s; }
+.grid-item:hover .slide-card { border-color: var(--hl-border); transform: translateY(-2px); }
+.grid-item[aria-current="true"] .slide-card { border-color: var(--accent); }
+.grid-num { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+/* =========================================================
+   KARTU SLIDE — semua ukuran memakai cqmin (sisi terpendek kartu),
+   jadi isi slide tampil proporsional di semua rasio, grid, dan PDF.
+   --fit diturunkan otomatis oleh JS bila isi tidak muat.
+   ========================================================= */
+.slide-card {
+  --fit: 1;
+  --fs: calc(var(--font-scale) * var(--fit));
+  position: relative; overflow: hidden; container-type: size;
+  background: radial-gradient(120% 70% at 50% -12%, var(--glow-top), transparent 62%), var(--bg-canvas);
+  border: 1px solid var(--border); border-radius: 18px;
+}
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateX(14px); transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s; }
+.slide.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
+.slide.is-before { transform: translateX(-14px); }
+.slide-inner { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 6.4cqmin 7cqmin 5.2cqmin; }
+.slide-top { display: flex; align-items: center; justify-content: space-between; gap: 3cqmin; margin-bottom: 2.6cqmin; }
+.kicker { font-size: calc(2.3cqmin * var(--fs)); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.pageno { font-size: calc(2.2cqmin * var(--fs)); font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
+/* margin negatif + padding: ruang untuk glow tombol agar tidak terpotong oleh overflow:hidden */
+.slide-body { flex: 1 1 auto; min-height: 0; overflow: hidden; margin: -2cqmin -3cqmin; padding: 2cqmin 3cqmin; display: flex; flex-direction: column; justify-content: center; gap: calc(3cqmin * var(--fit)); }
+.slide-foot { margin-top: 2cqmin; min-height: 1px; }
+.src-link { border: 0; background: none; padding: 0; color: var(--muted); font-size: calc(1.95cqmin * var(--fs)); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: #3a3a3a; text-underline-offset: .25em; }
+.src-link:hover { color: var(--accent); }
+
+.h-display, .h-title { margin: 0; font-weight: 800; letter-spacing: -0.04em; line-height: 1.07; color: var(--text); text-wrap: balance; }
+.h-display { font-size: calc(10.4cqmin * var(--fs)); }
+.h-title { font-size: calc(6.8cqmin * var(--fs)); }
+.hl { color: var(--accent); }
+.body { margin: 0; font-size: calc(3.3cqmin * var(--fs)); line-height: 1.5; color: var(--muted); font-weight: 500; max-width: 62ch; text-wrap: pretty; }
+.body strong { color: var(--text); font-weight: 700; }
+
+.cta-row { display: flex; gap: 2.2cqmin; flex-wrap: wrap; margin-top: 1cqmin; }
+.cta {
+  display: inline-flex; align-items: center; gap: 1.4cqmin; cursor: pointer;
+  min-height: max(44px, calc(8.4cqmin * var(--fs))); padding: 0 calc(4.2cqmin * var(--fs));
+  border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+  font-size: calc(3cqmin * var(--fs)); font-weight: 800; box-shadow: var(--cta-glow); transition: background-color .15s;
+}
+.cta:hover { background: var(--accent-hover); }
+.cta .ico { width: 1.25em; height: 1.25em; stroke-width: 2.4; }
+.cta-dark { background: var(--surface); border-color: var(--border); color: var(--text); box-shadow: none; }
+.cta-dark:hover { background: #1b1b1b; border-color: #3a3a3a; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 2.6cqmin; padding: 3.4cqmin 3.6cqmin; }
+.card-hl { background: var(--hl-bg), var(--surface); border-color: var(--hl-border); }
+
+/* Cover & penutup */
+.t-cover .slide-body, .t-closing .slide-body { gap: calc(3.6cqmin * var(--fit)); }
+.t-cover .h-display::after { content: ""; display: block; width: 12cqmin; height: .9cqmin; border-radius: 99px; background: var(--accent); margin-top: 3.6cqmin; box-shadow: var(--cta-glow); }
+
+/* Statistik */
+.stat-value { font-size: calc(22cqmin * var(--fs)); font-weight: 900; letter-spacing: -0.05em; line-height: .95; background: linear-gradient(180deg, #ffb27a, var(--accent) 60%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Kotak visual SVG (diagram & chart) — tinggi dibatasi agar tak pernah memotong slide */
+.visual-box { width: 100%; max-height: calc(36cqmin * var(--fit)); display: flex; justify-content: center; flex: 0 1 auto; min-height: 0; }
+.visual-box svg { width: 100%; height: auto; max-height: calc(36cqmin * var(--fit)); display: block; }
+@container (min-aspect-ratio: 1.6) { .visual-box, .visual-box svg { max-height: calc(32cqmin * var(--fit)); } }
+
+/* Bar HTML */
+.bars { display: grid; gap: calc(2.2cqmin * var(--fit)); }
+.bar-row { display: grid; grid-template-columns: minmax(0, 30%) 1fr auto; align-items: center; gap: 2.4cqmin; }
+.bar-label { font-size: calc(2.9cqmin * var(--fs)); font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { height: calc(4.4cqmin * var(--fit)); border-radius: 99px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; background: rgba(255, 107, 0, 0.34); }
+.bar-row.is-focus .bar-fill { background: var(--accent); box-shadow: var(--cta-glow); }
+.bar-val { font-size: calc(3cqmin * var(--fs)); font-weight: 800; font-variant-numeric: tabular-nums; min-width: 5ch; text-align: right; }
+.bar-row.is-focus .bar-val { color: var(--accent); }
+
+/* Bandingkan */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6cqmin; }
+.compare h3 { margin: 0 0 1.8cqmin; font-size: calc(3.4cqmin * var(--fs)); font-weight: 800; letter-spacing: -0.02em; }
+.card-hl h3 { color: var(--accent); }
+.plist { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(1.6cqmin * var(--fit)); }
+.plist li { display: flex; gap: 1.6cqmin; align-items: flex-start; font-size: calc(2.9cqmin * var(--fs)); line-height: 1.4; color: var(--muted); font-weight: 500; }
+.card-hl .plist li { color: #e5e7eb; }
+.plist .ico { width: 1.2em; height: 1.2em; margin-top: .1em; stroke-width: 2.6; color: #6b7280; }
+.card-hl .plist .ico { color: var(--accent); }
+
+/* Langkah */
+.steps { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 2.4cqmin; counter-reset: st; }
+.step { display: grid; align-content: start; gap: 1.4cqmin; }
+.step-num { font-size: calc(6cqmin * var(--fs)); font-weight: 900; color: var(--accent); letter-spacing: -0.04em; line-height: 1; }
+.step h3 { margin: 0; font-size: calc(3.1cqmin * var(--fs)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.step p { margin: 0; font-size: calc(2.6cqmin * var(--fs)); line-height: 1.45; color: var(--muted); font-weight: 500; }
+
+/* Kutipan */
+.quote-mark { width: 9cqmin; height: 9cqmin; color: var(--accent); }
+.quote-text { margin: 0; font-size: calc(5.4cqmin * var(--fs)); font-weight: 700; letter-spacing: -0.03em; line-height: 1.22; color: var(--text); text-wrap: balance; }
+.quote-by { font-size: calc(2.9cqmin * var(--fs)); font-weight: 800; color: var(--accent); }
+.quote-by span { color: var(--muted); font-weight: 600; }
+
+/* Protokol */
+.protocol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2cqmin; }
+.protocol li { display: flex; gap: 2cqmin; align-items: center; font-size: calc(2.9cqmin * var(--fs)); font-weight: 700; line-height: 1.3; }
+.protocol .chk { width: calc(5.4cqmin * var(--fs)); height: calc(5.4cqmin * var(--fs)); flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 107, 0, 0.14); border: 1px solid var(--hl-border); color: var(--accent); }
+.protocol .chk .ico { width: 55%; height: 55%; stroke-width: 3; }
+
+/* Rasio tegak (4:5, 1:1 sempit): susun ulang agar tetap lega */
+@container (max-aspect-ratio: 1.05) {
+  .compare, .protocol { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; gap: 2cqmin; }
+  .step { grid-template-columns: auto 1fr; column-gap: 2.6cqmin; }
+  .step-num { grid-row: span 2; }
+}
+
+/* Grid: tombol tanpa batas minimum px (thumbnail kecil) dan kotak visual lebih pendek */
+.grid-item .cta { min-height: calc(8.4cqmin * var(--fs)); }
+.grid-item .visual-box, .grid-item .visual-box svg { max-height: calc(30cqmin * var(--fit)); }
+
+/* =========================================================
+   MODAL RISET
+   ========================================================= */
+dialog#researchModal {
+  width: min(680px, calc(100vw - 32px)); max-height: min(80vh, 720px); padding: 0;
+  border: 1px solid var(--border); border-radius: 18px; background: #0d0b0a; color: var(--text);
+}
+dialog#researchModal::backdrop { background: rgba(0, 0, 0, 0.7); }
+.modal-head { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #0d0b0a; }
+.modal-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin-right: auto; }
+.modal-body { padding: 8px 22px 22px; overflow-y: auto; }
+.src-item { padding: 16px 0; border-bottom: 1px solid var(--border); display: grid; gap: 6px; }
+.src-item:last-child { border-bottom: 0; }
+.src-num { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: .1em; }
+.src-item a { color: var(--text); font-size: 16px; font-weight: 700; text-decoration: none; display: inline-flex; gap: 8px; align-items: baseline; }
+.src-item a:hover { color: var(--accent); }
+.src-meta { font-size: 13px; color: var(--muted); font-weight: 600; }
+.src-sum { margin: 0; font-size: 14.5px; line-height: 1.55; color: #cbd5e1; }
+
+/* =========================================================
+   CETAK PDF — satu slide per halaman, latar gelap dipertahankan
+   ========================================================= */
+#printRoot { display: none; }
+@media print {
+  html, body { height: auto; overflow: visible; background: var(--bg-canvas); }
+  body { display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body > *:not(#printRoot) { display: none !important; }
+  #printRoot { display: block; }
+  .print-page { break-after: page; page-break-after: always; overflow: hidden; }
+  .print-page:last-child { break-after: auto; page-break-after: auto; }
+  .print-page .slide-card { width: 100%; height: 100%; border: 0; border-radius: 0; }
+  .src-link { text-decoration: none; }
+  .stat-value { background: none; color: var(--accent); }   /* background-clip:text tidak andal saat dicetak */
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.is-active { transition: none; transform: none; }
+}
+</style>
+<style id="pageStyle"></style>
+</head>
+<body class="slideshow-active view-slide">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+    <symbol id="i-slide" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="7" rx="1"/></symbol>
+    <symbol id="i-show" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M4 18v-5c0-4 2.2-6.6 6-7.5l.6 1.8C8.4 8.1 7.5 9.6 7.4 11H10v7zm10 0v-5c0-4 2.2-6.6 6-7.5l.6 1.8c-2.2.8-3.1 2.3-3.2 3.7H20v7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-al" viewBox="0 0 24 24"><rect x="3" y="6" width="9" height="12" rx="1.5"/><path d="M16 9h5M16 15h5"/></symbol>
+    <symbol id="i-ac" viewBox="0 0 24 24"><rect x="7.5" y="6" width="9" height="12" rx="1.5"/><path d="M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-ar" viewBox="0 0 24 24"><rect x="12" y="6" width="9" height="12" rx="1.5"/><path d="M3 9h5M3 15h5"/></symbol>
+  </defs>
+</svg>
+
+<header id="toolbar">
+  <div class="brand">
+    <span class="badge" aria-hidden="true"><svg class="ico"><use href="#i-layers"/></svg></span>
+    <div style="min-width:0">
+      <div class="brand-title" id="deckTitle"></div>
+      <div class="brand-count" id="deckCount"></div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Tampilan" id="segView">
+      <button type="button" data-view="slide" aria-pressed="true"><svg class="ico"><use href="#i-slide"/></svg>Slide</button>
+      <button type="button" data-view="grid" aria-pressed="false"><svg class="ico"><use href="#i-grid"/></svg><span id="gridLabel">Grid</span></button>
+    </div>
+    <div class="seg" role="group" aria-label="Rasio" id="segRatio">
+      <button type="button" data-ratio="4:5" aria-pressed="false">4:5</button>
+      <button type="button" data-ratio="1:1" aria-pressed="false">1:1</button>
+      <button type="button" data-ratio="4:3" aria-pressed="true">4:3</button>
+      <button type="button" data-ratio="16:9" aria-pressed="false">16:9</button>
+    </div>
+    <div class="seg" role="group" aria-label="Posisi carousel" id="segAlign">
+      <button type="button" data-align="left" aria-pressed="false"><svg class="ico"><use href="#i-al"/></svg>Kiri</button>
+      <button type="button" data-align="center" aria-pressed="false"><svg class="ico"><use href="#i-ac"/></svg>Tengah</button>
+      <button type="button" data-align="right" aria-pressed="true"><svg class="ico"><use href="#i-ar"/></svg>Kanan</button>
+    </div>
+    <button type="button" class="tbtn" id="btnFont" aria-pressed="false"><svg class="ico"><use href="#i-type"/></svg><span>Font: Besar</span></button>
+    <button type="button" class="tbtn" id="btnResearch"><svg class="ico"><use href="#i-book"/></svg>Riset</button>
+    <button type="button" class="tbtn" id="btnPrint"><svg class="ico"><use href="#i-print"/></svg>Cetak PDF</button>
+    <button type="button" class="tbtn tbtn-primary" id="btnSlideshow"><svg class="ico"><use href="#i-show"/></svg>Slideshow</button>
+  </div>
+</header>
+
+<main id="main" class="align-right">
+  <div id="slideStageWrap">
+    <div id="stage" aria-roledescription="carousel" aria-label="Slide"></div>
+  </div>
+  <nav id="slideControlsFooter" aria-label="Navigasi slide">
+    <button type="button" class="navbtn" id="btnPrev" aria-label="Slide sebelumnya"><svg class="ico"><use href="#i-left"/></svg></button>
+    <div id="dots"></div>
+    <span id="counter" aria-live="polite"></span>
+    <button type="button" class="navbtn" id="btnNext" aria-label="Slide berikutnya"><svg class="ico"><use href="#i-right"/></svg></button>
+  </nav>
+  <div id="hint">← → pindah slide · Esc keluar slideshow</div>
+  <div id="gridView"></div>
+</main>
+
+<button type="button" id="exitSlideshow" aria-label="Keluar slideshow" title="Keluar slideshow (Esc)"><svg class="ico"><use href="#i-exit"/></svg></button>
+
+<dialog id="researchModal" aria-labelledby="researchTitle">
+  <div class="modal-head">
+    <svg class="ico" style="color:var(--accent)"><use href="#i-book"/></svg>
+    <h2 id="researchTitle">Sumber Riset</h2>
+    <button type="button" class="navbtn" id="btnCloseModal" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="modal-body" id="researchList"></div>
+</dialog>
+
+<div id="printRoot" aria-hidden="true"></div>
+
+<!-- =========================================================
+     ISI DECK — satu-satunya bagian yang diubah. JSON murni.
+     Lihat SKILL.md untuk skema tiap tipe slide.
+     ========================================================= -->
+<script type="application/json" id="deck-data">
+{
+  "lang": "id-ID",
+  "title": "Filsafat Etika",
+  "slides": [
+    { "type": "cover", "kicker": "Filsafat", "title": ["Filsafat ", "Etika"], "subtitle": "Menimbang benar, salah, dan hidup yang baik: dari Sokrates sampai dilema troli.", "cta": "Mulai" },
+    { "type": "quote", "quote": "Hidup yang tidak diperiksa tidak layak dijalani.", "author": "Sokrates", "role": "Dalam Apologia karya Plato, 38a", "source": 1 },
+    { "type": "compare", "kicker": "Definisi", "title": ["Moral dan ", "etika"], "left": { "label": "Moral", "points": ["Norma yang dianut", "Diwariskan budaya & agama", "Menjawab: apa yang biasa dilakukan?"] }, "right": { "label": "Etika", "points": ["Refleksi kritis atas norma", "Menuntut alasan rasional", "Menjawab: apa yang seharusnya dilakukan?"] } },
+    { "type": "diagram", "kicker": "Peta", "title": ["Tiga cabang ", "etika"], "body": "Dari hakikat nilai, ke teori tindakan, ke kasus nyata.", "nodes": ["Metaetika", "Etika Normatif", "Etika Terapan"], "focus": 1 },
+    { "type": "steps", "kicker": "Teori", "title": ["Tiga teori ", "besar"], "steps": [
+      { "title": "Konsekuensialisme", "text": "Benar atau salah ditentukan oleh akibatnya." },
+      { "title": "Deontologi", "text": "Ada kewajiban yang mengikat, apa pun akibatnya." },
+      { "title": "Etika Keutamaan", "text": "Fokus pada watak: orang macam apa aku?" }
+    ] },
+    { "type": "diagram", "kicker": "Utilitarianisme", "title": ["Bentham & Mill: ", "hitung akibatnya"], "body": "Tindakan terbaik memaksimalkan kesejahteraan semua pihak.", "nodes": ["Pilihan Tindakan", "Akibat", "Kesejahteraan Total"], "focus": 2, "source": 2 },
+    { "type": "quote", "quote": "Bertindaklah hanya menurut maksim yang sekaligus dapat kamu kehendaki menjadi hukum universal.", "author": "Immanuel Kant", "role": "Imperatif kategoris, Groundwork (1785)", "source": 3 },
+    { "type": "compare", "kicker": "Perbandingan", "title": ["Akibat atau ", "kewajiban?"], "left": { "label": "Konsekuensialisme", "points": ["Hasil yang dinilai", "Boleh berbohong demi kebaikan besar", "Risiko: mengorbankan minoritas"] }, "right": { "label": "Deontologi", "points": ["Niat & aturan yang dinilai", "Bohong tetap salah", "Melindungi martabat tiap orang"] }, "source": 4 },
+    { "type": "stat-highlight", "kicker": "Dilema Troli", "value": "63%", "title": "filsuf memilih membelokkan troli", "body": "Mengorbankan satu orang demi lima. Sekitar 13% menolak; sisanya ragu.", "source": 5 },
+    { "type": "steps", "kicker": "Aristoteles", "title": ["Etika ", "keutamaan"], "steps": [
+      { "title": "Arete", "text": "Keutamaan: watak unggul yang dilatih lewat kebiasaan." },
+      { "title": "Jalan Tengah", "text": "Keutamaan berada di antara kekurangan dan kelebihan." },
+      { "title": "Phronesis", "text": "Kebijaksanaan praktis memilih tindakan tepat." },
+      { "title": "Eudaimonia", "text": "Tujuannya hidup yang berkembang penuh." }
+    ], "source": 6 },
+    { "type": "diagram", "kicker": "Jalan Tengah", "title": ["Berani itu ", "di tengah"], "body": "Keberanian berada di antara pengecut dan nekat.", "nodes": ["Pengecut", "Berani", "Nekat"], "focus": 1, "source": 6 },
+    { "type": "chart", "kicker": "Survei 2020", "title": ["Teori pilihan ", "para filsuf"], "body": "Responden boleh memilih lebih dari satu teori.", "unit": "%", "data": [
+      { "label": "Keutamaan", "value": 37, "display": "37%" },
+      { "label": "Deontologi", "value": 32, "display": "32%" },
+      { "label": "Konsekuensialisme", "value": 31, "display": "31%" }
+    ], "source": 5 },
+    { "type": "steps", "kicker": "Suara Lain", "title": ["Di luar ", "tiga besar"], "steps": [
+      { "title": "Etika Kepedulian", "text": "Gilligan & Noddings: relasi dan tanggung jawab konkret." },
+      { "title": "Kontraktualisme", "text": "Aturan adil ialah yang tak bisa ditolak secara wajar." },
+      { "title": "Etika Konfusian", "text": "Ren (kemanusiaan) dan li (tata laku) membentuk pribadi." }
+    ], "source": 7 },
+    { "type": "stat-highlight", "kicker": "Metaetika", "value": "62%", "title": "filsuf menganut realisme moral", "body": "Mereka meyakini ada fakta moral yang benar, terlepas dari pendapat kita.", "source": 5 },
+    { "type": "compare", "kicker": "Perdebatan", "title": ["Relatif atau ", "universal?"], "left": { "label": "Relativisme", "points": ["Benar-salah bergantung budaya", "Mendorong toleransi", "Sulit mengkritik ketidakadilan"] }, "right": { "label": "Universalisme", "points": ["Ada prinsip berlaku bagi semua", "Dasar hak asasi manusia", "Perlu peka konteks"] }, "source": 8 },
+    { "type": "steps", "kicker": "Etika Terapan", "title": ["Etika di ", "dunia nyata"], "steps": [
+      { "title": "Bioetika", "text": "Eutanasia, rekayasa genetik, transplantasi." },
+      { "title": "Lingkungan", "text": "Tanggung jawab pada alam dan generasi depan." },
+      { "title": "Bisnis", "text": "Kejujuran, keadilan upah, tanggung jawab sosial." },
+      { "title": "Teknologi & AI", "text": "Privasi, bias algoritma, otonomi manusia." }
+    ] },
+    { "type": "protocol", "kicker": "Praktik", "title": ["Menimbang ", "dilema moral"], "items": ["Kumpulkan fakta & pihak terdampak", "Apa akibat tiap pilihan?", "Kewajiban & hak siapa dipertaruhkan?", "Apa yang dilakukan orang bijak?", "Bisakah ini jadi aturan untuk semua?", "Putuskan & siap bertanggung jawab"] },
+    { "type": "closing", "kicker": "Penutup", "title": ["Etika bukan hafalan, ", "tapi latihan"], "body": "Teori memberi lensa; keputusan baik lahir dari menimbang akibat, kewajiban, dan watak sekaligus.", "restart": "Mulai Ulang", "sources": "Sumber Riset" }
+  ],
+  "sources": [
+    { "title": "Apology (terj. H. N. Fowler), 38a", "publisher": "Plato / Perseus Digital Library", "year": "1914", "summary": "Pembelaan Sokrates di pengadilan; memuat pernyataan bahwa hidup yang tak diperiksa tidak layak dijalani.", "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0170:text=Apol.:section=38a" },
+    { "title": "Consequentialism", "publisher": "Stanford Encyclopedia of Philosophy", "year": "2003", "summary": "Pengantar konsekuensialisme dan utilitarianisme klasik Bentham dan Mill.", "url": "https://plato.stanford.edu/entries/consequentialism/" },
+    { "title": "Kant's Moral Philosophy", "publisher": "Stanford Encyclopedia of Philosophy", "year": "2004", "summary": "Uraian etika Kant, termasuk rumusan hukum universal dari imperatif kategoris.", "url": "https://plato.stanford.edu/entries/kant-moral/" },
+    { "title": "Deontological Ethics", "publisher": "Stanford Encyclopedia of Philosophy", "year": "2007", "summary": "Teori yang menilai tindakan dari kewajiban dan larangan, serta kontrasnya dengan konsekuensialisme.", "url": "https://plato.stanford.edu/entries/ethics-deontological/" },
+    { "title": "Philosophers on Philosophy: The 2020 PhilPapers Survey", "publisher": "Bourget & Chalmers, Philosophers' Imprint", "year": "2023", "summary": "Survei filsuf profesional: keutamaan 37%, deontologi 32%, konsekuensialisme 31%; 63% pilih membelokkan troli; 62% realis moral.", "url": "https://journals.publishing.umich.edu/phimp/article/id/2109/" },
+    { "title": "Virtue Ethics", "publisher": "Stanford Encyclopedia of Philosophy", "year": "2003", "summary": "Etika keutamaan sebagai salah satu dari tiga pendekatan utama: arete, phronesis, dan eudaimonia.", "url": "https://plato.stanford.edu/entries/ethics-virtue/" },
+    { "title": "Care Ethics", "publisher": "Internet Encyclopedia of Philosophy", "year": "2011", "summary": "Etika kepedulian yang dirintis Carol Gilligan dan Nel Noddings, menekankan relasi dan konteks.", "url": "https://iep.utm.edu/care-ethics/" },
+    { "title": "Moral Relativism", "publisher": "Stanford Encyclopedia of Philosophy", "year": "2004", "summary": "Argumen pro dan kontra relativisme moral serta tanggapan kaum universalis.", "url": "https://plato.stanford.edu/entries/moral-relativism/" }
+  ]
+}
+</script>
+
+<script>
+'use strict';
+const DECK = JSON.parse(document.getElementById('deck-data').textContent);
+const SLIDES = DECK.slides || [];
+const SOURCES = DECK.sources || [];
+const N = SLIDES.length;
+
+/* Keadaan awal sesuai spesifikasi: Slideshow aktif, 4:3, posisi Kanan */
+const state = { slideshow: true, view: 'slide', ratio: '4:3', align: 'right', bigFont: false, index: 0 };
+const RATIOS = {
+  '4:5':  { ar: 4 / 5,  maxw: 660,  page: [200, 250] },
+  '1:1':  { ar: 1,      maxw: 660,  page: [210, 210] },
+  '4:3':  { ar: 4 / 3,  maxw: 820,  page: [254, 190.5] },
+  '16:9': { ar: 16 / 9, maxw: 1040, page: [254, 142.875] },
+};
+let fits = new Array(N).fill(1);
+let uid = 0;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (id, cls = 'ico') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const nf = new Intl.NumberFormat(DECK.lang || 'id-ID', { maximumFractionDigits: 1 });
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/* ---------- potongan teks ---------- */
+function heading(t, cls, tag = 'h2') {
+  if (!t) return '';
+  if (Array.isArray(t)) return `<${tag} class="${cls}">${esc(t[0])}<span class="hl">${esc(t[1] || '')}</span></${tag}>`;
+  return `<${tag} class="${cls}">${esc(t)}</${tag}>`;
+}
+const para = (t) => (t ? `<p class="body">${esc(t)}</p>` : '');
+function srcFoot(s) {
+  const k = Number(s.source);
+  if (!k || !SOURCES[k - 1]) return '';
+  const src = SOURCES[k - 1];
+  const label = [src.publisher, src.year].filter(Boolean).join(', ') || src.title;
+  return `<button type="button" class="src-link" data-act="sources">Sumber: ${esc(label)}</button>`;
+}
+function wrapWords(text, maxChars, maxLines = 2) {
+  const words = String(text).split(/\s+/); const lines = [''];
+  for (const w of words) {
+    const cur = lines[lines.length - 1];
+    if (!cur) lines[lines.length - 1] = w;
+    else if ((cur + ' ' + w).length <= maxChars) lines[lines.length - 1] = cur + ' ' + w;
+    else lines.push(w);
+  }
+  if (lines.length > maxLines) { const keep = lines.slice(0, maxLines); keep[maxLines - 1] += '…'; return keep; }
+  return lines;
+}
+function svgText(lines, x, yMid, size, fill, weight = 700) {
+  const lh = size * 1.2, y0 = yMid - ((lines.length - 1) * lh) / 2;
+  return `<text x="${x}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="inherit">` +
+    lines.map((l, i) => `<tspan x="${x}" y="${(y0 + i * lh).toFixed(1)}" dominant-baseline="middle">${esc(l)}</tspan>`).join('') + '</text>';
+}
+
+/* ---------- SVG otomatis: diagram alur (3–5 node) ---------- */
+function flowSVG(nodes, focus) {
+  const n = Math.max(1, Math.min(5, nodes.length)), W = 640, H = 176, padX = 10, gap = n > 4 ? 26 : 34;
+  const w = (W - padX * 2 - gap * (n - 1)) / n, h = 108, y = (H - h) / 2, id = 'ah' + (++uid);
+  const f = Number.isInteger(focus) ? focus : n - 1;
+  let o = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(nodes.join(' → '))}">` +
+    `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6b00"/></marker></defs>`;
+  nodes.slice(0, n).forEach((t, i) => {
+    const x = padX + i * (w + gap), isF = i === f;
+    o += `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" rx="16" fill="${isF ? 'rgba(255,107,0,0.14)' : '#131313'}" stroke="${isF ? '#ff6b00' : '#262626'}" stroke-width="2"/>`;
+    o += `<text x="${(x + 14).toFixed(1)}" y="${y + 24}" font-size="13" font-weight="800" fill="${isF ? '#ff6b00' : '#94a3b8'}" font-family="inherit">${pad2(i + 1)}</text>`;
+    const size = w < 110 ? 14 : 16;
+    o += svgText(wrapWords(t, Math.max(6, Math.floor(w / (size * 0.58))), 2), x + w / 2, y + h / 2 + 10, size, '#ffffff', 800);
+    if (i < n - 1) o += `<line x1="${(x + w + 5).toFixed(1)}" y1="${y + h / 2}" x2="${(x + w + gap - 6).toFixed(1)}" y2="${y + h / 2}" stroke="#ff6b00" stroke-width="2.5" marker-end="url(#${id})"/>`;
+  });
+  return o + '</svg>';
+}
+
+/* ---------- SVG otomatis: grafik batang (maks. 5, angka harus terverifikasi) ---------- */
+function chartSVG(data, focus, unit) {
+  const d = data.slice(0, 5), n = d.length || 1, W = 640, H = 250, padX = 16, top = 36, base = 196;
+  const slot = (W - padX * 2) / n, bw = Math.min(96, slot * 0.56), max = Math.max(...d.map((x) => +x.value || 0), 1);
+  const f = Number.isInteger(focus) ? focus : d.findIndex((x) => +x.value === max);
+  let o = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(d.map((x) => x.label + ' ' + x.value + (unit || '')).join(', '))}">`;
+  o += `<line x1="${padX}" y1="${base}" x2="${W - padX}" y2="${base}" stroke="#262626" stroke-width="2"/>`;
+  d.forEach((x, i) => {
+    const v = +x.value || 0, bh = Math.max(4, (v / max) * (base - top)), cx = padX + slot * i + slot / 2, isF = i === f;
+    o += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(base - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="9" fill="${isF ? '#ff6b00' : '#131313'}" stroke="${isF ? '#ff6b00' : '#262626'}" stroke-width="2"/>`;
+    o += `<text x="${cx.toFixed(1)}" y="${(base - bh - 10).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="800" fill="${isF ? '#ff6b00' : '#ffffff'}" font-family="inherit">${esc(x.display || nf.format(v) + (unit || ''))}</text>`;
+    o += svgText(wrapWords(x.label, Math.max(6, Math.floor(slot / 8.6)), 2), cx, base + 30, 14, '#94a3b8', 700);
+  });
+  return o + '</svg>';
+}
+
+/* ---------- isi tiap tipe slide ---------- */
+const R = {
+  cover: (s) => `${heading(s.title, 'h-display', 'h1')}${para(s.subtitle)}
+    <div class="cta-row"><button type="button" class="cta" data-act="next">${esc(s.cta || 'Mulai')}${icon('i-arrow')}</button></div>`,
+  'stat-highlight': (s) => `<div class="stat-value">${esc(s.value)}</div>${heading(s.title, 'h-title')}${para(s.body)}`,
+  diagram: (s) => `${heading(s.title, 'h-title')}${para(s.body)}<div class="visual-box">${s.svg || flowSVG(s.nodes || [], s.focus)}</div>`,
+  chart: (s) => `${heading(s.title, 'h-title')}${para(s.body)}<div class="visual-box">${s.svg || chartSVG(s.data || [], s.focus, s.unit)}</div>`,
+  bars: (s) => {
+    const items = (s.items || []).slice(0, 5), max = s.max || Math.max(...items.map((i) => +i.value || 0), 1);
+    const f = Number.isInteger(s.focus) ? s.focus : items.findIndex((i) => +i.value === Math.max(...items.map((x) => +x.value || 0)));
+    return `${heading(s.title, 'h-title')}${para(s.body)}<div class="bars">` + items.map((it, i) =>
+      `<div class="bar-row${i === f ? ' is-focus' : ''}"><span class="bar-label" title="${esc(it.label)}">${esc(it.label)}</span>
+        <span class="bar-track"><span class="bar-fill" style="display:block;width:${Math.max(2, Math.min(100, (+it.value || 0) / max * 100)).toFixed(1)}%"></span></span>
+        <span class="bar-val">${esc(it.display || nf.format(+it.value || 0))}</span></div>`).join('') + '</div>';
+  },
+  compare: (s) => {
+    const col = (c, hl) => `<div class="card${hl ? ' card-hl' : ''}"><h3>${esc(c.label)}</h3><ul class="plist">` +
+      (c.points || []).slice(0, 4).map((p) => `<li>${icon(hl ? 'i-check' : 'i-minus')}<span>${esc(p)}</span></li>`).join('') + '</ul></div>';
+    return `${heading(s.title, 'h-title')}<div class="compare">${col(s.left || {}, false)}${col(s.right || {}, true)}</div>`;
+  },
+  steps: (s) => {
+    const st = (s.steps || []).slice(0, 4);
+    return `${heading(s.title, 'h-title')}<div class="steps" style="--n:${st.length}">` + st.map((x, i) =>
+      `<div class="step"><div class="step-num">${pad2(i + 1)}</div><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div>`).join('') + '</div>';
+  },
+  quote: (s) => `${icon('i-quote', 'quote-mark')}<blockquote class="quote-text" style="margin:0">${esc(s.quote)}</blockquote>
+    <div class="quote-by">${esc(s.author)}${s.role ? ` <span>· ${esc(s.role)}</span>` : ''}</div>`,
+  protocol: (s) => `${heading(s.title, 'h-title')}${para(s.body)}<ul class="protocol">` +
+    (s.items || []).slice(0, 6).map((t) => `<li><span class="chk">${icon('i-check')}</span><span>${esc(t)}</span></li>`).join('') + '</ul>',
+  closing: (s) => `${heading(s.title, 'h-display')}${para(s.body)}
+    <div class="cta-row"><button type="button" class="cta" data-act="restart">${icon('i-restart')}${esc(s.restart || 'Mulai Ulang')}</button>
+    <button type="button" class="cta cta-dark" data-act="sources">${icon('i-book')}${esc(s.sources || 'Sumber Riset')}</button></div>`,
+};
+function slideInner(s, i) {
+  const body = (R[s.type] || R.protocol)(s);
+  const top = (s.kicker ? `<span class="kicker">${esc(s.kicker)}</span>` : '') + `<span class="pageno">${pad2(i + 1)} / ${pad2(N)}</span>`;
+  return `<div class="slide-inner t-${esc(s.type)}"><div class="slide-top">${top}</div><div class="slide-body">${body}</div><div class="slide-foot">${srcFoot(s)}</div></div>`;
+}
+
+/* ---------- bangun stage, titik, grid, modal ---------- */
+const stage = $('stage'), main = $('main');
+function build() {
+  document.title = DECK.title || 'Slide';
+  $('deckTitle').textContent = DECK.title || '';
+  $('deckCount').textContent = `${N} Slide`;
+  $('gridLabel').textContent = `Grid (${N})`;
+  stage.innerHTML = SLIDES.map((s, i) =>
+    `<section class="slide-card slide" data-i="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} dari ${N}">${slideInner(s, i)}</section>`).join('');
+  $('dots').innerHTML = SLIDES.map((_, i) => `<button type="button" class="dot" data-goto="${i}" aria-label="Ke slide ${i + 1}"></button>`).join('');
+  $('researchList').innerHTML = SOURCES.length ? SOURCES.map((s, i) => `<div class="src-item"><span class="src-num">${pad2(i + 1)}</span>
+      <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}${icon('i-ext')}</a>
+      <span class="src-meta">${esc([s.publisher, s.year].filter(Boolean).join(' · '))}</span>
+      ${s.summary ? `<p class="src-sum">${esc(s.summary)}</p>` : ''}</div>`).join('')
+    : '<p class="src-sum" style="padding:16px 0">Belum ada sumber.</p>';
+}
+function buildGrid() {
+  $('gridView').innerHTML = SLIDES.map((s, i) =>
+    `<div class="grid-item" role="button" tabindex="0" data-goto="${i}" data-open="1" aria-label="Buka slide ${i + 1}"${i === state.index ? ' aria-current="true"' : ''}>
+      <div class="slide-card" style="--fit:${fits[i]}" inert>${slideInner(s, i)}</div><span class="grid-num">${pad2(i + 1)}</span></div>`).join('');
+}
+
+/* ---------- ukuran stage: muat lebar DAN tinggi layar ---------- */
+function layout() {
+  const r = RATIOS[state.ratio];
+  document.documentElement.style.setProperty('--ar', r.ar.toFixed(4));
+  const cs = getComputedStyle(main);
+  const availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const footer = $('slideControlsFooter').offsetHeight || 40;
+  const hint = state.slideshow ? 0 : ($('hint').offsetHeight + 14);
+  const availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - footer - 14 - hint;
+  const w = Math.max(260, Math.min(r.maxw, availW, availH * r.ar));
+  document.documentElement.style.setProperty('--stage-w', Math.floor(w) + 'px');
+  fitAll();
+}
+/* Penjaga overflow: kecilkan --fit per slide sampai isinya muat (maks. turun ke 0,72) */
+function fitAll() {
+  stage.querySelectorAll('.slide').forEach((el) => {
+    const i = +el.dataset.i, body = el.querySelector('.slide-body');
+    let f = 1; el.style.setProperty('--fit', f);
+    while (body.scrollHeight > body.clientHeight + 1 && f > 0.72) { f = +(f - 0.04).toFixed(2); el.style.setProperty('--fit', f); }
+    fits[i] = f;
+    el.dataset.overflow = body.scrollHeight > body.clientHeight + 1 ? '1' : '0';
+  });
+  if (state.view === 'grid') buildGrid();
+}
+
+/* ---------- navigasi ---------- */
+function go(i) {
+  state.index = Math.max(0, Math.min(N - 1, i));
+  stage.querySelectorAll('.slide').forEach((el) => {
+    const k = +el.dataset.i;
+    el.classList.toggle('is-active', k === state.index);
+    el.classList.toggle('is-before', k < state.index);
+    el.setAttribute('aria-hidden', String(k !== state.index));
+    if (k === state.index) el.removeAttribute('inert'); else el.setAttribute('inert', '');
+  });
+  document.querySelectorAll('.dot').forEach((d, k) => d.setAttribute('aria-current', String(k === state.index)));
+  $('counter').textContent = `${pad2(state.index + 1)} / ${pad2(N)}`;
+  $('btnPrev').disabled = state.index === 0;
+  $('btnNext').disabled = state.index === N - 1;
+}
+
+/* ---------- penerapan state ---------- */
+function apply() {
+  document.body.classList.toggle('slideshow-active', state.slideshow);
+  document.body.classList.toggle('view-grid', state.view === 'grid' && !state.slideshow);
+  document.body.classList.toggle('view-slide', !(state.view === 'grid' && !state.slideshow));
+  main.className = 'align-' + state.align;
+  document.documentElement.style.setProperty('--font-scale', state.bigFont ? '1.12' : '1');
+  const pressed = (sel, key, val) => document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[key] === val)));
+  pressed('#segView button', 'view', state.view);
+  pressed('#segRatio button', 'ratio', state.ratio);
+  pressed('#segAlign button', 'align', state.align);
+  const fb = $('btnFont'); fb.setAttribute('aria-pressed', String(state.bigFont));
+  fb.querySelector('span').textContent = state.bigFont ? 'Font: Ekstra Besar' : 'Font: Besar';
+  layout();
+}
+function setSlideshow(on) {
+  state.slideshow = on;
+  if (on) state.view = 'slide';
+  apply();
+  if (on) { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); }
+  else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function openSources() { const d = $('researchModal'); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
+
+/* ---------- cetak PDF ---------- */
+function buildPrint() {
+  const r = RATIOS[state.ratio];
+  $('pageStyle').textContent = `@page { size: ${r.page[0]}mm ${r.page[1]}mm; margin: 0; } .print-page { width: ${r.page[0]}mm; height: ${r.page[1]}mm; }`;
+  $('printRoot').innerHTML = SLIDES.map((s, i) => `<div class="print-page"><div class="slide-card" style="--fit:${fits[i]}">${slideInner(s, i)}</div></div>`).join('');
+}
+
+/* ---------- event ---------- */
+function bind() {
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act],[data-goto],[data-view],[data-ratio],[data-align]');
+    if (!t) return;
+    if (t.dataset.act === 'next') go(state.index + 1);
+    else if (t.dataset.act === 'restart') go(0);
+    else if (t.dataset.act === 'sources') openSources();
+    else if (t.dataset.goto != null) { go(+t.dataset.goto); if (t.dataset.open) { state.view = 'slide'; apply(); } }
+    else if (t.dataset.view) { state.view = t.dataset.view; apply(); }
+    else if (t.dataset.ratio) { state.ratio = t.dataset.ratio; apply(); }
+    else if (t.dataset.align) { state.align = t.dataset.align; apply(); }
+  });
+  $('gridView').addEventListener('keydown', (e) => {
+    const t = e.target.closest('.grid-item'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); }
+  });
+  $('btnPrev').addEventListener('click', () => go(state.index - 1));
+  $('btnNext').addEventListener('click', () => go(state.index + 1));
+  $('btnFont').addEventListener('click', () => { state.bigFont = !state.bigFont; apply(); });
+  $('btnResearch').addEventListener('click', openSources);
+  $('btnCloseModal').addEventListener('click', () => $('researchModal').close());
+  $('researchModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  $('btnPrint').addEventListener('click', () => { buildPrint(); setTimeout(() => window.print(), 60); });
+  window.addEventListener('beforeprint', buildPrint);
+  $('btnSlideshow').addEventListener('click', () => setSlideshow(true));
+  $('exitSlideshow').addEventListener('click', () => setSlideshow(false));
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && state.slideshow) setSlideshow(false); });
+
+  document.addEventListener('keydown', (e) => {
+    if ($('researchModal').open) return;                    // Esc ditangani dialog
+    if (e.target.closest('input, textarea, select')) return;
+    const k = e.key;
+    if (k === 'Escape' && state.slideshow) { e.preventDefault(); setSlideshow(false); return; }
+    if (state.view === 'grid' && !state.slideshow) return;
+    if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !e.target.closest('button'))) { e.preventDefault(); go(state.index + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(state.index - 1); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(N - 1);
+  });
+  /* geser (swipe) di layar sentuh */
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; } });
+  stage.addEventListener('pointerup', (e) => {
+    if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(state.index + (dx < 0 ? 1 : -1));
+  });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 80); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+}
+
+/* API kecil untuk pengujian otomatis */
+window.deckAPI = {
+  state, go, fits: () => fits.slice(),
+  set(k, v) { state[k] = v; apply(); },
+  overflow: () => [...stage.querySelectorAll('.slide')].filter((el) => el.dataset.overflow === '1').map((el) => +el.dataset.i + 1),
+};
+
+build();
+bind();
+apply();
+go(0);
+</script>
+</body>
+</html>
