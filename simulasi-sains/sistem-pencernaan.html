@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perjalanan Makanan</title>
+<script>
+/* Pasang tema sebelum halaman dilukis agar tidak berkedip. Kunci dipakai bersama semua simulasi. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA (satu-satunya sumber warna, juga untuk kanvas)
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 20px;
+  --gap: 12px;
+  --tap: 48px;
+}
+[data-theme="light"] {
+  --bg-app: #eaf2fb;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --border-panel: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --on-accent: #ffffff;
+  --go: #15803d;
+  --on-go: #ffffff;
+  --track: #cbd5e1;
+  --star: #d97706;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+  /* warna kanvas */
+  --cv-bg: #f6f9fd;
+  --cv-dots: #dfe7f1;
+  --cv-body: #dde8f7;
+  --cv-body-edge: #8fa6c4;
+  --cv-face: #1e293b;
+  --cv-cheek: #f9b4c8;
+  --cv-tube: #f7a3b1;
+  --cv-tube-edge: #b4435a;
+  --cv-stomach: #f28b9e;
+  --cv-colon: #eeaa84;
+  --cv-colon-edge: #9a4a26;
+  --cv-liver: #b9534a;
+  --cv-liver-edge: #6f1d1b;
+  --cv-active: #7cc4ef;
+  --cv-text: #0f172a;
+  --cv-label: #ffffff;
+  --cv-label-edge: #b6c3d4;
+  --cv-nutrient: #f59e0b;
+  --cv-water: #0284c7;
+  --cv-acid: #4d7c0f;
+  --cv-guide: #0369a1;
+  --cv-lens: #0f172a;
+  --food-nasi: #fff6e0;
+  --food-ayam: #e3a35b;
+  --food-sayur: #46a855;
+  --food-edge: #57412b;
+  --cv-waste: #8b5a2b;
+}
+[data-theme="dark"] {
+  --bg-app: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --border-panel: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --on-accent: #04121f;
+  --go: #22c55e;
+  --on-go: #052e14;
+  --track: #334155;
+  --star: #fbbf24;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --cv-bg: #0b1220;
+  --cv-dots: #16213a;
+  --cv-body: #1a2942;
+  --cv-body-edge: #4a648c;
+  --cv-face: #e2e8f0;
+  --cv-cheek: #7a3552;
+  --cv-tube: #dd7488;
+  --cv-tube-edge: #fecdd3;
+  --cv-stomach: #e2667f;
+  --cv-colon: #cf8a62;
+  --cv-colon-edge: #fed7aa;
+  --cv-liver: #a8453d;
+  --cv-liver-edge: #fca5a5;
+  --cv-active: #1f6f9c;
+  --cv-text: #f8fafc;
+  --cv-label: #0f172a;
+  --cv-label-edge: #475569;
+  --cv-nutrient: #fbbf24;
+  --cv-water: #38bdf8;
+  --cv-acid: #a3e635;
+  --cv-guide: #38bdf8;
+  --cv-lens: #e2e8f0;
+  --food-nasi: #fff4d6;
+  --food-ayam: #e8a95f;
+  --food-sayur: #4ccc63;
+  --food-edge: #1c1917;
+  --cv-waste: #a8692c;
+}
+
+/* =========================================================
+   2. TATA LETAK: pas satu layar, aman bila layar sempit
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  width: 100%;
+  height: 100vh; height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: var(--gap);
+}
+.stage {
+  position: relative;
+  min-height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cv-bg);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow);
+}
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+@media (max-width: 820px) {
+  .main { flex: none; grid-template-columns: 1fr; }
+  .stage { min-height: 58vh; min-height: 58dvh; }
+  .panel { overflow: visible; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (min-width: 821px) and (max-height: 560px) {
+  .main { flex: none; }
+  .stage { min-height: 380px; }
+}
+
+/* =========================================================
+   3. KOMPONEN
+   ========================================================= */
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+}
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn {
+  min-width: var(--tap); min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: 800 17px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible, .seg button:focus-visible, input[type=range]:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-go {
+  min-height: 64px; min-width: 170px; padding: 0 30px;
+  border-radius: 999px; border-color: transparent;
+  background: var(--go); color: var(--on-go);
+  font-size: 22px;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .35);
+}
+.btn-go .ico { width: 28px; height: 28px; }
+.btn-go:hover { border-color: transparent; filter: brightness(1.06); }
+
+/* Header */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px; }
+.title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 22px; font-weight: 800; padding-left: 6px; }
+.title .logo { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--cv-stomach); color: #fff; }
+.tools-right { display: flex; gap: 8px; margin-left: auto; }
+
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); }
+.seg button {
+  min-height: 44px; padding: 0 16px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-secondary); font: 800 16px var(--font-ui); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+
+@media (max-width: 640px) {
+  .topbar .seg { order: 3; width: 100%; justify-content: center; }
+  .title { font-size: 19px; }
+}
+@media (max-width: 420px) { .btn .lbl-hide { display: none; } }
+@media (max-width: 520px) {
+  .dock .lbl-dock { display: none; }
+  .dock .btn:not(.btn-go) { width: 56px; min-height: 56px; padding: 0; }
+  .btn-go { min-width: 150px; }
+}
+
+/* Telemetri di atas kanvas (selalu kolom di kiri: tubuh ada di tengah) */
+.hud { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 16px; }
+.chip .ico { width: 26px; height: 26px; color: var(--accent); }
+.chip .lbl { font-size: 15px; color: var(--text-secondary); }
+.num { font: 800 24px var(--font-num); font-variant-numeric: tabular-nums; min-width: 3.2ch; text-align: right; }
+.unit { font-size: 16px; color: var(--text-secondary); }
+@media (max-width: 820px) {
+  .chip { padding: 6px 10px; }
+  .num { font-size: 21px; }
+}
+@media (max-width: 520px) {
+  .hud { top: 8px; left: 8px; gap: 6px; }
+  .chip { padding: 4px 10px; gap: 6px; border-radius: 12px; }
+  .chip .ico { display: none; }
+  .num { font-size: 19px; min-width: 0; }
+}
+
+/* Petunjuk singkat */
+.hint {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-size: 17px; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  animation: bob 1.6s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+
+/* Panel kanan */
+.card { padding: 14px 16px; display: grid; gap: 12px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.card-title .ico { color: var(--accent); }
+.mission-text { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 800; }
+.stars { margin-left: auto; display: flex; gap: 2px; color: var(--track); }
+.stars .ico { width: 20px; height: 20px; stroke: none; fill: currentColor; color: inherit; }
+.stars .on { color: var(--star); }
+.mission.win { animation: pop .5s ease; }
+@keyframes pop { 40% { transform: scale(1.04); } }
+
+.field { display: grid; gap: 4px; }
+.field-head { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.field-head .ico { color: var(--accent); }
+.field-head output { margin-left: auto; font: 800 21px var(--font-num); font-variant-numeric: tabular-nums; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; --fill: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 12px; border-radius: 999px; background: linear-gradient(to right, var(--accent) var(--fill), var(--track) var(--fill)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -10px; border-radius: 50%; background: #fff; border: 5px solid var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+input[type=range]::-moz-range-track { height: 12px; border-radius: 999px; background: var(--track); }
+input[type=range]::-moz-range-progress { height: 12px; border-radius: 999px; background: var(--accent); }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 5px solid var(--accent); }
+
+.toolbox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.toolbox .btn { flex-direction: column; min-height: 76px; padding: 8px 4px; font-size: 15px; gap: 6px; }
+.toolbox .btn .ico { width: 28px; height: 28px; }
+
+.dock { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- Ikon SVG sebaris: tampil sama di semua perangkat, tanpa unduhan -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="M6 5v14l9-7z" fill="currentColor"/><path d="M18 5v14"/></symbol>
+    <symbol id="i-again" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-slow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 12a1.8 1.8 0 1 0 1.8-1.8"/><path d="M2 18h13a5 5 0 0 0 5-5V9"/><path d="M20 9l1.5-3M20 9l-1.5-3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16"/></symbol>
+    <symbol id="i-stomach" viewBox="0 0 24 24"><path d="M10 2v4c0 1.5-1 2.5-2.5 3.5C5.5 11 5 13 5 15a6 6 0 0 0 11 3.3c.8-1.2 2-1.3 2.6-.3L20 20"/><path d="M14 2v5c0 1.8 1.6 2.4 2.8 3.6"/></symbol>
+    <symbol id="i-tooth" viewBox="0 0 24 24"><path d="M7.5 3C5 3 3.5 5 3.5 7.5c0 3 1.5 4.5 2 7.5.4 2.6 1 6 2.5 6s1.6-4 2.5-6c.4-1 1.6-1 2 0 .9 2 1 6 2.5 6s2.1-3.4 2.5-6c.5-3 2-4.5 2-7.5C20.5 5 19 3 16.5 3c-2 0-2.6 1-4.5 1S9.5 3 7.5 3z"/></symbol>
+    <symbol id="i-glass" viewBox="0 0 24 24"><path d="M5 3h14l-2 18H7z"/><path d="M6.4 10h11.2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-grind" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3.5"/><circle cx="16.5" cy="9" r="2.3"/><circle cx="9" cy="16.5" r="1.8"/><circle cx="16.5" cy="17" r="1.1"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><path d="M5 3v5a4 4 0 0 0 4 4h6a4 4 0 0 1 4 4v4"/><path d="M15.5 17.5L19 21l3.5-3.5"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- HEADER: judul | pilih makanan | tema, suara, ulang -->
+  <header class="topbar glass">
+    <a class="btn btn-icon" id="btnHome" href="#" aria-label="Beranda" title="Beranda" hidden><svg class="ico"><use href="#i-home"/></svg></a>
+    <div class="title"><span class="logo" aria-hidden="true"><svg class="ico"><use href="#i-stomach"/></svg></span><span id="simTitle">Perjalanan Makanan</span></div>
+
+    <div class="seg" role="group" aria-label="Pilih makanan" id="segFood">
+      <button type="button" data-food="nasi" aria-pressed="true"><span class="dot" style="--c:var(--food-nasi)"></span>Nasi</button>
+      <button type="button" data-food="ayam" aria-pressed="false"><span class="dot" style="--c:var(--food-ayam)"></span>Ayam</button>
+      <button type="button" data-food="sayur" aria-pressed="false"><span class="dot" style="--c:var(--food-sayur)"></span>Sayur</button>
+    </div>
+
+    <div class="tools-right">
+      <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button type="button" class="btn btn-icon" id="btnSound" aria-label="Matikan suara" title="Suara" aria-pressed="false"><svg class="ico"><use href="#i-sound"/></svg></button>
+      <button type="button" class="btn" id="btnReset" title="Ulang semua"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-hide">Ulang</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- KANVAS + overlay -->
+    <section class="stage" id="stage">
+      <canvas id="sim" role="img" aria-label="Gambar tubuh dengan organ pencernaan. Makanan berjalan dari mulut sampai anus. Sentuh organ untuk melihat namanya."></canvas>
+
+      <div class="hud" aria-live="off">
+        <div class="chip glass" aria-label="Waktu dalam tubuh"><svg class="ico"><use href="#i-clock"/></svg><span class="lbl">Waktu</span><span class="num" id="hudT">0,0</span><span class="unit">jam</span></div>
+        <div class="chip glass" aria-label="Makanan sudah halus"><svg class="ico"><use href="#i-grind"/></svg><span class="lbl">Halus</span><span class="num" id="hudH">0</span><span class="unit">%</span></div>
+        <div class="chip glass" aria-label="Sari makanan diserap"><svg class="ico"><use href="#i-bolt"/></svg><span class="lbl">Gizi</span><span class="num" id="hudG">0</span><span class="unit">%</span></div>
+      </div>
+
+      <div class="hint glass" id="hint"><svg class="ico"><use href="#i-hand"/></svg>Sentuh organ, lalu Mulai</div>
+      <p class="sr-only" aria-live="polite" id="srOrgan"></p>
+    </section>
+
+    <!-- PANEL: misi, atur, alat -->
+    <aside class="panel">
+      <section class="card glass mission" id="missionCard" aria-live="polite">
+        <div class="card-title"><svg class="ico"><use href="#i-flag"/></svg>Misi<span class="stars" id="stars" aria-label="Bintang"></span></div>
+        <p class="mission-text" id="missionText">…</p>
+      </section>
+
+      <section class="card glass">
+        <div class="card-title"><svg class="ico"><use href="#i-sliders"/></svg>Atur</div>
+        <label class="field">
+          <span class="field-head"><svg class="ico"><use href="#i-tooth"/></svg>Kunyah<output id="outK" for="inK">8 kali</output></span>
+          <input type="range" id="inK" min="4" max="32" step="4" value="8">
+        </label>
+        <label class="field">
+          <span class="field-head"><svg class="ico"><use href="#i-glass"/></svg>Minum<output id="outW" for="inW">2 gelas</output></span>
+          <input type="range" id="inW" min="0" max="4" step="1" value="2">
+        </label>
+      </section>
+
+      <section class="card glass">
+        <div class="card-title"><svg class="ico"><use href="#i-tools"/></svg>Alat</div>
+        <div class="toolbox">
+          <button type="button" class="btn" data-tool="names" aria-pressed="true"><svg class="ico"><use href="#i-tag"/></svg>Nama</button>
+          <button type="button" class="btn" data-tool="lens" aria-pressed="false"><svg class="ico"><use href="#i-lens"/></svg>Lup</button>
+          <button type="button" class="btn" data-tool="route" aria-pressed="false"><svg class="ico"><use href="#i-route"/></svg>Jalur</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- DOCK: langkah | mulai/jeda | lambat -->
+  <footer class="dock glass">
+    <button type="button" class="btn" id="btnStep" title="Maju sedikit" aria-label="Langkah"><svg class="ico"><use href="#i-step"/></svg><span class="lbl-dock">Langkah</span></button>
+    <button type="button" class="btn btn-go" id="btnPlay"><svg class="ico"><use href="#i-play"/></svg><span>Mulai</span></button>
+    <button type="button" class="btn" id="btnSlow" aria-pressed="false" title="Gerak lambat"><svg class="ico"><use href="#i-slow"/></svg><span class="lbl-dock">Lambat</span></button>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   KONFIGURASI
+   ========================================================= */
+const CONFIG = {
+  homeUrl: null,                 // isi mis. 'index.html' bila bagian dari koleksi
+  VW: 1200, VH: 700,             // ruang koordinat virtual
+  SAFE: { cx: 600, w: 460 },     // lebar inti (tubuh) yang selalu terlihat
+  maxDpr: 2,
+  fixedDt: 1 / 240,
+  maxStepsPerFrame: 64,
+};
+
+/* Makanan. Jam = perkiraan waktu nyata di tubuh (disederhanakan untuk SD).
+   Animasi dipadatkan: seluruh perjalanan ±30 detik di layar. */
+const FOODS = {
+  nasi:  { name: 'Nasi',  lambung: 2, besar: 24, mouthChem: 0.10, stomachAdd: 0.30, hEnd: 1.00, gEnd: 95 }, // karbohidrat: mulai dicerna ludah di mulut
+  ayam:  { name: 'Ayam',  lambung: 4, besar: 30, mouthChem: 0.00, stomachAdd: 0.40, hEnd: 1.00, gEnd: 95 }, // protein: mulai dicerna di lambung
+  sayur: { name: 'Sayur', lambung: 3, besar: 16, mouthChem: 0.00, stomachAdd: 0.30, hEnd: 0.75, gEnd: 70 }, // banyak serat: tidak tercerna, melancarkan usus besar
+};
+const DEFAULTS = Object.freeze({
+  food: 'nasi', chew: 8, water: 2, speed: 1,
+  tools: { names: true, lens: false, route: false },
+  lens: { x: 612, y: 488 },
+});
+
+/* Organ: titik kendali (koordinat virtual), lebar tabung, letak label. */
+const ORGANS = [
+  { id: 'mulut', name: 'Mulut', fact: 'Dikunyah gigi, dibasahi ludah', w: 0,
+    pts: [[600, 146], [600, 160]], lab: { ax: 616, ay: 150, side: 'R', lx: 672, ly: 162 } },
+  { id: 'kerongkongan', name: 'Kerongkongan', fact: 'Didorong turun, bukan jatuh', w: 14,
+    pts: [[600, 160], [601, 195], [604, 230], [612, 262], [630, 288]], lab: { ax: 608, ay: 240, side: 'R', lx: 680, ly: 232 } },
+  { id: 'lambung', name: 'Lambung', fact: 'Diaduk dan dicampur asam', w: 44,
+    pts: [[630, 288], [662, 290], [690, 306], [694, 334], [670, 352], [638, 354], [614, 346]], lab: { ax: 712, ay: 318, side: 'R', lx: 750, ly: 308 } },
+  { id: 'usushalus', name: 'Usus halus', fact: 'Sari makanan diserap', w: 17,
+    pts: null, lab: { ax: 546, ay: 488, side: 'L', lx: 466, ly: 470 } },
+  { id: 'ususbesar', name: 'Usus besar', fact: 'Air diserap, sisa memadat', w: 28,
+    pts: [[526, 553], [500, 562], [492, 520], [492, 460], [495, 415], [512, 396], [560, 390], [640, 390], [688, 396], [706, 418], [708, 480], [706, 540], [692, 575], [660, 592], [628, 600], [614, 612]],
+    lab: { ax: 722, ay: 470, side: 'R', lx: 750, ly: 470 } },
+  { id: 'anus', name: 'Anus', fact: 'Sisa makanan dibuang', w: 16,
+    pts: [[614, 612], [607, 634], [602, 660]], lab: { ax: 612, ay: 650, side: 'R', lx: 660, ly: 664 } },
+];
+(function buildSmallIntestine() {           // usus halus: berkelok-kelok dan sangat panjang
+  // kiri→kanan, turun, kanan→kiri, turun, ... (6 lajur)
+  const q = [[614, 346], [590, 370], [562, 398], [548, 420]];
+  for (let k = 0; k < 6; k++) {
+    const y = 430 + k * 23;
+    if (k % 2 === 0) { q.push([k === 0 ? 575 : 552, y]); q.push([662, y]); }
+    else { q.push([662, y]); q.push([552, y]); }
+  }
+  q.push([526, 553]);
+  ORGANS[3].pts = q;
+})();
+const LIVER = { id: 'hati', name: 'Hati', fact: 'Membuat empedu, tidak dilewati makanan',
+  cx: 540, cy: 300, rx: 64, ry: 38, rot: -0.18, lab: { ax: 500, ay: 300, side: 'L', lx: 452, ly: 300 } };
+const MOUTH = { x: 600, y: 150 };
+const LAST = ORGANS.length - 1;
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  p: { food: DEFAULTS.food, chew: DEFAULTS.chew, water: DEFAULTS.water, speed: DEFAULTS.speed },
+  tools: { ...DEFAULTS.tools },
+  lens: { ...DEFAULTS.lens },
+  food: { i: 0, f: 0 },
+  finished: false, exitT: 0,
+  running: false,
+  drag: null,
+  anim: 0,
+  parts: [], emitG: 0, emitW: 0, acidClock: 0, popClock: 0,
+  bubble: null,
+  flags: { stomach: false, smallDone: false, chew32: false, sayurDone: false, fast: false },
+  missionIdx: 0,
+  confetti: [],
+  hintShown: true,
+};
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt1 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt0 = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stemsim-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('stemsim-' + k, v); } catch (e) {} },
+};
+function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+function hexRgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function mix(a, b, t) { const A = hexRgb(a), B = hexRgb(b); return 'rgb(' + A.map((v, k) => Math.round(v + (B[k] - v) * t)).join(',') + ')'; }
+function alpha(hex, a) { const c = hexRgb(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+const smooth = (t) => t * t * (3 - 2 * t);
+
+/* =========================================================
+   GEOMETRI JALUR (spline Catmull-Rom → polyline + panjang busur)
+   ========================================================= */
+function catmull(pts, seg) {
+  if (pts.length < 3) return pts.map((p) => p.slice());
+  const out = [];
+  for (let k = 0; k < pts.length - 1; k++) {
+    const p0 = pts[Math.max(0, k - 1)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(pts.length - 1, k + 2)];
+    for (let s = 0; s < seg; s++) {
+      const t = s / seg, t2 = t * t, t3 = t2 * t;
+      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1].slice());
+  return out;
+}
+ORGANS.forEach((o) => {
+  o.poly = catmull(o.pts, 12);
+  o.cum = [0];
+  for (let k = 1; k < o.poly.length; k++) o.cum.push(o.cum[k - 1] + Math.hypot(o.poly[k][0] - o.poly[k - 1][0], o.poly[k][1] - o.poly[k - 1][1]));
+  o.len = o.cum[o.cum.length - 1];
+});
+function pointAtLen(o, L) {
+  L = clamp(L, 0, o.len);
+  let lo = 0, hi = o.cum.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (o.cum[m] <= L) lo = m; else hi = m; }
+  const a = o.poly[lo], b = o.poly[hi], seg = (o.cum[hi] - o.cum[lo]) || 1, t = (L - o.cum[lo]) / seg;
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+  return { x: a[0] + dx * t, y: a[1] + dy * t, tx: dx / d, ty: dy / d };
+}
+function nearestOn(o, p) {
+  let best = { L: 0, d: Infinity };
+  for (let k = 1; k < o.poly.length; k++) {
+    const a = o.poly[k - 1], b = o.poly[k], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+    const t = clamp(((p.x - a[0]) * dx + (p.y - a[1]) * dy) / l2, 0, 1);
+    const d = Math.hypot(p.x - a[0] - dx * t, p.y - a[1] - dy * t);
+    if (d < best.d) best = { L: o.cum[k - 1] + t * (o.cum[k] - o.cum[k - 1]), d };
+  }
+  return best;
+}
+function inLiver(p, pad) {
+  const c = Math.cos(-LIVER.rot), s = Math.sin(-LIVER.rot), dx = p.x - LIVER.cx, dy = p.y - LIVER.cy;
+  const x = dx * c - dy * s, y = dx * s + dy * c;
+  return (x * x) / ((LIVER.rx + pad) ** 2) + (y * y) / ((LIVER.ry + pad) ** 2) <= 1;
+}
+
+/* =========================================================
+   SUARA (Web Audio, prosedural, mulai setelah sentuhan pertama)
+   ========================================================= */
+const Sound = {
+  ctx: null, on: store.get('sound', 'on') !== 'off',
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12, slide = 0) {
+    if (!this.on) return; const c = this.ensure(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  click() { this.tone(700, 0.05, 'triangle', 0.06); },
+  chew() { this.tone(170, 0.06, 'triangle', 0.07, -40); },
+  enter(i) { this.tone(330 + i * 80, 0.14, 'sine', 0.08, 60); },
+  pop() { this.tone(880 + Math.random() * 400, 0.04, 'sine', 0.025); },
+  plop() { this.tone(260, 0.22, 'sine', 0.14, -180); },
+  win() { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.12), k * 110)); },
+};
+
+/* =========================================================
+   TEMA → warna kanvas dibaca dari CSS variable (satu sumber)
+   ========================================================= */
+const PAL = {};
+const PAL_KEYS = ['cv-bg', 'cv-dots', 'cv-body', 'cv-body-edge', 'cv-face', 'cv-cheek', 'cv-tube', 'cv-tube-edge', 'cv-stomach',
+  'cv-colon', 'cv-colon-edge', 'cv-liver', 'cv-liver-edge', 'cv-active', 'cv-text', 'cv-label', 'cv-label-edge',
+  'cv-nutrient', 'cv-water', 'cv-acid', 'cv-guide', 'cv-lens', 'food-nasi', 'food-ayam', 'food-sayur', 'food-edge', 'cv-waste', 'accent'];
+let FONT = 'sans-serif';
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach((k) => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+  FONT = getComputedStyle(document.body).fontFamily;
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  readPalette();
+  const dark = t === 'dark', b = $('btnTheme');
+  b.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  b.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+  b.title = dark ? 'Mode terang' : 'Mode gelap';
+}
+
+/* =========================================================
+   KANVAS: ukuran, DPR, koordinat virtual
+   ========================================================= */
+const stage = $('stage'), canvas = $('sim'), ctx = canvas.getContext('2d');
+const view = { w: 1, h: 1, dpr: 1, scale: 1, ox: 0, oy: 0 };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
+  view.dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  view.scale = Math.min(view.w / CONFIG.SAFE.w, view.h / CONFIG.VH);
+  view.ox = view.w / 2 - CONFIG.SAFE.cx * view.scale;
+  view.oy = (view.h - CONFIG.VH * view.scale) / 2;
+  clampLens();
+}
+function bounds() {
+  return { x0: -view.ox / view.scale, x1: (view.w - view.ox) / view.scale, y0: -view.oy / view.scale, y1: (view.h - view.oy) / view.scale };
+}
+function toVirtual(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left - view.ox) / view.scale, y: (e.clientY - r.top - view.oy) / view.scale };
+}
+
+/* =========================================================
+   "FISIKA": rencana perjalanan & besaran turunan
+   ========================================================= */
+function plan() {
+  const F = FOODS[S.p.food], k = S.p.chew, g = S.p.water;
+  const chewF = 1.3 - 0.6 * (k - 4) / 28;        // kunyah lebih banyak → potongan kecil → lambung lebih cepat
+  const waterF = 1.5 - 0.1625 * g;              // kurang minum → usus besar lambat (sembelit)
+  const hours = [k / 3600, 10 / 3600, F.lambung * chewF, 4, F.besar * waterF, 0.1];
+  const real = [0.3 * k, 2.0, 1.8 * hours[2], 9, 0.4 * hours[4], 1.6];   // detik animasi
+  const hm = 0.10 + 0.25 * (k - 4) / 28 + F.mouthChem;
+  const hs = hm + F.stomachAdd;
+  return { F, k, waterF, hours, real, hm, hs, hEnd: F.hEnd, gEnd: F.gEnd, total: hours.reduce((a, b) => a + b, 0) };
+}
+let P = plan();
+function derived(i, f) {
+  let jam = 0; for (let k = 0; k < i; k++) jam += P.hours[k]; jam += f * P.hours[i];
+  let halus;
+  if (i === 0) halus = P.hm * Math.floor(f * P.k + 1e-6) / P.k;
+  else if (i === 1) halus = P.hm;
+  else if (i === 2) halus = P.hm + (P.hs - P.hm) * f;
+  else if (i === 3) halus = P.hs + (P.hEnd - P.hs) * f;
+  else halus = P.hEnd;
+  const gizi = i < 3 ? 0 : i === 3 ? P.gEnd * smooth(f) : P.gEnd;
+  const waste = i < 4 ? 0 : i === 4 ? f : 1;
+  return { jam, halus, gizi, waste };
+}
+function foodRadius(d) { return 22 * (1 - 0.25 * d.halus) * (1 - 0.25 * d.gizi / 100) * (1 - 0.1 * d.waste); }
+function foodPos() {
+  const { i, f } = S.food;
+  if (i === 0) return { x: MOUTH.x, y: MOUTH.y, tx: 0, ty: 1 };
+  const o = ORGANS[i]; return pointAtLen(o, f * o.len);
+}
+function step(h) {
+  S.anim += h;
+  if (S.finished) return;
+  let { i, f } = S.food;
+  f += h / P.real[i];
+  while (f >= 1 && i < LAST) { f -= 1; i++; }
+  if (i === LAST && f >= 1) f = 1;
+  setProgress(i, f);
+  if (S.food.i === 2) {                          // gelembung asam di lambung
+    S.acidClock += h;
+    while (S.acidClock > 0.12) { S.acidClock -= 0.12; spawnAcid(); }
+  }
+}
+/* Satu pintu untuk semua perubahan posisi (berjalan maupun diseret) */
+function setProgress(i, f) {
+  const a = derived(S.food.i, S.food.f), prevI = S.food.i, prevF = S.food.f;
+  S.food.i = i; S.food.f = f;
+  const b = derived(i, f);
+  const forward = i > prevI || (i === prevI && f > prevF);
+  if (forward) {
+    if (i === 0 && Math.floor(f * P.k + 1e-6) > Math.floor(prevF * P.k + 1e-6)) Sound.chew();
+    if (b.gizi > a.gizi) { S.emitG += b.gizi - a.gizi; while (S.emitG >= 1.6) { S.emitG -= 1.6; spawnNutrient(b); } }
+    if (b.waste > a.waste) { S.emitW += b.waste - a.waste; while (S.emitW >= 0.03) { S.emitW -= 0.03; spawnWater(b); } }
+    if (i > prevI) for (let k = prevI + 1; k <= i; k++) onEnter(k);
+  }
+  if (i >= 2) S.flags.stomach = true;
+  if (i >= 4) S.flags.smallDone = true;
+  if (i >= 3 && P.k === 32) S.flags.chew32 = true;
+  if (i === LAST && f >= 1 && !S.finished) finishTrip(b);
+}
+function onEnter(i) {
+  Sound.enter(i);
+  showBubble(ORGANS[i], [ORGANS[i].name, ORGANS[i].fact], 3);
+  setText($('srOrgan'), ORGANS[i].name + ': ' + ORGANS[i].fact);
+}
+function finishTrip(d) {
+  S.finished = true; S.exitT = 0;
+  Sound.plop();
+  if (S.p.food === 'sayur') S.flags.sayurDone = true;
+  if (d.jam < 20) S.flags.fast = true;
+  showBubble(ORGANS[LAST], ['Selesai!', fmt1.format(d.jam) + ' jam di dalam tubuh'], 5);
+  setText($('srOrgan'), 'Selesai. ' + fmt1.format(d.jam) + ' jam di dalam tubuh.');
+  updatePlayBtn();
+}
+function resetTrip() {
+  P = plan();
+  S.food = { i: 0, f: 0 }; S.finished = false; S.exitT = 0;
+  S.parts = []; S.emitG = 0; S.emitW = 0; S.acidClock = 0; S.bubble = null;
+}
+
+/* Partikel: sari makanan (emas), air (biru), gelembung asam (hijau) */
+function spawnNutrient() {
+  const p = foodPos(), side = Math.random() < 0.5 ? -1 : 1, sp = 50 + Math.random() * 40;
+  S.parts.push({ type: 'g', x: p.x, y: p.y, vx: -p.ty * side * sp, vy: p.tx * side * sp - 20, life: 1.1, max: 1.1 });
+  S.popClock++;
+}
+function spawnWater() {
+  const p = foodPos(), side = Math.random() < 0.5 ? -1 : 1, sp = 40 + Math.random() * 30;
+  S.parts.push({ type: 'w', x: p.x, y: p.y, vx: -p.ty * side * sp, vy: p.tx * side * sp, life: 1.0, max: 1.0 });
+}
+function spawnAcid() {
+  const o = ORGANS[2], q = pointAtLen(o, Math.random() * o.len), off = (Math.random() - 0.5) * 30;
+  S.parts.push({ type: 'a', x: q.x - q.ty * off, y: q.y + q.tx * off, vx: (Math.random() - 0.5) * 10, vy: -18, life: 0.8, max: 0.8 });
+}
+function updateParts(dt) {
+  for (const p of S.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.97; p.vy *= 0.97; p.life -= dt; }
+  S.parts = S.parts.filter((p) => p.life > 0);
+}
+
+/* =========================================================
+   MISI
+   ========================================================= */
+const MISSIONS = [
+  { text: 'Tekan Mulai, ayo makan!', done: () => S.flags.stomach },
+  { text: 'Di mana Gizi mulai naik?', done: () => S.flags.smallDone },
+  { text: 'Kunyah 32 kali, lalu Mulai', done: () => S.flags.chew32 },
+  { text: 'Makan Sayur sampai habis', done: () => S.flags.sayurDone },
+  { text: 'Selesai kurang dari 20 jam', done: () => S.flags.fast },
+];
+function renderMission() {
+  const all = S.missionIdx >= MISSIONS.length;
+  setText($('missionText'), all ? 'Hebat! Semua misi selesai.' : MISSIONS[S.missionIdx].text);
+  const st = $('stars');
+  st.innerHTML = MISSIONS.map((_, i) => `<svg class="ico ${i < S.missionIdx ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  st.setAttribute('aria-label', `${S.missionIdx} dari ${MISSIONS.length} bintang`);
+}
+function checkMission() {
+  if (S.missionIdx >= MISSIONS.length) return;
+  if (MISSIONS[S.missionIdx].done()) {
+    S.missionIdx++;
+    Sound.win(); burstConfetti();
+    const card = $('missionCard'); card.classList.remove('win'); void card.offsetWidth; card.classList.add('win');
+    renderMission();
+  }
+}
+
+/* =========================================================
+   KONFETI
+   ========================================================= */
+function burstConfetti() {
+  if (reduceMotion) return;
+  const cols = ['#f97316', '#0ea5e9', '#22c55e', '#eab308', '#ec4899'];
+  for (let i = 0; i < 70; i++) {
+    S.confetti.push({ x: view.w / 2, y: view.h * 0.3, vx: (Math.random() - 0.5) * 520, vy: -Math.random() * 420 - 120,
+      r: 4 + Math.random() * 4, c: cols[i % cols.length], life: 1.6 + Math.random() * 0.6, a: Math.random() * 6 });
+  }
+}
+function updateConfetti(dt) {
+  for (const p of S.confetti) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a += dt * 8; }
+  S.confetti = S.confetti.filter((p) => p.life > 0 && p.y < view.h + 20);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function strokePoly(poly, w, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); poly.forEach((p, k) => (k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
+}
+function tube(o, w, fill, edge) {
+  strokePoly(o.poly, w + 6, edge);
+  strokePoly(o.poly, w, fill);
+  strokePoly(o.poly, Math.max(2, w * 0.28), 'rgba(255,255,255,0.22)');
+}
+function render() {
+  const { dpr, scale } = view;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.ox, dpr * view.oy);
+  const B = bounds(), px = 1 / scale;
+
+  // pola titik latar (mengisi sampai tepi)
+  ctx.fillStyle = PAL['cv-dots'];
+  const gs = 40;
+  for (let x = Math.floor(B.x0 / gs) * gs; x < B.x1; x += gs)
+    for (let y = Math.floor(B.y0 / gs) * gs; y < B.y1; y += gs) { ctx.beginPath(); ctx.arc(x, y, 2.2 * px, 0, Math.PI * 2); ctx.fill(); }
+
+  drawWorld(false, px);
+  if (S.tools.names) drawLabels(px);
+  if (S.tools.lens) drawLens(px);
+  drawBubble(px);
+  drawChewCounter(px);
+
+  if (S.confetti.length) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of S.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* Tubuh, organ, makanan, partikel. detail=true dipakai di dalam Lup. */
+function drawWorld(detail, px) {
+  const cur = S.finished ? -1 : S.food.i;
+  const chewing = S.food.i === 0 && S.food.f > 0 && !S.finished;
+
+  // tubuh (siluet netral)
+  ctx.fillStyle = PAL['cv-body']; ctx.strokeStyle = PAL['cv-body-edge']; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(574, 150); ctx.lineTo(574, 204);
+  ctx.quadraticCurveTo(468, 208, 446, 252);
+  ctx.lineTo(452, 420); ctx.quadraticCurveTo(458, 520, 440, 600); ctx.lineTo(430, 760);
+  ctx.lineTo(770, 760); ctx.lineTo(760, 600); ctx.quadraticCurveTo(742, 520, 748, 420);
+  ctx.lineTo(754, 252); ctx.quadraticCurveTo(732, 208, 626, 204); ctx.lineTo(626, 150);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(600, 112, 54, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // wajah
+  ctx.fillStyle = PAL['cv-cheek'];
+  ctx.beginPath(); ctx.ellipse(568, 128, 9, 6, 0, 0, Math.PI * 2); ctx.ellipse(632, 128, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PAL['cv-face'];
+  ctx.beginPath(); ctx.arc(580, 104, 5, 0, Math.PI * 2); ctx.arc(620, 104, 5, 0, Math.PI * 2); ctx.fill();
+  const phase = chewing ? (S.food.f * P.k) % 1 : 0;
+  const open = chewing ? Math.sin(phase * Math.PI) : 0;
+  if (chewing || (S.food.i === 0 && !S.finished && S.food.f === 0 && S.running)) {
+    const ry = 4 + 9 * open;
+    ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(600, 148, 17, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(588, 148 - ry, 24, Math.min(5, ry * 0.6)); ctx.fillRect(588, 148 + ry - Math.min(5, ry * 0.6), 24, Math.min(5, ry * 0.6));
+  } else {
+    ctx.strokeStyle = PAL['cv-face']; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(600, 134, 15, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  }
+
+  // sorotan organ yang sedang dilewati
+  if (cur >= 1) {
+    const o = ORGANS[cur];
+    strokePoly(o.poly, o.w + 22, alpha(PAL['cv-active'], 0.75));
+  }
+
+  // hati (organ tambahan, tidak dilewati makanan)
+  ctx.save(); ctx.translate(LIVER.cx, LIVER.cy); ctx.rotate(LIVER.rot);
+  ctx.fillStyle = PAL['cv-liver']; ctx.strokeStyle = PAL['cv-liver-edge']; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-LIVER.rx, -6);
+  ctx.bezierCurveTo(-LIVER.rx, -LIVER.ry - 4, LIVER.rx * 0.6, -LIVER.ry - 10, LIVER.rx, -LIVER.ry * 0.4);
+  ctx.bezierCurveTo(LIVER.rx * 0.8, LIVER.ry * 0.4, LIVER.rx * 0.1, LIVER.ry + 6, -LIVER.rx * 0.5, LIVER.ry * 0.7);
+  ctx.bezierCurveTo(-LIVER.rx * 0.9, LIVER.ry * 0.5, -LIVER.rx - 2, LIVER.ry * 0.2, -LIVER.rx, -6);
+  ctx.fill(); ctx.stroke(); ctx.restore();
+
+  // usus besar → usus halus → anus → lambung → kerongkongan
+  const wob = (cur === 2 && S.running && !reduceMotion) ? 1 + 0.06 * Math.sin(S.anim * 7) : 1;
+  tube(ORGANS[4], ORGANS[4].w, PAL['cv-colon'], PAL['cv-colon-edge']);
+  if (detail) drawHaustra(ORGANS[4]);
+  tube(ORGANS[3], ORGANS[3].w, PAL['cv-tube'], PAL['cv-tube-edge']);
+  if (detail) drawVilli(ORGANS[3]);
+  tube(ORGANS[5], ORGANS[5].w, PAL['cv-colon'], PAL['cv-colon-edge']);
+  tube(ORGANS[2], ORGANS[2].w * wob, PAL['cv-stomach'], PAL['cv-tube-edge']);
+  if (detail) drawRugae(ORGANS[2]);
+  tube(ORGANS[1], ORGANS[1].w, PAL['cv-tube'], PAL['cv-tube-edge']);
+
+  if (S.tools.route && !detail) drawRoute(px);
+
+  // dorongan otot (gerak peristaltik) di belakang makanan
+  if (!S.finished && (cur === 1 || cur === 3 || cur === 4 || cur === 5)) {
+    const o = ORGANS[cur], d = derived(S.food.i, S.food.f), r = foodRadius(d);
+    const L = S.food.f * o.len - r - 7;
+    if (L > 0) {
+      const q = pointAtLen(o, L), hw = o.w / 2 + 3, nx = -q.ty, ny = q.tx;
+      ctx.strokeStyle = o.id === 'ususbesar' || o.id === 'anus' ? PAL['cv-colon-edge'] : PAL['cv-tube-edge'];
+      ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(q.x + nx * (hw + 5), q.y + ny * (hw + 5)); ctx.lineTo(q.x + nx * (hw - 4), q.y + ny * (hw - 4));
+      ctx.moveTo(q.x - nx * (hw + 5), q.y - ny * (hw + 5)); ctx.lineTo(q.x - nx * (hw - 4), q.y - ny * (hw - 4));
+      ctx.stroke();
+    }
+  }
+
+  // partikel
+  for (const p of S.parts) {
+    const a = clamp(p.life / p.max * 1.6, 0, 1);
+    ctx.globalAlpha = a;
+    if (p.type === 'g') {
+      ctx.fillStyle = PAL['cv-nutrient']; ctx.strokeStyle = PAL['food-edge']; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (p.type === 'w') {
+      ctx.fillStyle = PAL['cv-water'];
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - 6); ctx.quadraticCurveTo(p.x + 4.5, p.y, p.x, p.y + 3.5); ctx.quadraticCurveTo(p.x - 4.5, p.y, p.x, p.y - 6); ctx.fill();
+    } else {
+      ctx.strokeStyle = PAL['cv-acid']; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // makanan
+  if (!(S.finished && S.exitT >= 1)) {
+    const d = derived(S.food.i, S.food.f), p = foodPos();
+    let y = p.y, a = 1;
+    if (S.finished) { y += S.exitT * 40; a = 1 - S.exitT; }
+    const strain = S.food.i === 4 && P.waterF > 1.3 && S.food.f > 0.4;
+    drawFood(p.x, y, foodRadius(d), { halus: d.halus, waste: d.waste, chew: chewing ? open : 0, alpha: a, mood: strain ? 'strain' : chewing ? 'chew' : 'happy' }, px);
+  }
+}
+
+function drawFood(x, y, r, o, px) {
+  const base = PAL['food-' + S.p.food];
+  const col = o.waste > 0 ? mix(base, PAL['cv-waste'], Math.min(1, o.waste * 1.1)) : base;
+  const amp = r * 0.2 * (1 - o.halus), bumps = 7;
+  ctx.save();
+  ctx.globalAlpha = o.alpha;
+  ctx.translate(x, y);
+  if (!reduceMotion) ctx.scale(1 + o.chew * 0.14, 1 - o.chew * 0.2);
+  ctx.beginPath();
+  for (let k = 0; k <= 48; k++) {
+    const t = k / 48 * Math.PI * 2, rr = r + amp * Math.sin(bumps * t + 0.7) * (k % 2 ? 1 : 0.85);
+    k ? ctx.lineTo(Math.cos(t) * rr, Math.sin(t) * rr) : ctx.moveTo(Math.cos(t) * rr, Math.sin(t) * rr);
+  }
+  ctx.closePath();
+  ctx.fillStyle = col; ctx.fill();
+  ctx.strokeStyle = PAL['food-edge']; ctx.lineWidth = Math.max(2.4, 2 * px); ctx.stroke();
+  // tekstur (butir nasi / serat) yang menghilang saat makanan makin halus
+  const tex = clamp(1 - o.halus / 0.7, 0, 1) * (1 - o.waste);
+  if (tex > 0.02) {
+    ctx.globalAlpha = o.alpha * tex * 0.8;
+    ctx.strokeStyle = mix(base, PAL['food-edge'], 0.45); ctx.lineWidth = 1.6;
+    [[-0.5, 0.35, 0.4], [0.45, 0.4, -0.5], [0.05, -0.55, 0.2], [-0.2, 0.6, 1.1], [0.6, -0.2, 1.4]].forEach(([u, v, rot]) => {
+      ctx.beginPath(); ctx.ellipse(u * r, v * r, r * 0.17, r * 0.07, rot, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.globalAlpha = o.alpha;
+  }
+  // wajah
+  const ink = '#1f2937', er = Math.max(r * 0.11, 1.8);
+  ctx.fillStyle = ink;
+  if (o.mood === 'strain') {
+    ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.6, r * 0.08); ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.42, -r * 0.2); ctx.lineTo(-r * 0.2, -r * 0.08); ctx.lineTo(-r * 0.42, 0);
+    ctx.moveTo(r * 0.42, -r * 0.2); ctx.lineTo(r * 0.2, -r * 0.08); ctx.lineTo(r * 0.42, 0);
+    ctx.moveTo(-r * 0.3, r * 0.32); ctx.lineTo(-r * 0.1, r * 0.22); ctx.lineTo(r * 0.1, r * 0.32); ctx.lineTo(r * 0.3, r * 0.22);
+    ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.1, er, 0, Math.PI * 2); ctx.arc(r * 0.3, -r * 0.1, er, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.6, r * 0.08); ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (o.mood === 'chew') ctx.ellipse(0, r * 0.28, r * 0.14, r * 0.1 + o.chew * r * 0.06, 0, 0, Math.PI * 2);
+    else ctx.arc(0, r * 0.1, r * 0.28, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* Detail yang hanya terlihat di Lup */
+function drawVilli(o) {
+  const hw = o.w / 2;
+  ctx.strokeStyle = PAL['cv-tube-edge']; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let L = 2; L < o.len; L += 3.2) {
+    const q = pointAtLen(o, L), nx = -q.ty, ny = q.tx, len = 4.2;
+    ctx.moveTo(q.x + nx * hw, q.y + ny * hw); ctx.lineTo(q.x + nx * (hw - len), q.y + ny * (hw - len));
+    ctx.moveTo(q.x - nx * hw, q.y - ny * hw); ctx.lineTo(q.x - nx * (hw - len), q.y - ny * (hw - len));
+  }
+  ctx.stroke();
+  ctx.fillStyle = PAL['cv-tube-edge'];
+  for (let L = 2; L < o.len; L += 3.2) {
+    const q = pointAtLen(o, L), nx = -q.ty, ny = q.tx, e = hw - 4.4;
+    ctx.beginPath(); ctx.arc(q.x + nx * e, q.y + ny * e, 0.9, 0, Math.PI * 2); ctx.arc(q.x - nx * e, q.y - ny * e, 0.9, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawRugae(o) {
+  ctx.strokeStyle = alpha(PAL['cv-tube-edge'].length === 7 ? PAL['cv-tube-edge'] : '#b4435a', 0.55); ctx.lineWidth = 1.4;
+  for (const off of [-12, -4, 4, 12]) {
+    ctx.beginPath();
+    for (let L = 6; L < o.len - 6; L += 2) {
+      const q = pointAtLen(o, L), w = off + Math.sin(L * 0.35 + off) * 1.8;
+      const x = q.x - q.ty * w, y = q.y + q.tx * w;
+      L === 6 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+function drawHaustra(o) {
+  const hw = o.w / 2 - 1;
+  ctx.strokeStyle = PAL['cv-colon-edge']; ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for (let L = 10; L < o.len; L += 16) {
+    const q = pointAtLen(o, L), nx = -q.ty, ny = q.tx;
+    ctx.moveTo(q.x + nx * hw, q.y + ny * hw); ctx.quadraticCurveTo(q.x + q.tx * 4, q.y + q.ty * 4, q.x - nx * hw, q.y - ny * hw);
+  }
+  ctx.stroke();
+}
+function drawRoute(px) {
+  ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 3 * px; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const s = 7 * px;
+  for (let i = 1; i <= LAST; i++) {
+    const o = ORGANS[i], gap = Math.max(26, 38 * px);
+    for (let L = gap / 2; L < o.len; L += gap) {
+      const q = pointAtLen(o, L), nx = -q.ty, ny = q.tx;
+      ctx.beginPath();
+      ctx.moveTo(q.x - q.tx * s + nx * s, q.y - q.ty * s + ny * s);
+      ctx.lineTo(q.x, q.y);
+      ctx.lineTo(q.x - q.tx * s - nx * s, q.y - q.ty * s - ny * s);
+      ctx.stroke();
+    }
+  }
+}
+
+/* Label & gelembung info: diukur dalam piksel layar agar tetap terbaca */
+function roundBox(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function placeBox(w, h, lab, px) {
+  const B = bounds(), m = 6 * px;
+  let x = lab.side === 'L' ? lab.lx - w : lab.lx, y = lab.ly - h / 2;
+  x = clamp(x, B.x0 + m, B.x1 - m - w); y = clamp(y, B.y0 + m, B.y1 - m - h);
+  return { x, y };
+}
+function leader(lab, box, w, h, col, px) {
+  const ex = lab.side === 'L' ? box.x + w : box.x, ey = box.y + h / 2;
+  if (lab.ax > box.x - 4 * px && lab.ax < box.x + w + 4 * px && lab.ay > box.y && lab.ay < box.y + h) return;
+  ctx.strokeStyle = col; ctx.lineWidth = 2 * px;
+  ctx.beginPath(); ctx.moveTo(lab.ax, lab.ay); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lab.ax, lab.ay, 3.5 * px, 0, Math.PI * 2); ctx.fill();
+}
+function drawLabels(px) {
+  const list = [...ORGANS, LIVER], fs = 15 * px, padX = 10 * px, h = 30 * px;
+  ctx.font = `800 ${fs}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  for (const o of list) {
+    if (S.bubble && S.bubble.org === o) continue;
+    const active = !S.finished && ORGANS[S.food.i] === o;
+    const w = ctx.measureText(o.name).width + padX * 2, box = placeBox(w, h, o.lab, px);
+    leader(o.lab, box, w, h, active ? PAL.accent : PAL['cv-label-edge'], px);
+    roundBox(box.x, box.y, w, h, 10 * px);
+    ctx.fillStyle = active ? PAL.accent : PAL['cv-label']; ctx.fill();
+    ctx.strokeStyle = active ? PAL.accent : PAL['cv-label-edge']; ctx.lineWidth = 1.5 * px; ctx.stroke();
+    ctx.fillStyle = active ? (document.documentElement.dataset.theme === 'dark' ? '#04121f' : '#ffffff') : PAL['cv-text'];
+    ctx.fillText(o.name, box.x + padX, box.y + h / 2 + 0.5 * px);
+  }
+}
+function showBubble(org, lines, secs) { S.bubble = { org, lines, t: secs, max: secs }; }
+function drawBubble(px) {
+  const b = S.bubble; if (!b) return;
+  const f1 = 17 * px, f2 = 15 * px, padX = 12 * px, padY = 9 * px, gapL = 5 * px;
+  ctx.font = `800 ${f1}px ${FONT}`; const w1 = ctx.measureText(b.lines[0]).width;
+  ctx.font = `700 ${f2}px ${FONT}`; const w2 = ctx.measureText(b.lines[1]).width;
+  const w = Math.max(w1, w2) + padX * 2, h = f1 + f2 + gapL + padY * 2;
+  const box = placeBox(w, h, b.org.lab, px);
+  ctx.globalAlpha = clamp(b.t / 0.35, 0, 1);
+  leader(b.org.lab, box, w, h, PAL.accent, px);
+  roundBox(box.x, box.y, w, h, 14 * px);
+  ctx.fillStyle = PAL['cv-label']; ctx.fill();
+  ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.5 * px; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillStyle = PAL.accent; ctx.font = `800 ${f1}px ${FONT}`; ctx.fillText(b.lines[0], box.x + padX, box.y + padY);
+  ctx.fillStyle = PAL['cv-text']; ctx.font = `700 ${f2}px ${FONT}`; ctx.fillText(b.lines[1], box.x + padX, box.y + padY + f1 + gapL);
+  ctx.globalAlpha = 1;
+}
+function drawChewCounter(px) {
+  if (S.food.i !== 0 || S.food.f <= 0 || S.finished) return;
+  const n = Math.min(P.k, Math.floor(S.food.f * P.k + 1e-6)), txt = `Kunyah ${n}/${P.k}`;
+  const fs = 16 * px, padX = 10 * px, h = 32 * px;
+  ctx.font = `800 ${fs}px ${FONT}`;
+  const w = ctx.measureText(txt).width + padX * 2, box = placeBox(w, h, { side: 'R', lx: 664, ly: 96 }, px);
+  roundBox(box.x, box.y, w, h, 10 * px);
+  ctx.fillStyle = PAL['cv-label']; ctx.fill(); ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2 * px; ctx.stroke();
+  ctx.fillStyle = PAL['cv-text']; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(txt, box.x + padX, box.y + h / 2);
+}
+
+/* Lup: memperbesar area di bawahnya (jonjot usus, lipatan lambung) */
+function lensR() { return clamp(Math.min(view.w, view.h) * 0.17, 58, 84) / view.scale; }
+function clampLens() {
+  const B = bounds(), R = lensR();
+  S.lens.x = clamp(S.lens.x, B.x0 + R + 4 / view.scale, B.x1 - R - 4 / view.scale);
+  S.lens.y = clamp(S.lens.y, B.y0 + R + 34 / view.scale, B.y1 - R - 4 / view.scale);
+}
+function organAt(p, pad) {
+  if (Math.hypot(p.x - MOUTH.x, p.y - MOUTH.y - 2) <= 24 + pad) return ORGANS[0];
+  for (const i of [1, 5, 2, 3, 4]) { const o = ORGANS[i]; if (nearestOn(o, p).d <= o.w / 2 + 3 + pad) return o; }
+  if (inLiver(p, pad)) return LIVER;
+  return null;
+}
+const LENS_NAMES = { usushalus: 'Jonjot usus halus', lambung: 'Lipatan lambung', ususbesar: 'Dinding usus besar', hati: 'Hati' };
+function drawLens(px) {
+  const L = S.lens, R = lensR(), Z = 2.6;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(L.x, L.y, R, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(L.x - R, L.y - R, R * 2, R * 2);
+  ctx.translate(L.x, L.y); ctx.scale(Z, Z); ctx.translate(-L.x, -L.y);
+  drawWorld(true, px / Z);
+  ctx.restore();
+  // bingkai & gagang
+  ctx.strokeStyle = PAL['cv-lens']; ctx.lineCap = 'round';
+  ctx.lineWidth = 12 * px;
+  ctx.beginPath(); ctx.moveTo(L.x + R * 0.74, L.y + R * 0.74); ctx.lineTo(L.x + R * 1.12, L.y + R * 1.12); ctx.stroke();
+  ctx.lineWidth = 6 * px;
+  ctx.beginPath(); ctx.arc(L.x, L.y, R, 0, Math.PI * 2); ctx.stroke();
+  // nama bagian yang diperbesar
+  const o = organAt(L, 0), name = o ? (LENS_NAMES[o.id] || o.name) : null;
+  if (name) {
+    const fs = 15 * px, padX = 10 * px, h = 28 * px;
+    ctx.font = `800 ${fs}px ${FONT}`;
+    const w = ctx.measureText(name).width + padX * 2, B = bounds();
+    const x = clamp(L.x - w / 2, B.x0 + 4 * px, B.x1 - 4 * px - w), y = Math.max(B.y0 + 4 * px, L.y - R - h - 6 * px);
+    roundBox(x, y, w, h, 10 * px);
+    ctx.fillStyle = PAL['cv-lens']; ctx.fill();
+    ctx.fillStyle = PAL['cv-bg']; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillText(name, x + padX, y + h / 2);
+  }
+}
+
+/* =========================================================
+   UI: telemetri, tombol, slider
+   ========================================================= */
+const ui = { hudT: $('hudT'), hudH: $('hudH'), hudG: $('hudG'), playKey: '' };
+function updateHud() {
+  const d = derived(S.food.i, S.food.f);
+  setText(ui.hudT, fmt1.format(d.jam));
+  setText(ui.hudH, fmt0.format(Math.round(d.halus * 100)));
+  setText(ui.hudG, fmt0.format(Math.round(d.gizi)));
+  updatePlayBtn();
+}
+function updatePlayBtn() {
+  const key = S.finished ? 'again' : S.running ? 'pause' : 'play';
+  if (key === ui.playKey) return;
+  ui.playKey = key;
+  const b = $('btnPlay');
+  const map = { play: ['#i-play', 'Mulai'], pause: ['#i-pause', 'Jeda'], again: ['#i-again', 'Lagi'] };
+  b.querySelector('use').setAttribute('href', map[key][0]);
+  b.querySelector('span').textContent = map[key][1];
+  $('btnStep').disabled = S.running || S.finished;
+}
+function syncSlider(id, val) { const el = $(id); el.value = val; paintSlider(el); }
+function paintSlider(el) { el.style.setProperty('--fill', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
+function setPressed(groupSel, attr, val) {
+  document.querySelectorAll(groupSel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+}
+function hideHint() { if (S.hintShown) { S.hintShown = false; $('hint').hidden = true; } }
+
+/* =========================================================
+   KONTROL
+   ========================================================= */
+function togglePlay() {
+  Sound.click(); hideHint();
+  if (S.finished) { resetTrip(); S.running = true; showBubble(ORGANS[0], [ORGANS[0].name, ORGANS[0].fact], 3); updatePlayBtn(); return; }
+  S.running = !S.running;
+  if (S.running && S.food.i === 0 && S.food.f === 0) showBubble(ORGANS[0], [ORGANS[0].name, ORGANS[0].fact], 3);
+  updatePlayBtn();
+}
+function stepOnce() {
+  if (S.running || S.finished) return;
+  Sound.click(); hideHint();
+  for (let i = 0; i < 24; i++) step(CONFIG.fixedDt);   // ±0,1 detik animasi
+}
+/* Mengganti makanan / kunyah / minum = suapan baru dari mulut */
+function newBite() { S.running = false; resetTrip(); updatePlayBtn(); }
+function setFood(f) { S.p.food = f; setPressed('#segFood button', 'food', f); }
+function setChew(k) { S.p.chew = k; syncSlider('inK', k); $('outK').textContent = k + ' kali'; }
+function setWater(g) { S.p.water = g; syncSlider('inW', g); $('outW').textContent = g + ' gelas'; }
+function setSpeed(s) { S.p.speed = s; $('btnSlow').setAttribute('aria-pressed', String(s < 1)); }
+function setTool(name, on) {
+  S.tools[name] = on;
+  document.querySelector(`[data-tool="${name}"]`).setAttribute('aria-pressed', String(on));
+  if (name === 'lens' && on) clampLens();
+}
+function resetAll() {
+  Sound.click();
+  S.drag = null;
+  setFood(DEFAULTS.food); setChew(DEFAULTS.chew); setWater(DEFAULTS.water); setSpeed(DEFAULTS.speed);
+  Object.keys(DEFAULTS.tools).forEach((k) => setTool(k, DEFAULTS.tools[k]));
+  S.lens = { ...DEFAULTS.lens }; clampLens();
+  S.confetti = [];
+  newBite();
+  // progres misi sengaja dipertahankan agar bintang murid tidak hilang
+}
+
+/* =========================================================
+   INTERAKSI KANVAS (Pointer Events: mouse + sentuh)
+   ========================================================= */
+function hitLens(p) {
+  if (!S.tools.lens) return false;
+  const R = lensR(), d = Math.hypot(p.x - S.lens.x, p.y - S.lens.y);
+  const hx = S.lens.x + R * 0.95, hy = S.lens.y + R * 0.95;
+  return d <= R + 12 / view.scale || Math.hypot(p.x - hx, p.y - hy) <= 26 / view.scale;
+}
+function hitFood(p) {
+  if (S.finished) return false;
+  const q = foodPos(), r = foodRadius(derived(S.food.i, S.food.f));
+  return Math.hypot(p.x - q.x, p.y - q.y) <= r + 24 / view.scale;   // area sentuh longgar untuk anak
+}
+function dragFoodTo(p) {
+  const cur = S.food.i;
+  let best = null;
+  for (let i = Math.max(0, cur - 1); i <= Math.min(LAST, cur + 1); i++) {
+    const o = ORGANS[i];
+    if (i === 0) { const d = Math.hypot(p.x - MOUTH.x, p.y - MOUTH.y); if (!best || d < best.d) best = { i, f: clamp((p.y - (MOUTH.y - 20)) / 30, 0, 1), d }; continue; }
+    const n = nearestOn(o, p);
+    if (!best || n.d < best.d) best = { i, f: n.L / o.len, d: n.d };
+  }
+  if (best) setProgress(best.i, best.i === LAST ? Math.min(1, best.f > 0.97 ? 1 : best.f) : Math.min(best.f, 0.9999));
+}
+canvas.addEventListener('pointerdown', (e) => {
+  Sound.ensure();
+  const p = toVirtual(e);
+  if (hitLens(p)) S.drag = { type: 'lens', id: e.pointerId, dx: p.x - S.lens.x, dy: p.y - S.lens.y };
+  else if (hitFood(p)) S.drag = { type: 'food', id: e.pointerId };
+  else {
+    const o = organAt(p, 10 / view.scale);
+    if (o) { Sound.click(); showBubble(o, [o.name, o.fact], 3.5); setText($('srOrgan'), o.name + ': ' + o.fact); hideHint(); }
+    return;
+  }
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+  hideHint(); e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = toVirtual(e);
+  if (!S.drag) { canvas.style.cursor = (hitLens(p) || hitFood(p)) ? 'grab' : organAt(p, 6 / view.scale) ? 'pointer' : 'default'; return; }
+  if (e.pointerId !== S.drag.id) return;
+  if (S.drag.type === 'lens') { S.lens.x = p.x - S.drag.dx; S.lens.y = p.y - S.drag.dy; clampLens(); }
+  else dragFoodTo(p);
+});
+function endDrag(e) {
+  if (!S.drag || e.pointerId !== S.drag.id) return;
+  S.drag = null; canvas.style.cursor = 'grab';
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* =========================================================
+   PASANG EVENT
+   ========================================================= */
+function bind() {
+  if (CONFIG.homeUrl) { const h = $('btnHome'); h.href = CONFIG.homeUrl; h.hidden = false; }
+  $('btnPlay').addEventListener('click', togglePlay);
+  $('btnStep').addEventListener('click', stepOnce);
+  $('btnReset').addEventListener('click', resetAll);
+  $('btnTheme').addEventListener('click', () => { Sound.click(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('btnSound').addEventListener('click', () => {
+    Sound.on = !Sound.on; store.set('sound', Sound.on ? 'on' : 'off'); updateSoundBtn(); Sound.click();
+  });
+  document.querySelectorAll('#segFood button').forEach((b) => b.addEventListener('click', () => { Sound.click(); hideHint(); setFood(b.dataset.food); newBite(); }));
+  $('btnSlow').addEventListener('click', () => { Sound.click(); setSpeed(S.p.speed < 1 ? 1 : 0.25); });
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { Sound.click(); setTool(b.dataset.tool, !S.tools[b.dataset.tool]); }));
+
+  $('inK').addEventListener('input', (e) => { hideHint(); setChew(+e.target.value); newBite(); });
+  $('inW').addEventListener('input', (e) => { hideHint(); setWater(+e.target.value); newBite(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.target.closest('button, input, a')) return;
+    e.preventDefault(); togglePlay();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && S.running) { S.running = false; updatePlayBtn(); } });
+
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+}
+function updateSoundBtn() {
+  const b = $('btnSound');
+  b.querySelector('use').setAttribute('href', Sound.on ? '#i-sound' : '#i-mute');
+  b.setAttribute('aria-label', Sound.on ? 'Matikan suara' : 'Nyalakan suara');
+  b.setAttribute('aria-pressed', String(!Sound.on));
+}
+
+/* =========================================================
+   LOOP UTAMA
+   ========================================================= */
+let lastTs = 0, acc = 0;
+function frame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts;
+  if (S.running && !S.finished && !(S.drag && S.drag.type === 'food')) {
+    acc += dt * S.p.speed;
+    let n = 0;
+    while (acc >= CONFIG.fixedDt && n < CONFIG.maxStepsPerFrame) { step(CONFIG.fixedDt); acc -= CONFIG.fixedDt; n++; }
+    if (n >= CONFIG.maxStepsPerFrame) acc = 0;
+  }
+  if (S.finished && S.exitT < 1) S.exitT = Math.min(1, S.exitT + dt * 1.2);
+  updateParts(dt * S.p.speed);
+  if (S.popClock > 0) { S.popClock = 0; Sound.pop(); }
+  if (S.bubble) { S.bubble.t -= dt; if (S.bubble.t <= 0) S.bubble = null; }
+  updateConfetti(dt);
+  checkMission();
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* MULAI */
+applyTheme(document.documentElement.dataset.theme);
+updateSoundBtn();
+['inK', 'inW'].forEach((id) => paintSlider($(id)));
+bind();
+resize();
+renderMission();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
