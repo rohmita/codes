@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garis Bilangan</title>
+<meta name="claude:search" content="Alat peraga garis bilangan interaktif untuk operasi bilangan bulat SD-SMP. Seekor katak melompat di garis bilangan: tanda bilangan menentukan arah hadap, operasi menentukan maju atau mundur. Ada mode Jelajah dengan alat lawan dan banding, Peraga langkah demi langkah untuk soal tambah, kurang, kali, bagi, serta Latihan bertahap 8 level berbintang. Ramah anak, offline, mode terang/gelap.">
+<script>
+/* Pasang tema sebelum halaman dilukis agar tidak berkedip. Kunci dipakai bersama semua simulasi. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA (satu-satunya sumber warna, juga untuk kanvas)
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 20px;
+  --gap: 12px;
+  --tap: 48px;
+}
+[data-theme="light"] {
+  --bg-app: #eaf2fb;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --border-panel: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --on-accent: #ffffff;
+  --go: #15803d;
+  --on-go: #ffffff;
+  --track: #cbd5e1;
+  --star: #d97706;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+  /* warna kanvas */
+  --cv-bg: #f8fafc;
+  --cv-grid: rgba(15, 23, 42, 0.07);
+  --cv-band: #e6f0fa;
+  --cv-text: #0f172a;
+  --cv-text2: #475569;
+  --cv-pill: rgba(255, 255, 255, 0.94);
+  --cv-pill-edge: rgba(3, 105, 161, 0.28);
+  --cv-posc: #1d4ed8;         /* sisi positif */
+  --cv-negc: #dc2626;         /* sisi negatif */
+  --cv-fwd: #7c3aed;          /* lompatan maju */
+  --cv-back: #ea580c;         /* lompatan mundur */
+  --cv-flag: #db2777;         /* bendera tujuan/banding */
+  --cv-flag2: #0891b2;
+  --cv-frog: #22c55e;
+  --cv-frog-dark: #15803d;
+  --cv-belly: #dcfce7;
+  --cv-eye: #0f172a;
+  --cv-ok: #16a34a;
+  --cv-ghost: rgba(15, 23, 42, 0.28);
+}
+[data-theme="dark"] {
+  --bg-app: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.90);
+  --border-panel: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --on-accent: #04121f;
+  --go: #22c55e;
+  --on-go: #052e14;
+  --track: #334155;
+  --star: #fbbf24;
+  --ok: #4ade80;
+  --bad: #f87171;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --cv-bg: #0b1220;
+  --cv-grid: rgba(148, 163, 184, 0.09);
+  --cv-band: #111c31;
+  --cv-text: #f8fafc;
+  --cv-text2: #cbd5e1;
+  --cv-pill: rgba(15, 23, 42, 0.90);
+  --cv-pill-edge: rgba(56, 189, 248, 0.30);
+  --cv-posc: #60a5fa;
+  --cv-negc: #f87171;
+  --cv-fwd: #c4b5fd;
+  --cv-back: #fb923c;
+  --cv-flag: #f472b6;
+  --cv-flag2: #22d3ee;
+  --cv-frog: #4ade80;
+  --cv-frog-dark: #166534;
+  --cv-belly: #bbf7d0;
+  --cv-eye: #052e14;
+  --cv-ok: #4ade80;
+  --cv-ghost: rgba(226, 232, 240, 0.32);
+}
+
+/* =========================================================
+   2. TATA LETAK: pas satu layar, aman bila layar sempit
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  width: 100%;
+  height: 100vh; height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--gap);
+}
+.stage {
+  position: relative;
+  min-height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cv-bg);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow);
+}
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding-bottom: 2px;
+}
+@media (max-width: 820px) {
+  .main { flex: none; grid-template-columns: 1fr; }
+  .stage { min-height: 58vh; min-height: 58dvh; }
+  .panel { overflow: visible; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (min-width: 821px) and (max-height: 560px) {
+  .main { min-height: 300px; }
+  .stage { min-height: 300px; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+
+/* =========================================================
+   3. KOMPONEN
+   ========================================================= */
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+}
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn {
+  position: relative;
+  min-width: var(--tap); min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: 800 17px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-go {
+  min-height: 64px; min-width: 170px; padding: 0 30px;
+  border-radius: 999px; border-color: transparent;
+  background: var(--go); color: var(--on-go);
+  font-size: 22px;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .35);
+}
+.btn-go .ico { width: 28px; height: 28px; }
+.btn-go:hover { border-color: transparent; filter: brightness(1.06); }
+
+/* Header */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px; }
+.title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 22px; font-weight: 800; padding-left: 6px; }
+.title .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); }
+.title .logo .ico { width: 30px; height: 30px; }
+.tools-right { display: flex; gap: 8px; margin-left: auto; }
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); }
+.seg button {
+  min-height: 48px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-secondary); font: 800 18px var(--font-ui); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); } 50% { box-shadow: 0 0 0 5px var(--star); } }
+
+@media (max-width: 640px) {
+  .topbar .seg { order: 3; width: 100%; justify-content: center; }
+  .seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .title { font-size: 19px; }
+}
+@media (max-width: 420px) {
+  .btn .lbl-hide { display: none; }
+  .seg button .ico { display: none; }
+  .title .logo { display: none; }
+}
+@media (max-width: 520px) {
+  .dock .lbl-dock { display: none; }
+  .dock .btn:not(.btn-go) { width: 56px; min-height: 56px; padding: 0; }
+  .btn-go { min-width: 150px; }
+}
+
+/* Telemetri di atas kanvas */
+.hud { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 16px; border: 2px solid var(--border-panel); }
+.chip .ico { width: 26px; height: 26px; color: var(--accent); transition: transform .25s ease; }
+.chip .ico.flip { transform: scaleX(-1); }
+.num { font: 800 24px var(--font-num); font-variant-numeric: tabular-nums; min-width: 2.4ch; text-align: right; }
+.unit { font-size: 16px; color: var(--text-secondary); }
+@media (max-width: 820px) {
+  .hud { flex-direction: row; flex-wrap: wrap; right: 12px; }
+  .chip { padding: 6px 10px; gap: 6px; }
+  .num { font-size: 21px; min-width: 2ch; }
+}
+
+.hint, .banner {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-size: 18px;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  max-width: calc(100% - 32px); text-align: center;
+}
+.hint { white-space: nowrap; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.banner { border: 3px solid var(--accent); font-size: 19px; font-weight: 800; border-radius: 22px; line-height: 1.25; }
+.banner .ico { width: 28px; height: 28px; color: var(--accent); }
+.banner.ok { border-color: var(--ok); } .banner.ok .ico { color: var(--ok); }
+.banner.bad { border-color: var(--bad); } .banner.bad .ico { color: var(--bad); }
+.banner.show { animation: pop .35s ease; }
+@keyframes pop { 40% { transform: translateX(-50%) scale(1.05); } }
+@media (max-width: 520px) { .banner { font-size: 17px; padding: 8px 12px; } }
+
+/* Panel kanan */
+.card { padding: 14px 16px; display: grid; gap: 12px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.card-title .ico { color: var(--accent); }
+.card-title .count { margin-left: auto; font: 800 16px var(--font-num); color: var(--text-secondary); }
+.mission-text { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 800; }
+.stars { margin-left: auto; display: flex; gap: 2px; color: var(--track); }
+.stars .ico { width: 20px; height: 20px; stroke: none; fill: currentColor; color: inherit; }
+.stars .on { color: var(--star); }
+.win { animation: popc .5s ease; }
+@keyframes popc { 40% { transform: scale(1.04); } }
+
+.rowlbl { font-size: 16px; color: var(--text-secondary); }
+.sizerow { display: grid; grid-template-columns: auto 52px 1fr 52px; gap: 6px; align-items: center; }
+.sizerow output {
+  min-height: 52px; display: grid; place-items: center; border-radius: 12px;
+  background: var(--accent-soft); font: 800 26px var(--font-num);
+}
+.sizerow .btn, .stepper .btn { padding: 0; min-height: 52px; min-width: 0; }
+.two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.two .btn { min-height: 52px; font-size: 16px; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.three .btn { flex-direction: column; min-height: 66px; gap: 4px; padding: 6px 2px; font-size: 16px; }
+.three .btn .ico { width: 28px; height: 28px; }
+
+/* Peraga */
+.opseg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.opseg .btn { min-height: 54px; padding: 0; font: 800 32px/1 var(--font-ui); }
+.stepper { display: grid; grid-template-columns: 52px 1fr 52px 52px; gap: 6px; align-items: center; }
+.stepper output {
+  min-height: 52px; display: grid; place-items: center; border-radius: 12px;
+  background: var(--accent-soft); font: 800 28px var(--font-num); font-variant-numeric: tabular-nums;
+}
+.stepper .pm { font: 800 24px/1 var(--font-num); }
+.row2 { display: flex; gap: 8px; flex-wrap: wrap; }
+.row2 .btn { flex: 1; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.3; padding: 6px 8px; border-radius: 12px; color: var(--text-secondary); }
+.steps li .n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 15px var(--font-num); background: var(--track); color: var(--text-primary); }
+.steps li .n .ico { width: 16px; height: 16px; stroke-width: 3.5; }
+.steps li.past .n { background: var(--ok); color: var(--bg-app); }
+.steps li.cur { background: var(--accent-soft); color: var(--text-primary); }
+.steps li.cur .n { background: var(--accent); color: var(--on-accent); }
+.tip { margin: 0; font-size: 16px; line-height: 1.35; padding: 8px 12px; border-radius: 12px; border: 2px dashed var(--star); }
+
+/* Latihan */
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.levels .btn { flex-direction: column; min-height: 68px; gap: 4px; padding: 4px; font: 800 24px/1 var(--font-num); }
+.levels .btn .ico { width: 20px; height: 20px; }
+.mini { display: flex; gap: 1px; color: var(--track); }
+.mini .ico { width: 14px !important; height: 14px !important; stroke: none; fill: currentColor; }
+.mini .on { color: var(--star); }
+.lvl-name { margin: 0; font-size: 18px; font-weight: 800; color: var(--accent); }
+.lvl-row { display: flex; align-items: center; gap: 8px; }
+.dots { display: flex; gap: 8px; flex: 1; }
+.dot { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--track); }
+.dot.cur { border-color: var(--accent); }
+.dot.ok { background: var(--ok); border-color: var(--ok); }
+.answer {
+  min-height: 60px; border-radius: 14px; display: grid; place-items: center;
+  font: 800 36px var(--font-num); background: var(--accent-soft); color: var(--accent);
+  border: 3px solid transparent;
+}
+.answer.ok { border-color: var(--ok); color: var(--ok); }
+.answer.bad { border-color: var(--bad); color: var(--bad); animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.keypad .btn { min-height: 50px; padding: 0; font: 800 24px var(--font-num); min-width: 0; }
+.cmp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cmp .btn { min-height: 72px; font: 800 40px/1 var(--font-num); }
+.cmp .btn.ok { border-color: var(--ok); color: var(--ok); }
+.cmp .btn.bad { border-color: var(--bad); color: var(--bad); }
+.note { margin: 0; font-size: 17px; line-height: 1.35; }
+
+.dock { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Ikon SVG sebaris -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-frog" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="9" ry="6.5" style="fill:var(--cv-frog);stroke:var(--cv-frog-dark);stroke-width:1.6"/><circle cx="7.5" cy="8" r="3.4" style="fill:var(--cv-frog);stroke:var(--cv-frog-dark);stroke-width:1.6"/><circle cx="16.5" cy="8" r="3.4" style="fill:var(--cv-frog);stroke:var(--cv-frog-dark);stroke-width:1.6"/><circle cx="7.5" cy="8" r="1.4" style="fill:var(--cv-eye);stroke:none"/><circle cx="16.5" cy="8" r="1.4" style="fill:var(--cv-eye);stroke:none"/><path d="M8.5 15.5q3.5 2.5 7 0" style="stroke:var(--cv-frog-dark);stroke-width:1.6"/></symbol>
+    <symbol id="i-explore" viewBox="0 0 24 24"><path d="M2 16h20M6 13v6M12 13v6M18 13v6"/><path d="M6 10c1-5 5-5 6 0" stroke-dasharray="2.4 2.2"/><path d="M10.5 8.6L12 10l1.2-1.7"/></symbol>
+    <symbol id="i-steps" viewBox="0 0 24 24"><path d="M4 6h9M4 12h9M4 18h5"/><path d="M16 13l5 3.5-5 3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M4 17c1.5-8 12.5-8 14-1"/><path d="M14.5 14.5l3.8 2 1.6-4"/></symbol>
+    <symbol id="i-bwd" viewBox="0 0 24 24"><path d="M20 17c-1.5-8-12.5-8-14-1"/><path d="M9.5 14.5l-3.8 2-1.6-4"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M5 8h13l-3.5-3.5"/><path d="M19 16H6l3.5 3.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></symbol>
+    <symbol id="i-face" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-size" viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M4 16c2-8 14-8 16 0" stroke-dasharray="2.6 2.3"/><path d="M4 13v6M20 13v6"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16"/></symbol>
+    <symbol id="i-trail" viewBox="0 0 24 24"><path d="M2 18h20"/><path d="M3 16c1.5-6 6.5-6 8 0M12 16c1.5-6 6.5-6 8 0" stroke-dasharray="2.4 2.2"/></symbol>
+    <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.2 2.4"/><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-flagb" viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></symbol>
+    <symbol id="i-zero" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6" ry="8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="M3.5 6l8 6-8 6zM12.5 6l8 6-8 6z" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></symbol>
+    <symbol id="i-bksp" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-levels" viewBox="0 0 24 24"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="topbar glass">
+    <a class="btn btn-icon" id="btnHome" href="#" aria-label="Beranda" title="Beranda" hidden><svg class="ico"><use href="#i-home"/></svg></a>
+    <div class="title"><span class="logo" aria-hidden="true"><svg class="ico"><use href="#i-frog"/></svg></span><span>Garis Bilangan</span></div>
+    <div class="seg" role="group" aria-label="Pilih kegiatan" id="segMod">
+      <button type="button" data-mod="jelajah" aria-pressed="true"><svg class="ico"><use href="#i-explore"/></svg>Jelajah</button>
+      <button type="button" data-mod="peraga" aria-pressed="false"><svg class="ico"><use href="#i-steps"/></svg>Peraga</button>
+      <button type="button" data-mod="latihan" aria-pressed="false"><svg class="ico"><use href="#i-target"/></svg>Latihan</button>
+    </div>
+    <div class="tools-right">
+      <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button type="button" class="btn btn-icon" id="btnSound" aria-label="Matikan suara" title="Suara" aria-pressed="false"><svg class="ico"><use href="#i-sound"/></svg></button>
+      <button type="button" class="btn" id="btnReset" title="Ulang semua"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-hide">Ulang</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage">
+      <canvas id="sim" role="img" aria-label="Garis bilangan dengan katak. Ketuk garis untuk memindahkan katak."></canvas>
+      <div class="hud" aria-live="off">
+        <div class="chip glass" id="chipPos" aria-label="Posisi katak"><svg class="ico"><use href="#i-pin"/></svg><span class="num" id="hudPos">0</span></div>
+        <div class="chip glass" id="chipFace" aria-label="Arah hadap"><svg class="ico" id="faceIco"><use href="#i-face"/></svg><span class="unit" id="hudFace">kanan</span></div>
+        <div class="chip glass" id="chipSize" aria-label="Besar lompatan"><svg class="ico"><use href="#i-size"/></svg><span class="num" id="hudSize">1</span><span class="unit">lompat</span></div>
+      </div>
+      <div class="banner glass" id="banner" role="status" hidden><svg class="ico"><use href="#i-check"/></svg><span id="bannerText"></span></div>
+      <div class="hint glass" id="hint"><svg class="ico"><use href="#i-hand"/></svg><span id="hintText">Tekan Maju</span></div>
+    </section>
+
+    <aside class="panel">
+      <section class="card glass" id="missionCard" data-mods="jelajah peraga" aria-live="polite">
+        <div class="card-title"><svg class="ico"><use href="#i-flag"/></svg>Misi<span class="stars" id="stars" aria-label="Bintang"></span></div>
+        <p class="mission-text" id="missionText">…</p>
+      </section>
+
+      <!-- JELAJAH -->
+      <section class="card glass" data-mods="jelajah">
+        <div class="card-title"><svg class="ico"><use href="#i-tools"/></svg>Atur</div>
+        <div class="sizerow">
+          <span class="rowlbl">Lompat</span>
+          <button type="button" class="btn" data-size="-1" aria-label="Lompatan lebih kecil"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <output class="sizeOut" aria-label="Besar lompatan">1</output>
+          <button type="button" class="btn" data-size="1" aria-label="Lompatan lebih besar"><svg class="ico"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="two" role="group" aria-label="Rentang garis">
+          <button type="button" class="btn" data-range="10" aria-pressed="true">−10 s.d. 10</button>
+          <button type="button" class="btn" data-range="20" aria-pressed="false">−20 s.d. 20</button>
+        </div>
+        <button type="button" class="btn" id="btnHome0"><svg class="ico"><use href="#i-zero"/></svg>Kembali ke 0</button>
+      </section>
+      <section class="card glass" data-mods="jelajah">
+        <div class="card-title"><svg class="ico"><use href="#i-tools"/></svg>Alat</div>
+        <div class="two">
+          <button type="button" class="btn" data-tool="labels" aria-pressed="true"><svg class="ico"><use href="#i-hash"/></svg>Angka</button>
+          <button type="button" class="btn" data-tool="trail" aria-pressed="true"><svg class="ico"><use href="#i-trail"/></svg>Jejak</button>
+          <button type="button" class="btn" data-tool="opp" aria-pressed="false"><svg class="ico"><use href="#i-mirror"/></svg>Lawan</button>
+          <button type="button" class="btn" data-tool="cmp" aria-pressed="false"><svg class="ico"><use href="#i-flagb"/></svg>Banding</button>
+        </div>
+      </section>
+
+      <!-- LATIHAN -->
+      <section class="card glass" id="cardLevel" data-mods="latihan">
+        <div class="card-title"><svg class="ico"><use href="#i-levels"/></svg>Level<span class="stars" id="lvlStars" aria-label="Bintang level"></span></div>
+        <div id="lvlPick"><div class="levels" id="levelGrid" role="group" aria-label="Pilih level"></div></div>
+        <div id="lvlPlay" hidden>
+          <p class="lvl-name" id="lvlName">…</p>
+          <div class="lvl-row">
+            <div class="dots" id="dots" aria-label="Soal"></div>
+            <button type="button" class="btn btn-icon" id="btnLevels" aria-label="Pilih level lain" title="Pilih level"><svg class="ico"><use href="#i-levels"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section class="card glass" id="cardAnswer" data-mods="latihan" hidden>
+        <div class="card-title"><svg class="ico"><use href="#i-check"/></svg>Jawab</div>
+        <div id="ansNum">
+          <div class="answer" id="answer" aria-live="polite">?</div>
+        </div>
+        <div class="keypad" id="keypad">
+          <button type="button" class="btn" data-k="7">7</button><button type="button" class="btn" data-k="8">8</button><button type="button" class="btn" data-k="9">9</button>
+          <button type="button" class="btn" data-k="bk" aria-label="Hapus angka"><svg class="ico"><use href="#i-bksp"/></svg></button>
+          <button type="button" class="btn" data-k="4">4</button><button type="button" class="btn" data-k="5">5</button><button type="button" class="btn" data-k="6">6</button>
+          <button type="button" class="btn" data-k="pm" aria-label="Ganti tanda plus minus">±</button>
+          <button type="button" class="btn" data-k="1">1</button><button type="button" class="btn" data-k="2">2</button><button type="button" class="btn" data-k="3">3</button>
+          <button type="button" class="btn" data-k="0">0</button>
+        </div>
+        <div class="cmp" id="cmpBtns" hidden>
+          <button type="button" class="btn" data-cmp="<" aria-label="lebih kecil dari">&lt;</button>
+          <button type="button" class="btn" data-cmp="=" aria-label="sama dengan">=</button>
+          <button type="button" class="btn" data-cmp=">" aria-label="lebih besar dari">&gt;</button>
+        </div>
+        <p class="note" id="placeNote" hidden>Ketuk garis atau gerakkan katak ke titik itu, lalu tekan Cek.</p>
+      </section>
+      <section class="card glass" id="cardMove" data-mods="latihan">
+        <div class="card-title"><svg class="ico"><use href="#i-frog"/></svg>Gerak</div>
+        <div class="three">
+          <button type="button" class="btn" data-move="turn"><svg class="ico"><use href="#i-turn"/></svg>Balik</button>
+          <button type="button" class="btn" data-move="-1"><svg class="ico"><use href="#i-bwd"/></svg>Mundur</button>
+          <button type="button" class="btn" data-move="1"><svg class="ico"><use href="#i-fwd"/></svg>Maju</button>
+        </div>
+        <div class="sizerow">
+          <span class="rowlbl">Lompat</span>
+          <button type="button" class="btn" data-size="-1" aria-label="Lompatan lebih kecil"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <output class="sizeOut" aria-label="Besar lompatan">1</output>
+          <button type="button" class="btn" data-size="1" aria-label="Lompatan lebih besar"><svg class="ico"><use href="#i-plus"/></svg></button>
+        </div>
+      </section>
+
+      <!-- PERAGA -->
+      <section class="card glass" data-mods="peraga">
+        <div class="card-title"><svg class="ico"><use href="#i-steps"/></svg>Soal</div>
+        <div class="opseg" id="opSeg" role="group" aria-label="Pilih operasi">
+          <button type="button" class="btn" data-op="+" aria-label="Tambah" title="Tambah" aria-pressed="true">+</button>
+          <button type="button" class="btn" data-op="-" aria-label="Kurang" title="Kurang" aria-pressed="false">−</button>
+          <button type="button" class="btn" data-op="x" aria-label="Kali" title="Kali" aria-pressed="false">×</button>
+          <button type="button" class="btn" data-op=":" aria-label="Bagi" title="Bagi" aria-pressed="false">:</button>
+        </div>
+        <div class="stepper" data-key="a">
+          <button type="button" class="btn" data-d="-1" aria-label="Angka pertama kurangi"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <output id="valA" aria-label="Angka pertama">3</output>
+          <button type="button" class="btn" data-d="1" aria-label="Angka pertama tambah"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <button type="button" class="btn pm" data-d="flip" aria-label="Angka pertama ganti tanda">±</button>
+        </div>
+        <div class="stepper" data-key="b">
+          <button type="button" class="btn" data-d="-1" aria-label="Angka kedua kurangi"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <output id="valB" aria-label="Angka kedua">4</output>
+          <button type="button" class="btn" data-d="1" aria-label="Angka kedua tambah"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <button type="button" class="btn pm" data-d="flip" aria-label="Angka kedua ganti tanda">±</button>
+        </div>
+        <div class="row2">
+          <button type="button" class="btn" id="btnRand"><svg class="ico"><use href="#i-dice"/></svg>Acak</button>
+          <button type="button" class="btn" id="btnBackLat" hidden><svg class="ico"><use href="#i-prev"/></svg>Latihan</button>
+        </div>
+      </section>
+      <section class="card glass" data-mods="peraga">
+        <div class="card-title"><svg class="ico"><use href="#i-steps"/></svg>Langkah<span class="count" id="stepCount">0/0</span></div>
+        <ol class="steps" id="stepList"></ol>
+        <p class="tip" id="stepTip" hidden></p>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="dock glass">
+    <button type="button" class="btn" id="btnL"><svg class="ico"><use href="#i-bwd"/></svg><span class="lbl-dock">Mundur</span></button>
+    <button type="button" class="btn btn-go" id="btnGo"><svg class="ico"><use href="#i-fwd"/></svg><span>Maju</span></button>
+    <button type="button" class="btn" id="btnR"><svg class="ico"><use href="#i-turn"/></svg><span class="lbl-dock">Balik</span></button>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   KONFIGURASI
+   ========================================================= */
+const CONFIG = {
+  homeUrl: null,                 // isi mis. 'index.html' bila bagian dari koleksi
+  VW: 1200, VH: 680,
+  SAFE: { cx: 600, w: 560 },
+  CX: 600,
+  EQ_Y: 104,                     // kalimat matematika
+  LINE_Y: 440,                   // garis bilangan
+  maxDpr: 2,
+  hopTime: 0.36, slideTime: 0.6, turnTime: 0.32,
+  autoDelay: 1.3,                // jeda antar-langkah saat Otomatis (setelah animasi selesai)
+  maxSize: 5,
+  levelSize: 5,
+};
+const SYM = { '+': '+', '-': '−', 'x': '×', ':': ':' };
+const RANGE = {
+  '+': { a: [-10, 10], b: [-10, 10] },
+  '-': { a: [-10, 10], b: [-10, 10] },
+  'x': { a: [-4, 4], b: [-5, 5] },
+  ':': { a: [-20, 20], b: [-5, 5] },
+};
+const DEFAULTS = Object.freeze({ mod: 'jelajah', op: '-', a: 3, b: -2, R: 10, size: 1,
+  tools: { labels: true, trail: true, opp: false, cmp: false } });
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rs = () => (Math.random() < 0.5 ? -1 : 1);
+const neg = (x) => (x === 0 ? 0 : -x);
+const fmt = (n) => (n < 0 ? '−' + Math.abs(n) : String(Math.abs(n)));
+const par = (n) => (n < 0 ? '(' + fmt(n) + ')' : fmt(n));
+const expr = (op, a, b) => `${fmt(a)} ${SYM[op]} ${par(b)}`;
+const calc = (op, a, b) => { const r = op === '+' ? a + b : op === '-' ? a - b : op === 'x' ? a * b : a / b; return r === 0 ? 0 : r; };
+const cmpSym = (a, b) => (a < b ? '<' : a > b ? '>' : '=');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stemsim-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('stemsim-' + k, v); } catch (e) {} },
+};
+function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   SUARA
+   ========================================================= */
+const Sound = {
+  ctx: null, on: store.get('sound', 'on') !== 'off',
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12, slide) {
+    if (!this.on) return; const c = this.ensure(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  click() { this.tone(700, 0.05, 'triangle', 0.06); },
+  tick() { this.tone(1150, 0.03, 'triangle', 0.035); },
+  hop(back) { this.tone(back ? 520 : 380, 0.16, 'sine', 0.08, back ? 300 : 760); },
+  turn() { this.tone(500, 0.08, 'triangle', 0.06, 900); },
+  ding() { this.tone(880, 0.12, 'sine', 0.12); setTimeout(() => this.tone(1320, 0.18, 'sine', 0.11), 90); },
+  buzz() { this.tone(220, 0.12, 'triangle', 0.1); setTimeout(() => this.tone(165, 0.2, 'triangle', 0.1), 110); },
+  win() { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.12), k * 110)); },
+};
+
+/* =========================================================
+   TEMA
+   ========================================================= */
+const PAL = {};
+const PAL_KEYS = ['cv-bg', 'cv-grid', 'cv-band', 'cv-text', 'cv-text2', 'cv-pill', 'cv-pill-edge', 'cv-posc', 'cv-negc', 'cv-fwd', 'cv-back',
+  'cv-flag', 'cv-flag2', 'cv-frog', 'cv-frog-dark', 'cv-belly', 'cv-eye', 'cv-ok', 'cv-ghost'];
+let FONT = 'sans-serif', FONT_NUM = 'monospace';
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach((k) => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+  FONT = getComputedStyle(document.body).fontFamily;
+  FONT_NUM = cs.getPropertyValue('--font-num').trim() || 'monospace';
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  readPalette();
+  const dark = t === 'dark', b = $('btnTheme');
+  b.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  b.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+  b.title = dark ? 'Mode terang' : 'Mode gelap';
+}
+
+/* =========================================================
+   KANVAS
+   ========================================================= */
+const stage = $('stage'), canvas = $('sim'), ctx = canvas.getContext('2d');
+const view = { w: 1, h: 1, dpr: 1, scale: 1, ox: 0, oy: 0 };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
+  view.dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  view.scale = Math.min(view.w / CONFIG.SAFE.w, view.h / CONFIG.VH);
+  view.ox = view.w / 2 - CONFIG.SAFE.cx * view.scale;
+  view.oy = (view.h - CONFIG.VH * view.scale) / 2;
+}
+function bounds() {
+  return { x0: -view.ox / view.scale, x1: (view.w - view.ox) / view.scale, y0: -view.oy / view.scale, y1: (view.h - view.oy) / view.scale };
+}
+function toV(e) {
+  const r = canvas.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  return { x: (sx - view.ox) / view.scale, y: (sy - view.oy) / view.scale, sx, sy };
+}
+/* Geometri garis untuk rentang R: satuan u (virtual) per 1 */
+function geom(R) {
+  const Bd = bounds();
+  const half = clamp(Math.min(CONFIG.CX - Bd.x0, Bd.x1 - CONFIG.CX) - 46, 200, 560);
+  const u = half / (R + 0.7);
+  return { R, u, half, X: (v) => CONFIG.CX + v * u, V: (x) => (x - CONFIG.CX) / u };
+}
+
+/* =========================================================
+   PAPAN: katak + jejak per modul
+   ========================================================= */
+function newFrog() { return { pos: 0, face: 1, x: 0, y: 0, sx: 1, queue: [], cur: null, t: 0, drag: false, ghostX: null }; }
+function newBoard() { return { frog: newFrog(), arcs: [], below: null, target: null, pins: [], R: 10 }; }
+const boards = { jelajah: newBoard(), peraga: newBoard(), latihan: newBoard() };
+const curBoard = () => boards[S.mod];
+const busy = (B) => !!(B.frog.cur || B.frog.queue.length);
+function enqueue(B, act) { B.frog.queue.push(act); }
+function arcH(arc, G, px) { return Math.min(Math.max(Math.abs(arc.to - arc.from) * G.u * 0.55, 34 * px), 170); }
+function startAct(B, a) {
+  const f = B.frog, k = reduceMotion ? 0.15 : 1;
+  if (a.k === 'hop') { a.dur = CONFIG.hopTime * (1 + Math.min(Math.abs(a.arc.to - a.arc.from), 6) * 0.06) * k; Sound.hop(a.arc.dir < 0); }
+  else if (a.k === 'slide') a.dur = CONFIG.slideTime * k;
+  else if (a.k === 'turn') { a.dur = CONFIG.turnTime * k; a.from = f.sx < 0 ? -1 : 1; Sound.turn(); }
+  else a.dur = a.t || 0.3;
+}
+function finishAct(B, a) {
+  const f = B.frog;
+  if (a.k === 'hop') { f.x = a.arc.to; f.y = 0; if (a.arc.keep !== false) { B.arcs.push(a.arc); if (B.arcs.length > 60) B.arcs.shift(); } }
+  else if (a.k === 'slide') f.x = a.to;
+  else if (a.k === 'turn') f.sx = a.to;
+  f.cur = null;
+}
+function updateFrog(B, dt) {
+  const f = B.frog;
+  if (f.drag) return;
+  if (!f.cur && f.queue.length) { f.cur = f.queue.shift(); f.t = 0; startAct(B, f.cur); }
+  const a = f.cur; if (!a) return;
+  f.t += dt / Math.max(0.01, a.dur);
+  const t = Math.min(1, f.t), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  if (a.k === 'hop') { f.x = a.arc.from + (a.arc.to - a.arc.from) * t; f.y = Math.sin(Math.PI * t); }
+  else if (a.k === 'slide') f.x = a.from + (a.to - a.from) * e;
+  else if (a.k === 'turn') f.sx = t < 0.5 ? a.from * (1 - 2 * t) : a.to * (2 * t - 1);
+  if (f.t >= 1) finishAct(B, a);
+}
+function flush(B) {
+  const f = B.frog;
+  if (f.cur) finishAct(B, f.cur);
+  while (f.queue.length) { const a = f.queue.shift(); if (a.k === 'turn') a.from = f.sx; finishAct(B, a); }
+}
+function placeFrog(B, pos, face) {
+  const f = B.frog; flush(B);
+  f.pos = f.x = pos; f.face = f.sx = face; f.y = 0;
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  mod: DEFAULTS.mod,
+  tools: { ...DEFAULTS.tools },
+  R: DEFAULTS.R, size: DEFAULTS.size,
+  flagB: 3,
+  drag: null,
+  flags: { back: false, per: false },
+  missionIdx: 0,
+  confetti: [],
+  hints: { jelajah: true, peraga: false, latihan: false },
+};
+const J = { terms: [] };   // kalimat matematika dari gerak di Jelajah: {t, before}
+const per = { op: DEFAULTS.op, a: DEFAULTS.a, b: DEFAULTS.b, steps: [], idx: -1, auto: false, autoT: 0, fromLat: false };
+const lat = { phase: 'pick', level: 0, qi: 0, list: [], q: null, input: '', mistakes: 0, wrong: 0, best: [], unlocked: 1, token: 0, fb: '', help: false };
+
+/* =========================================================
+   GERAK KATAK (Jelajah & Latihan)
+   tanda bilangan → arah hadap; tambah = maju, kurang = mundur
+   ========================================================= */
+function canMove() {
+  if (S.mod === 'jelajah') return true;
+  return S.mod === 'latihan' && lat.phase === 'ask' && lat.q && (lat.q.type === 'place' || lat.q.type === 'op');
+}
+function move(dir) {          // dir +1 = maju, −1 = mundur
+  if (!canMove()) return;
+  const B = curBoard(), f = B.frog, size = S.size;
+  const to = f.pos + dir * f.face * size;
+  if (Math.abs(to) > B.R) { showBanner('bad', 'Ujung garis! Coba arah lain', 1600); Sound.buzz(); return; }
+  if (B.frog.queue.length > 4) return;
+  enqueue(B, { k: 'hop', arc: { from: f.pos, to, dir, n: 0 } });
+  if (S.mod === 'jelajah') {
+    J.terms.push({ t: `${dir > 0 ? '+' : '−'} ${par(f.face * size)}`, before: f.pos });
+    if (dir > 0 && f.face < 0) S.flags.back = true;
+  }
+  f.pos = to;
+  hideHint(); afterMove();
+}
+function turn() {
+  if (!canMove()) return;
+  const B = curBoard(), f = B.frog;
+  f.face = -f.face;
+  enqueue(B, { k: 'turn', to: f.face });
+  hideHint(); afterMove();
+}
+function jumpTo(v) {          // ketuk garis: lompat langsung (kalimat dimulai ulang)
+  const B = curBoard(), f = B.frog;
+  v = clamp(Math.round(v), -B.R, B.R);
+  if (v === f.pos && !busy(B)) return;
+  flush(B);
+  enqueue(B, { k: 'hop', arc: { from: f.pos, to: v, dir: 1, n: 0, keep: false } });
+  f.pos = v;
+  if (S.mod === 'jelajah') { J.terms = []; B.arcs = []; }
+  afterMove();
+}
+function goHome() {
+  const B = boards.jelajah;
+  if (B.frog.pos === 0 && !B.arcs.length && !J.terms.length) return;
+  Sound.click(); flush(B);
+  enqueue(B, { k: 'hop', arc: { from: B.frog.pos, to: 0, dir: 1, n: 0, keep: false } });
+  B.frog.pos = 0; B.arcs = []; J.terms = [];
+}
+function setSize(d) {
+  S.size = clamp(S.size + d, 1, CONFIG.maxSize); Sound.tick(); renderSize();
+}
+function setRange(R) {
+  S.R = R; boards.jelajah.R = R;
+  const f = boards.jelajah.frog;
+  if (Math.abs(f.pos) > R) { placeFrog(boards.jelajah, 0, f.face); J.terms = []; boards.jelajah.arcs = []; }
+  if (Math.abs(S.flagB) > R) S.flagB = 3;
+  document.querySelectorAll('[data-range]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.range === R)));
+}
+function afterMove() { if (S.mod === 'latihan' && lat.fb) { lat.fb = ''; renderAnswer(); } }
+
+/* =========================================================
+   PERAGA: langkah demi langkah
+   ========================================================= */
+function buildSteps(op, a, b) {
+  const st = [];
+  let pos = 0, face = 1, below = null, target = null;
+  const arcs = [], res = calc(op, a, b);
+  const push = (cap, ex = {}) => st.push({ cap, pos, face, arcs: arcs.slice(), hops: ex.hops || [], slide: ex.slide || null,
+    below, target, done: !!ex.done, tip: ex.tip || '' });
+  const hops = (n, size, dir) => {
+    const hs = [];
+    for (let i = 0; i < n; i++) { const arc = { from: pos, to: pos + dir * face * size, dir, n: i + 1 }; hs.push(arc); arcs.push(arc); pos = arc.to; }
+    return hs;
+  };
+  const faceTo = (v) => { face = v > 0 ? 1 : -1; };
+  const faceCap = (v) => (v > 0 ? 'hadap kanan' : 'balik badan, hadap kiri');
+  if (op === '+' || op === '-') {
+    if (a !== 0) { below = { from: 0, to: a }; pos = a; }
+    push(a === 0 ? 'Mulai di 0, hadap kanan' : `Mulai di ${fmt(a)}, hadap kanan`, { slide: a !== 0 ? { from: 0, to: a } : null });
+    if (b === 0) {
+      push('Bilangan kedua 0: katak diam');
+      push(`Tetap di ${fmt(res)} → hasil ${fmt(res)}`, { done: true, tip: 'Menambah atau mengurangi 0 tidak mengubah apa pun.' });
+    } else {
+      faceTo(b);
+      push(b > 0 ? `${fmt(b)} positif → hadap kanan` : `${fmt(b)} negatif → balik badan, hadap kiri`);
+      const dir = op === '+' ? 1 : -1, n = Math.abs(b);
+      push(op === '+' ? `Tambah → maju ${n} langkah` : `Kurang → mundur ${n} langkah`, { hops: hops(n, 1, dir) });
+      const tip = op === '+' ? 'Tambah = maju, kurang = mundur. Bilangan negatif = balik badan.'
+        : b < 0 ? `Hadap kiri lalu mundur = bergerak ke kanan. Jadi ${fmt(a)} − ${par(b)} = ${fmt(a)} + ${fmt(-b)}.`
+          : 'Kurang = mundur. Hadap kanan lalu mundur = bergerak ke kiri.';
+      push(`Berhenti di ${fmt(res)} → hasil ${fmt(res)}`, { done: true, tip });
+    }
+  } else if (op === 'x') {
+    if (b === 0) {
+      push('Mulai di 0. Lompatan sebesar 0');
+      push('Lompatan 0: katak diam → hasil 0', { done: true, tip: 'Bilangan apa pun dikali 0 hasilnya 0.' });
+    } else {
+      faceTo(b);
+      push(`Mulai di 0. Lompatan ${fmt(b)} → ${faceCap(b)}`);
+      if (a === 0) push('0 lompatan: katak diam');
+      else {
+        const n = Math.abs(a), sz = Math.abs(b);
+        push(a > 0 ? `${a} positif → maju ${n} lompatan, tiap lompatan ${sz}` : `${fmt(a)} negatif → mundur ${n} lompatan, tiap lompatan ${sz}`,
+          { hops: hops(n, sz, a > 0 ? 1 : -1) });
+      }
+      push(`Berhenti di ${fmt(res)} → hasil ${fmt(res)}`, { done: true,
+        tip: a < 0 ? `Pengali negatif = mundur. ${fmt(a)} × ${par(b)}: ${Math.abs(a)} lompatan mundur sebesar ${Math.abs(b)}.`
+          : `${fmt(a)} × ${par(b)}: ${Math.abs(a)} lompatan maju sebesar ${Math.abs(b)}.` });
+    }
+  } else {
+    target = a;
+    push(`Mulai di 0. Tujuan ${fmt(a)}, tiap lompatan ${Math.abs(b)}`);
+    faceTo(b);
+    push(`Pembagi ${fmt(b)} → ${faceCap(b)}`);
+    if (a === 0) push('Sudah di tujuan: 0 lompatan → hasil 0', { done: true, tip: '0 dibagi bilangan apa pun (bukan 0) hasilnya 0.' });
+    else {
+      const maju = Math.sign(a) === face, n = Math.abs(a / b);
+      push(`Lompat ${maju ? 'maju' : 'mundur'} ${n} kali sampai ${fmt(a)}`, { hops: hops(n, Math.abs(b), maju ? 1 : -1) });
+      push(`${n} lompatan ${maju ? 'maju → positif' : 'mundur → negatif'} → hasil ${fmt(res)}`, { done: true,
+        tip: 'Pembagian: berapa lompatan sampai tujuan? Maju = hasil positif, mundur = hasil negatif.' });
+    }
+  }
+  return st;
+}
+function rangeFor(steps) {
+  let m = 0;
+  for (const s of steps) {
+    m = Math.max(m, Math.abs(s.pos), s.target != null ? Math.abs(s.target) : 0);
+    for (const a of s.arcs) m = Math.max(m, Math.abs(a.from), Math.abs(a.to));
+  }
+  return m <= 10 ? 10 : 20;
+}
+function fixPer() {
+  const R = RANGE[per.op];
+  per.a = clamp(per.a, R.a[0], R.a[1]); per.b = clamp(per.b, R.b[0], R.b[1]);
+  if (per.op === ':') {
+    if (per.b === 0) per.b = 2;
+    const lim = Math.floor(20 / Math.abs(per.b));
+    per.a = per.b * clamp(Math.round(per.a / per.b), -lim, lim);
+  }
+  if (Object.is(per.a, -0)) per.a = 0;
+  if (Object.is(per.b, -0)) per.b = 0;
+}
+function rebuild() {
+  per.steps = buildSteps(per.op, per.a, per.b);
+  boards.peraga.R = rangeFor(per.steps);
+  per.auto = false; per.autoT = 0; per.idx = -1;
+  goStep(-1);
+  renderPer();
+}
+function goStep(i) {
+  const B = boards.peraga, prev = per.idx;
+  per.idx = i; per.autoT = 0;
+  flush(B);
+  if (i < 0) { placeFrog(B, 0, 1); B.arcs = []; B.below = null; B.target = null; }
+  else {
+    const st = per.steps[i];
+    if (i === prev + 1) {
+      const ps = prev >= 0 ? per.steps[prev] : null;
+      B.arcs = ps ? ps.arcs.slice() : [];
+      B.below = st.below; B.target = st.target;
+      if (st.slide) enqueue(B, { k: 'slide', from: st.slide.from, to: st.slide.to });
+      if ((ps ? ps.face : 1) !== st.face) enqueue(B, { k: 'turn', to: st.face });
+      st.hops.forEach((h) => enqueue(B, { k: 'hop', arc: h }));
+      B.frog.pos = st.pos; B.frog.face = st.face;
+      if (!st.hops.length && !st.slide) Sound.click();
+      if (st.done) {
+        setTimeout(() => Sound.ding(), reduceMotion ? 0 : 200);
+        if (per.op === '-' && per.a === 3 && per.b === -2) S.flags.per = true;
+      }
+    } else {
+      placeFrog(B, st.pos, st.face);
+      B.arcs = st.arcs.slice(); B.below = st.below; B.target = st.target;
+      Sound.click();
+    }
+    if (st.done) per.auto = false;
+  }
+  if (S.mod === 'peraga') showPerCaption();
+  renderSteps(); updateDock();
+}
+function perNext() {
+  hideHint();
+  if (per.idx < per.steps.length - 1) goStep(per.idx + 1);
+  else { goStep(-1); goStep(0); }
+}
+function perPrev() { if (per.idx >= 0) { per.auto = false; goStep(per.idx - 1); } }
+function toggleAuto() {
+  Sound.click();
+  per.auto = !per.auto; per.autoT = 0;
+  if (per.auto) { if (per.idx >= per.steps.length - 1) { goStep(-1); goStep(0); } else if (per.idx < 0) goStep(0); }
+  updateDock();
+}
+function showPerCaption() {
+  if (per.idx < 0) { showBanner('info', `${expr(per.op, per.a, per.b)} = ?  Tekan Mulai`); return; }
+  const st = per.steps[per.idx];
+  showBanner(st.done ? 'ok' : 'info', st.cap);
+}
+function setOp(op) { per.op = op; per.fromLat = false; fixPer(); rebuild(); }
+function stepVal(key, d) {
+  if (key === 'a') per.a += per.op === ':' ? d * Math.abs(per.b) : d;
+  else { per.b += d; if (per.op === ':' && per.b === 0) per.b += d; }
+  per.fromLat = false; fixPer(); rebuild();
+}
+function flipVal(key) { per[key] = neg(per[key]); per.fromLat = false; fixPer(); rebuild(); }
+function randPer() {
+  const R = RANGE[per.op];
+  if (per.op === ':') { per.b = rs() * ri(1, 5); per.a = per.b * rs() * ri(1, Math.min(5, Math.floor(20 / Math.abs(per.b)))); }
+  else { per.a = ri(R.a[0], R.a[1]); per.b = rs() * ri(1, R.b[1]); }
+  per.fromLat = false; fixPer(); rebuild(); Sound.click();
+}
+function openPeraga(op, a, b) {
+  per.op = op; per.a = a; per.b = b; fixPer();
+  setMod('peraga'); rebuild(); per.fromLat = true; renderPer();
+  per.auto = true; goStep(0);
+}
+
+/* =========================================================
+   LATIHAN BERTAHAP
+   ========================================================= */
+const ab = (a, b) => ({ a, b, key: a + ',' + b });
+const nz = (lo, hi) => { let v; do { v = ri(lo, hi); } while (v === 0); return v; };
+const LEVELS = [
+  { name: 'Baca titik', type: 'read', gen() { const p = nz(-9, 9); return { p, ans: p, key: 'r' + p }; } },
+  { name: 'Taruh di titik', type: 'place', gen() { const t = nz(-9, 9); return { t, key: 'p' + t }; } },
+  { name: 'Bandingkan', type: 'cmp', gen() {
+      let a, b;
+      if (Math.random() < 0.5) { a = -ri(1, 9); b = -ri(1, 9); } else { a = ri(-9, 9); b = ri(-9, 9); }
+      if (a === b && Math.random() < 0.7) b = a === -9 ? -8 : a - 1;
+      return { a, b, ans: cmpSym(a, b), key: a + '?' + b };
+    } },
+  { name: 'Tambah', type: 'op', op: '+', gen() { let a, b; do { a = ri(-6, 6); b = nz(-6, 6); } while (Math.abs(a + b) > 10); return ab(a, b); } },
+  { name: 'Kurang', type: 'op', op: '-', gen() { let a, b; do { a = ri(-5, 8); b = ri(1, 7); } while (Math.abs(a - b) > 10); return ab(a, b); } },
+  { name: 'Kurang bilangan negatif', type: 'op', op: '-', gen() { let a, b; do { a = ri(-6, 6); b = -ri(1, 6); } while (Math.abs(a - b) > 10); return ab(a, b); } },
+  { name: 'Perkalian', type: 'op', op: 'x', gen() { return ab(rs() * ri(1, 4), rs() * ri(1, 5)); } },
+  { name: 'Pembagian', type: 'op', op: ':', gen() { const b = rs() * ri(1, 5), q = rs() * ri(1, Math.min(4, Math.floor(20 / Math.abs(b)))); return ab(b * q, b); } },
+];
+lat.best = LEVELS.map(() => 0);
+function makeList(L) {
+  const lv = LEVELS[L], seen = new Set(), out = [];
+  let guard = 0;
+  while (out.length < CONFIG.levelSize && guard++ < 400) {
+    const q = lv.gen();
+    if (seen.has(q.key)) continue;
+    seen.add(q.key);
+    q.type = lv.type; q.op = lv.op;
+    if (lv.type === 'op') q.ans = calc(q.op, q.a, q.b);
+    q.R = lv.type === 'op' && Math.max(Math.abs(q.a), Math.abs(q.ans), Math.abs(q.a) + Math.abs(q.b)) > 10 ? 20 : 10;
+    if (lv.type === 'op' && (q.op === 'x' || q.op === ':')) q.R = Math.max(Math.abs(q.ans), Math.abs(q.a), Math.abs(q.b) * Math.max(1, Math.abs(q.a))) > 10 ? 20 : 10;
+    out.push(q);
+  }
+  return out;
+}
+function suggestLevel() {
+  for (let i = 0; i < lat.unlocked; i++) if (!lat.best[i]) return i;
+  return Math.min(lat.unlocked, LEVELS.length) - 1;
+}
+function startLevel(i) {
+  if (i >= lat.unlocked) return;
+  lat.level = i; lat.qi = 0; lat.mistakes = 0; lat.list = makeList(i); lat.token++;
+  loadQ();
+}
+function loadQ() {
+  lat.q = lat.list[lat.qi]; lat.input = ''; lat.wrong = 0; lat.fb = ''; lat.phase = 'ask'; lat.help = false;
+  presetBoard(); hideBanner(); renderLat();
+}
+function presetBoard() {
+  const B = boards.latihan, q = lat.q;
+  B.arcs = []; B.below = null; B.target = null; B.pins = [];
+  if (!q) { placeFrog(B, 0, 1); B.hidden = true; return; }
+  B.R = q.R || 10; B.hidden = false;
+  S.size = q.type === 'op' && (q.op === 'x' || q.op === ':') ? Math.abs(q.b) : 1; renderSize();
+  if (q.type === 'read') placeFrog(B, q.p, 1);
+  else if (q.type === 'place') placeFrog(B, 0, 1);
+  else if (q.type === 'cmp') { placeFrog(B, 0, 1); B.hidden = true; B.pins = [{ v: q.a, c: 'cv-flag2' }, { v: q.b, c: 'cv-flag' }]; }
+  else if (q.op === '+' || q.op === '-') { placeFrog(B, q.a, 1); if (q.a) B.below = { from: 0, to: q.a }; }
+  else if (q.op === 'x') placeFrog(B, 0, 1);
+  else { placeFrog(B, 0, 1); B.target = q.a; }
+}
+function latKey(k) {
+  if (lat.phase !== 'ask' || !lat.q || (lat.q.type !== 'read' && lat.q.type !== 'op')) return;
+  let s = lat.input;
+  if (k === 'bk') s = s.slice(0, -1);
+  else if (k === 'pm') s = s.startsWith('-') ? s.slice(1) : '-' + s;
+  else {
+    const digits = s.replace('-', '');
+    if (digits === '0') s = s.replace('0', k);
+    else if (digits.length < 3) s += k;
+  }
+  lat.input = s; lat.fb = ''; Sound.tick(); renderAnswer();
+}
+function pickCmp(sym) {
+  if (lat.phase !== 'ask' || !lat.q || lat.q.type !== 'cmp') return;
+  lat.input = sym; checkAns();
+}
+function checkAns() {
+  const q = lat.q; if (!q || lat.phase !== 'ask') return;
+  let ok, msg = 'Belum tepat. Coba lagi';
+  if (q.type === 'place') {
+    const p = boards.latihan.frog.pos;
+    ok = p === q.t;
+    msg = `Katak di ${fmt(p)}, bukan ${fmt(q.t)}`;
+  } else if (q.type === 'cmp') {
+    ok = lat.input === q.ans;
+    msg = 'Ingat: yang lebih kiri lebih kecil';
+  } else {
+    if (lat.input === '' || lat.input === '-') { showBanner('info', 'Ketik jawaban dulu', 1500); Sound.buzz(); return; }
+    ok = parseInt(lat.input, 10) === q.ans;
+  }
+  if (ok) {
+    lat.phase = 'right'; lat.fb = 'ok'; Sound.ding();
+    showBanner('ok', lat.qi + 1 < CONFIG.levelSize ? 'Benar!' : 'Benar! Level selesai');
+    const tk = ++lat.token;
+    setTimeout(() => { if (tk === lat.token && lat.phase === 'right') nextQ(); }, 1300);
+  } else {
+    lat.mistakes++; lat.wrong++; lat.fb = 'bad'; Sound.buzz();
+    showBanner('bad', lat.wrong >= 2 ? msg + ' · tekan Bantu' : msg, 2600);
+  }
+  renderLat();
+}
+function nextQ() {
+  lat.token++; lat.qi++;
+  if (lat.qi >= CONFIG.levelSize) { levelDone(); return; }
+  loadQ();
+}
+function levelDone() {
+  const st = lat.mistakes === 0 ? 3 : lat.mistakes <= 2 ? 2 : 1;
+  lat.best[lat.level] = Math.max(lat.best[lat.level], st);
+  lat.unlocked = Math.max(lat.unlocked, Math.min(LEVELS.length, lat.level + 2));
+  lat.phase = 'done'; lat.q = null;
+  showBanner('ok', `Level ${lat.level + 1} selesai! ${st} bintang`);
+  Sound.win(); burstConfetti(); renderLat();
+}
+function bantu() {
+  const q = lat.q; if (!q || lat.phase !== 'ask') return;
+  Sound.click(); lat.help = true;
+  if (q.type === 'read') showBanner('info', 'Hitung lompatan dari 0. Kiri 0 = negatif', 3000);
+  else if (q.type === 'place') showBanner('info', 'Positif ke kanan dari 0, negatif ke kiri', 3000);
+  else if (q.type === 'cmp') showBanner('info', 'Yang lebih kiri lebih kecil', 3000);
+  else openPeraga(q.op, q.a, q.b);
+}
+function latGo() {
+  hideHint();
+  if (lat.phase === 'pick') { Sound.click(); startLevel(suggestLevel()); }
+  else if (lat.phase === 'ask') checkAns();
+  else if (lat.phase === 'right') { Sound.click(); nextQ(); }
+  else if (lat.phase === 'done') {
+    Sound.click();
+    if (lat.level + 1 < LEVELS.length) startLevel(lat.level + 1);
+    else { lat.phase = 'pick'; hideBanner(); presetBoard(); renderLat(); }
+  }
+}
+
+/* =========================================================
+   MISI
+   ========================================================= */
+const MISSIONS = [
+  { text: 'Maju sampai 3', mod: 'jelajah', done: () => boards.jelajah.frog.pos === 3 && !busy(boards.jelajah) },
+  { text: 'Balik badan, lalu Maju. Ke mana?', mod: 'jelajah', done: () => S.flags.back },
+  { text: 'Taruh katak di −4', mod: 'jelajah', done: () => boards.jelajah.frog.pos === -4 && !busy(boards.jelajah) },
+  { text: 'Peragakan 3 − (−2)', mod: 'peraga', op: '-', done: () => S.flags.per },
+  { text: 'Lulus Level 1 di Latihan', mod: 'latihan', done: () => lat.best[0] > 0 },
+];
+function renderMission() {
+  const all = S.missionIdx >= MISSIONS.length;
+  setText($('missionText'), all ? 'Hebat! Semua misi selesai.' : MISSIONS[S.missionIdx].text);
+  const st = $('stars');
+  st.innerHTML = MISSIONS.map((_, i) => `<svg class="ico ${i < S.missionIdx ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  st.setAttribute('aria-label', `${S.missionIdx} dari ${MISSIONS.length} bintang`);
+  renderNudges();
+}
+function renderNudges() {
+  const m = MISSIONS[S.missionIdx];
+  document.querySelectorAll('#segMod button').forEach((b) => b.classList.toggle('nudge', !!(m && m.mod !== S.mod && b.dataset.mod === m.mod)));
+  document.querySelectorAll('#opSeg button').forEach((b) => b.classList.toggle('nudge', !!(m && m.op && m.op !== per.op && b.dataset.op === m.op)));
+}
+function checkMission() {
+  if (S.missionIdx >= MISSIONS.length) return;
+  if (MISSIONS[S.missionIdx].done()) {
+    S.missionIdx++;
+    setTimeout(() => Sound.win(), 350); burstConfetti();
+    const card = $('missionCard'); card.classList.remove('win'); void card.offsetWidth; card.classList.add('win');
+    renderMission();
+  }
+}
+
+/* =========================================================
+   KONFETI
+   ========================================================= */
+function burstConfetti() {
+  if (reduceMotion) return;
+  const cols = ['#f97316', '#0ea5e9', '#22c55e', '#eab308', '#ec4899'];
+  for (let i = 0; i < 70; i++) {
+    S.confetti.push({ x: view.w / 2, y: view.h * 0.3, vx: (Math.random() - 0.5) * 520, vy: -Math.random() * 420 - 120,
+      r: 4 + Math.random() * 4, c: cols[i % cols.length], life: 1.6 + Math.random() * 0.6, a: Math.random() * 6 });
+  }
+}
+function updateConfetti(dt) {
+  for (const p of S.confetti) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a += dt * 8; }
+  S.confetti = S.confetti.filter((p) => p.life > 0 && p.y < view.h + 20);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function rr(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function labelStep(G, px) {
+  const minPx = 36;
+  for (const s of [1, 2, 5, 10]) if (s * G.u / px >= minPx) return s;
+  return 10;
+}
+function render() {
+  const { dpr, scale } = view, px = 1 / scale;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.ox, dpr * view.oy);
+  const Bd = bounds(), B = curBoard(), G = geom(B.R), Y = CONFIG.LINE_Y;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+  // titik kisi
+  ctx.fillStyle = PAL['cv-grid'];
+  const GS = 40;
+  for (let x = CONFIG.CX + Math.floor((Bd.x0 - CONFIG.CX) / GS) * GS; x < Bd.x1; x += GS)
+    for (let y = Math.floor(Bd.y0 / GS) * GS; y < Bd.y1; y += GS) ctx.fillRect(x - 1.5 * px, y - 1.5 * px, 3 * px, 3 * px);
+  // pita tanah di bawah garis
+  ctx.fillStyle = PAL['cv-band'];
+  rr(G.X(-B.R) - 30 * px, Y - 6 * px, G.X(B.R) - G.X(-B.R) + 60 * px, 104 * px, 18 * px); ctx.fill();
+
+  drawEquation(px, Bd);
+  drawLine(G, px, B);
+  drawBelow(G, px, B);
+  drawFlags(G, px, B);
+
+  // jejak lompatan
+  const showTrail = S.mod !== 'jelajah' || S.tools.trail;
+  if (showTrail) for (const a of B.arcs) drawArc(a, 1, G, px);
+  const f = B.frog;
+  if (f.cur && f.cur.k === 'hop' && (f.cur.arc.keep !== false) && showTrail) drawArc(f.cur.arc, Math.min(1, f.t), G, px);
+
+  if (S.mod === 'jelajah' && S.tools.opp) drawOpposite(G, px, B);
+  if (!B.hidden) {
+    const hop = f.cur && f.cur.k === 'hop' ? arcH(f.cur.arc, G, px) * f.y : 0;
+    drawFrog(G.X(f.x), Y - hop, f.sx, px, f.drag ? 1.08 : 1);
+  }
+
+  if (S.confetti.length) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of S.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawLine(G, px, B) {
+  const Y = CONFIG.LINE_Y, R = B.R, xl = G.X(-R) - 22 * px, xr = G.X(R) + 22 * px, x0 = G.X(0);
+  ctx.lineWidth = 4 * px;
+  ctx.strokeStyle = PAL['cv-negc']; ctx.beginPath(); ctx.moveTo(xl, Y); ctx.lineTo(x0, Y); ctx.stroke();
+  ctx.strokeStyle = PAL['cv-posc']; ctx.beginPath(); ctx.moveTo(x0, Y); ctx.lineTo(xr, Y); ctx.stroke();
+  const head = (x, d, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + d * 14 * px, Y); ctx.lineTo(x, Y - 8 * px); ctx.lineTo(x, Y + 8 * px); ctx.closePath(); ctx.fill(); };
+  head(xl, -1, PAL['cv-negc']); head(xr, 1, PAL['cv-posc']);
+  let step = labelStep(G, px);
+  const q = S.mod === 'latihan' ? lat.q : null;
+  const force5 = (S.mod === 'jelajah' && !S.tools.labels) || (q && (q.type === 'read' || q.type === 'place') && !lat.help && lat.phase === 'ask');
+  if (force5) step = Math.max(step, 5);
+  for (let k = -R; k <= R; k++) {
+    const x = G.X(k), big = k % 5 === 0, t = (k === 0 ? 16 : big ? 12 : 8) * px;
+    ctx.strokeStyle = k < 0 ? PAL['cv-negc'] : k > 0 ? PAL['cv-posc'] : PAL['cv-text'];
+    ctx.lineWidth = (k === 0 ? 4 : big ? 3 : 2) * px;
+    ctx.beginPath(); ctx.moveTo(x, Y - t); ctx.lineTo(x, Y + t); ctx.stroke();
+    if (k % step === 0) {
+      ctx.font = `${k === 0 ? 800 : 700} ${(k === 0 ? 19 : 16) * px}px ${FONT_NUM}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillStyle = k < 0 ? PAL['cv-negc'] : k > 0 ? PAL['cv-posc'] : PAL['cv-text'];
+      ctx.fillText(fmt(k), x, Y + 20 * px);
+    }
+  }
+  // titik tempat katak berdiri
+  if (!B.hidden && !busy(B)) {
+    ctx.fillStyle = PAL['cv-frog']; ctx.strokeStyle = PAL['cv-frog-dark']; ctx.lineWidth = 2.5 * px;
+    ctx.beginPath(); ctx.arc(G.X(B.frog.pos), Y, 7 * px, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+}
+function arrowHead(x, y, ang, size, col) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-size, -size * 0.6); ctx.lineTo(-size, size * 0.6); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawArc(a, t, G, px) {
+  const x0 = G.X(a.from), x1 = G.X(a.to), Y = CONFIG.LINE_Y - 4 * px, h = arcH(a, G, px);
+  const col = a.keep === false ? PAL['cv-ghost'] : a.dir > 0 ? PAL['cv-fwd'] : PAL['cv-back'];
+  const pt = (s) => [x0 + (x1 - x0) * s, Y - 4 * h * s * (1 - s)];
+  ctx.save();
+  ctx.strokeStyle = col; ctx.lineWidth = 3.5 * px; ctx.setLineDash([9 * px, 6 * px]);
+  ctx.beginPath();
+  const N = 24, end = Math.max(0.02, t);
+  for (let i = 0; i <= N; i++) { const p = pt(end * i / N); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+  ctx.stroke(); ctx.setLineDash([]);
+  if (t >= 1) {
+    const p = pt(1), q = pt(0.94);
+    arrowHead(p[0], p[1], Math.atan2(p[1] - q[1], p[0] - q[0]), 13 * px, col);
+    if (a.n) {
+      const m = pt(0.5);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(m[0], m[1], 13 * px, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PAL['cv-bg']; ctx.font = `800 ${15 * px}px ${FONT_NUM}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(a.n), m[0], m[1] + 1 * px);
+    }
+  }
+  ctx.restore();
+}
+function drawBelow(G, px, B) {
+  if (!B.below) return;
+  const f = B.frog, Y = CONFIG.LINE_Y + 66 * px;
+  const to = f.cur && f.cur.k === 'slide' ? f.x : B.below.to;
+  if (to === 0) return;
+  const x0 = G.X(0), x1 = G.X(to), col = to > 0 ? PAL['cv-posc'] : PAL['cv-negc'];
+  ctx.strokeStyle = col; ctx.lineWidth = 4 * px;
+  ctx.beginPath(); ctx.moveTo(x0, Y - 8 * px); ctx.lineTo(x0, Y + 8 * px); ctx.moveTo(x0, Y); ctx.lineTo(x1, Y); ctx.stroke();
+  arrowHead(x1, Y, to > 0 ? 0 : Math.PI, 13 * px, col);
+  if (!(f.cur && f.cur.k === 'slide')) {
+    ctx.font = `800 ${17 * px}px ${FONT_NUM}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillStyle = col; ctx.fillText(fmt(B.below.to), (x0 + x1) / 2, Y + 8 * px);
+  }
+}
+function drawFlag(x, label, col, px, up) {
+  const Y = CONFIG.LINE_Y, top = Y - (up || 96) * px;
+  ctx.strokeStyle = col; ctx.lineWidth = 3.5 * px;
+  ctx.beginPath(); ctx.moveTo(x, Y); ctx.lineTo(x, top); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + 30 * px, top + 11 * px); ctx.lineTo(x, top + 22 * px); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, Y, 7 * px, 0, Math.PI * 2); ctx.fill();
+  if (label != null) {
+    ctx.font = `800 ${20 * px}px ${FONT_NUM}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.lineWidth = 5 * px; ctx.strokeStyle = PAL['cv-bg']; ctx.strokeText(label, x, top - 6 * px);
+    ctx.fillStyle = col; ctx.fillText(label, x, top - 6 * px);
+  }
+}
+function drawFlags(G, px, B) {
+  if (B.target != null) drawFlag(G.X(B.target), 'tujuan', PAL['cv-flag'], px, 150);
+  for (const p of B.pins) drawFlag(G.X(p.v), fmt(p.v), PAL[p.c], px, 110);
+  if (S.mod === 'jelajah' && S.tools.cmp) drawFlag(G.X(S.flagB), fmt(S.flagB), PAL['cv-flag'], px, 120);
+}
+function drawOpposite(G, px, B) {
+  const p = B.frog.pos; if (busy(B)) return;
+  const Y = CONFIG.LINE_Y + 66 * px, x0 = G.X(0);
+  if (p !== 0) {
+    ctx.save(); ctx.globalAlpha = 0.45; drawFrog(G.X(-p), CONFIG.LINE_Y, -B.frog.sx, px, 1); ctx.restore();
+    ctx.save(); ctx.setLineDash([8 * px, 6 * px]); ctx.lineWidth = 3 * px;
+    for (const v of [p, -p]) {
+      const col = v > 0 ? PAL['cv-posc'] : PAL['cv-negc'];
+      ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(x0, Y); ctx.lineTo(G.X(v), Y); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = `800 ${16 * px}px ${FONT_NUM}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(`${Math.abs(p)} langkah`, (x0 + G.X(v)) / 2, Y + 8 * px);
+    }
+    ctx.restore();
+    ctx.font = `800 ${17 * px}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = PAL['cv-text2']; ctx.fillText(`lawan: ${fmt(-p)}`, G.X(-p), CONFIG.LINE_Y - 64 * px);
+  }
+  ctx.fillStyle = PAL['cv-text']; ctx.beginPath(); ctx.arc(x0, Y, 6 * px, 0, Math.PI * 2); ctx.fill();
+}
+/* Katak tampak samping. Kepala & mata selalu menunjuk arah hadap (sx = +1 kanan, −1 kiri). */
+function drawFrog(x, y, sx, px, big) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(px * big * (Math.abs(sx) < 0.04 ? 0.04 * Math.sign(sx || 1) : sx), px * big);
+  ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.ellipse(0, 1, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
+  const body = PAL['cv-frog'], dark = PAL['cv-frog-dark'];
+  ctx.lineWidth = 2.5; ctx.strokeStyle = dark;
+  // kaki belakang
+  ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(-15, -13, 13, 11, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(-7, -3, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+  // badan
+  ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(1, -24, 24, 18, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PAL['cv-belly']; ctx.beginPath(); ctx.ellipse(9, -17, 13, 9, -0.2, 0, Math.PI * 2); ctx.fill();
+  // kaki depan
+  ctx.strokeStyle = dark; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(15, -14); ctx.lineTo(19, -3); ctx.stroke();
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(22, -2.5, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+  // kepala & mata
+  ctx.lineWidth = 2.5;
+  ctx.fillStyle = body; ctx.beginPath(); ctx.arc(14, -40, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(16, -43, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PAL['cv-eye']; ctx.beginPath(); ctx.arc(19, -43, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(20.2, -44.5, 1.4, 0, Math.PI * 2); ctx.fill();
+  // mulut
+  ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(13, -31); ctx.quadraticCurveTo(21, -27, 25, -33); ctx.stroke();
+  // panah arah hadap
+  ctx.fillStyle = PAL['cv-text']; ctx.globalAlpha *= 0.8;
+  ctx.beginPath(); ctx.moveTo(48, -24); ctx.lineTo(36, -31); ctx.lineTo(36, -17); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function eqParts() {
+  const B = curBoard(), f = B.frog;
+  if (S.mod === 'jelajah') {
+    if (S.tools.cmp) {
+      const s = cmpSym(f.pos, S.flagB);
+      return [{ t: fmt(f.pos) + ' ', c: 'cv-ok' }, { t: s, c: 'cv-fwd' }, { t: ' ' + fmt(S.flagB), c: 'cv-flag' }];
+    }
+    if (!J.terms.length) return [{ t: 'Katak di ' }, { t: fmt(f.pos), c: 'cv-ok' }];
+    const shown = J.terms.slice(-4);
+    return [{ t: fmt(shown[0].before) + ' ' + shown.map((x) => x.t).join(' ') + ' = ' }, { t: fmt(f.pos), c: 'cv-ok' }];
+  }
+  if (S.mod === 'peraga') {
+    const st = per.steps[per.idx], done = !!(st && st.done);
+    return [{ t: expr(per.op, per.a, per.b) + ' = ' }, { t: done ? fmt(calc(per.op, per.a, per.b)) : '?', c: done ? 'cv-ok' : 'cv-fwd' }];
+  }
+  if (lat.phase === 'pick') return [{ t: 'Pilih level, lalu Mulai' }];
+  if (lat.phase === 'done') return [{ t: `Level ${lat.level + 1} selesai!`, c: 'cv-ok' }];
+  const q = lat.q; if (!q) return [];
+  const col = lat.fb === 'ok' ? 'cv-ok' : lat.fb === 'bad' ? 'cv-negc' : 'cv-fwd';
+  const inp = lat.input === '' ? '?' : lat.input.replace('-', '−');
+  if (q.type === 'read') return [{ t: 'Katak di titik ' }, { t: inp, c: col }];
+  if (q.type === 'place') return [{ t: 'Taruh katak di ' }, { t: fmt(q.t), c: 'cv-flag' }];
+  if (q.type === 'cmp') return [{ t: fmt(q.a) + ' ', c: 'cv-flag2' }, { t: lat.input || '?', c: col }, { t: ' ' + fmt(q.b), c: 'cv-flag' }];
+  return [{ t: expr(q.op, q.a, q.b) + ' = ' }, { t: inp, c: col }];
+}
+function drawEquation(px, Bd) {
+  const parts = eqParts(); if (!parts.length) return;
+  let size = 46;
+  const maxW = Math.min(Bd.x1 - Bd.x0 - 40, 900);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const measure = () => { ctx.font = `800 ${size}px ${FONT_NUM}`; return parts.reduce((s, p) => s + ctx.measureText(p.t).width, 0); };
+  let w = measure();
+  if (w > maxW) { size *= maxW / w; w = measure(); }
+  const x0 = CONFIG.CX - w / 2, y = CONFIG.EQ_Y, h = size * 1.5;
+  rr(x0 - size * 0.5, y - h / 2, w + size, h, h / 2);
+  ctx.fillStyle = PAL['cv-pill']; ctx.fill();
+  ctx.strokeStyle = PAL['cv-pill-edge']; ctx.lineWidth = 2 * px; ctx.stroke();
+  let x = x0;
+  for (const p of parts) { ctx.fillStyle = PAL[p.c || 'cv-text']; ctx.fillText(p.t, x, y + 1); x += ctx.measureText(p.t).width; }
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const ui = { pos: $('hudPos'), face: $('hudFace'), faceIco: $('faceIco'), size: $('hudSize'), dockKey: '' };
+function updateHud() {
+  const B = curBoard(), f = B.frog;
+  setText(ui.pos, fmt(f.pos));
+  setText(ui.face, f.face > 0 ? 'kanan' : 'kiri');
+  ui.faceIco.classList.toggle('flip', f.face < 0);
+  setText(ui.size, String(S.size));
+  const q = lat.q;
+  $('chipPos').hidden = S.mod === 'latihan';
+  $('chipSize').hidden = S.mod !== 'jelajah' && !(S.mod === 'latihan' && q && (q.type === 'op' || q.type === 'place'));
+  $('chipFace').hidden = S.mod === 'latihan' && !(q && (q.type === 'op' || q.type === 'place'));
+  updateDock();
+}
+function updateDock() {
+  let L, G, R;
+  if (S.mod === 'jelajah') {
+    L = ['#i-bwd', 'Mundur', 'Mundur']; G = ['#i-fwd', 'Maju']; R = ['#i-turn', 'Balik', 'Balik badan'];
+  } else if (S.mod === 'peraga') {
+    const last = per.steps.length - 1;
+    L = ['#i-prev', 'Mundur', 'Langkah sebelumnya', per.idx < 0];
+    G = per.idx < 0 ? ['#i-play', 'Mulai'] : per.idx < last ? ['#i-next', 'Lanjut'] : ['#i-reset', 'Lagi'];
+    R = ['#i-auto', 'Otomatis', 'Putar otomatis', false, per.auto];
+  } else {
+    const ask = lat.phase === 'ask';
+    L = ['#i-bulb', 'Bantu', 'Bantuan', !ask]; R = ['#i-undo', 'Ulangi', 'Ulangi soal ini', !ask];
+    G = lat.phase === 'pick' ? ['#i-play', 'Mulai'] : ask ? ['#i-check', 'Cek'] : lat.phase === 'right' ? ['#i-next', 'Lanjut']
+      : (lat.level + 1 < LEVELS.length ? ['#i-next', 'Lanjut'] : ['#i-levels', 'Level']);
+  }
+  const key = JSON.stringify([L, G, R, lat.wrong >= 2]);
+  if (key === ui.dockKey) return;
+  ui.dockKey = key;
+  const set = (btn, cfg, sel) => { btn.querySelector('use').setAttribute('href', cfg[0]); btn.querySelector(sel).textContent = cfg[1]; };
+  const bL = $('btnL'), bG = $('btnGo'), bR = $('btnR');
+  set(bL, L, '.lbl-dock'); set(bR, R, '.lbl-dock'); set(bG, G, 'span');
+  bL.setAttribute('aria-label', L[2]); bL.title = L[2]; bL.disabled = !!L[3];
+  bR.setAttribute('aria-label', R[2]); bR.title = R[2]; bR.disabled = !!R[3];
+  if (R[4] !== undefined) bR.setAttribute('aria-pressed', String(!!R[4])); else bR.removeAttribute('aria-pressed');
+  bL.classList.toggle('nudge', S.mod === 'latihan' && lat.phase === 'ask' && lat.wrong >= 2);
+}
+let bannerTimer = 0;
+function showBanner(kind, text, ms) {
+  const el = $('banner');
+  el.className = 'banner glass ' + kind;
+  el.querySelector('use').setAttribute('href', kind === 'ok' ? '#i-check' : kind === 'bad' ? '#i-x' : '#i-star');
+  $('bannerText').textContent = text;
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  $('hint').hidden = true;
+  clearTimeout(bannerTimer);
+  if (ms) bannerTimer = setTimeout(() => { hideBanner(); if (S.mod === 'peraga') showPerCaption(); }, ms);
+}
+function hideBanner() { clearTimeout(bannerTimer); $('banner').hidden = true; }
+function hideHint() { S.hints[S.mod] = false; $('hint').hidden = true; }
+function showHintFor(mod) {
+  if (!S.hints[mod]) { $('hint').hidden = true; return; }
+  $('hintText').textContent = 'Tekan Maju, atau ketuk garis';
+  $('hint').hidden = false;
+}
+function renderSize() { document.querySelectorAll('.sizeOut').forEach((o) => setText(o, String(S.size)));
+  document.querySelectorAll('[data-size="-1"]').forEach((b) => { b.disabled = S.size <= 1; });
+  document.querySelectorAll('[data-size="1"]').forEach((b) => { b.disabled = S.size >= CONFIG.maxSize; });
+}
+function renderPer() {
+  setText($('valA'), fmt(per.a)); setText($('valB'), fmt(per.b));
+  document.querySelectorAll('#opSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.op === per.op)));
+  const R = RANGE[per.op], stA = per.op === ':' ? Math.abs(per.b) : 1;
+  const aLim = per.op === ':' ? Math.abs(per.b) * Math.floor(20 / Math.abs(per.b)) : R.a[1];
+  const q = (k, d) => document.querySelector(`.stepper[data-key="${k}"] [data-d="${d}"]`);
+  q('a', '-1').disabled = per.a - stA < -aLim; q('a', '1').disabled = per.a + stA > aLim;
+  q('b', '-1').disabled = per.b - 1 < R.b[0] || (per.op === ':' && per.b - 1 === 0 && per.b - 2 < R.b[0]);
+  q('b', '1').disabled = per.b + 1 > R.b[1] || (per.op === ':' && per.b + 1 === 0 && per.b + 2 > R.b[1]);
+  $('btnBackLat').hidden = !per.fromLat;
+  renderSteps(); renderNudges();
+}
+function renderSteps() {
+  const list = $('stepList');
+  list.innerHTML = per.steps.map((st, i) => {
+    const cls = i < per.idx ? 'past' : i === per.idx ? 'cur' : '';
+    const n = i < per.idx ? '<svg class="ico"><use href="#i-check"/></svg>' : String(i + 1);
+    return `<li class="${cls}"><span class="n">${n}</span><span>${st.cap}</span></li>`;
+  }).join('');
+  setText($('stepCount'), `${Math.max(0, per.idx + 1)}/${per.steps.length}`);
+  const st = per.steps[per.idx], tip = $('stepTip');
+  tip.hidden = !(st && st.done && st.tip);
+  if (st && st.tip) tip.textContent = st.tip;
+  const panel = document.querySelector('.panel'), cur = (st && st.done) ? tip : list.querySelector('li.cur');
+  if (S.mod === 'peraga' && cur && panel.scrollHeight > panel.clientHeight + 2) {
+    const pr = panel.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+    if (cr.bottom > pr.bottom - 8) panel.scrollTop += cr.bottom - pr.bottom + 12;
+    else if (cr.top < pr.top + 8) panel.scrollTop -= pr.top - cr.top + 12;
+  }
+}
+function renderLevels() {
+  const g = $('levelGrid'), sug = suggestLevel();
+  g.innerHTML = LEVELS.map((lv, i) => {
+    const lock = i >= lat.unlocked, b = lat.best[i];
+    const inner = lock ? '<svg class="ico"><use href="#i-lock"/></svg>'
+      : '<span class="mini">' + [0, 1, 2].map((k) => `<svg class="ico ${k < b ? 'on' : ''}"><use href="#i-star"/></svg>`).join('') + '</span>';
+    return `<button type="button" class="btn ${!lock && i === sug ? 'nudge' : ''}" data-lv="${i}" ${lock ? 'disabled' : ''}
+      aria-label="Level ${i + 1}: ${lv.name}${lock ? ', terkunci' : ''}" title="${lv.name}">${i + 1}${inner}</button>`;
+  }).join('');
+  g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { Sound.click(); startLevel(+b.dataset.lv); }));
+}
+function renderAnswer() {
+  const el = $('answer');
+  el.textContent = lat.input === '' ? '?' : lat.input.replace('-', '−');
+  el.classList.remove('ok', 'bad'); void el.offsetWidth;
+  const cmp = lat.q && lat.q.type === 'cmp';
+  if (lat.fb && !cmp) el.classList.add(lat.fb);
+  document.querySelectorAll('#cmpBtns button').forEach((b) => {
+    b.classList.toggle('ok', cmp && lat.fb === 'ok' && b.dataset.cmp === lat.input);
+    b.classList.toggle('bad', cmp && lat.fb === 'bad' && b.dataset.cmp === lat.input);
+  });
+}
+function renderLat() {
+  const pick = lat.phase === 'pick', lv = LEVELS[lat.level], q = lat.q;
+  $('lvlPick').hidden = !pick; $('lvlPlay').hidden = pick;
+  if (pick) renderLevels();
+  setText($('lvlName'), `${lat.level + 1}. ${lv.name}`);
+  $('dots').innerHTML = Array.from({ length: CONFIG.levelSize }, (_, i) => {
+    const ok = i < lat.qi || (i === lat.qi && lat.phase === 'right') || lat.phase === 'done';
+    return `<span class="dot ${ok ? 'ok' : i === lat.qi ? 'cur' : ''}"></span>`;
+  }).join('');
+  $('dots').setAttribute('aria-label', `Soal ${Math.min(lat.qi + 1, CONFIG.levelSize)} dari ${CONFIG.levelSize}`);
+  const st = $('lvlStars');
+  st.hidden = pick;
+  st.innerHTML = [0, 1, 2].map((k) => `<svg class="ico ${k < lat.best[lat.level] ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  if (S.mod === 'latihan') {
+    $('cardAnswer').hidden = pick || lat.phase === 'done';
+    $('cardMove').hidden = !(q && (q.type === 'place' || q.type === 'op'));
+  }
+  const type = q ? q.type : '';
+  const num = type === 'read' || type === 'op';
+  $('ansNum').hidden = !num; $('keypad').hidden = !num;
+  $('cmpBtns').hidden = type !== 'cmp'; $('placeNote').hidden = type !== 'place';
+  const ask = lat.phase === 'ask';
+  document.querySelectorAll('#keypad button, #cmpBtns button, #cardMove button').forEach((b) => { if (!b.dataset.size) b.disabled = !ask; });
+  renderAnswer(); updateDock();
+}
+function setPressed(sel, attr, val) {
+  document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+}
+
+/* =========================================================
+   KONTROL
+   ========================================================= */
+function setMod(m) {
+  if (S.drag) endDrag({ pointerId: S.drag.pid });
+  S.mod = m;
+  setPressed('#segMod button', 'mod', m);
+  document.querySelectorAll('[data-mods]').forEach((el) => { el.hidden = !el.dataset.mods.split(' ').includes(m); });
+  hideBanner();
+  if (m === 'peraga') { renderPer(); showPerCaption(); }
+  if (m === 'latihan') renderLat();
+  canvas.setAttribute('aria-label', m === 'peraga' ? 'Peragaan langkah demi langkah: katak melompat di garis bilangan.'
+    : 'Garis bilangan dengan katak. Ketuk garis untuk memindahkan katak.');
+  canvas.style.cursor = m === 'peraga' ? 'default' : 'pointer';
+  showHintFor(m); renderNudges(); updateDock();
+}
+function setTool(name, on) {
+  S.tools[name] = on;
+  document.querySelector(`[data-tool="${name}"]`).setAttribute('aria-pressed', String(on));
+}
+function goAction() {
+  Sound.ensure();
+  if (S.mod === 'jelajah') move(1);
+  else if (S.mod === 'peraga') { Sound.click(); perNext(); }
+  else latGo();
+}
+function dockL() {
+  if (S.mod === 'jelajah') move(-1);
+  else if (S.mod === 'peraga') perPrev();
+  else bantu();
+}
+function dockR() {
+  if (S.mod === 'jelajah') turn();
+  else if (S.mod === 'peraga') toggleAuto();
+  else if (lat.phase === 'ask') { Sound.click(); presetBoard(); lat.fb = ''; if (lat.q.type === 'cmp') lat.input = ''; renderAnswer(); }
+}
+function resetAll() {
+  Sound.click();
+  if (S.drag) endDrag({ pointerId: S.drag.pid });
+  boards.jelajah = newBoard(); boards.peraga = newBoard(); boards.latihan = newBoard();
+  J.terms = [];
+  Object.keys(DEFAULTS.tools).forEach((k) => setTool(k, DEFAULTS.tools[k]));
+  S.size = DEFAULTS.size; S.flagB = 3; setRange(DEFAULTS.R); renderSize();
+  per.op = DEFAULTS.op; per.a = DEFAULTS.a; per.b = DEFAULTS.b; per.fromLat = false;
+  rebuild();
+  lat.phase = 'pick'; lat.q = null; lat.input = ''; lat.fb = ''; lat.token++;
+  presetBoard();
+  S.confetti = []; S.hints.jelajah = true;
+  setMod(DEFAULTS.mod); renderLat();
+  // bintang misi & bintang level sengaja dipertahankan
+}
+
+/* =========================================================
+   INTERAKSI KANVAS: seret katak, ketuk garis
+   ========================================================= */
+function canTeleport() {
+  if (S.mod === 'jelajah') return true;
+  return S.mod === 'latihan' && lat.phase === 'ask' && lat.q && lat.q.type === 'place';
+}
+canvas.addEventListener('pointerdown', (e) => {
+  Sound.ensure();
+  if (S.mod === 'peraga') return;
+  const B = curBoard(), G = geom(B.R), p = toV(e), f = B.frog, px = 1 / view.scale;
+  const frogX = G.X(f.x), frogY = CONFIG.LINE_Y - 26 * px;
+  const nearFrog = !B.hidden && Math.hypot((p.x - frogX) / px, (p.y - frogY) / px) < 44;
+  const nearLine = Math.abs(p.y - CONFIG.LINE_Y) / px < 80 && p.x > G.X(-B.R) - 30 * px && p.x < G.X(B.R) + 30 * px;
+  if (S.mod === 'jelajah' && S.tools.cmp && nearLine && !nearFrog) {
+    S.flagB = clamp(Math.round(G.V(p.x)), -B.R, B.R); Sound.tick(); hideHint(); e.preventDefault(); return;
+  }
+  if (!canTeleport()) return;
+  if (nearFrog) {
+    flush(B);
+    f.drag = true;
+    S.drag = { pid: e.pointerId, B };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = 'grabbing';
+    Sound.tick(); hideHint(); e.preventDefault();
+  } else if (nearLine) {
+    jumpTo(G.V(p.x)); hideHint(); e.preventDefault();
+  }
+});
+canvas.addEventListener('pointermove', (e) => {
+  const D = S.drag;
+  if (!D || e.pointerId !== D.pid) return;
+  const B = D.B, G = geom(B.R), p = toV(e);
+  B.frog.x = clamp(G.V(p.x), -B.R, B.R);
+});
+function endDrag(e) {
+  const D = S.drag;
+  if (!D || e.pointerId !== D.pid) return;
+  S.drag = null;
+  const B = D.B, f = B.frog, v = Math.round(f.x);
+  f.drag = false;
+  canvas.style.cursor = 'pointer';
+  enqueue(B, { k: 'slide', from: f.x, to: v });
+  if (v !== f.pos && B === boards.jelajah) { J.terms = []; B.arcs = []; }
+  f.pos = v; Sound.tick(); afterMove();
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+function holdRepeat(btn, fn) {
+  let t1 = 0, t2 = 0;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); };
+  btn.addEventListener('pointerdown', (e) => {
+    if (btn.disabled) return;
+    e.preventDefault(); Sound.ensure(); fn();
+    t1 = setTimeout(() => { t2 = setInterval(() => { if (btn.disabled) stop(); else fn(); }, 110); }, 420);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, stop));
+  btn.addEventListener('click', (e) => { if (e.detail === 0) fn(); });
+}
+
+/* =========================================================
+   PASANG EVENT
+   ========================================================= */
+function bind() {
+  if (CONFIG.homeUrl) { const h = $('btnHome'); h.href = CONFIG.homeUrl; h.hidden = false; }
+  $('btnGo').addEventListener('click', goAction);
+  $('btnL').addEventListener('click', () => { Sound.ensure(); dockL(); });
+  $('btnR').addEventListener('click', () => { Sound.ensure(); dockR(); });
+  $('btnReset').addEventListener('click', resetAll);
+  $('btnTheme').addEventListener('click', () => { Sound.click(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('btnSound').addEventListener('click', () => { Sound.on = !Sound.on; store.set('sound', Sound.on ? 'on' : 'off'); updateSoundBtn(); Sound.click(); });
+  document.querySelectorAll('#segMod button').forEach((b) => b.addEventListener('click', () => { Sound.click(); if (S.mod !== b.dataset.mod) setMod(b.dataset.mod); }));
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { Sound.click(); setTool(b.dataset.tool, !S.tools[b.dataset.tool]); }));
+  document.querySelectorAll('[data-size]').forEach((b) => b.addEventListener('click', () => setSize(+b.dataset.size)));
+  document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => { Sound.click(); setRange(+b.dataset.range); }));
+  $('btnHome0').addEventListener('click', goHome);
+  document.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => {
+    Sound.ensure(); if (b.dataset.move === 'turn') turn(); else move(+b.dataset.move);
+  }));
+  document.querySelectorAll('#opSeg button').forEach((b) => b.addEventListener('click', () => { Sound.click(); if (per.op !== b.dataset.op) setOp(b.dataset.op); }));
+  document.querySelectorAll('.stepper').forEach((row) => {
+    const key = row.dataset.key;
+    row.querySelectorAll('button').forEach((b) => {
+      if (b.dataset.d === 'flip') b.addEventListener('click', () => { Sound.click(); flipVal(key); });
+      else holdRepeat(b, () => { Sound.tick(); stepVal(key, +b.dataset.d); });
+    });
+  });
+  $('btnRand').addEventListener('click', randPer);
+  $('btnBackLat').addEventListener('click', () => { Sound.click(); setMod('latihan'); });
+  $('btnLevels').addEventListener('click', () => { Sound.click(); lat.phase = 'pick'; lat.q = null; lat.token++; presetBoard(); hideBanner(); renderLat(); });
+  document.querySelectorAll('#keypad button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); latKey(b.dataset.k); }));
+  document.querySelectorAll('#cmpBtns button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); pickCmp(b.dataset.cmp); }));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const onBtn = e.target.closest('button, a');
+    const q = lat.q;
+    if (S.mod === 'latihan' && lat.phase === 'ask' && q) {
+      if (q.type === 'read' || q.type === 'op') {
+        if (/^[0-9]$/.test(e.key)) { e.preventDefault(); latKey(e.key); return; }
+        if (e.key === '-' || e.key === 'Subtract') { e.preventDefault(); latKey('pm'); return; }
+        if (e.key === 'Backspace') { e.preventDefault(); latKey('bk'); return; }
+      }
+      if (q.type === 'cmp' && ['<', '>', '='].includes(e.key)) { e.preventDefault(); pickCmp(e.key); return; }
+    }
+    if (e.key === 'Enter' && S.mod === 'latihan' && !onBtn) { e.preventDefault(); goAction(); return; }
+    if (e.code === 'Space' && !onBtn) { e.preventDefault(); goAction(); return; }
+    if (S.mod === 'peraga') {
+      if (e.code === 'ArrowRight') { e.preventDefault(); Sound.click(); perNext(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); perPrev(); }
+    } else if (!onBtn || S.mod === 'jelajah') {
+      if (e.code === 'ArrowUp') { e.preventDefault(); move(1); }
+      else if (e.code === 'ArrowDown') { e.preventDefault(); move(-1); }
+      else if (e.key === 'b' || e.key === 'B') turn();
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && per.auto) { per.auto = false; updateDock(); } });
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+}
+function updateSoundBtn() {
+  const b = $('btnSound');
+  b.querySelector('use').setAttribute('href', Sound.on ? '#i-sound' : '#i-mute');
+  b.setAttribute('aria-label', Sound.on ? 'Matikan suara' : 'Nyalakan suara');
+  b.setAttribute('aria-pressed', String(!Sound.on));
+}
+
+/* =========================================================
+   LOOP UTAMA
+   ========================================================= */
+let lastTs = 0;
+function frame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts;
+  for (const k in boards) updateFrog(boards[k], dt);
+  if (per.auto && S.mod === 'peraga' && per.idx < per.steps.length - 1 && !busy(boards.peraga)) {
+    per.autoT += dt;
+    if (per.autoT >= CONFIG.autoDelay) perNext();
+  }
+  updateConfetti(dt);
+  checkMission();
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* MULAI */
+applyTheme(document.documentElement.dataset.theme);
+updateSoundBtn();
+resize();
+bind();
+rebuild();
+presetBoard();
+renderSize();
+setMod(DEFAULTS.mod);
+renderLat();
+renderMission();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
