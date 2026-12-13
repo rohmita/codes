@@ -106,17 +106,7 @@
     }
     .note p { margin: 0 0 18px; }
     .signature { font-style: italic; color: var(--muted); }
-    footer {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 24px;
-      border-top: 1px solid var(--line);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      color: var(--muted);
-      text-align: center;
-    }
-    footer a { color: var(--muted); }
+    .downloads-bottom { margin: 28px 0 0; }
 
     @media (max-width: 760px) {
       main { padding: 32px 20px 56px; }
@@ -124,7 +114,8 @@
       .cover { position: static; max-width: 240px; margin: 0 auto; }
       header { text-align: center; }
       .downloads { justify-content: center; }
-      .btn { flex: 1 1 100%; justify-content: center; }
+      .downloads li { flex: 1 1 100%; }
+      .btn { width: 100%; justify-content: center; }
     }
   </style>
 </head>
@@ -158,6 +149,12 @@
                 Unduh EPUB
               </a>
             </li>
+            <li>
+              <a class="btn btn-secondary" href="https://forms.gle/TAaQuB2dE1PMN3um7" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Beri Masukan
+              </a>
+            </li>
           </ul>
         </header>
 
@@ -172,19 +169,30 @@
         <section class="note" aria-label="Komentar dan masukan">
           <p>Saya juga sangat mengapresiasi jika Anda bersedia meluangkan sedikit waktu memberikan komentar dan masukan, baik Anda yang merasa <em>relate</em>, menemukan manfaat atau mungkin kritik dan masukan. Matur nuwun.</p>
           <p class="signature">— M Tamim</p>
-          <a class="btn btn-secondary" href="https://forms.gle/TAaQuB2dE1PMN3um7" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Beri komentar &amp; masukan
-          </a>
+          <ul class="downloads downloads-bottom">
+            <li>
+              <a class="btn btn-primary" href="https://taraka.id/pdf/arsitek-pembelajaran.pdf">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                Unduh PDF
+              </a>
+            </li>
+            <li>
+              <a class="btn btn-secondary" href="https://taraka.id/pdf/arsitek-pembelajaran.epub">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                Unduh EPUB
+              </a>
+            </li>
+            <li>
+              <a class="btn btn-secondary" href="https://forms.gle/TAaQuB2dE1PMN3um7" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Beri Masukan
+              </a>
+            </li>
+          </ul>
         </section>
       </div>
     </article>
   </main>
 
-  <footer>
-    <a href="https://taraka.id/pdf/arsitek-pembelajaran.pdf">PDF</a> ·
-    <a href="https://taraka.id/pdf/arsitek-pembelajaran.epub">EPUB</a> ·
-    <a href="https://forms.gle/TAaQuB2dE1PMN3um7" target="_blank" rel="noopener">Formulir masukan</a>
-  </footer>
 </body>
 </html>
