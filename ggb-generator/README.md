@@ -2,6 +2,8 @@
 
 Satu file PHP yang membuat applet GeoGebra dari parameter URL.
 
+Panduan untuk agen AI: [AGENTS.md](AGENTS.md).
+
 ## Menjalankan
 
 ```bash
