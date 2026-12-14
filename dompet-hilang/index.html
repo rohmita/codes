@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dompet yang sengaja hilang</title>
+<meta name="claude:search" content="Laman web cerita pendek satir dari seri distopia domestik: di sebuah SD tahun 2036, kamera penilai karakter memberi poin untuk perbuatan jujur, lalu barang hilang naik sembilan ratus persen. Pembaca menggulir bab demi bab dengan judul huruf besar, layar sistem bergaya monitor, buku catatan harga bertulisan tangan, dan piagam kertas yang bisa dilipat. Tampilan merah-putih seragam sekolah dengan lampu kamera hijau berkedip, seperti poster komedi gelap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Permanent+Marker&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,800;1,400&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#151112);--ink:light-dark(#1c1416,#f3ece9);--mute:light-dark(#6b5d60,#b9aaa9);
+--red:#c8102e;--red2:#8e0a20;--led:#2fe36b;--scr:#0d1410;--paper:#fffdf6;--line:light-dark(#e6dfd6,#34292b);
+--card:light-dark(#fff,#1f1819)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;line-height:1;margin:0}
+p{margin:0 0 1em}
+a{color:inherit}
+svg{max-width:100%;display:block}
+.band{padding-block:clamp(36px,6vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.text{max-width:66ch}
+
+/* top bar */
+header{position:sticky;top:0;z-index:20;background:var(--red2);color:#fff;display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);font-weight:600;font-size:15px}
+header b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+header .sp{flex:1}
+.pts{display:flex;align-items:center;gap:10px;background:var(--scr);color:var(--led);font:24px/1 VT323,monospace;padding:6px 12px;border-radius:6px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--led);box-shadow:0 0 10px var(--led);animation:blink 1.6s steps(1) infinite;flex:none}
+@media(max-width:480px){.pl{display:none}}
+@keyframes blink{50%{opacity:.15}}
+
+/* hero */
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kick{font-weight:600;font-size:16px;opacity:.9;margin-bottom:18px}
+.hero h1{font-size:clamp(56px,10.5vw,152px);line-height:.9;letter-spacing:-.005em}
+.hero h1 span{display:block}
+.lede{font-size:clamp(18px,2vw,22px);line-height:1.45;max-width:34ch;margin:26px 0 30px;font-weight:600}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big strong{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(64px,9vw,120px);line-height:.9;color:#fff;-webkit-text-stroke:0}
+.big small{font-size:16px;max-width:18ch;line-height:1.35}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:3px solid #fff;margin-top:34px}
+.meta div{padding:14px 16px 0 0}
+.meta dt{font-size:14px;opacity:.85;margin-bottom:4px}
+.meta dd{margin:0;font-weight:800;font-size:16px;line-height:1.35}
+.art{position:relative}
+.art svg{width:100%;height:auto;filter:drop-shadow(0 18px 0 rgba(0,0,0,.12))}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.art{max-width:480px;margin:0 auto;order:-1}}
+@media(max-width:520px){.meta{grid-template-columns:minmax(0,1fr)}.meta div{border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:12px}}
+
+/* chapter nav */
+nav.toc{background:var(--ink);color:var(--bg);display:flex;gap:6px;padding:10px max(5vw,16px);overflow-x:auto;scrollbar-width:thin}
+nav.toc a{flex:none;text-decoration:none;font:15px/1 "Plus Jakarta Sans",sans-serif;font-weight:800;padding:12px 14px;border-radius:999px;border:2px solid transparent;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--red);outline:none}
+nav.toc a.on{background:var(--red);color:#fff}
+
+/* chapters */
+section.ch{border-bottom:1px solid var(--line)}
+.ch .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,5vw,72px);align-items:start}
+.ch h2{font-size:clamp(48px,8vw,112px);line-height:.92;color:var(--red);position:sticky;top:84px}
+.ch h2 em{display:block;font:600 16px/1.4 "Plus Jakarta Sans",sans-serif;text-transform:none;color:var(--mute);font-style:normal;margin-top:16px}
+@media(max-width:820px){.ch .wrap{grid-template-columns:minmax(0,1fr)}.ch h2{position:static}}
+.say{padding-left:18px;border-left:4px solid var(--red)}
+.note{font-family:Caveat,cursive;font-size:28px;line-height:1.2;color:var(--ink);background:light-dark(#fff3b0,#3a3318);padding:12px 16px;display:inline-block;transform:rotate(-1.5deg);margin:4px 0 22px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+
+/* system screen */
+.scr{background:var(--scr);color:#cfe9d6;border-radius:14px;padding:20px clamp(16px,3vw,28px) 22px;margin:8px 0 26px;font:22px/1.25 VT323,monospace;border:6px solid #2b2f2c;box-shadow:inset 0 0 40px rgba(47,227,107,.08)}
+.scr .hd{display:flex;align-items:center;gap:10px;color:var(--led);font-size:24px;border-bottom:1px dashed rgba(47,227,107,.35);padding-bottom:10px;margin-bottom:12px}
+.scr .row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;flex-wrap:wrap}
+.scr .row b{color:var(--led);font-weight:400}
+.scr .hot{color:#ffe066}
+.scr .xl{font-size:clamp(44px,7vw,72px);color:var(--led);line-height:1;margin:4px 0}
+
+/* notebook */
+.book{background:var(--paper) repeating-linear-gradient(#fffdf6 0 33px,#a7c5e8 33px 34px);color:#222;border-radius:4px 14px 14px 4px;padding:26px 22px 26px 64px;position:relative;margin:8px 0 28px;font-family:Caveat,cursive;font-size:26px;line-height:34px;box-shadow:0 10px 0 rgba(0,0,0,.08),0 1px 0 #ddd;transform:rotate(.6deg)}
+.book::before{content:"";position:absolute;left:46px;top:0;bottom:0;width:2px;background:#e86a7a}
+.book h3{font-family:"Permanent Marker",cursive;font-size:26px;line-height:34px;text-transform:none;color:#c8102e}
+.book .it{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.book .it span:last-child{font-weight:700}
+.c1{color:#1d4ed8}.c2{color:#b0127a}.c3{color:#0f7a3a}.c4{color:#d65a00}
+.sig{display:inline-flex;align-items:center;gap:8px;color:#b0127a}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:8px 0 28px}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px}
+.fig strong{display:block;font:400 clamp(40px,5vw,60px)/1 Anton,Impact,sans-serif;color:var(--red)}
+.fig span{font-size:15px;color:var(--mute)}
+.fig.lo strong{color:var(--mute)}
+@media(max-width:460px){.figs{grid-template-columns:minmax(0,1fr)}}
+
+/* rank bars */
+.rank{margin:6px 0 26px}
+.rank div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-weight:800;font-size:15px;padding:6px 0}
+.rank i{height:22px;border-radius:4px;background:var(--red);display:block}
+.rank .b i{background:var(--mute);width:2%;min-width:6px}
+.rank small{font-weight:600;color:var(--mute);text-align:right}
+
+/* piagam */
+.piagam-zone{background:light-dark(#efe9df,#211a1b)}
+.hvs{background:#fff;color:#111;font-family:"Permanent Marker",cursive;font-size:clamp(22px,2.8vw,30px);line-height:1.35;padding:clamp(24px,4vw,44px);margin:8px 0 18px;box-shadow:0 16px 30px rgba(0,0,0,.15);transform:rotate(-1.2deg);transform-origin:top center;transition:transform .7s cubic-bezier(.6,.1,.2,1),opacity .7s;max-width:620px}
+.hvs h3{font-family:"Permanent Marker",cursive;font-size:clamp(40px,6vw,64px);text-transform:none;margin-bottom:14px;transform:skewX(-6deg)}
+.tipex{background:#f6f6f2;box-shadow:0 0 0 2px #f6f6f2;border-radius:3px;padding:0 1px}
+.hvs.f1{transform:rotate(0) scaleY(.5)}
+.hvs.f2{transform:rotate(0) scale(.5,.25);opacity:.9}
+.btn{font:800 16px "Plus Jakarta Sans",sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.zero{display:inline-block;margin-left:10px;font:22px VT323,monospace;color:var(--mute)}
+
+/* ending */
+.end{background:var(--scr);color:#e9f3ec;text-align:center}
+.end .cam{width:min(280px,60vw);margin:0 auto 30px}
+.end h2{font-size:clamp(40px,7.5vw,104px);line-height:.95;max-width:16ch;margin:0 auto}
+.end p{color:#a6bcae;max-width:52ch;margin:22px auto 0}
+.log{max-width:620px;margin:40px auto 0;text-align:left;font:22px/1.3 VT323,monospace;color:var(--led);border-top:1px dashed rgba(47,227,107,.4);padding-top:16px}
+.log div{display:flex;gap:14px;flex-wrap:wrap}
+.log span{color:#7d9a87}
+footer{background:var(--red2);color:#fff;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:end}
+footer b{font:400 clamp(28px,4vw,44px)/1 Anton,Impact,sans-serif;text-transform:uppercase;display:block}
+
+.toast{position:fixed;right:16px;bottom:16px;z-index:30;background:var(--scr);color:var(--led);font:24px/1.1 VT323,monospace;padding:12px 16px;border-radius:10px;border:2px solid var(--led);transform:translateY(140%);transition:transform .35s;max-width:calc(100vw - 32px)}
+.toast.show{transform:none}
+.toast.gray{color:#c9c9c9;border-color:#777}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <b>Distopia Domestik</b>
+  <span class="sp"></span>
+  <div class="pts" title="Poin Profil Jujur Anda"><span class="dot"></span><span class="pl">POIN&nbsp;MEMBACA</span><span id="pts">000</span></div>
+</header>
+
+<section class="hero band" id="awal">
+  <div class="wrap">
+    <div>
+      <div class="kick">Seri Distopia Domestik · Kisah satir</div>
+      <h1><span>Dompet</span><span>yang sengaja</span><span>hilang</span></h1>
+      <p class="lede">Kamera sekolah memberi poin untuk setiap perbuatan jujur. Tak lama kemudian, barang hilang di SD itu naik sembilan ratus persen.</p>
+      <div class="big"><strong>+900%</strong><small>barang hilang sejak “Profil Jujur” dipasang</small></div>
+      <dl class="meta">
+        <div><dt>Latar</dt><dd>Sidoarjo, Jawa Timur, 2036</dd></div>
+        <div><dt>Perangkat</dt><dd>Sistem kamera penilai karakter “Profil Jujur”</dd></div>
+        <div><dt>Genre</dt><dd>Satir pendidikan karakter · Komedi gelap</dd></div>
+      </dl>
+    </div>
+
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 520 500">
+        <!-- ceiling camera -->
+        <g>
+          <rect x="384" y="0" width="70" height="14" rx="3" fill="#f2f2f2"/>
+          <rect x="412" y="12" width="14" height="40" fill="#d9d9d9"/>
+          <g transform="rotate(-22 420 62)">
+            <rect x="300" y="44" width="150" height="54" rx="12" fill="#f4f4f4"/>
+            <rect x="300" y="78" width="150" height="20" rx="8" fill="#d4d4d4"/>
+            <rect x="284" y="40" width="40" height="62" rx="8" fill="#e6e6e6"/>
+            <circle cx="294" cy="71" r="22" fill="#1b1b1b"/>
+            <circle cx="294" cy="71" r="13" fill="#2d3b55"/>
+            <circle cx="289" cy="66" r="4" fill="#9fb3d9"/>
+            <circle cx="350" cy="58" r="6" fill="#2fe36b" class="dot" style="box-shadow:none"/>
+            <text x="370" y="66" font-family="VT323,monospace" font-size="18" fill="#777">CAM 3</text>
+          </g>
+          <path d="M290 110 L130 300 L360 300 Z" fill="#fff" opacity=".07"/>
+        </g>
+        <!-- shadow -->
+        <ellipse cx="290" cy="468" rx="230" ry="22" fill="#000" opacity=".18"/>
+        <!-- box interior + back flaps -->
+        <polygon points="96,270 40,206 120,176 170,236" fill="#b07e45"/>
+        <polygon points="470,236 506,166 440,150 400,206" fill="#b98749"/>
+        <polygon points="100,270 170,236 470,236 400,270" fill="#5e3e1d"/>
+        <!-- items piled -->
+        <g>
+          <g transform="rotate(-14 200 230)"><rect x="150" y="205" width="100" height="62" rx="12" fill="#2a6fdb"/><path d="M150 225 h100" stroke="#1c4fa3" stroke-width="5"/><circle cx="236" cy="236" r="6" fill="#ffd34d"/></g>
+          <g transform="rotate(10 330 220)"><rect x="280" y="190" width="104" height="64" rx="12" fill="#ff8fb1"/><path d="M280 212 h104" stroke="#d65b85" stroke-width="5"/><rect x="296" y="166" width="92" height="38" fill="#fff" transform="rotate(-8 330 185)"/><text x="304" y="184" font-family="Caveat,cursive" font-size="12" fill="#c8102e" transform="rotate(-8 330 185)">JANGAN DIBUKA</text><text x="304" y="196" font-family="Caveat,cursive" font-size="11" fill="#c8102e" transform="rotate(-8 330 185)">ini buat ditemukan</text></g>
+          <g transform="rotate(-28 250 170)"><rect x="226" y="120" width="44" height="80" rx="9" fill="#ffcf33"/><rect x="232" y="130" width="32" height="48" rx="3" fill="#1f2a3a"/><circle cx="248" cy="188" r="5" fill="#e0a800"/></g>
+          <g transform="rotate(18 400 210)"><rect x="370" y="196" width="66" height="44" rx="10" fill="#7a3fd1"/><path d="M370 212 h66" stroke="#5a2ba3" stroke-width="4"/></g>
+          <g transform="rotate(-6 150 240)"><circle cx="150" cy="226" r="26" fill="#fff" stroke="#e34" stroke-width="7"/><path d="M150 226 v-14 M150 226 l10 6" stroke="#222" stroke-width="3" stroke-linecap="round"/><rect x="142" y="250" width="16" height="22" fill="#e34"/></g>
+          <path d="M330 236 c6-40 50-40 56 0" fill="#9ad1ff" opacity=".9"/>
+        </g>
+        <!-- box front + side -->
+        <polygon points="100,270 400,270 400,470 100,470" fill="#cf9a5c"/>
+        <polygon points="400,270 470,236 470,430 400,470" fill="#a8743c"/>
+        <polygon points="100,270 400,270 380,300 82,300" fill="#ddb07a"/>
+        <rect x="150" y="320" width="200" height="60" fill="#fff" opacity=".92" transform="rotate(-3 250 350)"/>
+        <text x="162" y="364" font-family="'Permanent Marker',cursive" font-size="30" fill="#c8102e" transform="rotate(-3 250 350)">BARANG TEMUAN</text>
+        <text x="120" y="446" font-family="'Plus Jakarta Sans',sans-serif" font-weight="800" font-size="14" fill="#8a5c27">AIR MINERAL 600 ML · ISI 24</text>
+        <!-- spilled on floor -->
+        <g transform="rotate(8 470 460)"><rect x="430" y="438" width="80" height="44" rx="10" fill="#14a37f"/><path d="M430 452 h80" stroke="#0d7a5f" stroke-width="4"/></g>
+        <g>
+          <ellipse cx="62" cy="452" rx="40" ry="26" fill="#9cc31e"/>
+          <g fill="#6e8f0e">
+            <polygon points="34,440 40,428 46,440"/><polygon points="50,432 56,420 62,432"/><polygon points="66,432 72,420 78,432"/><polygon points="82,440 88,428 94,440"/><polygon points="40,456 46,444 52,456"/><polygon points="58,450 64,438 70,450"/><polygon points="76,456 82,444 88,456"/>
+          </g>
+          <path d="M60 428 q4-14 14-16" stroke="#5a3a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </g>
+        <g fill="#e8c35a" stroke="#b8902a" stroke-width="2"><ellipse cx="390" cy="486" rx="13" ry="6"/><ellipse cx="412" cy="482" rx="13" ry="6"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<nav class="toc" id="toc" aria-label="Bab">
+  <a href="#kotak">Kotak Barang Temuan</a>
+  <a href="#profil">Profil Jujur</a>
+  <a href="#harga">Daftar Harga</a>
+  <a href="#indeks">Indeks Karakter</a>
+  <a href="#dompet">Dompet yang Sebenarnya</a>
+  <a href="#piagam">Piagam Kertas</a>
+</nav>
+
+<main>
+<section class="ch band" id="kotak" data-p="5">
+  <div class="wrap">
+    <h2>Kotak barang temuan<em>Ruang guru, SD Negeri Kalijaten</em></h2>
+    <div class="text">
+      <p>Pak Hadi pertama kali curiga karena kotak barang temuan di ruang guru tidak bisa ditutup lagi.</p>
+      <p>Kotak kardus bekas air mineral itu biasanya berisi satu-dua botol minum dan kaus kaki tanpa pasangan. Kini isinya meluap: tujuh belas dompet kain, sembilan ponsel mainan, uang receh dalam plastik klip, jam tangan plastik, dan sebuah tempat pensil berbentuk durian.</p>
+      <p class="say">“Anak-anak sekarang ceroboh banget, ya, Pak,” kata Bu Rini, guru kelas lima, sambil lewat.</p>
+      <p>Pak Hadi, guru kelas enam SD Negeri Kalijaten, 51 tahun, mengambil satu dompet. Isinya dua ribu rupiah dan secarik kertas bertuliskan</p>
+      <div class="note">JANGAN DIBUKA, INI BUAT DITEMUKAN</div>
+      <p>Ia menatap kamera kecil di pojok langit-langit ruang guru. Lampunya berkedip hijau.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ch band" id="profil" data-p="5">
+  <div class="wrap">
+    <h2>Profil Jujur<em>Hibah untuk sekolah “pelopor pendidikan karakter”</em></h2>
+    <div class="text">
+      <p>Sistem itu dipasang awal tahun ajaran, hibah dari sebuah perusahaan teknologi untuk sekolah-sekolah “pelopor pendidikan karakter”. Ada empat puluh kamera di koridor, kantin, halaman, dan toilet (luarnya saja, kata kepala sekolah, sambil tertawa gugup).</p>
+      <p>Kamera-kamera itu mengenali wajah setiap murid dan perbuatannya.</p>
+      <div class="scr" role="table" aria-label="Daftar poin Profil Jujur">
+        <div class="hd"><span class="dot"></span>PROFIL JUJUR · DAFTAR POIN</div>
+        <div class="row"><span>Mengembalikan barang temuan</span><b>+50</b></div>
+        <div class="row"><span>Membayar di kantin kejujuran</span><b>+5</b></div>
+        <div class="row"><span>Mengakui kesalahan di depan guru</span><b>+20</b></div>
+        <div class="row"><span>Membantu teman yang jatuh</span><b>+15</b></div>
+        <div class="row"><span>Membuang sampah tanpa disuruh</span><b>+3</b></div>
+      </div>
+      <p>Poin itu muncul di layar besar di depan kantor. Peringkat satu sekolah setiap bulan menjadi Duta Karakter, mendapat piagam, foto bersama bupati, dan jalur prioritas masuk SMP favorit.</p>
+      <div class="rank" aria-label="Peringkat kelas 6A">
+        <div><span>Nayla</span><i style="width:100%"></i><small>#1</small></div>
+        <div class="b"><span>Bimo</span><i></i><small>#28</small></div>
+      </div>
+      <p>Peringkat satu tiga bulan berturut-turut adalah Nayla dari kelas 6A. Rambutnya selalu dikepang dua. Ia sopan, cepat tanggap, dan sudah mengembalikan empat puluh satu barang temuan.</p>
+      <p>Peringkat terakhir kelas 6A adalah Bimo. Ia pendiam, suka menggambar kapal, dan nyaris tidak pernah tertangkap kamera melakukan apa-apa.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ch band" id="harga" data-p="5">
+  <div class="wrap">
+    <h2>Daftar harga<em>Buku tulis bersampul tokoh kartun, tertinggal di bawah meja</em></h2>
+    <div class="text">
+      <p>Pak Hadi tidak perlu menyelidik lama. Murid kelas enam memang pandai berbisnis, tetapi tidak pandai menyembunyikan buku catatan.</p>
+      <p>Buku tulis bersampul tokoh kartun itu ia temukan tertinggal di bawah meja. Di halaman tengah, dengan tulisan rapi berpena warna-warni:</p>
+      <div class="book">
+        <h3>Kantor Barang Hilang — harga berlaku</h3>
+        <div class="it c1"><span>Dompet hilang (di depan kamera 3 / 7)</span><span>Rp 5.000</span></div>
+        <div class="it c2"><span>HP mainan jatuh</span><span>Rp 10.000</span></div>
+        <div class="it c3"><span>Uang jatuh (minimal Rp 1.000)</span><span>Rp 2.000</span></div>
+        <div class="it c4"><span>Paket “Teman Jatuh + Ditolong” (pemain 2 orang)</span><span>Rp 15.000</span></div>
+        <div class="it c1"><span>Bagi hasil: poin 50:50. Pembayaran di muka.</span></div>
+        <div class="sig">ttd.
+          <svg width="44" height="30" viewBox="0 0 44 30" aria-label="tanda tangan berbentuk kepang dua"><path d="M8 2 q6 5 0 10 q-6 5 0 10 q4 4 2 7 M30 2 q6 5 0 10 q-6 5 0 10 q4 4 2 7" stroke="#b0127a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+      <p>Di bawahnya tertulis jadwal “kehilangan” minggu ini, nama “pelanggan”, dan sebuah tanda tangan kecil berbentuk kepang dua.</p>
+      <p>Pak Hadi menutup buku itu pelan-pelan. Ia tidak tahu harus marah atau kagum.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ch band" id="indeks" data-p="5">
+  <div class="wrap">
+    <h2>Indeks karakter<em>Ruang kepala sekolah</em></h2>
+    <div class="text">
+      <p>Ia membawa buku itu ke kepala sekolah, Bu Wahyuni.</p>
+      <p>Bu Wahyuni membaca sebentar, lalu memutar layar komputernya ke arah Pak Hadi. Di sana ada sebuah peta Jawa Timur dengan titik-titik warna. Titik paling hijau berada di Sidoarjo.</p>
+      <div class="scr">
+        <div class="hd"><span class="dot"></span>INDEKS KARAKTER SEKOLAH · PROVINSI JAWA TIMUR</div>
+        <div class="row"><span>Peringkat 1</span><b>SD Negeri Kalijaten</b></div>
+        <div class="xl">98,4</div>
+        <div class="row"><span>Penghargaan</span><span class="hot">Dana hibah karakter Rp 500.000.000</span></div>
+      </div>
+      <p class="say">“Pak Hadi,” kata Bu Wahyuni lembut, “dana itu buat ganti atap kelas empat yang bocor. Buat perpustakaan. Buat toilet yang pintunya nggak bisa dikunci.”</p>
+      <p class="say">“Bu, anak-anak itu jualan kejujuran.”</p>
+      <p class="say">“Ada yang dirugikan, Pak?”</p>
+      <p>Pak Hadi membuka mulut, lalu menutupnya.</p>
+      <p class="say">“Satu lagi,” kata Bu Wahyuni, menggulir layar. “Sistemnya sendiri sudah tahu, kok.”</p>
+      <div class="scr">
+        <div class="hd"><span class="dot"></span>PROFIL JUJUR · CATATAN ANALITIK</div>
+        <div class="row"><span>Pola transaksi barang temuan terdeteksi</span></div>
+        <div class="row"><span>Koordinator</span><b>NAYLA, 6A</b></div>
+        <div class="row"><span>Klasifikasi</span><span class="hot">Kewirausahaan &amp; Kepemimpinan Kolaboratif</span></div>
+        <div class="xl">+500</div>
+        <div class="row"><span>Dimensi Kreatif</span></div>
+      </div>
+      <p>Nayla akan menjadi Duta Karakter empat bulan berturut-turut.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ch band" id="dompet" data-p="5">
+  <div class="wrap">
+    <h2>Dompet yang sebenarnya<em>Rabu, tiga minggu lalu · Kamera 11</em></h2>
+    <div class="text">
+      <p>Malam itu Pak Hadi tidak bisa tidur. Ia memutar ulang rekaman kamera minggu-minggu sebelumnya di laptop sekolah, mencari sesuatu yang ia sendiri tidak tahu.</p>
+      <p>Ia menemukannya di rekaman hari Rabu, tiga minggu lalu, kamera 11, di sudut halaman dekat gerbang samping.</p>
+      <p>Bimo berjongkok dan memungut sesuatu dari selokan kering: sebuah dompet kulit cokelat yang sudah usang, betulan. Ia membukanya, membaca kartu di dalamnya, lalu berlari keluar gerbang, keluar dari jangkauan kamera.</p>
+      <p>Pak Hadi menelepon Mak Sum, penjual nasi pecel di depan sekolah.</p>
+      <p class="say">“Oh, iya, Pak. Dompet saya jatuh, isinya uang kulakan sejuta dua ratus. Saya sudah nangis-nangis. Terus ada anak kecil lari-lari nganterin ke warung. Saya kasih duit nggak mau. Saya kasih pecel juga nggak mau. Katanya, ‘Mboten, Mak, mangke kulo telat.’ Anak siapa, Pak? Saya mau berterima kasih.”</p>
+      <div class="figs">
+        <div class="fig"><strong>Rp 1,2 jt</strong><span>uang kulakan Mak Sum, kembali utuh</span></div>
+        <div class="fig lo"><strong>0</strong><span>poin yang tercatat untuk itu</span></div>
+      </div>
+      <div class="scr">
+        <div class="hd"><span class="dot"></span>PROFIL JUJUR · BIMO (6A)</div>
+        <div class="row"><span>Poin bulan ini</span><b>12</b></div>
+        <div class="row"><span>Peringkat</span><b>28 dari 28</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ch band piagam-zone" id="piagam" data-p="0">
+  <div class="wrap">
+    <h2>Piagam kertas<em>Jumat siang, setelah bel pulang</em></h2>
+    <div class="text">
+      <p>Jumat siang, setelah bel pulang, Pak Hadi memanggil Bimo ke meja guru.</p>
+      <p>Ia menyerahkan selembar kertas HVS yang ia tulis sendiri dengan spidol hitam. Tulisannya miring dan ada bekas tipe-x di satu huruf.</p>
+      <div class="hvs" id="hvs">
+        <h3>PIAGAM.</h3>
+        Diberikan kepada Bimo, kelas 6A, karena mengembalikan dompet Mak Sum waktu tidak ada yang meli<span class="tipex">h</span>at.
+      </div>
+      <p><button class="btn" id="fold" type="button">Lipat dan simpan di saku</button><span class="zero">+0 POIN</span></p>
+      <p>Bimo membacanya lama. “Ini poinnya berapa, Pak?”</p>
+      <p class="say">“Nggak ada poinnya, Bim.”</p>
+      <p class="say">“Nggak masuk layar?”</p>
+      <p class="say">“Nggak.”</p>
+      <p>Bimo memandangi kertas itu. Ia melipatnya sekali, lalu sekali lagi, dan memasukkannya ke saku baju dengan hati-hati.</p>
+      <p class="say">“Aneh, Pak,” katanya sambil menyandang tas.</p>
+      <p class="say">“Apanya?”</p>
+      <p class="say">“Nggak ada poinnya, tapi rasanya berat.”</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="end band" id="akhir">
+  <svg class="cam" viewBox="0 0 280 120" aria-hidden="true">
+    <rect x="220" y="0" width="56" height="12" rx="3" fill="#3a3f3c"/>
+    <rect x="240" y="10" width="12" height="30" fill="#2e3330"/>
+    <g transform="rotate(-14 240 50)">
+      <rect x="70" y="34" width="170" height="56" rx="12" fill="#2b302d"/>
+      <rect x="52" y="30" width="40" height="64" rx="8" fill="#353b37"/>
+      <circle cx="62" cy="62" r="22" fill="#0a0d0b"/>
+      <circle cx="62" cy="62" r="12" fill="#1d2a3d"/>
+      <circle cx="122" cy="50" r="7" fill="#2fe36b" class="dot"/>
+      <text x="140" y="58" font-family="VT323,monospace" font-size="20" fill="#7d9a87">CAM 11</text>
+    </g>
+  </svg>
+  <p style="margin-top:0">Ia berjalan pulang lewat gerbang samping.</p>
+  <h2>Kamera 11 berkedip hijau</h2>
+  <p>mencatat seorang anak lewat tanpa melakukan apa-apa.</p>
+  <div class="log" aria-label="Catatan sistem">
+    <div><span>JUM · GERBANG SAMPING</span>SUBJEK: BIMO (6A)</div>
+    <div><span>AKTIVITAS</span>TIDAK TERDETEKSI</div>
+    <div><span>POIN</span>+0</div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div><b>Distopia Domestik</b>Kisah: Dompet yang Sengaja Hilang</div>
+    <div>Fiksi satir. Tokoh, sekolah, dan sistem dalam cerita ini rekaan.<br><a href="#awal">Kembali ke atas</a></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  const ptsEl = document.getElementById('pts');
+  const toast = document.getElementById('toast');
+  const links = [...document.querySelectorAll('#toc a')];
+  let pts = 0, tt;
+  const pad = n => String(n).padStart(3, '0');
+  const say = (msg, gray) => {
+    toast.textContent = msg;
+    toast.classList.toggle('gray', !!gray);
+    toast.classList.add('show');
+    clearTimeout(tt);
+    tt = setTimeout(() => toast.classList.remove('show'), 2600);
+  };
+  const seen = new Set();
+  const io = new IntersectionObserver(es => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      const s = e.target, id = s.id;
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const p = +s.dataset.p;
+      if (p > 0) { pts += p; ptsEl.textContent = pad(pts); say('+' + p + ' MEMBACA BAB DENGAN JUJUR'); }
+      else say('BAB INI TIDAK ADA POINNYA', true);
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section.ch').forEach(s => io.observe(s));
+
+  const hvs = document.getElementById('hvs');
+  const fold = document.getElementById('fold');
+  let step = 0;
+  fold.addEventListener('click', () => {
+    step = (step + 1) % 3;
+    hvs.classList.remove('f1', 'f2');
+    if (step) hvs.classList.add('f' + step);
+    fold.textContent = ['Lipat dan simpan di saku', 'Lipat sekali lagi', 'Buka lagi'][step];
+  });
+}
+</script>
+</body>
+</html>
