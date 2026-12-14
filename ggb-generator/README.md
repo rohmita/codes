@@ -46,3 +46,53 @@ Embed di halaman lain:
 ```html
 <iframe src="ggb.php?cmd=f(x)=x^2&bare=1" width="800" height="500" style="border:0"></iframe>
 ```
+
+---
+
+# Gambar PNG (`ggbimg.php`)
+
+Menghasilkan **gambar** (PNG/JPG/WebP) langsung dari server dengan ekstensi GD,
+tanpa browser dan tanpa akses ke geogebra.org. Perintah memakai sintaks GeoGebra,
+tetapi digambar oleh `ggbimg.php` sendiri (bukan mesin GeoGebra), jadi hanya perintah di bawah yang didukung.
+
+```
+ggbimg.php?cmd=f(x)=x^2-2x-3;A=(1,-4)&w=600&h=400
+ggbimg.php?cmd=x^2+y^2=9;A=(0,0);B=(3,0);Segment(A,B)&w=400&h=400&xmin=-5&xmax=5
+ggbimg.php?cmd=f(x)=sin(x);Integral(f,0,pi)&xmin=-1&xmax=7&ymin=-2&ymax=2&w=700&h=300
+```
+
+Pakai di HTML seperti gambar biasa:
+
+```html
+<img src="ggbimg.php?cmd=f(x)=x^2&w=400&h=300" alt="Grafik y = x²">
+```
+
+## Parameter
+
+| Parameter | Keterangan | Bawaan |
+|---|---|---|
+| `w` / `width`, `h` / `height` | Ukuran gambar dalam piksel (50–2000) | 600 × 400 |
+| `cmd` (alias `f`, `c[]`) | Perintah, dipisah `;` atau baris baru | – |
+| `xmin xmax ymin ymax` | Jendela tampilan. Yang tidak diisi dihitung agar skala x dan y sama | x −10..10 |
+| `grid`, `axes` | Grid dan sumbu (1/0) | 1 |
+| `color` | `nama:warna,...` (nama warna Inggris/Indonesia atau hex, `#` → `%23`) | palet otomatis |
+| `hide` | Sembunyikan objek, mis. `hide=A,B` (titik bantu) | – |
+| `labels` | `points` (label titik), `all` (juga fungsi/segmen), `none` | points |
+| `lw`, `ps`, `fs` | Tebal garis, ukuran titik, ukuran huruf | 2.5, 4, 10 |
+| `bg` | Warna latar | ffffff |
+| `format` | `png`, `jpg`, `webp` | png |
+| `dl=1`, `title` | Unduh sebagai file dengan nama `title` | – |
+| `errors=0` | Jangan tulis pesan error di gambar (tetap ada di header `X-GGB-Errors`) | 1 |
+
+## Perintah yang didukung
+
+- Fungsi: `f(x)=x^2`, `y=2x+1`, `x^3-x` (tanpa nama), `Function(x^2,0,3)` (domain terbatas), `Derivative(f)`, `f'(x)` di dalam ekspresi
+- Konstanta: `a=2` lalu `f(x)=a x^2`; `a=Slider(1,5)` memakai nilai min, atau nilai dari URL `&a=3`
+- Persamaan implisit: `x^2+y^2=9`, `x^2/9+y^2/4=1`, `2x+3y=6`, `x*y=2`; garis tegak `x=3`
+- Titik: `A=(1,2)`, `(1,2)`, `Midpoint(A,B)`, `Point(1,2)`
+- Geometri: `Segment(A,B)`, `Line(A,B)`, `Ray(A,B)`, `Vector(A,B)`, `Polygon(A,B,C,...)`, `Circle(A,3)`, `Circle(A,B)`, `Circle(A,B,C)`
+- Kalkulus: `Tangent(2,f)` / `Tangent(A,f)`, `Integral(f,a,b)`, `IntegralBetween(f,g,a,b)`
+- Lain-lain: `Text("teks",(x,y))`, `SetColor(f,"red")`
+- Fungsi matematika: `sin cos tan cot sec csc asin acos atan sinh cosh tanh sqrt cbrt abs ln log lg ld exp floor ceil round sign min max nroot`, konstanta `pi` dan `e`, `|x|`, perkalian tersirat (`2x`, `3(x+1)`, `x sin(x)`)
+
+Perintah yang tidak didukung atau salah ditulis dicetak sebagai pesan merah di bagian bawah gambar.
