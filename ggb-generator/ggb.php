@@ -108,6 +108,7 @@ $params = [
     'showZoomButtons'       => pbool('zoombuttons', true),
     'showFullscreenButton'  => pbool('fullscreen', true),
     'capturingThreshold'    => null,
+    'showKeyboardOnFocus'   => pbool('keyboard', true) ? 'auto' : 'false',
     'language'              => (string)p('lang', 'id'),
     'autoHeight'            => false,
     'useBrowserForJS'       => true,
@@ -183,6 +184,7 @@ g:y=2x-5</textarea>
     </div>
     <div class="checks">
       <label><input type="checkbox" id="algebra" checked> Panel aljabar</label>
+      <label><input type="checkbox" id="keyboard" checked> Keyboard virtual</label>
       <label><input type="checkbox" id="toolbar"> Toolbar</label>
       <label><input type="checkbox" id="menu"> Menu</label>
       <label><input type="checkbox" id="grid"> Grid</label>
@@ -205,6 +207,7 @@ g:y=2x-5</textarea>
     <tr><td><code>xmin xmax ymin ymax</code> (<code>zmin zmax</code>)</td><td>Jendela tampilan</td><td><code>xmin=-5&amp;xmax=5</code></td></tr>
     <tr><td><code>axes</code>, <code>grid</code></td><td>Tampilkan sumbu / grid (1/0)</td><td><code>grid=1</code></td></tr>
     <tr><td><code>algebra</code>, <code>toolbar</code>, <code>menu</code>, <code>input</code></td><td>Tampilkan panel aljabar, toolbar, menu, input bar (1/0)</td><td><code>algebra=0</code></td></tr>
+    <tr><td><code>keyboard</code></td><td>Keyboard virtual GeoGebra muncul saat mengetik (1/0)</td><td><code>keyboard=0</code></td></tr>
     <tr><td><code>color</code></td><td>Warna objek: <code>nama:warna</code> dipisah koma</td><td><code>color=f:red,A:%230055ff</code></td></tr>
     <tr><td><code>fixall</code></td><td>Kunci semua objek agar tidak bisa digeser</td><td><code>fixall=1</code></td></tr>
     <tr><td><code>id</code></td><td>Buka materi geogebra.org berdasarkan ID</td><td><code>id=RHYH3UQ8</code></td></tr>
@@ -247,6 +250,7 @@ g:y=2x-5</textarea>
     ['xmin','xmax','ymin','ymax','color','title'].forEach(k => { if ($(k).value.trim()) q.set(k, $(k).value.trim()); });
     if (!$('algebra').checked) q.set('algebra', '0');
     if (!$('axes').checked) q.set('axes', '0');
+    if (!$('keyboard').checked) q.set('keyboard', '0');
     ['toolbar','menu','grid','fixall','bare'].forEach(k => { if ($(k).checked) q.set(k, '1'); });
     const url = new URL(base, location.href).href + '?' + q.toString();
     $('url').value = url; $('open').href = url;
@@ -305,6 +309,7 @@ $view = [
   const view     = <?= js($view) ?>;
   const params   = <?= js($params) ?>;
   const full     = <?= js($full) ?>;
+  const forcePerspective = <?= js($params['perspective'] ?? null) ?>;
   const errors   = [];
 
   function showErrors() {
@@ -332,6 +337,7 @@ $view = [
         api.setCoordSystem(xmin, xmax, ymin, ymax);
       }
     }
+    if (forcePerspective) { try { api.setPerspective(forcePerspective); } catch (e) {} }
     api.setRepaintingActive(true);
     showErrors();
   };

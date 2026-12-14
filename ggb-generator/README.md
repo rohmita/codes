@@ -31,6 +31,7 @@ ggb.php?id=RHYH3UQ8
 | `xmin xmax ymin ymax zmin zmax` | Jendela tampilan |
 | `axes`, `grid` | Sumbu / grid (1/0) |
 | `algebra`, `toolbar`, `menu`, `input` | Panel aljabar, toolbar, menu, input bar (1/0) |
+| `keyboard` | Keyboard virtual GeoGebra (1/0); `keyboard=0` mematikannya |
 | `color` | `nama:warna,...` — tulis `#` sebagai `%23` |
 | `fixall` | Kunci semua objek |
 | `id` / `ggbBase64` | Buka materi geogebra.org / file .ggb base64 |
