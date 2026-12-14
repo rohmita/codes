@@ -113,8 +113,14 @@ $params = [
     'autoHeight'            => false,
     'useBrowserForJS'       => true,
 ];
-if (!pbool('algebra', true) && !p('perspective')) {
-    $params['perspective'] = $app === '3d' ? 'T' : 'G';
+if (!pbool('algebra', true)) {
+    // Aplikasi graphing/geometry/3d selalu punya sidebar (Aljabar/Alat/Tabel).
+    // Untuk menyembunyikannya, pakai mesin "classic" dengan tampilan grafik saja.
+    if (in_array($app, ['graphing', 'geometry', '3d'], true)) {
+        $params['appName'] = 'classic';
+        $params['showStyleBar'] = false;
+    }
+    if (!p('perspective')) $params['perspective'] = $app === '3d' ? 'T' : 'G';
 }
 if ($pp = p('perspective')) $params['perspective'] = (string)$pp;
 if ($id = p('id')) $params['material_id'] = preg_replace('/[^A-Za-z0-9]/', '', (string)$id);
@@ -331,7 +337,7 @@ $view = [
     if (view.grid !== null) api.setGridVisible(view.grid);
     if (view.xmin !== null || view.xmax !== null || view.ymin !== null || view.ymax !== null) {
       const xmin = view.xmin ?? -10, xmax = view.xmax ?? 10, ymin = view.ymin ?? -10, ymax = view.ymax ?? 10;
-      if (params.appName === '3d') {
+      if (<?= js($app) ?> === '3d') {
         api.setCoordSystem(xmin, xmax, ymin, ymax, view.zmin ?? -10, view.zmax ?? 10, false);
       } else {
         api.setCoordSystem(xmin, xmax, ymin, ymax);
