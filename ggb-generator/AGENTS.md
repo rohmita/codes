@@ -3,9 +3,12 @@
 Dokumen ini menjelaskan cara agen AI membuat grafik matematika dengan dua endpoint PHP.
 Agen cukup **menyusun URL**: tidak perlu memanggil API lain.
 
-Di semua contoh, `{BASE}` adalah alamat folder tempat file dipasang, misalnya
-`https://sekolah.example/ggb-generator`. Ganti dengan alamat yang diberikan pengguna.
-Jika alamatnya tidak diketahui, tanyakan kepada pengguna, jangan mengarang domain.
+Alamat server: **`https://taraka.id/ggb`**
+
+- Gambar: `https://taraka.id/ggb/ggbimg.php?...`
+- Interaktif: `https://taraka.id/ggb/ggb.php?...`
+
+Pakai alamat ini persis seperti tertulis; jangan mengganti domain atau folder.
 
 ---
 
@@ -100,12 +103,12 @@ Titik potong atau titik puncak: hitung sendiri lalu tulis sebagai titik biasa, m
 ### Contoh siap pakai
 
 ```
-{BASE}/ggbimg.php?cmd=f(x)=x^2-2x-3;A=(1,-4);B=(-1,0);C=(3,0)&xmin=-4&xmax=6&w=600&h=450
-{BASE}/ggbimg.php?cmd=x^2+y^2=9;O=(0,0);P=(3,0);Segment(O,P)&xmin=-5&xmax=5&w=400&h=400
-{BASE}/ggbimg.php?cmd=f(x)=sin(x);g(x)=cos(x)&xmin=-7&xmax=7&ymin=-2&ymax=2&w=700&h=280&labels=all
-{BASE}/ggbimg.php?cmd=f(x)=x^2;L=Integral(f,0,2)&xmin=-1&xmax=3&ymin=-1&ymax=5&w=500&h=400
-{BASE}/ggbimg.php?cmd=f(x)=x^3-3x;Tangent(2,f);A=(2,2)&color=f:blue,A:red&xmin=-4&xmax=4&w=500&h=500
-{BASE}/ggbimg.php?cmd=A=(0,0);B=(4,0);C=(0,3);Polygon(A,B,C);Text(%225%22,(2.2,1.8))&xmin=-1&xmax=5&w=400&h=400
+https://taraka.id/ggb/ggbimg.php?cmd=f(x)=x^2-2x-3;A=(1,-4);B=(-1,0);C=(3,0)&xmin=-4&xmax=6&w=600&h=450
+https://taraka.id/ggb/ggbimg.php?cmd=x^2+y^2=9;O=(0,0);P=(3,0);Segment(O,P)&xmin=-5&xmax=5&w=400&h=400
+https://taraka.id/ggb/ggbimg.php?cmd=f(x)=sin(x);g(x)=cos(x)&xmin=-7&xmax=7&ymin=-2&ymax=2&w=700&h=280&labels=all
+https://taraka.id/ggb/ggbimg.php?cmd=f(x)=x^2;L=Integral(f,0,2)&xmin=-1&xmax=3&ymin=-1&ymax=5&w=500&h=400
+https://taraka.id/ggb/ggbimg.php?cmd=f(x)=x^3-3x;Tangent(2,f);A=(2,2)&color=f:blue,A:red&xmin=-4&xmax=4&w=500&h=500
+https://taraka.id/ggb/ggbimg.php?cmd=A=(0,0);B=(4,0);C=(0,3);Polygon(A,B,C);Text(%225%22,(2.2,1.8))&xmin=-1&xmax=5&w=400&h=400
 ```
 
 ### Cara menampilkan hasil
@@ -144,11 +147,11 @@ jadi **semua perintah GeoGebra** bisa dipakai, termasuk `Intersect`, `Sequence`,
 ### Contoh siap pakai
 
 ```
-{BASE}/ggb.php?cmd=a=Slider(-5,5,0.1);b=Slider(-5,5,0.1);f(x)=a*x+b&title=Fungsi%20Linear
-{BASE}/ggb.php?cmd=f(x)=x^2-4;g(x)=x+2;Intersect(f,g)&algebra=0&keyboard=0
-{BASE}/ggb.php?app=geometry&cmd=A=(0,0);B=(4,0);C=(1,3);Polygon(A,B,C);Circle(A,B,C)
-{BASE}/ggb.php?app=3d&cmd=s:x^2+y^2+z^2=9;P=(3,0,0)&algebra=0
-{BASE}/ggb.php?cmd=f(x)=x^2&algebra=0&keyboard=0&bare=1&fixall=1
+https://taraka.id/ggb/ggb.php?cmd=a=Slider(-5,5,0.1);b=Slider(-5,5,0.1);f(x)=a*x+b&title=Fungsi%20Linear
+https://taraka.id/ggb/ggb.php?cmd=f(x)=x^2-4;g(x)=x+2;Intersect(f,g)&algebra=0&keyboard=0
+https://taraka.id/ggb/ggb.php?app=geometry&cmd=A=(0,0);B=(4,0);C=(1,3);Polygon(A,B,C);Circle(A,B,C)
+https://taraka.id/ggb/ggb.php?app=3d&cmd=s:x^2+y^2+z^2=9;P=(3,0,0)&algebra=0
+https://taraka.id/ggb/ggb.php?cmd=f(x)=x^2&algebra=0&keyboard=0&bare=1&fixall=1
 ```
 
 ### Cara menampilkan hasil
@@ -156,7 +159,7 @@ jadi **semua perintah GeoGebra** bisa dipakai, termasuk `Intersect`, `Sequence`,
 - Sebagai tautan: `[Buka grafik interaktif](URL)`
 - Ditanam di halaman: `<iframe src="URL&bare=1" width="800" height="500" style="border:0"></iframe>`
 - `ggb.php` **tidak** menghasilkan gambar; jangan dipakai di `![...](...)` atau `<img>`.
-- Tanpa parameter apa pun, `{BASE}/ggb.php` membuka halaman pembuat link untuk manusia.
+- Tanpa parameter apa pun, `https://taraka.id/ggb/ggb.php` membuka halaman pembuat link untuk manusia.
 
 ---
 
@@ -177,7 +180,7 @@ jadi **semua perintah GeoGebra** bisa dipakai, termasuk `Intersect`, `Sequence`,
 Contoh verifikasi dengan curl:
 
 ```bash
-curl -s -D - -o grafik.png "{BASE}/ggbimg.php?cmd=f(x)=x^2&w=400&h=300" | grep -i x-ggb-errors
+curl -s -D - -o grafik.png "https://taraka.id/ggb/ggbimg.php?cmd=f(x)=x^2&w=400&h=300" | grep -i x-ggb-errors
 ```
 
 ---
@@ -200,15 +203,15 @@ curl -s -D - -o grafik.png "{BASE}/ggbimg.php?cmd=f(x)=x^2&w=400&h=300" | grep -
 
 Grafik fungsi kuadrat lengkap (gambar):
 ```
-{BASE}/ggbimg.php?cmd=f(x)=<EKSPRESI>;P=(<xp>,<yp>);A=(<x1>,0);B=(<x2>,0)&xmin=<..>&xmax=<..>&ymin=<..>&ymax=<..>&w=600&h=450&color=f:blue,P:red
+https://taraka.id/ggb/ggbimg.php?cmd=f(x)=<EKSPRESI>;P=(<xp>,<yp>);A=(<x1>,0);B=(<x2>,0)&xmin=<..>&xmax=<..>&ymin=<..>&ymax=<..>&w=600&h=450&color=f:blue,P:red
 ```
 
 Eksplorasi parameter dengan slider (interaktif):
 ```
-{BASE}/ggb.php?cmd=a=Slider(-5,5,0.1);f(x)=<EKSPRESI DENGAN a>&title=<JUDUL>
+https://taraka.id/ggb/ggb.php?cmd=a=Slider(-5,5,0.1);f(x)=<EKSPRESI DENGAN a>&title=<JUDUL>
 ```
 
 Gambar bersih untuk soal ujian (tanpa grid, tanpa label otomatis):
 ```
-{BASE}/ggbimg.php?cmd=<PERINTAH>&grid=0&labels=none&w=400&h=300
+https://taraka.id/ggb/ggbimg.php?cmd=<PERINTAH>&grid=0&labels=none&w=400&h=300
 ```
