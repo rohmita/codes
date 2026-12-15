@@ -2,7 +2,7 @@
 
 Satu file PHP yang membuat applet GeoGebra dari parameter URL.
 
-Panduan untuk agen AI: [AGENTS.md](AGENTS.md).
+Panduan untuk agen AI: [AGENTS.md](AGENTS.md). File: `ggb.php` (applet interaktif), `ggbimg.php` (grafik PNG), `latex.php` (rumus LaTeX ke PNG).
 
 ## Menjalankan
 
@@ -98,3 +98,16 @@ Pakai di HTML seperti gambar biasa:
 - Fungsi matematika: `sin cos tan cot sec csc asin acos atan sinh cosh tanh sqrt cbrt abs ln log lg ld exp floor ceil round sign min max nroot`, konstanta `pi` dan `e`, `|x|`, perkalian tersirat (`2x`, `3(x+1)`, `x sin(x)`)
 
 Perintah yang tidak didukung atau salah ditulis dicetak sebagai pesan merah di bagian bawah gambar.
+
+---
+
+# Rumus LaTeX ke gambar (`latex.php`)
+
+```
+latex.php?tex=\frac{-b\pm\sqrt{b^2-4ac}}{2a}&size=48
+```
+
+Penata huruf matematika dalam PHP murni (GD), tanpa TeX/MathJax/Node. Memakai font dan metrik KaTeX
+di `fonts/katex/` (lisensi MIT, lihat `fonts/katex/LICENSE-KaTeX.txt`) — folder itu harus ikut diunggah.
+Tanpa parameter, `latex.php` membuka halaman bantuan dengan pratinjau langsung.
+Daftar parameter dan perintah yang didukung ada di [AGENTS.md](AGENTS.md#8-latexphp-rumus-latex-menjadi-gambar).

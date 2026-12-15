@@ -1,12 +1,13 @@
-# Panduan untuk Agen AI: `ggb.php` dan `ggbimg.php`
+# Panduan untuk Agen AI: `ggb.php`, `ggbimg.php`, dan `latex.php`
 
-Dokumen ini menjelaskan cara agen AI membuat grafik matematika dengan dua endpoint PHP.
+Dokumen ini menjelaskan cara agen AI membuat grafik dan rumus matematika dengan tiga endpoint PHP.
 Agen cukup **menyusun URL**: tidak perlu memanggil API lain.
 
 Alamat server: **`https://taraka.id/ggb`**
 
 - Gambar: `https://taraka.id/ggb/ggbimg.php?...`
 - Interaktif: `https://taraka.id/ggb/ggb.php?...`
+- Rumus LaTeX: `https://taraka.id/ggb/latex.php?tex=...` (lihat bagian 8)
 
 Pakai alamat ini persis seperti tertulis; jangan mengganti domain atau folder.
 
@@ -215,3 +216,77 @@ Gambar bersih untuk soal ujian (tanpa grid, tanpa label otomatis):
 ```
 https://taraka.id/ggb/ggbimg.php?cmd=<PERINTAH>&grid=0&labels=none&w=400&h=300
 ```
+
+---
+
+## 8. `latex.php`: rumus LaTeX menjadi gambar
+
+Mengubah kode LaTeX (mode matematika) menjadi gambar PNG/JPG/WebP/GIF di server.
+Tidak butuh TeX, MathJax, atau koneksi ke luar; hasilnya bertipografi seperti LaTeX (font KaTeX).
+
+Pakai untuk: rumus di dokumen, chat, LKS, soal, slide, email; semua tempat yang tidak bisa menampilkan LaTeX langsung.
+
+### Parameter
+
+| Parameter | Arti | Bawaan |
+|---|---|---|
+| `tex` | Kode LaTeX **tanpa** `$...$` (alias `latex`, `q`, `eq`) | – |
+| `size` | Ukuran huruf, piksel per em (8–300) | 40 |
+| `color` | Warna rumus (nama atau hex `%23...`) | hitam |
+| `bg` | Warna latar | transparan (putih untuk JPG) |
+| `pad` | Jarak tepi, piksel | 0,25 × size |
+| `display=0` | Gaya sebaris: pecahan dan Σ lebih kecil, limit di samping | 1 (display) |
+| `w`, `h` | Ukuran kanvas tetap; rumus di tengah, diperkecil bila tidak muat | menyesuaikan rumus |
+| `fit=1` | Bersama `w`/`h`: rumus juga diperbesar sampai memenuhi kanvas | 0 |
+| `format` | `png`, `jpg`, `webp`, `gif` | png |
+| `dl=1` + `title` | Paksa unduh | – |
+| `errors=0` | Jangan tulis pesan kesalahan di gambar | 1 |
+
+Header balasan: `X-Latex-Errors` (perintah yang gagal, ter-URL-encode) dan
+`X-Latex-Baseline` (jarak garis dasar dari atas gambar, piksel) untuk menyejajarkan gambar dengan teks.
+
+### Yang didukung
+
+- Pecahan dan akar: `\frac`, `\dfrac`, `\tfrac`, `\cfrac`, `\binom`, `\sqrt{x}`, `\sqrt[n]{x}`
+- Pangkat dan indeks: `x^2`, `x_i`, `x_i^2`, `f'(x)`, `a^{n+1}`
+- Operator besar: `\sum \prod \int \iint \iiint \oint \bigcup \bigcap`, dengan `\limits` / `\nolimits`
+- Fungsi: `\sin \cos \tan \log \ln \exp \lim \max \min \sup \inf \det \gcd`, `\operatorname{...}`
+- Kurung otomatis: `\left( \right)`, `\left[ \right]`, `\left\{ \right\}`, `\left| \right|`, `\left\langle \right\rangle`, `\left. \right|`, `\middle|`, dan `\big \Big \bigg \Bigg`
+- Lingkungan: `matrix pmatrix bmatrix Bmatrix vmatrix Vmatrix smallmatrix cases dcases aligned align gathered array{c|c}` dengan `&`, `\\`, `\hline`
+- Banyak baris di luar lingkungan: pakai `\\` (dan `&` untuk perataan)
+- Aksen: `\hat \bar \vec \dot \ddot \tilde \check \acute \grave \breve \overline \underline \widehat \widetilde \overrightarrow \overleftarrow \overbrace{..}^{..} \underbrace{..}_{..}`
+- Simbol: huruf Yunani, `\le \ge \ne \approx \equiv \in \notin \subset \cup \cap \to \Rightarrow \iff \infty \partial \nabla \pm \times \div \cdot \cdots \ldots \angle \degree \perp \parallel \therefore` dan lainnya
+- Font: `\mathbb{R}`, `\mathbf`, `\mathrm`, `\mathit`, `\mathcal`, `\mathfrak`, `\mathscr`, `\mathsf`, `\mathtt`, `\boldsymbol`
+- Teks: `\text{...}`, `\textbf`, `\textit` (spasi dipertahankan, boleh `$...$` di dalamnya)
+- Lain-lain: `\color{red}`, `\textcolor{red}{..}`, `\boxed{..}`, `\stackrel`, `\overset`, `\underset`, `\not`, `\phantom`,
+  spasi `\, \: \; \! \quad \qquad \hspace{1em}`, `\displaystyle`, `\pmod{n}`
+
+Tidak didukung: paket LaTeX lain (TikZ, chemfig, siunitx), `\newcommand`, `\def`, teks di luar mode matematika
+(bungkus dengan `\text{}`), diagram komutatif. Perintah yang tidak dikenal ditulis merah dan disebut di bawah gambar.
+
+### Contoh siap pakai
+
+```
+https://taraka.id/ggb/latex.php?tex=\frac{-b\pm\sqrt{b^2-4ac}}{2a}
+https://taraka.id/ggb/latex.php?tex=\int_0^1 x^2\,dx=\frac{1}{3}&size=48
+https://taraka.id/ggb/latex.php?tex=\sum_{k=1}^{n}k=\frac{n(n%2B1)}{2}&color=navy
+https://taraka.id/ggb/latex.php?tex=f(x)=\begin{cases}x^2%26x\ge0\\-x%26x<0\end{cases}&bg=white
+https://taraka.id/ggb/latex.php?tex=\begin{pmatrix}1%262\\3%264\end{pmatrix}&format=jpg
+https://taraka.id/ggb/latex.php?tex=\text{Luas}=\pi r^2&display=0&size=24
+```
+
+Catatan encoding khusus LaTeX: `&` (pemisah kolom) **wajib** ditulis `%26`, `#` ditulis `%23`, spasi boleh `%20`.
+Backslash `\`, `{`, `}`, `^`, `_` umumnya aman ditulis apa adanya, tetapi paling aman semua nilai `tex`
+di-encode penuh dengan `encodeURIComponent` / `urllib.parse.quote(tex, safe="")`.
+
+Menampilkan hasil:
+
+```markdown
+![x = (−b ± √(b² − 4ac)) / 2a](https://taraka.id/ggb/latex.php?tex=...)
+```
+
+```html
+<img src="https://taraka.id/ggb/latex.php?tex=...&size=32" alt="rumus kuadrat" style="vertical-align:middle">
+```
+
+Untuk rumus di tengah kalimat pakai `display=0` dan `size` mendekati ukuran huruf teks (mis. 20–24).
