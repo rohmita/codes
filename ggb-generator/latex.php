@@ -18,6 +18,89 @@
 
 declare(strict_types=1);
 
+@ini_set('display_errors', '0');
+if ((int)ini_get('memory_limit') > 0 && (int)ini_get('memory_limit') < 256 && stripos((string)ini_get('memory_limit'), 'G') === false) @ini_set('memory_limit', '256M');
+define('LATEX_FONTS', __DIR__ . '/fonts/katex');
+define('LATEX_MB_NATIVE', function_exists('mb_substr'));
+
+// ------------------------------------------------------------ pengganti mbstring (bila ekstensi tidak aktif)
+if (!function_exists('mb_ord')) {
+    function mb_ord($c, $enc = null) {
+        $b = array_values(unpack('C*', (string)$c) ?: []); $n = count($b);
+        if ($n === 0) return false;
+        if ($b[0] < 0x80) return $b[0];
+        if (($b[0] & 0xE0) === 0xC0 && $n > 1) return (($b[0] & 0x1F) << 6) | ($b[1] & 0x3F);
+        if (($b[0] & 0xF0) === 0xE0 && $n > 2) return (($b[0] & 0x0F) << 12) | (($b[1] & 0x3F) << 6) | ($b[2] & 0x3F);
+        if ($n > 3) return (($b[0] & 0x07) << 18) | (($b[1] & 0x3F) << 12) | (($b[2] & 0x3F) << 6) | ($b[3] & 0x3F);
+        return false;
+    }
+}
+if (!function_exists('mb_substr')) {
+    function mb_substr($s, $start, $len = null, $enc = null) {
+        $a = preg_split('//u', (string)$s, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        return implode('', array_slice($a, $start, $len));
+    }
+}
+if (!function_exists('mb_strlen')) {
+    function mb_strlen($s, $enc = null) { return (int)preg_match_all('/./us', (string)$s); }
+}
+
+/** Daftar masalah server yang membuat latex.php tidak bisa bekerja. */
+function latexProblems(): array
+{
+    $p = [];
+    if (!extension_loaded('gd') || !function_exists('imagecreatetruecolor')) $p[] = 'Ekstensi PHP GD tidak aktif. Aktifkan "gd" di pengaturan PHP hosting (cPanel: Select PHP Version → Extensions).';
+    elseif (!function_exists('imagettftext')) $p[] = 'GD aktif tetapi tanpa dukungan FreeType (fungsi imagettftext tidak ada). Minta hosting mengaktifkan GD dengan FreeType.';
+    if (!function_exists('json_decode')) $p[] = 'Ekstensi PHP json tidak aktif.';
+    if (!is_dir(LATEX_FONTS)) {
+        $p[] = 'Folder font tidak ditemukan: ' . LATEX_FONTS . ': unggah folder fonts/katex (berisi 16 file .ttf dan metrics.json) ke samping latex.php.';
+    } else {
+        if (!is_readable(LATEX_FONTS . '/metrics.json')) $p[] = 'File fonts/katex/metrics.json tidak ada atau tidak bisa dibaca.';
+        elseif (function_exists('json_decode') && !is_array(json_decode((string)file_get_contents(LATEX_FONTS . '/metrics.json'), true))) $p[] = 'File fonts/katex/metrics.json rusak (unggah ulang dalam mode biner).';
+        $miss = [];
+        foreach (['Main-Regular', 'Main-Bold', 'Main-Italic', 'Main-BoldItalic', 'Math-Italic', 'Math-BoldItalic', 'AMS-Regular',
+                  'Caligraphic-Regular', 'Fraktur-Regular', 'Script-Regular', 'SansSerif-Regular', 'Typewriter-Regular',
+                  'Size1-Regular', 'Size2-Regular', 'Size3-Regular', 'Size4-Regular'] as $f) {
+            if (!is_readable(LATEX_FONTS . "/$f.ttf") || filesize(LATEX_FONTS . "/$f.ttf") < 1000) $miss[] = "$f.ttf";
+        }
+        if ($miss) $p[] = 'File font hilang/rusak di fonts/katex: ' . implode(', ', $miss);
+    }
+    return $p;
+}
+
+/** Kirim pesan kesalahan yang terbaca (gambar bila diminta gambar, selain itu teks), bukan HTTP 500 kosong. */
+function latexFail(string $msg): void
+{
+    while (ob_get_level() > 0) @ob_end_clean();
+    if (headers_sent()) { echo "\n" . $msg; return; }
+    http_response_code(200);
+    header('Cache-Control: no-store');
+    header('X-Latex-Errors: ' . substr(rawurlencode($msg), 0, 2000));
+    $wantsImage = isset($_GET['tex']) || isset($_GET['latex']) || isset($_GET['q']) || isset($_GET['eq']);
+    if ($wantsImage && function_exists('imagecreatetruecolor') && function_exists('imagepng')) {
+        $lines = explode("\n", wordwrap('latex.php: ' . $msg, 90, "\n", true));
+        $im = @imagecreatetruecolor(min(800, 20 + 7 * max(array_map('strlen', $lines))), 16 + 15 * count($lines));
+        if ($im) {
+            imagefill($im, 0, 0, imagecolorallocate($im, 255, 243, 243));
+            foreach ($lines as $i => $l) imagestring($im, 3, 10, 8 + 15 * $i, $l, imagecolorallocate($im, 180, 20, 20));
+            header('Content-Type: image/png');
+            imagepng($im);
+            return;
+        }
+    }
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "latex.php tidak bisa membuat gambar.\n\n" . $msg . "\n\nBuka latex.php?check=1 untuk memeriksa server.\n";
+}
+
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR], true))
+        latexFail('PHP error: ' . $e['message'] . ' (baris ' . $e['line'] . ')');
+});
+set_exception_handler(function ($ex) {
+    latexFail(get_class($ex) . ': ' . $ex->getMessage() . ' (baris ' . $ex->getLine() . ')');
+});
+
 // ============================================================ parameter
 function q(string $k, $d = null) { return isset($_GET[$k]) && is_string($_GET[$k]) && $_GET[$k] !== '' ? $_GET[$k] : $d; }
 function qbool(string $k, bool $d): bool {
@@ -46,15 +129,15 @@ final class Latex
     const BOP1 = 0.111, BOP2 = 0.166, BOP3 = 0.2, BOP4 = 0.6, BOP5 = 0.1;
     const MULT = [1.0, 1.0, 0.7, 0.5]; // D, T, S, SS
 
-    public array $errors = [];
-    private array $M;
-    private string $dir;
-    private ?string $fallbackFont = null;
-    private array $fbCache = [];
+    /** @var array */ public $errors = [];
+    /** @var array */ private $M;
+    /** @var string */ private $dir;
+    /** @var string|null */ private $fallbackFont = null;
+    /** @var array */ private $fbCache = [];
 
     // tokenizer / parser
-    private array $t = [];
-    private int $p = 0;
+    /** @var array */ private $t = [];
+    /** @var int */ private $p = 0;
 
     public function __construct(string $fontDir)
     {
@@ -285,7 +368,7 @@ final class Latex
         static $rev = null;
         if ($rev === null) {
             $rev = [];
-            foreach (self::SYM as $v) $rev[$v[0]] ??= $v;
+            foreach (self::SYM as $v) if (!isset($rev[$v[0]])) $rev[$v[0]] = $v;
             foreach (self::GREEK as $v) $rev[$v] = [$v, 'ord', 'math'];
             foreach (self::UGREEK as $v) $rev[$v] = [$v, 'ord', 'main'];
             $rev['−'] = ['−', 'bin']; $rev['≠'] = ['≠', 'rel']; $rev['∉'] = ['∉', 'rel'];
@@ -1276,7 +1359,7 @@ final class Latex
             if (!$opt['fit']) $k = min(1.0, $k);
             $k = max(0.05, $k);
         }
-        $SS = $W * $H <= 1500000 ? 3 : ($W * $H <= 4000000 ? 2 : 1);
+        $SS = $W * $H <= 600000 ? 3 : ($W * $H <= 2000000 ? 2 : 1);
         $em = $size * $k * $SS;
         $ox = (($W - $fw * $k) / 2) * $SS;
         if ($opt['w'] === null) $ox = $pad * $SS;
@@ -1295,8 +1378,8 @@ final class Latex
             if (!isset($cache[$key])) $cache[$key] = imagecolorallocate($im, ...($c === null ? $opt['color'] : parseColor($c, $opt['color'])));
             return $cache[$key];
         };
-        $X = fn(float $x): float => $ox + $x * $em;
-        $Y = fn(float $y): float => $oy - $y * $em;
+        $X = function (float $x) use ($ox, $em): float { return $ox + $x * $em; };
+        $Y = function (float $y) use ($oy, $em): float { return $oy - $y * $em; };
 
         foreach ($box['ops'] as $o) {
             switch ($o[0]) {
@@ -1366,6 +1449,37 @@ function parseColor(string $c, array $def = [0, 0, 0]): array
     return [hexdec(substr($c, 0, 2)), hexdec(substr($c, 2, 2)), hexdec(substr($c, 4, 2))];
 }
 
+// ============================================================ diagnosis server: latex.php?check=1
+if (isset($_GET['check'])) {
+    $probs = latexProblems();
+    $gd = function_exists('gd_info') ? gd_info() : [];
+    $rows = [
+        'Versi PHP' => PHP_VERSION . (version_compare(PHP_VERSION, '7.1', '>=') ? ' ✔' : ' ✘ (butuh 7.1 atau lebih baru)'),
+        'GD' => $gd ? ($gd['GD Version'] ?? 'ya') . ' ✔' : '✘ tidak aktif',
+        'FreeType (huruf TTF)' => !empty($gd['FreeType Support']) ? '✔' : '✘',
+        'PNG / JPEG / WebP / GIF' => implode(' / ', [!empty($gd['PNG Support']) ? '✔' : '✘', !empty($gd['JPEG Support']) ? '✔' : '✘',
+            !empty($gd['WebP Support']) ? '✔' : '✘', !empty($gd['GIF Create Support']) ? '✔' : '✘']),
+        'mbstring' => LATEX_MB_NATIVE ? '✔' : 'tidak aktif (dipakai pengganti bawaan, tetap jalan)',
+        'memory_limit' => (string)ini_get('memory_limit'),
+        'Folder font' => LATEX_FONTS . (is_dir(LATEX_FONTS) ? ' ✔' : ' ✘ tidak ada'),
+        'open_basedir' => (string)ini_get('open_basedir') ?: '-',
+    ];
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cek latex.php</title>';
+    echo '<body style="font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 16px"><h1 style="font-size:22px">Pemeriksaan server untuk latex.php</h1><table style="border-collapse:collapse;width:100%">';
+    foreach ($rows as $k => $v) echo '<tr><td style="padding:6px 10px;border-bottom:1px solid #ddd;font-weight:600">' . htmlspecialchars($k) . '</td><td style="padding:6px 10px;border-bottom:1px solid #ddd">' . htmlspecialchars($v) . '</td></tr>';
+    echo '</table>';
+    if ($probs) {
+        echo '<h2 style="color:#b71c1c;font-size:18px">Masalah yang harus diperbaiki</h2><ol>';
+        foreach ($probs as $pr) echo '<li>' . htmlspecialchars($pr) . '</li>';
+        echo '</ol>';
+    } else {
+        echo '<h2 style="color:#1b5e20;font-size:18px">Semua kebutuhan terpenuhi ✔</h2><p>Contoh hasil render:</p>';
+        echo '<p><img alt="contoh" src="?tex=' . rawurlencode('\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}') . '&amp;bg=white"></p>';
+    }
+    exit;
+}
+
 // ============================================================ halaman bantuan
 $tex = rawParam(['tex', 'latex', 'q', 'eq']);
 if ($tex === null || trim($tex) === '') {
@@ -1407,6 +1521,9 @@ if ($tex === null || trim($tex) === '') {
 <body>
 <main>
   <h1>LaTeX ke Gambar</h1>
+<?php foreach (latexProblems() as $pr): ?>
+  <p style="background:#fdecea;color:#8c1d18;border:1px solid #f5c2c0;border-radius:8px;padding:10px 14px"><b>Server belum siap:</b> <?= htmlspecialchars($pr) ?> <a href="?check=1">Cek server</a></p>
+<?php endforeach; ?>
   <p class="lead">Tulis <code>latex.php?tex=</code> diikuti kode LaTeX. Hasilnya gambar PNG yang bisa dipakai di <code>&lt;img&gt;</code>.</p>
   <div class="card">
     <textarea id="tex">\frac{-b\pm\sqrt{b^2-4ac}}{2a}</textarea>
@@ -1457,6 +1574,7 @@ upd();
 }
 
 // ============================================================ render
+if ($probs = latexProblems()) { latexFail(implode(' ', $probs) . ' (lihat latex.php?check=1)'); exit; }
 $tex = mb_substr($tex, 0, 4000);
 $size = max(8.0, min(300.0, (float)(q('size') ?? 40)));
 $format = strtolower((string)q('format', 'png'));

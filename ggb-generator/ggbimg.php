@@ -15,6 +15,8 @@
 
 declare(strict_types=1);
 
+if (!function_exists('mb_strlen')) { function mb_strlen($s, $e = null) { return (int)preg_match_all('/./us', (string)$s); } }
+if (!function_exists('mb_substr')) { function mb_substr($s, $st, $l = null, $e = null) { $a = preg_split('//u', (string)$s, -1, PREG_SPLIT_NO_EMPTY) ?: []; return implode('', array_slice($a, $st, $l)); } }
 if (!function_exists('fdiv')) { function fdiv(float $a, float $b): float { return $b == 0.0 ? ($a == 0.0 ? NAN : ($a > 0 ? INF : -INF)) * ($b === -0.0 ? -1 : 1) : $a / $b; } }
 
 // ============================================================ parameter

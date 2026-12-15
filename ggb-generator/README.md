@@ -110,4 +110,11 @@ latex.php?tex=\frac{-b\pm\sqrt{b^2-4ac}}{2a}&size=48
 Penata huruf matematika dalam PHP murni (GD), tanpa TeX/MathJax/Node. Memakai font dan metrik KaTeX
 di `fonts/katex/` (lisensi MIT, lihat `fonts/katex/LICENSE-KaTeX.txt`) — folder itu harus ikut diunggah.
 Tanpa parameter, `latex.php` membuka halaman bantuan dengan pratinjau langsung.
+
+Kebutuhan server: PHP 7.1+ (file `ggb.php` dan `ggbimg.php` butuh 7.4+), ekstensi **GD dengan FreeType**.
+`mbstring` tidak wajib. Buka **`latex.php?check=1`** untuk memeriksa server: halaman itu menyebut
+apa yang kurang (GD, FreeType, folder `fonts/katex`, file font yang rusak). Bila ada masalah,
+`latex.php` mengirim gambar/teks berisi penjelasan, bukan HTTP 500 kosong.
+
+Saat mengunggah lewat FTP, kirim file `.ttf` dan `metrics.json` dalam mode **biner**.
 Daftar parameter dan perintah yang didukung ada di [AGENTS.md](AGENTS.md#8-latexphp-rumus-latex-menjadi-gambar).
