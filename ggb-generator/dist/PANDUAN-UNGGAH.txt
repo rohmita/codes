@@ -1,0 +1,40 @@
+PANDUAN UNGGAH — folder ggb (ggb.php, ggbimg.php, latex.php)
+=============================================================
+
+Susunan yang benar di server (public_html/ggb/):
+
+  ggb/
+  ├── ggb.php
+  ├── ggbimg.php
+  ├── latex.php
+  └── fonts/
+      └── katex/
+          ├── metrics.json
+          ├── Main-Regular.ttf  ... (16 file .ttf)
+          └── LICENSE-KaTeX.txt
+
+Folder "fonts" HARUS berada di folder yang sama dengan latex.php.
+
+CARA 1 — cPanel File Manager (disarankan)
+1. Masuk cPanel > File Manager > buka public_html.
+2. Klik Upload, pilih ggb-upload.zip, tunggu sampai 100%.
+3. Kembali ke public_html, klik kanan ggb-upload.zip > Extract,
+   isi tujuan: /public_html  lalu Extract Files.
+   (ZIP sudah berisi folder ggb, jadi hasilnya public_html/ggb/...)
+4. Jika muncul pertanyaan menimpa file, pilih timpa (overwrite).
+5. Hapus ggb-upload.zip dari public_html.
+
+CARA 2 — FTP (FileZilla)
+1. Ekstrak ggb-upload.zip di komputer.
+2. Transfer > Transfer type > Binary  (penting: font rusak bila mode ASCII).
+3. Seret folder ggb ke public_html di server (timpa bila diminta).
+
+CEK HASIL
+- Buka https://taraka.id/ggb/latex.php?check=1
+  Harus tertulis "Semua kebutuhan terpenuhi" dan tampil contoh rumus.
+- Jika masih "Folder font tidak ditemukan", lihat jalur yang disebut di pesan:
+  folder fonts/katex harus ada tepat di jalur itu. Kesalahan yang sering terjadi:
+  * terekstrak menjadi ggb/ggb/... (ekstrak ke public_html, bukan ke public_html/ggb)
+  * folder bernama "Fonts" atau "katex-fonts" (harus persis: fonts/katex, huruf kecil)
+  * hanya isinya yang terunggah tanpa folder katex
+- Izin: folder 755, file 644 (bawaan cPanel biasanya sudah benar).
