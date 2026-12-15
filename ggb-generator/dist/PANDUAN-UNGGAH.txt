@@ -1,4 +1,4 @@
-PANDUAN UNGGAH — folder ggb (ggb.php, ggbimg.php, latex.php)
+PANDUAN UNGGAH — folder ggb (ggb.php, ggbimg.php, latex.php, latex2.php)
 =============================================================
 
 Susunan yang benar di server (public_html/ggb/):
@@ -7,6 +7,7 @@ Susunan yang benar di server (public_html/ggb/):
   ├── ggb.php
   ├── ggbimg.php
   ├── latex.php
+  ├── latex2.php       (butuh latex.php + fonts di folder yang sama)
   └── fonts/
       └── katex/
           ├── metrics.json

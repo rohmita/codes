@@ -1,6 +1,6 @@
-# Panduan untuk Agen AI: `ggb.php`, `ggbimg.php`, dan `latex.php`
+# Panduan untuk Agen AI: `ggb.php`, `ggbimg.php`, `latex.php`, dan `latex2.php`
 
-Dokumen ini menjelaskan cara agen AI membuat grafik dan rumus matematika dengan tiga endpoint PHP.
+Dokumen ini menjelaskan cara agen AI membuat grafik dan rumus matematika dengan empat endpoint PHP.
 Agen cukup **menyusun URL**: tidak perlu memanggil API lain.
 
 Alamat server: **`https://taraka.id/ggb`**
@@ -8,6 +8,7 @@ Alamat server: **`https://taraka.id/ggb`**
 - Gambar: `https://taraka.id/ggb/ggbimg.php?...`
 - Interaktif: `https://taraka.id/ggb/ggb.php?...`
 - Rumus LaTeX: `https://taraka.id/ggb/latex.php?tex=...` (lihat bagian 8)
+- Teks + rumus dengan `$...$`: `https://taraka.id/ggb/latex2.php?tex=...` (lihat bagian 9)
 
 Pakai alamat ini persis seperti tertulis; jangan mengganti domain atau folder.
 
@@ -290,3 +291,106 @@ Menampilkan hasil:
 ```
 
 Untuk rumus di tengah kalimat pakai `display=0` dan `size` mendekati ukuran huruf teks (mis. 20–24).
+
+---
+
+## 9. `latex2.php`: teks bercampur rumus dengan `$...$`
+
+Sama seperti `latex.php`, tetapi masukannya boleh berupa **teks biasa yang berisi rumus**
+dengan penanda seperti di LaTeX/Markdown. Kode lama tanpa `$` tetap didukung.
+
+### Kapan memakai yang mana
+
+| Masukan | Endpoint |
+|---|---|
+| Satu rumus saja, mis. `\frac{a}{b}` | `latex.php` atau `latex2.php` (hasil sama) |
+| Kalimat/soal/penjelasan yang memuat rumus, mis. `Jika $x=2$, maka $x^2=4$.` | `latex2.php` |
+| Teks dari keluaran AI yang memakai `$...$` / `$$...$$` | `latex2.php`, kirim apa adanya |
+
+### Penanda rumus
+
+| Penanda | Hasil |
+|---|---|
+| `$...$` atau `\(...\)` | Rumus sebaris di dalam kalimat (gaya teks) |
+| `$$...$$` atau `\[...\]` | Rumus terpisah: baris sendiri, di tengah, gaya display |
+| `\begin{equation}...\end{equation}` (juga `equation*`) | Rumus terpisah |
+| `\begin{align*}...\end{align*}` (juga `align`, `gather`, `multline`) | Beberapa baris rumus, rata pada `&` |
+| `\$` | Tanda dolar biasa (mis. harga `\$5`) |
+| tanpa penanda sama sekali | Seluruh masukan dianggap **satu rumus** (perilaku `latex.php`) |
+
+Aturan mode otomatis: bila masukan berisi minimal satu `$` (yang tidak di-escape), `\(`, `\[`,
+atau `\begin{equation|align|...}`, masukan dibaca sebagai **teks**. Selain itu dibaca sebagai **rumus**.
+Paksa dengan `mode=text` (teks tanpa rumus, mis. `Halo dunia`) atau `mode=math`.
+Header `X-Latex-Mode` memberi tahu mode yang dipakai (`text` atau `math`).
+
+### Format teks
+
+- Baris baru (`%0A` di URL) = pindah baris. Baris kosong (`%0A%0A`) = paragraf baru (jarak lebih besar).
+- `\\` atau `\newline` = pindah baris; `\par` = paragraf baru.
+- `\textbf{tebal}`, `\textit{miring}`, `\emph{miring}`, `\texttt{kode}`, `\textsf{sans}`.
+- `\%`, `\&`, `\#`, `\_`, `\{`, `\}` = karakter biasa; `~` = spasi tak terputus; `--` = tanda pisah.
+- Huruf beraksen (é, ü) didukung lewat font cadangan sistem.
+- Tidak didukung di bagian teks: `\section`, daftar `itemize`/`enumerate`, tabel `tabular`, gambar,
+  `\cite`, `\ref`. Tulis daftar sebagai baris biasa, mis. `1. ...%0A2. ...`.
+
+### Parameter (selain yang sama dengan `latex.php`: `color`, `bg`, `pad`, `w`, `h`, `fit`, `format`, `dl`, `errors`)
+
+| Parameter | Arti | Bawaan |
+|---|---|---|
+| `tex` | Teks + rumus (alias `latex`, `q`, `eq`, `text`). Boleh dikirim lewat **POST** untuk teks panjang | – |
+| `size` | Ukuran huruf, piksel per em | 28 (mode teks), 40 (mode rumus) |
+| `wrap` | Lebar maksimum baris dalam piksel; kata dipindah ke baris berikutnya | tanpa batas (kecuali `w` diisi) |
+| `w` | Lebar kanvas; di mode teks juga menjadi batas bungkus (`w − 2·pad`) | – |
+| `align` | Perataan baris teks: `left`, `center`, `right` (rumus `$$` selalu di tengah) | left |
+| `mode` | `auto`, `text`, `math` | auto |
+| `display=0` | Hanya mode rumus: gaya sebaris | 1 |
+
+Batas: 20.000 karakter. Rumus sebaris tidak dipotong saat membungkus baris; kata di dalam `\textbf{...}` juga tidak.
+
+### Contoh siap pakai
+
+```
+https://taraka.id/ggb/latex2.php?tex=Akar dari $x^2-5x%2B6=0$ adalah $x=2$ dan $x=3$.&bg=white
+https://taraka.id/ggb/latex2.php?tex=Rumus kuadrat:%0A$$x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$$%0Adengan $a\neq 0$.&bg=white
+https://taraka.id/ggb/latex2.php?tex=Diketahui $f(x)=3x^2%2B2x$, maka $f'(x)=6x%2B2$ dan $\int_0^1 f(x)\,dx=2$.&wrap=420&bg=white
+https://taraka.id/ggb/latex2.php?tex=\textbf{Teorema Pythagoras.} Pada segitiga siku-siku berlaku \[a^2%2Bb^2=c^2.\]&bg=white
+https://taraka.id/ggb/latex2.php?tex=Sistem:%0A\begin{align*}2x%2By%26=5\\x-y%26=1\end{align*}%0AJadi $x=2$, $y=1$.&bg=white
+https://taraka.id/ggb/latex2.php?tex=\frac{-b\pm\sqrt{b^2-4ac}}{2a}
+```
+
+### Encoding di URL (penting untuk `latex2.php`)
+
+| Karakter | Tulis sebagai | Catatan |
+|---|---|---|
+| `+` | `%2B` | **Wajib** di teks: `+` mentah tetap dibaca plus, tetapi banyak alat mengubah spasi menjadi `+`, jadi encode agar pasti |
+| `&` | `%26` | Wajib (pemisah kolom `align`, matriks) |
+| baris baru | `%0A` | Pindah baris |
+| `#` | `%23` | |
+| `$` | `$` atau `%24` | Keduanya bisa |
+| spasi | `%20` | Browser mengubahnya sendiri, alat lain belum tentu |
+
+Cara paling aman: encode seluruh nilai `tex` dengan `encodeURIComponent(teks)` (JS) atau
+`urllib.parse.quote(teks, safe="")` (Python). Untuk teks panjang (lebih dari ±1500 karakter) pakai POST:
+
+```bash
+curl -s -o hasil.png --data-urlencode "tex@soal.txt" --data "bg=white&wrap=600" https://taraka.id/ggb/latex2.php
+```
+
+### Menampilkan hasil
+
+```markdown
+![Akar dari x² − 5x + 6 = 0 adalah x = 2 dan x = 3](https://taraka.id/ggb/latex2.php?tex=...&bg=white)
+```
+
+Tulis `alt` berisi isi teks dan rumus dalam bentuk yang bisa dibaca (tanpa kode LaTeX), untuk pembaca layar.
+
+### Kesalahan yang sering terjadi
+
+| Gejala | Penyebab | Perbaikan |
+|---|---|---|
+| Seluruh teks miring tanpa spasi | Tidak ada `$`, jadi dibaca sebagai rumus | Bungkus rumus dengan `$...$` atau pakai `mode=text` |
+| "penutup $ tidak ditemukan" | Jumlah `$` ganjil | Tutup setiap `$`; tanda dolar biasa tulis `\$` |
+| Plus hilang, `x 2` bukan `x+2` | `+` berubah menjadi spasi oleh alat pengirim | Tulis `%2B` |
+| Rumus sesudah `&` hilang | `&` tidak di-encode | Tulis `%26` |
+| Gambar sangat lebar | Teks panjang tanpa `wrap` | Tambahkan `wrap=600` (atau `w=...`) |
+| Baris tidak pindah | Baris baru tidak terkirim | Pakai `%0A` atau `\\` |

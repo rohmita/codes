@@ -2,7 +2,7 @@
 
 Satu file PHP yang membuat applet GeoGebra dari parameter URL.
 
-Panduan untuk agen AI: [AGENTS.md](AGENTS.md). File: `ggb.php` (applet interaktif), `ggbimg.php` (grafik PNG), `latex.php` (rumus LaTeX ke PNG).
+Panduan untuk agen AI: [AGENTS.md](AGENTS.md). File: `ggb.php` (applet interaktif), `ggbimg.php` (grafik PNG), `latex.php` (rumus LaTeX ke PNG), `latex2.php` (teks + rumus `$...$` ke PNG).
 
 ## Menjalankan
 
@@ -118,3 +118,17 @@ apa yang kurang (GD, FreeType, folder `fonts/katex`, file font yang rusak). Bila
 
 Saat mengunggah lewat FTP, kirim file `.ttf` dan `metrics.json` dalam mode **biner**.
 Daftar parameter dan perintah yang didukung ada di [AGENTS.md](AGENTS.md#8-latexphp-rumus-latex-menjadi-gambar).
+
+---
+
+# Teks + rumus dengan `$` (`latex2.php`)
+
+```
+latex2.php?tex=Akar dari $x^2-5x%2B6=0$ adalah $x=2$ dan $x=3$.
+latex2.php?tex=Rumus:%0A$$x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$$&wrap=500
+latex2.php?tex=\frac{a}{b}            (tanpa $: sama seperti latex.php)
+```
+
+Mendukung `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, `equation`/`align`/`gather`, baris baru, paragraf,
+`\textbf`/`\textit`, dan pembungkusan baris (`wrap`). Membutuhkan `latex.php` dan `fonts/katex/` di folder yang sama.
+Panduan lengkap: [AGENTS.md bagian 9](AGENTS.md#9-latex2php-teks-bercampur-rumus-dengan-).

@@ -76,7 +76,7 @@ function latexFail(string $msg): void
     http_response_code(200);
     header('Cache-Control: no-store');
     header('X-Latex-Errors: ' . substr(rawurlencode($msg), 0, 2000));
-    $wantsImage = isset($_GET['tex']) || isset($_GET['latex']) || isset($_GET['q']) || isset($_GET['eq']);
+    $wantsImage = isset($_GET['tex']) || isset($_GET['latex']) || isset($_GET['q']) || isset($_GET['eq']) || isset($_POST['tex']);
     if ($wantsImage && function_exists('imagecreatetruecolor') && function_exists('imagepng')) {
         $lines = explode("\n", wordwrap('latex.php: ' . $msg, 90, "\n", true));
         $im = @imagecreatetruecolor(min(800, 20 + 7 * max(array_map('strlen', $lines))), 16 + 15 * count($lines));
@@ -649,12 +649,12 @@ final class Latex
         return $this->glyph('?', ['Main-Regular'], $s, $color);
     }
 
-    private static function box(float $w = 0, float $h = 0, float $d = 0, array $ops = []): array
+    public static function box(float $w = 0, float $h = 0, float $d = 0, array $ops = []): array
     {
         return ['w' => $w, 'h' => $h, 'd' => $d, 'ops' => $ops, 'ic' => 0.0, 'opic' => 0.0, 'skew' => 0.0, 'char' => false];
     }
 
-    private static function moveOps(array $ops, float $dx, float $dy): array
+    public static function moveOps(array $ops, float $dx, float $dy): array
     {
         if ($dx == 0.0 && $dy == 0.0) return $ops;
         foreach ($ops as &$o) {
@@ -665,7 +665,7 @@ final class Latex
     }
 
     /** Gabungkan kotak secara horizontal: $parts = [[box, kern_sebelum, geser_y], ...] */
-    private static function hbox(array $parts): array
+    public static function hbox(array $parts): array
     {
         $x = 0.0; $h = 0.0; $d = 0.0; $ops = [];
         foreach ($parts as $pp) {
@@ -1448,6 +1448,9 @@ function parseColor(string $c, array $def = [0, 0, 0]): array
     if (!preg_match('/^[0-9a-f]{6}$/', $c)) return $def;
     return [hexdec(substr($c, 0, 2)), hexdec(substr($c, 2, 2)), hexdec(substr($c, 4, 2))];
 }
+
+// latex2.php memuat file ini sebagai pustaka saja
+if (defined('LATEX_LIB_ONLY')) return;
 
 // ============================================================ diagnosis server: latex.php?check=1
 if (isset($_GET['check'])) {
