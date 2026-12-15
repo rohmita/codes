@@ -7,7 +7,7 @@ Susunan yang benar di server (public_html/ggb/):
   ├── ggb.php
   ├── ggbimg.php
   ├── latex.php
-  ├── latex2.php       (butuh latex.php + fonts di folder yang sama)
+  ├── latex2.php       (mandiri; cukup ditemani folder fonts)
   └── fonts/
       └── katex/
           ├── metrics.json
@@ -31,7 +31,7 @@ CARA 2 — FTP (FileZilla)
 3. Seret folder ggb ke public_html di server (timpa bila diminta).
 
 CEK HASIL
-- Buka https://taraka.id/ggb/latex.php?check=1
+- Buka https://taraka.id/ggb/latex.php?check=1 (atau latex2.php?check=1)
   Harus tertulis "Semua kebutuhan terpenuhi" dan tampil contoh rumus.
 - Jika masih "Folder font tidak ditemukan", lihat jalur yang disebut di pesan:
   folder fonts/katex harus ada tepat di jalur itu. Kesalahan yang sering terjadi:

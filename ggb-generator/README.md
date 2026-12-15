@@ -130,5 +130,6 @@ latex2.php?tex=\frac{a}{b}            (tanpa $: sama seperti latex.php)
 ```
 
 Mendukung `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, `equation`/`align`/`gather`, baris baru, paragraf,
-`\textbf`/`\textit`, dan pembungkusan baris (`wrap`). Membutuhkan `latex.php` dan `fonts/katex/` di folder yang sama.
+`\textbf`/`\textit`, dan pembungkusan baris (`wrap`). Berdiri sendiri: cukup `latex2.php` + folder `fonts/katex/` di sampingnya (tidak butuh `latex.php`).
+Pemeriksaan server: `latex2.php?check=1`.
 Panduan lengkap: [AGENTS.md bagian 9](AGENTS.md#9-latex2php-teks-bercampur-rumus-dengan-).

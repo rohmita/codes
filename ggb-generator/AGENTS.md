@@ -296,7 +296,8 @@ Untuk rumus di tengah kalimat pakai `display=0` dan `size` mendekati ukuran huru
 
 ## 9. `latex2.php`: teks bercampur rumus dengan `$...$`
 
-Sama seperti `latex.php`, tetapi masukannya boleh berupa **teks biasa yang berisi rumus**
+**Berdiri sendiri**: hanya butuh folder `fonts/katex/` di sampingnya (tidak butuh `latex.php`).
+Mesin rumusnya sama dengan `latex.php`, tetapi masukannya boleh berupa **teks biasa yang berisi rumus**
 dengan penanda seperti di LaTeX/Markdown. Kode lama tanpa `$` tetap didukung.
 
 ### Kapan memakai yang mana
