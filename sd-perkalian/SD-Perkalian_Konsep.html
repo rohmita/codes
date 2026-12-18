@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perkalian: Kebun, Potong, Keranjang</title>
+<meta name="claude:search" content="Simulasi matematika interaktif untuk murid SD tentang konsep perkalian: penjumlahan berulang, larik (array) baris × kolom, model luas, sifat komutatif, dan sifat distributif. Murid menyeret area kebun bunga lalu memutarnya 90°, memotong persegi panjang berpetak menjadi dua perkalian yang mudah, dan mengisi keranjang dengan apel sama rata. Ada 12 misi berbintang bertahap, mode terang/gelap, dan suara. Alat peraga digital, virtual manipulative.">
+<script>
+/* Pasang tema sebelum halaman dilukis agar tidak berkedip. Kunci dipakai bersama semua simulasi. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA (satu-satunya sumber warna, juga untuk kanvas)
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 20px;
+  --gap: 12px;
+  --tap: 48px;
+}
+[data-theme="light"] {
+  --bg-app: #eaf2fb;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --border-panel: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --on-accent: #ffffff;
+  --go: #15803d;
+  --on-go: #ffffff;
+  --track: #cbd5e1;
+  --star: #d97706;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+  --logo: #db2777;
+  /* warna kanvas */
+  --cv-bg: #f8fafc;
+  --cv-grid: rgba(15, 23, 42, 0.06);
+  --cv-text: #0f172a;
+  --cv-text-soft: #475569;
+  --cv-obj: #60a5fa;
+  --cv-obj-edge: #1d4ed8;
+  --cv-obj2: #f59e0b;
+  --cv-obj2-edge: #b45309;
+  --cv-soil: #efe0c8;
+  --cv-soil-edge: #d6bb93;
+  --cv-soil-dark: #c99a66;
+  --cv-flower: #ec4899;
+  --cv-flower-edge: #9d174d;
+  --cv-apple: #ef4444;
+  --cv-apple-edge: #991b1b;
+  --cv-leaf: #16a34a;
+  --cv-basket: #d6a461;
+  --cv-basket-edge: #8a5a22;
+  --cv-ghost: rgba(15, 23, 42, 0.38);
+  --cv-guide: #7c3aed;
+  --cv-ok: #16a34a;
+  --cv-bad: #dc2626;
+}
+[data-theme="dark"] {
+  --bg-app: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --border-panel: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --on-accent: #04121f;
+  --go: #22c55e;
+  --on-go: #052e14;
+  --track: #334155;
+  --star: #fbbf24;
+  --ok: #4ade80;
+  --bad: #f87171;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --logo: #db2777;
+  --cv-bg: #0b1220;
+  --cv-grid: rgba(148, 163, 184, 0.09);
+  --cv-text: #f8fafc;
+  --cv-text-soft: #cbd5e1;
+  --cv-obj: #3b82f6;
+  --cv-obj-edge: #bfdbfe;
+  --cv-obj2: #fbbf24;
+  --cv-obj2-edge: #fef3c7;
+  --cv-soil: #2a2219;
+  --cv-soil-edge: #5b4a36;
+  --cv-soil-dark: #6b5135;
+  --cv-flower: #f472b6;
+  --cv-flower-edge: #fce7f3;
+  --cv-apple: #f87171;
+  --cv-apple-edge: #fee2e2;
+  --cv-leaf: #4ade80;
+  --cv-basket: #b7864a;
+  --cv-basket-edge: #fde68a;
+  --cv-ghost: rgba(226, 232, 240, 0.45);
+  --cv-guide: #c4b5fd;
+  --cv-ok: #4ade80;
+  --cv-bad: #f87171;
+}
+
+/* =========================================================
+   2. TATA LETAK: pas satu layar, aman bila layar sempit
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  width: 100%;
+  height: 100vh; height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--gap);
+}
+.stage {
+  position: relative;
+  min-height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cv-bg);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow);
+}
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+@media (max-width: 820px) {
+  .main { flex: none; grid-template-columns: 1fr; }
+  .stage { min-height: 0; aspect-ratio: 68 / 118; max-height: calc(100vh - 260px); max-height: calc(100dvh - 260px); min-height: 380px; }
+  .panel { overflow: visible; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (min-width: 821px) and (max-height: 560px) {
+  .main { flex: none; }
+  .stage { min-height: 380px; }
+}
+
+/* =========================================================
+   3. KOMPONEN
+   ========================================================= */
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+}
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn {
+  position: relative;
+  min-width: var(--tap); min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: 800 17px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible, .seg button:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-go {
+  min-height: 64px; min-width: 190px; padding: 0 30px;
+  border-radius: 999px; border-color: transparent;
+  background: var(--go); color: var(--on-go);
+  font-size: 22px;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .35);
+}
+.btn-go .ico { width: 28px; height: 28px; }
+.btn-go:hover { border-color: transparent; filter: brightness(1.06); }
+
+/* Header */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px; }
+.title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 22px; font-weight: 800; padding-left: 6px; }
+.title .logo { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--logo); color: #fff; }
+.tools-right { display: flex; gap: 8px; margin-left: auto; }
+
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); }
+.seg button {
+  min-height: 48px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-secondary); font: 800 18px var(--font-ui); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* Ajakan lembut ke tombol yang dibutuhkan misi */
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); } 50% { box-shadow: 0 0 0 5px var(--star); } }
+
+@media (max-width: 640px) {
+  .topbar .seg { order: 3; width: 100%; justify-content: center; }
+  .seg button { flex: 1; justify-content: center; padding: 0 8px; font-size: 16px; gap: 6px; }
+  .title { font-size: 19px; }
+}
+@media (max-width: 420px) {
+  .btn .lbl-hide { display: none; }
+  .seg button .ico { display: none; }
+}
+@media (max-width: 520px) {
+  .dock .lbl-dock { display: none; }
+  .dock .btn:not(.btn-go) { width: 56px; min-height: 56px; padding: 0; }
+  .btn-go { min-width: 150px; padding: 0 20px; font-size: 20px; }
+}
+
+/* Telemetri di atas kanvas */
+.hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 16px; border: 2px solid var(--border-panel); }
+.chip .ico { width: 26px; height: 26px; color: var(--accent); }
+.chip.done { border-color: var(--ok); }
+.chip.done .ico { color: var(--ok); }
+.num { font: 800 24px var(--font-num); font-variant-numeric: tabular-nums; min-width: 2.4ch; text-align: right; }
+.unit { font-size: 16px; color: var(--text-secondary); }
+@media (max-width: 820px) {
+  .chip { padding: 6px 10px; gap: 6px; }
+  .num { font-size: 21px; }
+}
+
+/* Petunjuk & spanduk hasil di BAWAH kanvas (pita bawah kanvas sengaja dikosongkan) */
+.hint, .banner {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-size: 18px;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  width: max-content; max-width: calc(100% - 24px); text-align: center;
+}
+.hint { white-space: nowrap; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.banner { border: 3px solid var(--accent); font-size: 20px; font-weight: 800; }
+.banner .ico { width: 28px; height: 28px; color: var(--accent); }
+.banner.ok { border-color: var(--ok); } .banner.ok .ico { color: var(--ok); }
+.banner.bad { border-color: var(--bad); } .banner.bad .ico { color: var(--bad); }
+.banner.show { animation: pop .35s ease; }
+@media (max-width: 520px) { .hint, .banner { font-size: 16px; padding: 8px 14px; } }
+
+/* Panel kanan */
+.card { padding: 14px 16px; display: grid; gap: 12px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.card-title .ico { color: var(--accent); }
+.mission-text { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 800; }
+.stars { margin-left: auto; display: flex; gap: 2px; color: var(--track); }
+.stars .ico { width: 20px; height: 20px; stroke: none; fill: currentColor; color: inherit; }
+.stars .on { color: var(--star); }
+.mission-total { margin: 0; font-size: 15px; color: var(--text-secondary); }
+@keyframes pop { 40% { transform: translateX(-50%) scale(1.06); } }
+.mission.win { animation: popc .5s ease; }
+@keyframes popc { 40% { transform: scale(1.04); } }
+
+.pick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (min-width: 600px) and (max-width: 820px) { .pick-grid { grid-template-columns: repeat(8, 1fr); } }
+.pick-grid .btn { min-height: 60px; padding: 4px; font: 800 18px var(--font-num); }
+.pick-name { margin: 0; font-size: 18px; font-weight: 800; color: var(--accent); }
+.badge {
+  position: absolute; top: -8px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 999px; background: var(--accent); color: var(--on-accent);
+  font: 800 14px/1 var(--font-num); box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.badge .ico { width: 14px; height: 14px; stroke-width: 3.5; }
+.badge.done { background: var(--ok); color: var(--bg-app); }
+
+/* Kartu Atur: stepper baris/kolom, arah gunting, keranjang/apel */
+.ctl { display: grid; gap: 8px; }
+.ctl-row { display: grid; grid-template-columns: 96px 48px 1fr 48px; align-items: center; gap: 8px; }
+.ctl-row.two { grid-template-columns: 96px 1fr 1fr; }
+.ctl-row.two .btn { padding: 0 8px; gap: 6px; font-size: 16px; }
+.ctl-lbl { font-size: 17px; font-weight: 800; color: var(--text-secondary); }
+.ctl-num { text-align: center; min-width: 0; }
+
+.toolbox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.toolbox .btn { flex-direction: column; min-height: 76px; padding: 8px 4px; font-size: 15px; gap: 6px; }
+.toolbox .btn .ico { width: 28px; height: 28px; }
+
+/* Dock bawah */
+.dock { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Ikon SVG sebaris: tampil sama di semua perangkat, tanpa unduhan -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-times" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="5.4" r="2.4"/><circle cx="16.1" cy="8.4" r="2.4"/><circle cx="14.5" cy="13.2" r="2.4"/><circle cx="9.5" cy="13.2" r="2.4"/><circle cx="7.9" cy="8.4" r="2.4"/><path d="M12 15.8V22M12 19c-2-.2-3.4-1.2-4-3"/></symbol>
+    <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 15.8L19 3.5M15.8 15.8L5 3.5"/></symbol>
+    <symbol id="i-basket" viewBox="0 0 24 24"><path d="M3 10h18l-2.2 10H5.2z"/><path d="M7.5 10l3-6M16.5 10l-3-6M6.5 14.5h11"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 7.5c-2-1.6-7.5-1.6-7.5 4.4 0 4.2 3 8.6 5.2 8.6 1 0 1.3-.5 2.3-.5s1.3.5 2.3.5c2.2 0 5.2-4.4 5.2-8.6 0-6-5.5-6-7.5-4.4z"/><path d="M12 7.5c0-2 1-3.6 3-4.2"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3.5V9h-5.5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-vcut" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 2.5v19" stroke-dasharray="2.6 2.6"/></symbol>
+    <symbol id="i-hcut" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M2.5 12h19" stroke-dasharray="2.6 2.6"/></symbol>
+    <symbol id="i-join" viewBox="0 0 24 24"><path d="M2.5 12h7M6.5 8.5L10 12l-3.5 3.5M21.5 12h-7M17.5 8.5L14 12l3.5 3.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M3 18c1.6-6 5.4-6 7 0M10 18c1.6-6 5.4-6 7 0"/><path d="M15.2 16l1.8 2 2-1.6"/><path d="M20.5 18h0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-123" viewBox="0 0 24 24"><path d="M4 9l2-1.5V17M10 9a2 2 0 0 1 4 .3c0 1.7-4 3.7-4 7.7h4.5M17 8h3.5l-2 3.3a2.6 2.6 0 1 1-2 4.4"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M6.5 7l1 13h9l1-13M10.5 11v5M13.5 11v5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- HEADER: judul | modul | tema, suara, ulang -->
+  <header class="topbar glass">
+    <a class="btn btn-icon" id="btnHome" href="#" aria-label="Beranda" title="Beranda" hidden><svg class="ico"><use href="#i-home"/></svg></a>
+    <div class="title"><span class="logo" aria-hidden="true"><svg class="ico"><use href="#i-times"/></svg></span><span>Perkalian</span></div>
+
+    <div class="seg" role="group" aria-label="Pilih kegiatan" id="segMod">
+      <button type="button" data-mod="kebun" aria-pressed="true"><svg class="ico"><use href="#i-flower"/></svg>Kebun</button>
+      <button type="button" data-mod="potong" aria-pressed="false"><svg class="ico"><use href="#i-cut"/></svg>Potong</button>
+      <button type="button" data-mod="keranjang" aria-pressed="false"><svg class="ico"><use href="#i-basket"/></svg>Keranjang</button>
+    </div>
+
+    <div class="tools-right">
+      <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button type="button" class="btn btn-icon" id="btnSound" aria-label="Matikan suara" title="Suara" aria-pressed="false"><svg class="ico"><use href="#i-sound"/></svg></button>
+      <button type="button" class="btn" id="btnReset" title="Ulang semua"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-hide">Ulang</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage">
+      <canvas id="sim" role="img" aria-label="Kebun berpetak 12 kali 12. Seret dari pojok kiri atas untuk menanam bunga."></canvas>
+      <div class="hud" aria-live="off">
+        <div class="chip glass" id="chipA"><svg class="ico"><use id="chipAIco" href="#i-flower"/></svg><span class="num" id="hudA">0</span><span class="unit" id="hudAU">bunga</span></div>
+        <div class="chip glass" id="chipB"><svg class="ico"><use id="chipBIco" href="#i-check"/></svg><span class="num" id="hudB">0</span><span class="unit" id="hudBU">bentuk</span></div>
+      </div>
+      <div class="banner glass" id="banner" role="status" hidden><svg class="ico"><use href="#i-check"/></svg><span id="bannerText"></span></div>
+      <div class="hint glass" id="hint"><svg class="ico"><use href="#i-hand"/></svg><span id="hintText">Seret dari pojok kiri atas</span></div>
+    </section>
+
+    <aside class="panel">
+      <section class="card glass mission" id="missionCard" aria-live="polite">
+        <div class="card-title"><svg class="ico"><use href="#i-flag"/></svg><span id="missionTitle">Misi Kebun</span><span class="stars" id="stars" aria-label="Bintang"></span></div>
+        <p class="mission-text" id="missionText">…</p>
+        <p class="mission-total" id="missionTotal">0 dari 12 bintang</p>
+      </section>
+
+      <section class="card glass">
+        <div class="card-title"><svg class="ico"><use href="#i-list"/></svg><span id="pickTitle">Sasaran</span></div>
+        <p class="pick-name" id="pickName">12 bunga</p>
+        <div class="pick-grid" id="pickGrid" role="group" aria-label="Pilih sasaran"></div>
+      </section>
+
+      <section class="card glass">
+        <div class="card-title"><svg class="ico"><use href="#i-hand"/></svg>Atur</div>
+        <div class="ctl" data-only="kebun">
+          <div class="ctl-row"><span class="ctl-lbl">Baris</span><button type="button" class="btn btn-icon" data-act="r-" aria-label="Kurangi baris" title="Kurangi baris"><svg class="ico"><use href="#i-minus"/></svg></button><span class="num ctl-num" id="vR">0</span><button type="button" class="btn btn-icon" data-act="r+" aria-label="Tambah baris" title="Tambah baris"><svg class="ico"><use href="#i-plus"/></svg></button></div>
+          <div class="ctl-row"><span class="ctl-lbl">Kolom</span><button type="button" class="btn btn-icon" data-act="c-" aria-label="Kurangi kolom" title="Kurangi kolom"><svg class="ico"><use href="#i-minus"/></svg></button><span class="num ctl-num" id="vC">0</span><button type="button" class="btn btn-icon" data-act="c+" aria-label="Tambah kolom" title="Tambah kolom"><svg class="ico"><use href="#i-plus"/></svg></button></div>
+        </div>
+        <div class="ctl" data-only="potong" hidden>
+          <div class="ctl-row two"><span class="ctl-lbl">Gunting</span><button type="button" class="btn" data-dir="v" aria-pressed="true"><svg class="ico"><use href="#i-vcut"/></svg>Tegak</button><button type="button" class="btn" data-dir="h" aria-pressed="false"><svg class="ico"><use href="#i-hcut"/></svg>Datar</button></div>
+          <div class="ctl-row"><span class="ctl-lbl">Garis</span><button type="button" class="btn btn-icon" data-act="k-" aria-label="Geser gunting mundur" title="Geser gunting"><svg class="ico"><use class="kIcoA" href="#i-left"/></svg></button><span class="num ctl-num" id="vK">4</span><button type="button" class="btn btn-icon" data-act="k+" aria-label="Geser gunting maju" title="Geser gunting"><svg class="ico"><use class="kIcoB" href="#i-right"/></svg></button></div>
+        </div>
+        <div class="ctl" data-only="keranjang" hidden>
+          <div class="ctl-row"><span class="ctl-lbl">Keranjang</span><button type="button" class="btn btn-icon" data-act="b-" aria-label="Kurangi keranjang" title="Kurangi keranjang"><svg class="ico"><use href="#i-minus"/></svg></button><span class="num ctl-num" id="vB">0</span><button type="button" class="btn btn-icon" data-act="b+" aria-label="Tambah keranjang" title="Tambah keranjang"><svg class="ico"><use href="#i-plus"/></svg></button></div>
+          <div class="ctl-row"><span class="ctl-lbl">Apel</span><button type="button" class="btn btn-icon" data-act="a-" aria-label="Ambil satu apel" title="Ambil apel"><svg class="ico"><use href="#i-minus"/></svg></button><span class="num ctl-num" id="vA">0</span><button type="button" class="btn btn-icon" data-act="a+" aria-label="Tambah satu apel" title="Tambah apel"><svg class="ico"><use href="#i-plus"/></svg></button></div>
+        </div>
+      </section>
+
+      <section class="card glass">
+        <div class="card-title"><svg class="ico"><use href="#i-tools"/></svg>Alat</div>
+        <div class="toolbox">
+          <button type="button" class="btn" data-tool="num" aria-pressed="true"><svg class="ico"><use href="#i-123"/></svg>Hasil</button>
+          <button type="button" class="btn" data-tool="skip" data-mod="kebun" aria-pressed="true"><svg class="ico"><use href="#i-skip"/></svg>Lompat</button>
+          <button type="button" class="btn" data-tool="cells" data-mod="potong" aria-pressed="true"><svg class="ico"><use href="#i-grid"/></svg>Petak</button>
+          <button type="button" class="btn" data-tool="fill" data-mod="keranjang" aria-pressed="true"><svg class="ico"><use href="#i-basket"/></svg>Isi</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- DOCK: kiri | aksi utama | kanan -->
+  <footer class="dock glass">
+    <button type="button" class="btn" id="btnLeft" aria-label="Kosongkan kebun" title="Kosongkan"><svg class="ico"><use href="#i-broom"/></svg><span class="lbl-dock">Kosongkan</span></button>
+    <button type="button" class="btn btn-go" id="btnGo"><svg class="ico"><use href="#i-rotate"/></svg><span>Putar 90°</span></button>
+    <button type="button" class="btn" id="btnRight" aria-label="Kebun acak" title="Acak"><svg class="ico"><use href="#i-dice"/></svg><span class="lbl-dock">Acak</span></button>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   KONFIGURASI
+   ========================================================= */
+const CONFIG = {
+  homeUrl: null,                     // isi mis. 'index.html' bila bagian dari koleksi
+  LAND: { VW: 1120, VH: 680 },       // ruang virtual saat kanvas melebar
+  PORT: { VW: 680, VH: 1180 },       // ruang virtual saat kanvas meninggi (ponsel)
+  maxDpr: 2,
+  K_MAX: 12,                         // kebun 12 × 12 petak
+  ROT_DUR: 0.8,                      // detik putar 90°
+  SEP_DUR: 0.35,                     // detik potongan memisah
+  B_MAX: 6, A_MAX: 10,               // maks keranjang & apel per keranjang
+  EASY: [1, 2, 5, 10],               // faktor "mudah dihitung"
+  TAP: 8,                            // ambang ketuk vs seret (px layar)
+  BANNER_MS: 3200,
+};
+const MODS = ['kebun', 'potong', 'keranjang'];
+const MOD_NAME = { kebun: 'Kebun', potong: 'Potong', keranjang: 'Keranjang' };
+
+/* =========================================================
+   DATA DOMAIN — kebenaran dihitung, bukan ditulis tangan
+   ========================================================= */
+// Kebun: semua bentuk persegi panjang (a ≤ b) yang muat di kebun 12 × 12
+function pairsOf(n) {
+  const out = [];
+  for (let a = 1; a * a <= n; a++) if (n % a === 0 && n / a <= CONFIG.K_MAX) out.push([a, n / a]);
+  return out;
+}
+const K_TARGETS = [6, 7, 8, 12, 16, 18, 24, 36];
+const K_PAIRS = Object.fromEntries(K_TARGETS.map((n) => {
+  const p = pairsOf(n);
+  if (!p.length) throw new Error('Sasaran kebun tidak muat: ' + n);
+  return [n, p];
+}));
+
+// Potong: setiap soal harus punya minimal satu potongan yang dua bagiannya "mudah"
+const isEasyPart = (a, b) => CONFIG.EASY.includes(a) || CONFIG.EASY.includes(b);
+function cutParts(R, C, dir, k) {
+  return dir === 'v' ? [[R, k], [R, C - k]] : [[k, C], [R - k, C]];
+}
+const P_RAW = [[6, 7], [8, 7], [4, 9], [7, 9], [6, 12], [9, 6], [3, 8], [7, 4]];
+const P_CASES = P_RAW.map(([R, C]) => {
+  const good = [];
+  for (const dir of ['v', 'h']) {
+    const len = dir === 'v' ? C : R;
+    for (let k = 1; k < len; k++) {
+      const ps = cutParts(R, C, dir, k);
+      if (ps.every(([a, b]) => isEasyPart(a, b))) good.push({ dir, k });
+    }
+  }
+  if (!good.length) throw new Error('Soal potong tanpa potongan mudah: ' + R + 'x' + C);
+  if (R > 9 || C > 12) throw new Error('Soal potong terlalu besar: ' + R + 'x' + C);
+  return { id: R + 'x' + C, R, C, good };
+});
+const P_CASE = Object.fromEntries(P_CASES.map((c) => [c.id, c]));
+
+// Keranjang: banyak keranjang × isi tiap keranjang
+const B_RAW = [[3, 4], [4, 3], [2, 5], [5, 2], [3, 6], [6, 3], [4, 5], [5, 4]];
+const B_CASES = B_RAW.map(([n, e]) => {
+  if (n > CONFIG.B_MAX || e > CONFIG.A_MAX) throw new Error('Soal keranjang tidak muat: ' + n + 'x' + e);
+  return { id: n + 'x' + e, n, e };
+});
+const B_CASE = Object.fromEntries(B_CASES.map((c) => [c.id, c]));
+
+const DEFAULTS = Object.freeze({
+  mod: 'kebun', kTarget: 12, pCase: '6x7', bCase: '3x4',
+  tools: { num: true, skip: true, cells: true, fill: true },
+});
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  mod: DEFAULTS.mod,
+  k: { r: 0, c: 0, target: DEFAULTS.kTarget, shapes: new Map(), rot: null, count: Infinity, shownRows: 0, prev: null },
+  p: { id: DEFAULTS.pCase, R: 6, C: 7, dir: 'v', k: 4, cut: false, sep: 0, found: new Set(), dirs: new Map() },
+  b: { baskets: [], target: DEFAULTS.bCase, made: new Set(), found: new Set(), match: false },
+  tools: { ...DEFAULTS.tools },
+  drag: null,
+  pointer: null,
+  flags: { rotated: false },
+  done: new Set(),
+  confetti: [],
+  hints: { kebun: true, potong: true, keranjang: true },
+};
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stemsim-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('stemsim-' + k, v); } catch (e) {} },
+};
+function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+const inRect = (x, y, R, m = 0) => x >= R.x - m && x <= R.x + R.w + m && y >= R.y - m && y <= R.y + R.h + m;
+
+/* =========================================================
+   SUARA (Web Audio, prosedural)
+   ========================================================= */
+const Sound = {
+  ctx: null, on: store.get('sound', 'on') !== 'off',
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12) {
+    if (!this.on || !this.ctx) return; const c = this.ensure(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  click() { this.tone(700, 0.05, 'triangle', 0.06); },
+  tick() { this.tone(1150, 0.03, 'triangle', 0.035); },
+  count(i) { this.tone(520 + Math.min(i, 12) * 40, 0.07, 'triangle', 0.06); },
+  pop() { this.tone(620, 0.05, 'sine', 0.09); setTimeout(() => this.tone(930, 0.06, 'sine', 0.07), 40); },
+  snip() { this.tone(1500, 0.03, 'square', 0.03); setTimeout(() => this.tone(1100, 0.04, 'square', 0.03), 60); },
+  ding() { this.tone(880, 0.12, 'sine', 0.12); setTimeout(() => this.tone(1320, 0.18, 'sine', 0.11), 90); },
+  buzz() { this.tone(220, 0.12, 'triangle', 0.1); setTimeout(() => this.tone(165, 0.2, 'triangle', 0.1), 110); },
+  win() { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.12), k * 110)); },
+};
+
+/* =========================================================
+   TEMA → warna kanvas dibaca dari CSS variable
+   ========================================================= */
+const PAL = {};
+const PAL_KEYS = ['cv-bg', 'cv-grid', 'cv-text', 'cv-text-soft', 'cv-obj', 'cv-obj-edge', 'cv-obj2', 'cv-obj2-edge',
+  'cv-soil', 'cv-soil-edge', 'cv-soil-dark', 'cv-flower', 'cv-flower-edge', 'cv-apple', 'cv-apple-edge', 'cv-leaf',
+  'cv-basket', 'cv-basket-edge', 'cv-ghost', 'cv-guide', 'cv-ok', 'cv-bad'];
+let FONT = 'sans-serif', FONT_NUM = 'monospace';
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach((k) => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+  FONT = getComputedStyle(document.body).fontFamily;
+  FONT_NUM = cs.getPropertyValue('--font-num').trim() || 'monospace';
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  readPalette();
+  const dark = t === 'dark', b = $('btnTheme');
+  b.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  b.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+  b.title = dark ? 'Mode terang' : 'Mode gelap';
+}
+
+/* =========================================================
+   KANVAS: ukuran, DPR, koordinat virtual (melebar ↔ meninggi)
+   ========================================================= */
+const stage = $('stage'), canvas = $('sim'), ctx = canvas.getContext('2d');
+const view = { w: 1, h: 1, dpr: 1, scale: 1, ox: 0, oy: 0, port: false, VW: 1120, VH: 680 };
+const L = {};   // geometri tiap modul dalam satuan virtual
+function resize() {
+  const r = stage.getBoundingClientRect();
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
+  view.dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  view.port = view.w < view.h * 0.95;
+  const V = view.port ? CONFIG.PORT : CONFIG.LAND;
+  view.VW = V.VW; view.VH = V.VH;
+  view.scale = Math.min(view.w / V.VW, view.h / V.VH);
+  view.ox = (view.w - V.VW * view.scale) / 2;
+  view.oy = (view.h - V.VH * view.scale) / 2;
+  layout();
+}
+function layout() {
+  const P = view.port, VW = view.VW, VH = view.VH, s = view.scale;
+  // pita atas untuk HUD, pita bawah untuk banner/hint (keduanya dalam piksel layar)
+  const T = Math.max(P ? 118 : 90, (view.w < 560 ? 64 : 70) / s - view.oy / s);
+  const Bm = Math.max(50, 62 / s - view.oy / s);
+  const bottom = VH - Bm;
+  if (!P) {
+    const gs = Math.min(520, bottom - T);
+    L.kebun = { gx: 40, gy: T, gs, sx: 664, sy: T + 8, sw: VW - 664 - 24, sb: bottom };
+    const ay = T + 48;
+    L.potong = { ax: 60, ay, aw: 600, ah: bottom - ay - 40, sx: 724, sy: T + 8, sw: VW - 724 - 24, sb: bottom };
+    const y0 = T + 152, sh = (bottom - y0 - 14) / 2, bx = 214, sw = (VW - bx - 20 - 28) / 3;
+    L.keranjang = {
+      srcB: { x: 22, y: T + 6, w: 172, h: 186 },
+      srcA: { x: 22, y: T + 206, w: 172, h: bottom - (T + 206) },
+      board: { x: bx - 6, y: T, w: VW - bx - 8, h: bottom - T },
+      fx: bx + 10, fy: T + 8, fw: VW - bx - 40,
+      slots: Array.from({ length: 6 }, (_, i) => ({ x: bx + (i % 3) * (sw + 14), y: y0 + Math.floor(i / 3) * (sh + 14), w: sw, h: sh })),
+    };
+  } else {
+    const gs = 560;
+    L.kebun = { gx: 36, gy: T, gs, sx: 36, sy: T + gs + 44, sw: VW - 72, sb: bottom };
+    const ay = T + 48, ah = 460;
+    L.potong = { ax: 70, ay, aw: 540, ah, sx: 36, sy: ay + ah + 70, sw: VW - 72, sb: bottom };
+    const y0 = T + 290, sh = (bottom - y0 - 24) / 3, sw = (VW - 72 - 12) / 2;
+    L.keranjang = {
+      srcB: { x: 36, y: T + 4, w: 292, h: 122 },
+      srcA: { x: 352, y: T + 4, w: 292, h: 122 },
+      board: { x: 26, y: T + 140, w: VW - 52, h: bottom - (T + 140) },
+      fx: 40, fy: T + 150, fw: VW - 80,
+      slots: Array.from({ length: 6 }, (_, i) => ({ x: 36 + (i % 2) * (sw + 12), y: y0 + Math.floor(i / 2) * (sh + 12), w: sw, h: sh })),
+    };
+  }
+}
+function toV(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left - view.ox) / view.scale, (e.clientY - r.top - view.oy) / view.scale];
+}
+
+/* =========================================================
+   LOGIKA DOMAIN — KEBUN (larik baris × kolom, sifat komutatif)
+   ========================================================= */
+const shapeKey = (r, c) => Math.min(r, c) + 'x' + Math.max(r, c);
+function shapesOf(n) { return S.k.shapes.get(n) || new Set(); }
+function setDims(r, c, commit) {
+  const K = S.k, N = CONFIG.K_MAX;
+  if (K.rot) return;
+  r = clamp(Math.round(r), 0, N); c = clamp(Math.round(c), 0, N);
+  if (r === 0 || c === 0) { r = 0; c = 0; }
+  if (r === K.r && c === K.c) { if (commit) commitKebun(); return; }
+  K.r = r; K.c = c; K.prev = null; K.count = Infinity;
+  Sound.tick();
+  if (commit) commitKebun(); else hideBanner();
+}
+function commitKebun(quiet) {   // dipanggil saat anak selesai membuat kebun
+  const K = S.k, n = K.r * K.c;
+  K.count = reduceMotion ? Infinity : 0; K.shownRows = 0;
+  if (!n) { hideBanner(); return; }
+  const set = shapesOf(n), key = shapeKey(K.r, K.c), isNew = !set.has(key);
+  set.add(key); S.k.shapes.set(n, set);
+  renderBadges();
+  if (quiet) return;
+  const T = K.target, pairs = K_PAIRS[T];
+  if (n === T) {
+    const all = pairs.every(([a, b]) => shapesOf(T).has(a + 'x' + b));
+    if (pairs.length === 1) { showBanner('info', `${T} hanya bisa 1 baris!`, CONFIG.BANNER_MS); Sound.ding(); }
+    else if (isNew && all) { showBanner('ok', `Hebat! Semua kebun ${T} ketemu`, CONFIG.BANNER_MS); Sound.win(); }
+    else if (isNew) { showBanner('ok', `Pas! ${K.r} × ${K.c} = ${T}`, CONFIG.BANNER_MS); Sound.ding(); }
+    else { showBanner('info', 'Bentuk ini sudah ada. Cari lain!', CONFIG.BANNER_MS); }
+  } else {
+    showBanner('info', n > T ? `${n} bunga. Terlalu banyak` : `${n} bunga. Kurang ${T - n}`, 2200);
+  }
+}
+function startRotate() {
+  const K = S.k;
+  if (K.rot) return;
+  if (!K.r) { showBanner('bad', 'Tanam bunga dulu', 2200); Sound.buzz(); return; }
+  hideBanner();
+  K.rot = { t: 0, r0: K.r, c0: K.c };
+  Sound.click();
+  if (reduceMotion) finishRotate();
+}
+function finishRotate() {
+  const K = S.k, { r0, c0 } = K.rot;
+  K.rot = null; K.r = c0; K.c = r0; K.prev = { r: r0, c: c0 };
+  S.flags.rotated = true;
+  commitKebun(true);
+  showBanner('ok', `Tetap ${r0 * c0} bunga!`, CONFIG.BANNER_MS); Sound.ding();
+}
+function randomKebun() {
+  const r = 2 + Math.floor(Math.random() * 8), c = 2 + Math.floor(Math.random() * 8);
+  setDims(r, c, true);
+}
+function setKTarget(n) {
+  S.k.target = n; hideBanner();
+  setPressed('#pickGrid button', 'pick', n);
+  setText($('pickName'), `${n} bunga`);
+  renderNudges();
+}
+
+/* =========================================================
+   LOGIKA DOMAIN — POTONG (model luas, sifat distributif)
+   ========================================================= */
+function pLen() { const P = S.p; return P.dir === 'v' ? P.C : P.R; }
+function setCase(id) {
+  const c = P_CASE[id], P = S.p;
+  P.id = id; P.R = c.R; P.C = c.C; P.cut = false; P.sep = 0;
+  P.k = Math.ceil(pLen() / 2);
+  hideBanner();
+  setPressed('#pickGrid button', 'pick', id);
+  setText($('pickName'), `${c.R} baris × ${c.C} kolom`);
+  renderNudges();
+}
+function setDir(d) {
+  const P = S.p;
+  if (P.dir === d) return;
+  P.dir = d; P.cut = false; P.k = Math.ceil(pLen() / 2);
+  setPressed('[data-dir]', 'dir', d);
+  updateKIcons(); hideBanner();
+}
+function moveCut(d) {
+  const P = S.p, k = clamp(P.k + d, 1, pLen() - 1);
+  if (P.cut) { P.cut = false; hideBanner(); }
+  if (k !== P.k) { P.k = k; Sound.tick(); }
+}
+function setCutAt(k) {
+  const P = S.p;
+  k = clamp(k, 1, pLen() - 1);
+  if (k !== P.k) { P.k = k; Sound.tick(); }
+}
+function doCut() {
+  const P = S.p, ps = cutParts(P.R, P.C, P.dir, P.k);
+  P.cut = true; if (reduceMotion) P.sep = 1;
+  Sound.snip();
+  const set = P.dirs.get(P.id) || new Set(); set.add(P.dir); P.dirs.set(P.id, set);
+  const easy = ps.map(([a, b]) => isEasyPart(a, b)), tot = P.R * P.C;
+  const v1 = ps[0][0] * ps[0][1], v2 = ps[1][0] * ps[1][1];
+  if (easy[0] && easy[1]) {
+    const isNew = !P.found.has(P.id);
+    P.found.add(P.id); renderBadges();
+    showBanner('ok', S.tools.num ? `Mudah! ${v1} + ${v2} = ${tot}` : 'Mudah dihitung!', CONFIG.BANNER_MS);
+    if (isNew) Sound.win(); else Sound.ding();
+  } else if (set.size === 2) {
+    showBanner('info', `Tegak atau datar, tetap ${tot}!`, CONFIG.BANNER_MS); Sound.ding();
+  } else {
+    showBanner('info', 'Bisa! Cari bagian ×5, ×2, atau ×10', CONFIG.BANNER_MS);
+  }
+  if (easy[0] && easy[1] && set.size === 2 && P.id === '7x9') showBanner('ok', `Tegak atau datar, tetap ${tot}!`, CONFIG.BANNER_MS);
+}
+function unCut() { S.p.cut = false; hideBanner(); Sound.click(); }
+
+/* =========================================================
+   LOGIKA DOMAIN — KERANJANG (kelompok sama banyak)
+   ========================================================= */
+function basketState() {
+  const cs = S.b.baskets.map((b) => b.n), n = cs.length;
+  const total = cs.reduce((a, b) => a + b, 0);
+  if (!n) return { n: 0, total: 0, equal: false, each: 0, odd: new Set() };
+  const equal = cs.every((v) => v === cs[0]);
+  const freq = new Map(); cs.forEach((v) => freq.set(v, (freq.get(v) || 0) + 1));
+  let mode = cs[0], best = 0; freq.forEach((f, v) => { if (f > best) { best = f; mode = v; } });
+  const odd = new Set(); if (!equal) cs.forEach((v, i) => { if (v !== mode) odd.add(i); });
+  return { n, total, equal, each: equal ? cs[0] : null, odd, mode };
+}
+function afterBasketChange() {
+  const st = basketState(), B = S.b, T = B_CASE[B.target];
+  if (st.equal && st.each > 0) B.made.add(st.n + 'x' + st.each);
+  const match = st.equal && st.n === T.n && st.each === T.e;
+  if (match && !B.match) {
+    B.found.add(T.id); renderBadges();
+    showBanner('ok', `Benar! ${T.n} × ${T.e} = ${T.n * T.e}`, CONFIG.BANNER_MS); Sound.win();
+  } else if (!match && st.equal && st.each > 0 && st.n !== st.each && B.made.has(st.each + 'x' + st.n)) {
+    showBanner('info', `Sama-sama ${st.total} apel, bentuk beda!`, CONFIG.BANNER_MS); Sound.ding();
+  } else if (!match && B.match) hideBanner();
+  B.match = match;
+}
+function addBasket(at) {
+  const B = S.b;
+  if (B.baskets.length >= CONFIG.B_MAX) { showBanner('bad', 'Papan penuh: 6 keranjang', 2200); Sound.buzz(); return false; }
+  const bk = { n: 0, bump: 1 };
+  if (at == null || at >= B.baskets.length) B.baskets.push(bk); else B.baskets.splice(at, 0, bk);
+  Sound.pop(); afterBasketChange(); return true;
+}
+function removeBasket() {
+  if (!S.b.baskets.length) return;
+  S.b.baskets.pop(); Sound.click(); afterBasketChange();
+}
+function addAppleTo(i) {
+  const bk = S.b.baskets[i];
+  if (!bk) return false;
+  if (bk.n >= CONFIG.A_MAX) { showBanner('bad', 'Keranjang penuh (10)', 2200); Sound.buzz(); return false; }
+  bk.n++; bk.bump = 1; Sound.pop(); afterBasketChange(); return true;
+}
+function addApple() {   // jalur tombol: isi keranjang yang paling sedikit
+  const bs = S.b.baskets;
+  if (!bs.length) { showBanner('bad', 'Seret keranjang dulu', 2200); Sound.buzz(); return; }
+  let i = 0; bs.forEach((b, j) => { if (b.n < bs[i].n) i = j; });
+  addAppleTo(i);
+}
+function removeApple() {   // ambil dari keranjang yang paling banyak
+  const bs = S.b.baskets;
+  let i = -1; bs.forEach((b, j) => { if (b.n > 0 && (i < 0 || b.n >= bs[i].n)) i = j; });
+  if (i < 0) return;
+  bs[i].n--; bs[i].bump = 1; Sound.click(); afterBasketChange();
+}
+function checkBaskets() {
+  const st = basketState(), T = B_CASE[S.b.target];
+  if (!st.n) { showBanner('bad', 'Seret keranjang ke papan', 2400); Sound.buzz(); return; }
+  if (!st.equal) { showBanner('bad', 'Belum sama rata!', 2400); Sound.buzz(); return; }
+  if (st.each === 0) { showBanner('bad', 'Isi apel ke keranjang', 2400); Sound.buzz(); return; }
+  if (st.n !== T.n) { showBanner('bad', st.n < T.n ? `Perlu ${T.n} keranjang. Tambah` : `Perlu ${T.n} keranjang. Kurangi`, 2600); Sound.buzz(); return; }
+  if (st.each !== T.e) { showBanner('bad', `Isi tiap keranjang ${T.e} apel`, 2600); Sound.buzz(); return; }
+  S.b.found.add(T.id); renderBadges();
+  showBanner('ok', `Benar! ${T.n} × ${T.e} = ${T.n * T.e}`, CONFIG.BANNER_MS); Sound.win();
+}
+function setBTarget(id) {
+  S.b.target = id; S.b.match = false; hideBanner();
+  const T = B_CASE[id];
+  setPressed('#pickGrid button', 'pick', id);
+  setText($('pickName'), `${T.n} keranjang, isi ${T.e}`);
+  renderNudges();
+  afterBasketChange();
+}
+const bEq = (n, e) => { const st = basketState(); return st.equal && st.n === n && st.each === e && !S.drag; };
+
+/* =========================================================
+   MISI — 4 per modul, mudah → sulit
+   ========================================================= */
+const MISSIONS = [
+  { mod: 'kebun', text: 'Seret dari pojok: tanam 3 baris, 4 kolom.', done: () => S.k.r === 3 && S.k.c === 4 && !S.drag && !S.k.rot },
+  { mod: 'kebun', text: 'Tekan Putar 90°. Jumlah bunganya berubah?', done: () => S.flags.rotated },
+  { mod: 'kebun', text: 'Buat 2 kebun berbeda yang bunganya sama-sama 12!', pick: '12', done: () => shapesOf(12).size >= 2 },
+  { mod: 'kebun', text: 'Temukan semua bentuk kebun 24 bunga!', pick: '24', done: () => K_PAIRS[24].every(([a, b]) => shapesOf(24).has(a + 'x' + b)) },
+  { mod: 'potong', text: 'Geser gunting, lalu potong 6 × 7.', pick: '6x7', done: () => S.p.cut && S.p.id === '6x7' },
+  { mod: 'potong', text: 'Potong 8 × 7 menjadi dua perkalian yang mudah!', pick: '8x7', done: () => S.p.found.has('8x7') },
+  { mod: 'potong', text: 'Potong 7 × 9 tegak, lalu datar. Hasilnya sama?', pick: '7x9', done: () => (S.p.dirs.get('7x9') || new Set()).size === 2 },
+  { mod: 'potong', text: 'Hitung 6 × 12: potong jadi ×10 dan ×2!', pick: '6x12', done: () => S.p.cut && S.p.id === '6x12' && S.p.dir === 'v' && (S.p.k === 10 || S.p.k === 2) },
+  { mod: 'keranjang', text: 'Seret 3 keranjang. Isi masing-masing 4 apel.', pick: '3x4', done: () => bEq(3, 4) },
+  { mod: 'keranjang', text: 'Sekarang 4 × 3: 4 keranjang, masing-masing 3 apel.', pick: '4x3', done: () => bEq(4, 3) },
+  { mod: 'keranjang', text: 'Buat 2 × 5, lalu 5 × 2. Apelnya sama banyak?', pick: '2x5', done: () => S.b.made.has('2x5') && S.b.made.has('5x2') },
+  { mod: 'keranjang', text: 'Bagi 12 apel sama rata ke 6 keranjang!', done: () => bEq(6, 2) },
+];
+function curMission(mod = S.mod) { return MISSIONS.findIndex((m, i) => m.mod === mod && !S.done.has(i)); }
+function nextModWithWork() {
+  const start = MODS.indexOf(S.mod);
+  for (let j = 1; j <= MODS.length; j++) { const m = MODS[(start + j) % MODS.length]; if (curMission(m) >= 0) return m; }
+  return null;
+}
+function renderMission() {
+  const i = curMission(), mine = MISSIONS.map((m, j) => ({ m, j })).filter((o) => o.m.mod === S.mod);
+  setText($('missionTitle'), 'Misi ' + MOD_NAME[S.mod]);
+  let text;
+  if (i >= 0) text = MISSIONS[i].text.replace(/ × /g, '\u00a0×\u00a0');
+  else if (S.done.size === MISSIONS.length) text = 'Hebat! Semua misi selesai.';
+  else text = `${MOD_NAME[S.mod]} tuntas! Lanjut ke ${MOD_NAME[nextModWithWork()]}.`;
+  setText($('missionText'), text);
+  const st = $('stars');
+  st.innerHTML = mine.map((o) => `<svg class="ico ${S.done.has(o.j) ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  const got = mine.filter((o) => S.done.has(o.j)).length;
+  st.setAttribute('aria-label', `${got} dari ${mine.length} bintang`);
+  setText($('missionTotal'), `Total: ${S.done.size} dari ${MISSIONS.length} bintang`);
+  renderNudges();
+}
+function curPick() { return S.mod === 'kebun' ? String(S.k.target) : S.mod === 'potong' ? S.p.id : S.b.target; }
+function renderNudges() {
+  const i = curMission(), m = i >= 0 ? MISSIONS[i] : null, next = i < 0 ? nextModWithWork() : null;
+  document.querySelectorAll('#segMod button').forEach((b) => b.classList.toggle('nudge', !!(next && b.dataset.mod === next)));
+  document.querySelectorAll('#pickGrid button').forEach((b) => b.classList.toggle('nudge', !!(m && m.pick != null && m.pick !== curPick() && b.dataset.pick === m.pick)));
+}
+function checkMission() {
+  const i = curMission();
+  if (i < 0) return;
+  if (MISSIONS[i].done()) {
+    S.done.add(i);
+    setTimeout(() => Sound.win(), 350); burstConfetti();
+    const card = $('missionCard'); card.classList.remove('win'); void card.offsetWidth; card.classList.add('win');
+    renderMission();
+  }
+}
+
+/* =========================================================
+   KONFETI
+   ========================================================= */
+function burstConfetti() {
+  if (reduceMotion) return;
+  const cols = ['#f97316', '#0ea5e9', '#22c55e', '#eab308', '#ec4899'];
+  for (let i = 0; i < 70; i++) {
+    S.confetti.push({ x: view.w / 2, y: view.h * 0.3, vx: (Math.random() - 0.5) * 520, vy: -Math.random() * 420 - 120,
+      r: 4 + Math.random() * 4, c: cols[i % cols.length], life: 1.6 + Math.random() * 0.6, a: Math.random() * 6 });
+  }
+}
+function updateConfetti(dt) {
+  for (const p of S.confetti) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a += dt * 8; }
+  S.confetti = S.confetti.filter((p) => p.life > 0 && p.y < view.h + 20);
+}
+
+/* =========================================================
+   RENDER — alat gambar
+   ========================================================= */
+let PX = 1;
+function rr(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function txt(s, x, y, size, color, align = 'left', mono = false, outline = false) {
+  size = Math.max(size, 13 * PX);
+  ctx.font = `800 ${size}px ${mono ? FONT_NUM : FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (outline) { ctx.lineWidth = size * 0.24; ctx.strokeStyle = PAL['cv-bg']; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = color; ctx.fillText(s, x, y);
+}
+function fitSize(s, maxW, size, mono = false, min = 14) {
+  ctx.font = `800 ${size}px ${mono ? FONT_NUM : FONT}`;
+  const w = ctx.measureText(s).width;
+  return w > maxW ? Math.max(min, size * maxW / w) : size;
+}
+function wrapTokens(tokens, x, y, maxW, size, color, lh) {   // tulis token, pindah baris bila penuh
+  size = Math.max(size, 13 * PX);
+  ctx.font = `800 ${size}px ${FONT_NUM}`;
+  const lines = []; let line = '';
+  for (const t of tokens) {
+    const test = line ? line + ' ' + t : t;
+    if (line && ctx.measureText(test).width > maxW) { lines.push(line); line = t; } else line = test;
+  }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => txt(l, x, y + i * lh, size, color, 'left', true));
+  return lines.length * lh;
+}
+function star(x, y, r, color) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+  }
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+}
+function flower(cx, cy, s) {
+  const pr = s * 0.16, d = s * 0.19;
+  ctx.fillStyle = PAL['cv-flower']; ctx.strokeStyle = PAL['cv-flower-edge']; ctx.lineWidth = Math.max(1, s * 0.03);
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+    ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = PAL['cv-obj2']; ctx.beginPath(); ctx.arc(cx, cy, s * 0.12, 0, Math.PI * 2); ctx.fill();
+}
+function apple(cx, cy, r) {
+  ctx.fillStyle = PAL['cv-apple']; ctx.strokeStyle = PAL['cv-apple-edge']; ctx.lineWidth = Math.max(1.5, r * 0.12);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r * 0.62);
+  ctx.bezierCurveTo(cx - r * 0.5, cy - r * 1.05, cx - r * 1.12, cy - r * 0.6, cx - r, cy + r * 0.05);
+  ctx.bezierCurveTo(cx - r * 0.9, cy + r * 0.75, cx - r * 0.35, cy + r * 1.05, cx, cy + r * 0.85);
+  ctx.bezierCurveTo(cx + r * 0.35, cy + r * 1.05, cx + r * 0.9, cy + r * 0.75, cx + r, cy + r * 0.05);
+  ctx.bezierCurveTo(cx + r * 1.12, cy - r * 0.6, cx + r * 0.5, cy - r * 1.05, cx, cy - r * 0.62);
+  ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = PAL['cv-basket-edge']; ctx.lineWidth = Math.max(1.5, r * 0.14);
+  ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.6); ctx.lineTo(cx + r * 0.15, cy - r * 1.05); ctx.stroke();
+  ctx.fillStyle = PAL['cv-leaf'];
+  ctx.beginPath(); ctx.ellipse(cx + r * 0.42, cy - r * 0.95, r * 0.3, r * 0.14, -0.5, 0, Math.PI * 2); ctx.fill();
+}
+function basketShape(x, y, w, h) {   // (x,y) = kiri-atas badan keranjang
+  ctx.lineWidth = Math.max(3, w * 0.02);
+  ctx.strokeStyle = PAL['cv-basket-edge'];
+  ctx.beginPath(); ctx.ellipse(x + w / 2, y + 2, w * 0.36, h * 0.62, 0, Math.PI, 2 * Math.PI); ctx.stroke();   // pegangan
+  ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w * 0.9, y + h); ctx.lineTo(x + w * 0.1, y + h); ctx.closePath();
+  ctx.fillStyle = PAL['cv-basket']; ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.globalAlpha = 0.45; ctx.lineWidth = Math.max(1.5, w * 0.01);
+  for (let k = 1; k < 4; k++) { const yy = y + h * k / 4, inset = w * 0.1 * k / 4; ctx.beginPath(); ctx.moveTo(x + inset + 4, yy); ctx.lineTo(x + w - inset - 4, yy); ctx.stroke(); }
+  ctx.restore();
+}
+
+/* =========================================================
+   RENDER — utama
+   ========================================================= */
+function render() {
+  const { dpr, scale } = view, px = 1 / scale;
+  PX = px;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.ox, dpr * view.oy);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (S.mod === 'kebun') renderKebun(px);
+  else if (S.mod === 'potong') renderPotong(px);
+  else renderKeranjang(px);
+  if (S.confetti.length) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of S.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ---------- Kebun ---------- */
+function kRevealed() {
+  const K = S.k;
+  if (K.count === Infinity || K.rot) return K.r;
+  const step = clamp(1.4 / Math.max(1, K.r), 0.12, 0.32);
+  return Math.min(K.r, Math.floor(K.count / step) + 1);
+}
+function renderKebun(px) {
+  const { gx, gy, gs } = L.kebun, N = CONFIG.K_MAX, cs = gs / N, K = S.k;
+  // tanah
+  rr(gx - 6, gy - 6, gs + 12, gs + 12, 14); ctx.fillStyle = PAL['cv-soil-edge']; ctx.fill();
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    rr(gx + c * cs + 2, gy + r * cs + 2, cs - 4, cs - 4, cs * 0.18); ctx.fillStyle = PAL['cv-soil']; ctx.fill();
+  }
+  const rev = kRevealed();
+  if (K.rot) {
+    const e = ease(clamp(K.rot.t, 0, 1)), { r0, c0 } = K.rot;
+    const x0 = gx + c0 * cs / 2, y0 = gy + r0 * cs / 2, x1 = gx + r0 * cs / 2, y1 = gy + c0 * cs / 2;
+    ctx.save();
+    ctx.translate(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e); ctx.rotate(e * Math.PI / 2);
+    for (let r = 0; r < r0; r++) for (let c = 0; c < c0; c++) {
+      const x = -c0 * cs / 2 + c * cs, y = -r0 * cs / 2 + r * cs;
+      rr(x + 2, y + 2, cs - 4, cs - 4, cs * 0.18); ctx.fillStyle = PAL['cv-soil-dark']; ctx.fill();
+      flower(x + cs / 2, y + cs / 2, cs);
+    }
+    ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 4 * px;
+    rr(-c0 * cs / 2, -r0 * cs / 2, c0 * cs, r0 * cs, 10); ctx.stroke();
+    ctx.restore();
+  } else if (K.r) {
+    for (let r = 0; r < K.r; r++) for (let c = 0; c < K.c; c++) {
+      const x = gx + c * cs, y = gy + r * cs;
+      rr(x + 2, y + 2, cs - 4, cs - 4, cs * 0.18); ctx.fillStyle = PAL['cv-soil-dark']; ctx.fill();
+      ctx.save(); if (r >= rev) ctx.globalAlpha = 0.35;
+      flower(x + cs / 2, y + cs / 2, cs);
+      ctx.restore();
+    }
+    // baris yang sedang dihitung
+    if (rev < K.r || K.count < 1.6) {
+      const r = rev - 1;
+      ctx.save(); ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 4 * px;
+      rr(gx, gy + r * cs, K.c * cs, cs, 10); ctx.stroke(); ctx.restore();
+    }
+    // hitung lompat di kanan tiap baris
+    if (S.tools.skip) {
+      const fs = Math.min(cs * 0.5, 24);
+      for (let r = 0; r < rev; r++) {
+        const s = String((r + 1) * K.c), x = gx + K.c * cs + 8, y = gy + r * cs + cs / 2;
+        ctx.font = `800 ${Math.max(fs, 13 * px)}px ${FONT_NUM}`;
+        const w = ctx.measureText(s).width + 14;
+        rr(x, y - fs * 0.75, w, fs * 1.5, fs * 0.6); ctx.fillStyle = PAL['cv-bg']; ctx.fill();
+        ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 2 * px; ctx.stroke();
+        txt(s, x + w / 2, y + 1, fs, PAL['cv-text'], 'center', true);
+      }
+    }
+    // pegangan seret di pojok kanan bawah
+    const hx = gx + K.c * cs, hy = gy + K.r * cs;
+    ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 4 * px;
+    rr(gx, gy, K.c * cs, K.r * cs, 10); ctx.stroke();
+    ctx.fillStyle = PAL['cv-guide']; ctx.beginPath(); ctx.arc(hx, hy, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = PAL['cv-bg']; ctx.lineWidth = 3 * px;
+    ctx.beginPath(); ctx.moveTo(hx - 6, hy - 6); ctx.lineTo(hx + 6, hy + 6); ctx.moveTo(hx + 6, hy); ctx.lineTo(hx + 6, hy + 6); ctx.lineTo(hx, hy + 6); ctx.stroke();
+  } else {
+    // ajakan: pegangan di pojok kiri atas
+    const pulse = reduceMotion ? 0 : (Math.sin(performance.now() / 300) + 1) * 4;
+    ctx.fillStyle = PAL['cv-guide']; ctx.beginPath(); ctx.arc(gx + cs, gy + cs, 15 + pulse, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.setLineDash([8 * px, 8 * px]); ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 4 * px;
+    ctx.beginPath(); ctx.moveTo(gx + cs + 24, gy + cs + 24); ctx.lineTo(gx + cs * 4, gy + cs * 3); ctx.stroke(); ctx.restore();
+  }
+  renderKebunSide(px, rev);
+}
+function renderKebunSide(px, rev) {
+  const { sx, sy, sw } = L.kebun, K = S.k, n = K.r * K.c, num = S.tools.num, port = view.port;
+  const big = port ? 50 : 56;
+  let y = sy + big / 2;
+  if (K.rot) {
+    const { r0, c0 } = K.rot;
+    txt(`${r0} × ${c0}  →  ${c0} × ${r0}`, sx, y, fitSize(`${r0} × ${c0}  →  ${c0} × ${r0}`, sw, big, true), PAL['cv-guide'], 'left', true);
+    y += big * 0.95;
+    txt('Diputar 90°…', sx, y, 26, PAL['cv-text-soft']);
+  } else if (!n) {
+    txt('Kebun kosong', sx, y, big * 0.8, PAL['cv-text']);
+    y += big * 0.95;
+    txt('Seret dari pojok kiri atas', sx, y, 26, PAL['cv-text-soft']);
+  } else {
+    const done = rev >= K.r;
+    const s1 = `${K.r} × ${K.c} = ${num && done ? n : '?'}`;
+    txt(s1, sx, y, fitSize(s1, sw, big, true), n === K.target && done ? PAL['cv-ok'] : PAL['cv-text'], 'left', true);
+    y += big * 0.9;
+    txt(`${K.r} baris, tiap baris ${K.c} bunga`, sx, y, fitSize(`${K.r} baris, tiap baris ${K.c} bunga`, sw, 25), PAL['cv-text-soft']);
+    y += 46;
+    const tokens = [];
+    for (let i = 0; i < rev; i++) { if (i) tokens.push('+'); tokens.push(String(K.c)); }
+    if (done) tokens.push('= ' + (num ? String(n) : '?'));
+    y += wrapTokens(tokens, sx, y, sw, port ? 30 : 34, PAL['cv-guide'], port ? 38 : 44);
+    if (K.prev && K.prev.r === K.c && K.prev.c === K.r && K.r !== K.c) {
+      const s = `${K.prev.r} × ${K.prev.c} = ${K.r} × ${K.c}`;
+      txt(s, sx, y + 8, fitSize(s, sw, 32, true), PAL['cv-ok'], 'left', true);
+      y += 48;
+    }
+  }
+  // sasaran & bentuk yang sudah ditemukan
+  const T = K.target, pairs = K_PAIRS[T], found = shapesOf(T);
+  y = Math.max(y + 18, port ? sy + 150 : sy + 270);
+  if (y + 80 > L.kebun.sb) y = L.kebun.sb - 80;
+  txt(`Kebun ${T} bunga:`, sx, y, 24, PAL['cv-text']);
+  y += 40;
+  let x = sx;
+  const cw = Math.min(118, (sw - (pairs.length - 1) * 10) / pairs.length);
+  pairs.forEach(([a, b]) => {
+    const got = found.has(a + 'x' + b);
+    rr(x, y - 22, cw, 44, 12);
+    ctx.fillStyle = PAL['cv-bg']; ctx.fill();
+    ctx.lineWidth = 3 * px; ctx.strokeStyle = got ? PAL['cv-ok'] : PAL['cv-ghost'];
+    if (!got) { ctx.save(); ctx.setLineDash([6 * px, 6 * px]); ctx.stroke(); ctx.restore(); } else ctx.stroke();
+    const s = got ? `${a}×${b}` : '?×?';
+    txt(s, x + cw / 2, y + 1, fitSize(s, cw - 12, 24, true), got ? PAL['cv-ok'] : PAL['cv-ghost'], 'center', true);
+    x += cw + 10;
+  });
+}
+
+/* ---------- Potong ---------- */
+function potongGeom() {
+  const A = L.potong, P = S.p;
+  const cs = Math.min(62, A.aw / P.C, A.ah / P.R);
+  const w = P.C * cs, h = P.R * cs;
+  return { cs, w, h, rx: A.ax + (A.aw - w) / 2, ry: A.ay + (A.ah - h) / 2 };
+}
+function potongParts(G, gap) {
+  const P = S.p, { cs, rx, ry, w, h } = G, k = P.k;
+  if (P.dir === 'v') return [
+    { x: rx - gap / 2, y: ry, w: k * cs, h, rows: P.R, cols: k },
+    { x: rx + k * cs + gap / 2, y: ry, w: w - k * cs, h, rows: P.R, cols: P.C - k },
+  ];
+  return [
+    { x: rx, y: ry - gap / 2, w, h: k * cs, rows: k, cols: P.C },
+    { x: rx, y: ry + k * cs + gap / 2, w, h: h - k * cs, rows: P.R - k, cols: P.C },
+  ];
+}
+function drawPart(pt, cs, fill, edge, px) {
+  rr(pt.x, pt.y, pt.w, pt.h, 8); ctx.fillStyle = fill; ctx.fill();
+  if (S.tools.cells) {
+    ctx.save(); ctx.globalAlpha = 0.55; ctx.strokeStyle = PAL['cv-bg']; ctx.lineWidth = 2 * px; ctx.beginPath();
+    for (let c = 1; c < pt.cols; c++) { ctx.moveTo(pt.x + c * cs, pt.y + 2); ctx.lineTo(pt.x + c * cs, pt.y + pt.h - 2); }
+    for (let r = 1; r < pt.rows; r++) { ctx.moveTo(pt.x + 2, pt.y + r * cs); ctx.lineTo(pt.x + pt.w - 2, pt.y + r * cs); }
+    ctx.stroke(); ctx.restore();
+  }
+  rr(pt.x, pt.y, pt.w, pt.h, 8); ctx.strokeStyle = edge; ctx.lineWidth = 4 * px; ctx.stroke();
+}
+function scissors(x, y, px) {
+  ctx.fillStyle = PAL['cv-guide']; ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL['cv-bg']; ctx.lineWidth = 3.2 * px;
+  ctx.beginPath(); ctx.arc(x - 6, y + 8, 4.5, 0, Math.PI * 2); ctx.arc(x + 6, y + 8, 4.5, 0, Math.PI * 2);
+  ctx.moveTo(x - 3, y + 4.5); ctx.lineTo(x + 8, y - 12); ctx.moveTo(x + 3, y + 4.5); ctx.lineTo(x - 8, y - 12); ctx.stroke();
+}
+function renderPotong(px) {
+  const P = S.p, G = potongGeom(), { cs, w, h, rx, ry } = G, sep = ease(clamp(P.sep, 0, 1));
+  const gap = 34 * sep, parts = potongParts(G, gap), ps = cutParts(P.R, P.C, P.dir, P.k), num = S.tools.num;
+  drawPart(parts[0], cs, PAL['cv-obj'], PAL['cv-obj-edge'], px);
+  drawPart(parts[1], cs, PAL['cv-obj'], PAL['cv-obj-edge'], px);
+  if (sep > 0) {   // warna bagian kedua berubah saat dipotong
+    ctx.save(); ctx.globalAlpha = sep; drawPart(parts[1], cs, PAL['cv-obj2'], PAL['cv-obj2-edge'], px); ctx.restore();
+  }
+  // label di dalam
+  if (sep > 0.5) {
+    parts.forEach((pt, i) => {
+      const [a, b] = ps[i], s1 = `${a} × ${b}`, s2 = num ? String(a * b) : '?';
+      const big = pt.h >= cs * 2 && pt.w >= 70;
+      const fs = fitSize(s1, pt.w - 10, Math.min(38, cs * 0.8), true, 13);
+      if (big) {
+        txt(s1, pt.x + pt.w / 2, pt.y + pt.h / 2 - fs * 0.6, fs, PAL['cv-text'], 'center', true, true);
+        txt(s2, pt.x + pt.w / 2, pt.y + pt.h / 2 + fs * 0.65, fs, PAL['cv-text'], 'center', true, true);
+      } else txt(s2, pt.x + pt.w / 2, pt.y + pt.h / 2, Math.min(fs, pt.h * 0.7), PAL['cv-text'], 'center', true, true);
+      if (isEasyPart(a, b)) star(pt.x + pt.w - 4, pt.y + 4, 15, PAL['cv-ok']);
+    });
+  } else {
+    const s = `${P.R} × ${P.C}`;
+    txt(s, rx + w / 2, ry + h / 2, fitSize(s, w - 20, Math.min(64, cs), true), PAL['cv-text'], 'center', true, true);
+  }
+  // ukuran sisi
+  const fs = 26;
+  if (P.dir === 'v' && sep > 0.5) parts.forEach((pt) => txt(String(pt.cols), pt.x + pt.w / 2, ry + h + 24, fs, PAL['cv-text-soft'], 'center', true));
+  else txt(String(P.C), rx + w / 2, Math.max(...parts.map((pt) => pt.y + pt.h)) + 24, fs, PAL['cv-text-soft'], 'center', true);
+  const rEdge = Math.max(...parts.map((pt) => pt.x + pt.w)) + 14;
+  if (P.dir === 'h' && sep > 0.5) parts.forEach((pt) => txt(String(pt.rows), rEdge, pt.y + pt.h / 2, fs, PAL['cv-text-soft'], 'left', true));
+  else txt(String(P.R), rEdge, ry + h / 2, fs, PAL['cv-text-soft'], 'left', true);
+  // garis potong & gunting
+  if (!P.cut) {
+    ctx.save(); ctx.setLineDash([12 * px, 8 * px]); ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 5 * px; ctx.beginPath();
+    if (P.dir === 'v') { const x = rx + P.k * cs; ctx.moveTo(x, ry - 18); ctx.lineTo(x, ry + h + 6); }
+    else { const y = ry + P.k * cs; ctx.moveTo(rx - 18, y); ctx.lineTo(rx + w + 6, y); }
+    ctx.stroke(); ctx.restore();
+    if (P.dir === 'v') scissors(rx + P.k * cs, ry - 40, px); else scissors(rx - 40, ry + P.k * cs, px);
+  }
+  renderPotongSide(px, ps, sep);
+}
+function renderPotongSide(px, ps, sep) {
+  const { sx, sy, sw } = L.potong, P = S.p, num = S.tools.num, port = view.port, tot = P.R * P.C;
+  const big = port ? 50 : 54;
+  let y = sy + big / 2;
+  const s1 = `${P.R} × ${P.C} = ${P.cut && num && sep > 0.5 ? tot : '?'}`;
+  txt(s1, sx, y, fitSize(s1, sw, big, true), P.cut && sep > 0.5 ? PAL['cv-ok'] : PAL['cv-text'], 'left', true);
+  y += big * 0.75 + 16;
+  if (P.cut && sep > 0.5) {
+    const vals = ps.map(([a, b]) => a * b);
+    ps.forEach(([a, b], i) => {
+      const fill = i ? PAL['cv-obj2'] : PAL['cv-obj'], edge = i ? PAL['cv-obj2-edge'] : PAL['cv-obj-edge'];
+      rr(sx, y, sw, 52, 14);
+      ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = fill; ctx.fill(); ctx.restore();
+      ctx.lineWidth = 3 * px; ctx.strokeStyle = edge; ctx.stroke();
+      const s = `${a} × ${b} = ${num ? vals[i] : '?'}`;
+      txt(s, sx + 14, y + 27, fitSize(s, sw - 110, 30, true), PAL['cv-text'], 'left', true);
+      if (isEasyPart(a, b)) { txt('mudah', sx + sw - 12, y + 27, 20, PAL['cv-ok'], 'right'); ctx.font = `800 ${Math.max(20, 13 * px)}px ${FONT}`; star(sx + sw - 30 - ctx.measureText('mudah').width, y + 26, 12, PAL['cv-ok']); }
+      y += 62;
+    });
+    const s3 = `${vals[0]} + ${vals[1]} = ${tot}`;
+    if (num) { txt(s3, sx, y + 22, fitSize(s3, sw, 38, true), PAL['cv-ok'], 'left', true); y += 56; }
+  } else {
+    txt('Geser gunting, lalu lepas', sx, y + 6, fitSize('Geser gunting, lalu lepas', sw, 25), PAL['cv-text-soft']);
+    y += 44;
+  }
+  y = Math.min(Math.max(y + 10, sy + (port ? 210 : 300)), L.potong.sb - 30);
+  txt('Mudah:', sx, y, 22, PAL['cv-text-soft']);
+  ctx.font = `800 22px ${FONT}`;
+  txt('×1  ×2  ×5  ×10', sx + ctx.measureText('Mudah:').width + 12, y, fitSize('×1  ×2  ×5  ×10', sw - 100, 24, true), PAL['cv-ok'], 'left', true);
+}
+
+/* ---------- Keranjang ---------- */
+function slotBasketGeom(sl) {
+  const bw = sl.w * 0.84, bh = sl.h * 0.5;
+  return { bx: sl.x + (sl.w - bw) / 2, by: sl.y + sl.h - bh - 8, bw, bh };
+}
+function appleSpots(sl, n) {
+  const { bx, by, bw, bh } = slotBasketGeom(sl);
+  const r = Math.min(22, bw / 11.5, bh / 3.6), out = [];
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / 5), col = i % 5;
+    out.push([bx + bw / 2 + (col - 2) * r * 2.15, by + bh - r * 1.15 - row * r * 2.1, r]);
+  }
+  return out;
+}
+function renderKeranjang(px) {
+  const KL = L.keranjang, B = S.b, st = basketState();
+  // baki sumber
+  const sb = KL.srcB, sa = KL.srcA;
+  [sb, sa].forEach((R) => {
+    rr(R.x, R.y, R.w, R.h, 16); ctx.fillStyle = PAL['cv-grid']; ctx.fill();
+    ctx.save(); ctx.setLineDash([8 * px, 6 * px]); ctx.strokeStyle = PAL['cv-ghost']; ctx.lineWidth = 2.5 * px; ctx.stroke(); ctx.restore();
+  });
+  ctx.save(); if (B.baskets.length >= CONFIG.B_MAX) ctx.globalAlpha = 0.35;
+  const mbw = Math.min(120, sb.w * 0.62), mbh = Math.min(66, sb.h * 0.36);
+  if (view.port) { basketShape(sb.x + 18, sb.y + sb.h / 2 - mbh / 2 + 10, mbw, mbh); txt('Keranjang', sb.x + mbw + 30, sb.y + sb.h / 2, fitSize('Keranjang', sb.w - mbw - 40, 24), PAL['cv-text']); }
+  else { basketShape(sb.x + (sb.w - mbw) / 2, sb.y + 60, mbw, mbh); txt('Keranjang', sb.x + sb.w / 2, sb.y + sb.h - 26, fitSize('Keranjang', sb.w - 16, 24), PAL['cv-text'], 'center'); }
+  ctx.restore();
+  // tumpukan apel
+  const ar = view.port ? 15 : 19;
+  const pile = [[0, 0], [2, 0], [4, 0], [1, -1.7], [3, -1.7], [2, -3.4]];
+  const pcx = view.port ? sa.x + 20 + ar * 2 : sa.x + sa.w / 2 - ar * 2 * 1.05, pcy = view.port ? sa.y + sa.h / 2 + ar * 1.8 : sa.y + sa.h / 2 + ar;
+  pile.forEach(([c, r]) => apple(pcx + c * ar * 1.05 - (view.port ? 0 : 0), pcy + r * ar, ar));
+  if (view.port) txt('Apel', sa.x + ar * 6 + 40, sa.y + sa.h / 2, 24, PAL['cv-text']);
+  else txt('Apel', sa.x + sa.w / 2, Math.min(sa.y + sa.h - 26, pcy + ar * 2.6), 24, PAL['cv-text'], 'center');
+  // rumus
+  renderBasketFormula(px, st);
+  // slot & keranjang
+  KL.slots.forEach((sl, i) => {
+    const bk = B.baskets[i];
+    if (!bk) {
+      rr(sl.x, sl.y, sl.w, sl.h, 16);
+      ctx.save(); ctx.setLineDash([8 * px, 8 * px]); ctx.strokeStyle = PAL['cv-ghost']; ctx.lineWidth = 2 * px; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.restore();
+      return;
+    }
+    const odd = st.odd.has(i), good = st.equal && st.each > 0;
+    rr(sl.x, sl.y, sl.w, sl.h, 16); ctx.fillStyle = PAL['cv-grid']; ctx.fill();
+    if (odd || good) { ctx.lineWidth = 4 * px; ctx.strokeStyle = odd ? PAL['cv-bad'] : PAL['cv-ok']; ctx.stroke(); }
+    const g = slotBasketGeom(sl), s = 1 + 0.06 * bk.bump;
+    ctx.save(); ctx.translate(g.bx + g.bw / 2, g.by + g.bh); ctx.scale(s, s); ctx.translate(-(g.bx + g.bw / 2), -(g.by + g.bh));
+    basketShape(g.bx, g.by, g.bw, g.bh);
+    appleSpots(sl, bk.n).forEach(([x, y, r]) => apple(x, y, r));
+    ctx.restore();
+    if (S.tools.fill) {
+      const cx = sl.x + sl.w - 26, cy = sl.y + 26;
+      ctx.fillStyle = odd ? PAL['cv-bad'] : good ? PAL['cv-ok'] : PAL['cv-obj-edge'];
+      ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill();
+      txt(String(bk.n), cx, cy + 1, 22, PAL['cv-bg'], 'center', true);
+    }
+  });
+  // benda yang sedang diseret
+  const d = S.drag;
+  if (d && d.moved && d.at) {
+    const [x, y] = d.at;
+    if (d.kind === 'b-new-apple' || d.kind === 'b-apple') apple(x, y, 20);
+    else if (d.kind === 'b-new-basket' || d.kind === 'b-basket') {
+      ctx.save(); ctx.globalAlpha = 0.9; basketShape(x - 70, y - 30, 140, 70); ctx.restore();
+      if (d.kind === 'b-basket' && d.n) txt(String(d.n), x, y + 6, 30, PAL['cv-text'], 'center', true, true);
+    }
+  }
+}
+function renderBasketFormula(px, st) {
+  const KL = L.keranjang, { fx, fw } = KL, num = S.tools.num, T = B_CASE[S.b.target];
+  let y = KL.fy + 28;
+  const soal = `Soal: ${T.n} × ${T.e}`;
+  ctx.font = `800 22px ${FONT}`;
+  const soalW = ctx.measureText(soal).width + 24;
+  rr(fx + fw - soalW, KL.fy + 6, soalW, 40, 12); ctx.fillStyle = PAL['cv-grid']; ctx.fill();
+  txt(soal, fx + fw - soalW / 2, KL.fy + 27, 22, PAL['cv-text-soft'], 'center');
+  const mw = fw - soalW - 14;
+  if (!st.n) {
+    txt('Seret keranjang ke papan', fx, y, fitSize('Seret keranjang ke papan', mw, 34), PAL['cv-text']);
+    txt('lalu isi dengan apel', fx, y + 46, 24, PAL['cv-text-soft']);
+  } else if (!st.equal) {
+    txt('? × ? = ?', fx, y, 44, PAL['cv-bad'], 'left', true);
+    txt('Belum sama rata!', fx, y + 50, fitSize('Belum sama rata!', fw, 30), PAL['cv-bad']);
+  } else if (st.each === 0) {
+    txt(`${st.n} keranjang kosong`, fx, y, fitSize(`${st.n} keranjang kosong`, mw, 34), PAL['cv-text']);
+    txt('Isi apel sama banyak', fx, y + 46, 24, PAL['cv-text-soft']);
+  } else {
+    const s1 = `${st.n} × ${st.each} = ${num ? st.total : '?'}`;
+    txt(s1, fx, y, fitSize(s1, mw, 46, true), PAL['cv-ok'], 'left', true);
+    const tokens = [];
+    for (let i = 0; i < st.n; i++) { if (i) tokens.push('+'); tokens.push(String(st.each)); }
+    tokens.push('= ' + (num ? String(st.total) : '?'));
+    y += 48;
+    y += wrapTokens(tokens, fx, y, fw, 28, PAL['cv-guide'], 34);
+    txt(`${st.n} keranjang, masing-masing ${st.each} apel`, fx, y + 6, fitSize(`${st.n} keranjang, masing-masing ${st.each} apel`, fw, 22), PAL['cv-text-soft']);
+  }
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const ui = { hudA: $('hudA'), hudB: $('hudB'), hudAU: $('hudAU'), hudBU: $('hudBU'), goKey: '', dockKey: '' };
+function updateHud() {
+  const num = S.tools.num;
+  let a, au, b, bu, bdone = false;
+  if (S.mod === 'kebun') {
+    const n = S.k.r * S.k.c, pairs = K_PAIRS[S.k.target], f = pairs.filter(([x, y]) => shapesOf(S.k.target).has(x + 'x' + y)).length;
+    a = num || !n ? String(n) : '?'; au = 'bunga'; b = `${f}/${pairs.length}`; bu = 'bentuk'; bdone = f === pairs.length;
+  } else if (S.mod === 'potong') {
+    a = S.p.cut && num ? String(S.p.R * S.p.C) : '?'; au = 'petak'; b = `${S.p.found.size}/${P_CASES.length}`; bu = 'mudah'; bdone = S.p.found.size === P_CASES.length;
+  } else {
+    const st = basketState();
+    a = num ? String(st.total) : '?'; au = 'apel'; b = String(st.n); bu = 'keranjang'; bdone = st.equal && st.each > 0;
+  }
+  setText(ui.hudA, a); setText(ui.hudAU, au); setText(ui.hudB, b); setText(ui.hudBU, bu);
+  $('chipB').classList.toggle('done', bdone);
+  setText($('vR'), String(S.k.r)); setText($('vC'), String(S.k.c)); setText($('vK'), String(S.p.k));
+  setText($('vB'), String(S.b.baskets.length)); setText($('vA'), String(basketState().total));
+  updateGoBtn();
+}
+function updateGoBtn() {
+  const key = S.mod === 'kebun' ? 'rot' : S.mod === 'potong' ? (S.p.cut ? 'join' : 'cut') : 'check';
+  if (key === ui.goKey) return;
+  ui.goKey = key;
+  const map = { rot: ['#i-rotate', 'Putar 90°'], cut: ['#i-cut', 'Potong'], join: ['#i-join', 'Satukan'], check: ['#i-check', 'Cek'] };
+  const b = $('btnGo');
+  b.querySelector('use').setAttribute('href', map[key][0]);
+  b.querySelector('span').textContent = map[key][1];
+}
+function updateDock() {
+  const h = S.p.dir === 'h';
+  const map = {
+    kebun: [['#i-broom', 'Kosongkan', 'Kosongkan kebun'], ['#i-dice', 'Acak', 'Kebun acak']],
+    potong: [[h ? '#i-up' : '#i-left', h ? 'Naik' : 'Kiri', 'Geser gunting'], [h ? '#i-down' : '#i-right', h ? 'Turun' : 'Kanan', 'Geser gunting']],
+    keranjang: [['#i-basket', '+ Keranjang', 'Tambah keranjang'], ['#i-apple', '+ Apel', 'Tambah apel']],
+  }[S.mod];
+  [$('btnLeft'), $('btnRight')].forEach((b, i) => {
+    b.querySelector('use').setAttribute('href', map[i][0]);
+    b.querySelector('span').textContent = map[i][1];
+    b.setAttribute('aria-label', map[i][2]); b.title = map[i][2];
+  });
+}
+function updateKIcons() {
+  const h = S.p.dir === 'h';
+  document.querySelector('.kIcoA').setAttribute('href', h ? '#i-up' : '#i-left');
+  document.querySelector('.kIcoB').setAttribute('href', h ? '#i-down' : '#i-right');
+  if (S.mod === 'potong') updateDock();
+}
+let bannerTimer = 0;
+function showBanner(kind, text, ms) {
+  const el = $('banner');
+  el.className = 'banner glass ' + kind;
+  el.querySelector('use').setAttribute('href', kind === 'ok' ? '#i-check' : kind === 'bad' ? '#i-x' : '#i-star');
+  $('bannerText').textContent = text;
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  hideHint();
+  clearTimeout(bannerTimer);
+  if (ms) bannerTimer = setTimeout(hideBanner, ms);
+}
+function hideBanner() { clearTimeout(bannerTimer); $('banner').hidden = true; }
+function hideHint() { S.hints[S.mod] = false; $('hint').hidden = true; }
+const HINTS = { kebun: 'Seret dari pojok kiri atas', potong: 'Geser gunting, lalu lepas', keranjang: 'Seret keranjang ke papan' };
+function showHintFor(mod) {
+  if (!S.hints[mod]) { $('hint').hidden = true; return; }
+  $('hintText').textContent = HINTS[mod];
+  $('hint').hidden = false;
+}
+function buildPickGrid() {
+  const g = $('pickGrid'), m = S.mod;
+  let items;
+  if (m === 'kebun') items = K_TARGETS.map((n) => [String(n), String(n), `Sasaran ${n} bunga`]);
+  else if (m === 'potong') items = P_CASES.map((c) => [c.id, `${c.R}×${c.C}`, `Soal ${c.R} kali ${c.C}`]);
+  else items = B_CASES.map((c) => [c.id, `${c.n}×${c.e}`, `${c.n} keranjang, isi ${c.e}`]);
+  g.innerHTML = items.map(([id, lbl, aria]) => `<button type="button" class="btn" data-pick="${id}" aria-label="${aria}" aria-pressed="false">${lbl}<span class="badge" hidden></span></button>`).join('');
+  g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { Sound.click(); pick(b.dataset.pick); }));
+  setText($('pickTitle'), m === 'kebun' ? 'Sasaran' : 'Soal');
+  g.setAttribute('aria-label', m === 'kebun' ? 'Pilih sasaran' : 'Pilih soal');
+}
+function pick(id) {
+  if (S.mod === 'kebun') setKTarget(Number(id));
+  else if (S.mod === 'potong') setCase(id);
+  else setBTarget(id);
+}
+function renderBadges() {
+  document.querySelectorAll('#pickGrid button').forEach((b) => {
+    const id = b.dataset.pick, el = b.querySelector('.badge');
+    let show = false, done = false, label = '';
+    if (S.mod === 'kebun') {
+      const n = Number(id), pairs = K_PAIRS[n], f = pairs.filter(([x, y]) => shapesOf(n).has(x + 'x' + y)).length;
+      show = f > 0; done = f === pairs.length; label = `${f}/${pairs.length}`;
+    } else if (S.mod === 'potong') { show = done = S.p.found.has(id); }
+    else { show = done = S.b.found.has(id); }
+    el.hidden = !show; el.classList.toggle('done', done);
+    el.innerHTML = done ? '<svg class="ico"><use href="#i-check"/></svg>' : label;
+  });
+}
+function setPressed(sel, attr, val) {
+  document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+}
+
+/* =========================================================
+   KONTROL
+   ========================================================= */
+const ARIA = {
+  kebun: 'Kebun berpetak 12 kali 12. Seret dari pojok kiri atas untuk menanam bunga baris kali kolom. Tombol Putar memutar kebun 90 derajat.',
+  potong: 'Persegi panjang berpetak. Geser gunting untuk memotongnya menjadi dua perkalian yang lebih mudah.',
+  keranjang: 'Papan dengan enam tempat keranjang. Seret keranjang dan apel ke papan, isi tiap keranjang sama banyak.',
+};
+function setMod(m) {
+  if (S.drag) S.drag = null;
+  if (S.k.rot) finishRotate();
+  S.mod = m; hideBanner();
+  setPressed('#segMod button', 'mod', m);
+  document.querySelectorAll('[data-tool]').forEach((b) => { b.hidden = !!(b.dataset.mod && b.dataset.mod !== m); });
+  document.querySelectorAll('[data-only]').forEach((el) => { el.hidden = el.dataset.only !== m; });
+  canvas.setAttribute('aria-label', ARIA[m]);
+  $('chipAIco').setAttribute('href', m === 'kebun' ? '#i-flower' : m === 'potong' ? '#i-grid' : '#i-apple');
+  $('chipBIco').setAttribute('href', m === 'keranjang' ? '#i-basket' : '#i-check');
+  buildPickGrid();
+  const i = curMission(m), mp = i >= 0 ? MISSIONS[i].pick : null;   // muat sasaran misi (tidak menghapus kebun/keranjang)
+  if (m === 'kebun') setKTarget(mp ? Number(mp) : S.k.target);
+  else if (m === 'potong') { if (mp && mp !== S.p.id && !S.p.cut) setCase(mp); else setCase(S.p.id); setPressed('[data-dir]', 'dir', S.p.dir); }
+  else { S.b.match = false; setBTarget(mp || S.b.target); }
+  renderBadges(); updateDock(); updateKIcons();
+  showHintFor(m); renderMission(); updateGoBtn();
+}
+function setTool(name, on) {
+  S.tools[name] = on;
+  document.querySelector(`[data-tool="${name}"]`).setAttribute('aria-pressed', String(on));
+}
+function goAction() {
+  Sound.ensure(); hideHint();
+  if (S.mod === 'kebun') startRotate();
+  else if (S.mod === 'potong') { if (S.p.cut) unCut(); else doCut(); }
+  else checkBaskets();
+}
+function sideAction(dir) {   // tombol dock kiri (-1) / kanan (+1)
+  Sound.ensure(); hideHint();
+  if (S.mod === 'kebun') { if (dir < 0) { Sound.click(); setDims(0, 0, true); } else randomKebun(); }
+  else if (S.mod === 'potong') moveCut(dir);
+  else if (dir < 0) addBasket(); else addApple();
+}
+function act(a) {   // tombol kartu Atur
+  Sound.ensure(); hideHint();
+  const K = S.k;
+  switch (a) {
+    case 'r-': setDims(K.r - 1, K.r - 1 ? K.c : 0, true); break;
+    case 'r+': setDims(K.r + 1, K.c || 1, true); break;
+    case 'c-': setDims(K.c - 1 ? K.r : 0, K.c - 1, true); break;
+    case 'c+': setDims(K.r || 1, K.c + 1, true); break;
+    case 'k-': moveCut(-1); break;
+    case 'k+': moveCut(1); break;
+    case 'b-': removeBasket(); break;
+    case 'b+': addBasket(); break;
+    case 'a-': removeApple(); break;
+    case 'a+': addApple(); break;
+  }
+}
+function resetAll() {
+  Sound.click();
+  S.drag = null; S.confetti = [];
+  Object.assign(S.k, { r: 0, c: 0, shapes: new Map(), rot: null, count: Infinity, prev: null });
+  Object.assign(S.p, { dir: 'v', cut: false, sep: 0, found: new Set(), dirs: new Map() });
+  Object.assign(S.b, { baskets: [], made: new Set(), found: new Set(), match: false });
+  S.flags.rotated = false;
+  Object.keys(DEFAULTS.tools).forEach((k) => setTool(k, DEFAULTS.tools[k]));
+  setMod(S.mod);
+  // progres misi (bintang) sengaja dipertahankan
+}
+
+/* =========================================================
+   INTERAKSI KANVAS (Pointer Events: mouse + sentuh)
+   ========================================================= */
+function kebunCellAt(x, y) {
+  const { gx, gy, gs } = L.kebun, cs = gs / CONFIG.K_MAX;
+  return [Math.floor((y - gy) / cs) + 1, Math.floor((x - gx) / cs) + 1];
+}
+function slotAt(x, y) { return L.keranjang.slots.findIndex((sl) => inRect(x, y, sl, 6)); }
+canvas.addEventListener('pointerdown', (e) => {
+  if (S.drag) return;
+  Sound.ensure(); hideHint();
+  const [x, y] = toV(e), m = S.mod;
+  let d = null;
+  if (m === 'kebun') {
+    const { gx, gy, gs } = L.kebun;
+    if (!S.k.rot && inRect(x, y, { x: gx, y: gy, w: gs, h: gs }, 24)) {
+      d = { kind: 'k-grid' };
+      const [r, c] = kebunCellAt(x, y);
+      setDims(clamp(r, 1, CONFIG.K_MAX), clamp(c, 1, CONFIG.K_MAX), false);
+    }
+  } else if (m === 'potong') {
+    const G = potongGeom();
+    if (inRect(x, y, { x: G.rx, y: G.ry, w: G.w, h: G.h }, 70)) {
+      d = { kind: 'p-cut' };
+      if (S.p.cut) { S.p.cut = false; hideBanner(); }
+      setCutAt(Math.round(S.p.dir === 'v' ? (x - G.rx) / G.cs : (y - G.ry) / G.cs));
+    }
+  } else {
+    const KL = L.keranjang, i = slotAt(x, y);
+    if (inRect(x, y, KL.srcB)) d = { kind: 'b-new-basket' };
+    else if (inRect(x, y, KL.srcA)) d = { kind: 'b-new-apple' };
+    else if (i >= 0 && i < S.b.baskets.length) {
+      const g = slotBasketGeom(KL.slots[i]);
+      d = { kind: 'b-slot', i, onApples: y > g.by - 30 && S.b.baskets[i].n > 0 };
+    }
+  }
+  if (!d) return;
+  d.id = e.pointerId; d.x0 = e.clientX; d.y0 = e.clientY; d.moved = false; d.at = [x, y];
+  S.drag = d;
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => {
+  const d = S.drag;
+  if (!d || e.pointerId !== d.id) return;
+  const [x, y] = toV(e);
+  d.at = [x, y];
+  if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > CONFIG.TAP) {
+    d.moved = true;
+    if (d.kind === 'b-slot') {   // ketuk berubah jadi seret: ambil apel atau angkat keranjang
+      const bk = S.b.baskets[d.i];
+      if (d.onApples) { bk.n--; d.kind = 'b-apple'; Sound.click(); }
+      else { S.b.baskets.splice(d.i, 1); d.kind = 'b-basket'; d.n = bk.n; Sound.click(); }
+      afterBasketChange();
+    }
+  }
+  if (d.kind === 'k-grid') {
+    const [r, c] = kebunCellAt(x, y);
+    setDims(clamp(r, 1, CONFIG.K_MAX), clamp(c, 1, CONFIG.K_MAX), false);
+  } else if (d.kind === 'p-cut') {
+    const G = potongGeom();
+    setCutAt(Math.round(S.p.dir === 'v' ? (x - G.rx) / G.cs : (y - G.ry) / G.cs));
+  }
+});
+function endDrag(e) {
+  const d = S.drag;
+  if (!d || e.pointerId !== d.id) return;
+  S.drag = null; canvas.style.cursor = 'grab';
+  if (e.type === 'pointercancel' && d.kind !== 'k-grid' && d.kind !== 'p-cut') { if (d.kind === 'b-basket') { S.b.baskets.splice(Math.min(d.i, S.b.baskets.length), 0, { n: d.n, bump: 1 }); afterBasketChange(); } return; }
+  const [x, y] = d.at, KL = L.keranjang;
+  switch (d.kind) {
+    case 'k-grid': commitKebun(); break;
+    case 'p-cut': doCut(); break;
+    case 'b-new-basket':
+      if (d.moved && inRect(x, y, KL.board)) addBasket();
+      else if (!d.moved) addBasket();   // ketuk baki = tambah keranjang
+      break;
+    case 'b-new-apple': {
+      const i = slotAt(x, y);
+      if (!d.moved) addApple();         // ketuk tumpukan = tambah apel
+      else if (i >= 0 && i < S.b.baskets.length) addAppleTo(i);
+      break;
+    }
+    case 'b-slot': addAppleTo(d.i); break;   // ketuk keranjang = +1 apel
+    case 'b-apple': {
+      const i = slotAt(x, y);
+      if (i >= 0 && i < S.b.baskets.length && S.b.baskets[i].n < CONFIG.A_MAX) addAppleTo(i);
+      else Sound.tick();   // apel kembali ke tumpukan
+      break;
+    }
+    case 'b-basket': {
+      if (inRect(x, y, KL.board) && !inRect(x, y, KL.srcA) && !inRect(x, y, KL.srcB)) {
+        const i = slotAt(x, y), at = i < 0 ? S.b.baskets.length : Math.min(i, S.b.baskets.length);
+        S.b.baskets.splice(at, 0, { n: d.n, bump: 1 }); Sound.pop();
+      } else Sound.tick();   // keranjang dikembalikan ke baki
+      afterBasketChange();
+      break;
+    }
+  }
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* =========================================================
+   PASANG EVENT
+   ========================================================= */
+function bind() {
+  if (CONFIG.homeUrl) { const h = $('btnHome'); h.href = CONFIG.homeUrl; h.hidden = false; }
+  $('btnGo').addEventListener('click', goAction);
+  $('btnLeft').addEventListener('click', () => sideAction(-1));
+  $('btnRight').addEventListener('click', () => sideAction(1));
+  $('btnReset').addEventListener('click', () => { Sound.ensure(); resetAll(); });
+  $('btnTheme').addEventListener('click', () => { Sound.ensure(); Sound.click(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('btnSound').addEventListener('click', () => { Sound.on = !Sound.on; store.set('sound', Sound.on ? 'on' : 'off'); updateSoundBtn(); Sound.ensure(); Sound.click(); });
+  document.querySelectorAll('#segMod button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); if (S.mod !== b.dataset.mod) setMod(b.dataset.mod); }));
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); setTool(b.dataset.tool, !S.tools[b.dataset.tool]); }));
+  document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act)));
+  document.querySelectorAll('[data-dir]').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); hideHint(); setDir(b.dataset.dir); }));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea')) return;
+    const k = e.code, m = S.mod;
+    if (k === 'Space' && !e.target.closest('button, a')) { e.preventDefault(); goAction(); return; }
+    const map = {
+      kebun: { ArrowLeft: 'c-', ArrowRight: 'c+', ArrowUp: 'r-', ArrowDown: 'r+' },
+      potong: { ArrowLeft: 'k-', ArrowRight: 'k+', ArrowUp: 'k-', ArrowDown: 'k+' },
+      keranjang: { ArrowLeft: 'a-', ArrowRight: 'a+', ArrowUp: 'b+', ArrowDown: 'b-' },
+    }[m];
+    if (map[k]) { e.preventDefault(); act(map[k]); }
+  });
+  document.addEventListener('visibilitychange', () => { lastTs = 0; });
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+}
+function updateSoundBtn() {
+  const b = $('btnSound');
+  b.querySelector('use').setAttribute('href', Sound.on ? '#i-sound' : '#i-mute');
+  b.setAttribute('aria-label', Sound.on ? 'Matikan suara' : 'Nyalakan suara');
+  b.setAttribute('aria-pressed', String(!Sound.on));
+}
+
+/* =========================================================
+   LOOP UTAMA
+   ========================================================= */
+let lastTs = 0;
+function frame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts;
+  const K = S.k;
+  if (K.rot) { K.rot.t += dt / CONFIG.ROT_DUR; if (K.rot.t >= 1) finishRotate(); }
+  if (K.count !== Infinity && !S.drag) {
+    K.count += dt;
+    const rev = kRevealed();
+    if (rev > K.shownRows) { K.shownRows = rev; if (K.r > 1) Sound.count(rev); }
+    if (rev >= K.r && K.count > 2.5) K.count = Infinity;
+  }
+  const P = S.p, tgt = P.cut ? 1 : 0;
+  P.sep = reduceMotion ? tgt : clamp(P.sep + Math.sign(tgt - P.sep) * dt / CONFIG.SEP_DUR, 0, 1);
+  for (const b of S.b.baskets) b.bump = Math.max(0, b.bump - dt * 4);
+  updateConfetti(dt);
+  checkMission();
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* MULAI */
+applyTheme(document.documentElement.dataset.theme);
+updateSoundBtn();
+bind();
+resize();
+setMod(DEFAULTS.mod);
+renderMission();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
