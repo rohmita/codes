@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proses Pernapasan</title>
+<meta name="claude:search" content="Simulasi IPA interaktif untuk murid SD tentang proses pernapasan manusia. Murid menyeret diafragma untuk menghirup dan mengembuskan napas sambil melihat paru-paru mengembang dan butir udara (O₂, CO₂) mengalir dari hidung ke alveolus, mengenal organ pernapasan dengan mengetuk gambar anatomi, lalu memindahkan O₂ ke sel darah merah dan CO₂ ke alveolus. Ada kuis, 6 misi berbintang, dan mode terang/gelap. Alat peraga digital, virtual manipulative.">
+<script>
+/* Pasang tema sebelum halaman dilukis agar tidak berkedip. Kunci dipakai bersama semua simulasi. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA (satu-satunya sumber warna, juga untuk kanvas)
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 20px;
+  --gap: 12px;
+  --tap: 48px;
+}
+[data-theme="light"] {
+  --bg-app: #eaf2fb;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --border-panel: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --on-accent: #ffffff;
+  --go: #15803d;
+  --on-go: #ffffff;
+  --track: #cbd5e1;
+  --star: #d97706;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+  /* warna kanvas */
+  --cv-bg: #f8fafc;
+  --cv-grid: rgba(15, 23, 42, 0.07);
+  --cv-glow: #dbeafe;
+  --cv-text: #0f172a;
+  --cv-text-soft: #475569;
+  --cv-ghost: rgba(15, 23, 42, 0.38);
+  --cv-guide: #7c3aed;
+  --cv-ok: #16a34a;
+  --cv-bad: #dc2626;
+  --cv-skin: #f1c7a3;
+  --cv-skin-edge: #b07650;
+  --cv-hair: #3b2a20;
+  --cv-cavity: #f6ded6;
+  --cv-lung: #f19aa7;
+  --cv-lung-dark: #c9566b;
+  --cv-lung-edge: #9b2c43;
+  --cv-airway: #f3cfc3;
+  --cv-airway-edge: #a65d48;
+  --cv-rib: #f7f2e6;
+  --cv-rib-edge: #9d947f;
+  --cv-muscle: #c0404f;
+  --cv-muscle-edge: #7a1c2a;
+  --cv-heart: #b3233f;
+  --cv-o2: #3b82f6;
+  --cv-o2-edge: #1e40af;
+  --cv-co2: #64748b;
+  --cv-co2-edge: #1e293b;
+  --cv-lain: #e2e8f0;
+  --cv-blood: #e11d48;
+  --cv-blood-poor: #7a2f5c;
+  --cv-blood-edge: #7f1d1d;
+  --cv-plasma: #fde7e4;
+}
+[data-theme="dark"] {
+  --bg-app: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --border-panel: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --on-accent: #04121f;
+  --go: #22c55e;
+  --on-go: #052e14;
+  --track: #334155;
+  --star: #fbbf24;
+  --ok: #4ade80;
+  --bad: #f87171;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --cv-bg: #0b1220;
+  --cv-grid: rgba(148, 163, 184, 0.09);
+  --cv-glow: #16233b;
+  --cv-text: #f8fafc;
+  --cv-text-soft: #cbd5e1;
+  --cv-ghost: rgba(226, 232, 240, 0.45);
+  --cv-guide: #c4b5fd;
+  --cv-ok: #4ade80;
+  --cv-bad: #f87171;
+  --cv-skin: #d9a47f;
+  --cv-skin-edge: #f6dcc8;
+  --cv-hair: #2a1c15;
+  --cv-cavity: #3b2330;
+  --cv-lung: #ef8d9c;
+  --cv-lung-dark: #b9506a;
+  --cv-lung-edge: #ffd5dc;
+  --cv-airway: #f0c2b4;
+  --cv-airway-edge: #ffe4dc;
+  --cv-rib: #efe8d8;
+  --cv-muscle: #d9536a;
+  --cv-muscle-edge: #ffd0d8;
+  --cv-rib-edge: #fffaf0;
+  --cv-heart: #e0485f;
+  --cv-o2: #60a5fa;
+  --cv-o2-edge: #dbeafe;
+  --cv-co2: #94a3b8;
+  --cv-co2-edge: #f1f5f9;
+  --cv-lain: #64748b;
+  --cv-blood: #f43f5e;
+  --cv-blood-poor: #9d4a7f;
+  --cv-blood-edge: #fecdd3;
+  --cv-plasma: #4a2633;
+}
+
+/* =========================================================
+   2. TATA LETAK: pas satu layar, aman bila layar sempit
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  width: 100%;
+  height: 100vh; height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--gap);
+}
+.stage {
+  position: relative;
+  min-height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cv-bg);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow);
+}
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+@media (max-width: 820px) {
+  .main { flex: none; grid-template-columns: 1fr; }
+  .stage { min-height: 58vh; min-height: 58dvh; }
+  .stage.mod-c { min-height: 64vh; min-height: 64dvh; }
+  .panel { overflow: visible; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (min-width: 821px) and (max-height: 560px) {
+  .main { flex: none; }
+  .stage { min-height: 380px; }
+}
+
+/* =========================================================
+   3. KOMPONEN
+   ========================================================= */
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+}
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn {
+  position: relative;
+  min-width: var(--tap); min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: 800 17px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible, .seg button:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-go {
+  min-height: 64px; min-width: 170px; padding: 0 30px;
+  border-radius: 999px; border-color: transparent;
+  background: var(--go); color: var(--on-go);
+  font-size: 22px;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .35);
+}
+.btn-go .ico { width: 28px; height: 28px; }
+.btn-go:hover { border-color: transparent; filter: brightness(1.06); }
+
+/* Header */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px; }
+.title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 22px; font-weight: 800; padding-left: 6px; }
+.title .logo { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--cv-muscle); color: #fff; }
+.tools-right { display: flex; gap: 8px; margin-left: auto; }
+
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); }
+.seg button {
+  min-height: 48px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-secondary); font: 800 18px var(--font-ui); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* Ajakan lembut ke tombol yang dibutuhkan misi */
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); } 50% { box-shadow: 0 0 0 5px var(--star); } }
+
+@media (max-width: 640px) {
+  .topbar .seg { order: 3; width: 100%; justify-content: center; }
+  .seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .title { font-size: 19px; }
+}
+@media (max-width: 420px) { .btn .lbl-hide { display: none; } .seg button .ico { display: none; } }
+@media (max-width: 520px) {
+  .dock .lbl-dock { display: none; }
+  .dock .btn:not(.btn-go) { width: 56px; min-height: 56px; padding: 0; }
+  .btn-go { min-width: 128px; padding: 0 22px; }
+}
+
+/* Telemetri di atas kanvas */
+.hud { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 16px; border: 2px solid var(--border-panel); }
+.chip .ico { width: 26px; height: 26px; color: var(--accent); }
+.chip.done { border-color: var(--ok); }
+.chip.done .ico { color: var(--ok); }
+.num { font: 800 24px var(--font-num); font-variant-numeric: tabular-nums; min-width: 2.4ch; text-align: right; }
+.unit { font-size: 16px; color: var(--text-secondary); }
+@media (max-width: 820px) {
+  .hud { flex-direction: row; flex-wrap: wrap; right: 12px; }
+  .chip { padding: 6px 10px; }
+  .num { font-size: 21px; }
+}
+
+/* Petunjuk & spanduk hasil. Default di BAWAH kanvas; banner naik ke atas (.banner-top) karena bawah kanvas berisi benda yang disentuh */
+.hint, .banner {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-size: 18px;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  max-width: calc(100% - 24px); text-align: center;
+}
+.stage.banner-top .banner, .stage.hint-top .hint { top: 12px; bottom: auto; }
+@media (max-width: 820px) { .stage.banner-top .banner, .stage.hint-top .hint { top: 64px; } }
+.hint { white-space: nowrap; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.banner { border: 3px solid var(--accent); font-size: 20px; font-weight: 800; z-index: 3; }
+.banner .ico { width: 28px; height: 28px; color: var(--accent); }
+.banner.ok { border-color: var(--ok); } .banner.ok .ico { color: var(--ok); }
+.banner.bad { border-color: var(--bad); } .banner.bad .ico { color: var(--bad); }
+.banner.show { animation: pop .35s ease; }
+
+/* Kuis di atas kanvas */
+.quiz {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  width: min(calc(100% - 24px), 640px); padding: 12px 18px; text-align: center;
+}
+.quiz-meta { font-size: 15px; color: var(--text-secondary); }
+.quiz-q { margin: 4px 0 0; font-size: 22px; line-height: 1.3; font-weight: 800; }
+.quiz-why { margin: 6px 0 0; font-size: 17px; line-height: 1.35; color: var(--accent); }
+.quiz-opts {
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.quiz-opts .btn { min-height: 60px; padding: 6px 10px; font-size: 19px; line-height: 1.15; white-space: normal; text-align: center; }
+.quiz-opts .btn.right { border-color: var(--ok); color: var(--ok); border-width: 3px; }
+.quiz-opts .btn.wrong { border-color: var(--bad); color: var(--bad); opacity: .65; }
+@media (max-width: 520px) { .quiz-opts .btn { font-size: 16px; min-height: 56px; } .quiz-q { font-size: 19px; } }
+
+/* Panel kanan */
+.card { padding: 12px 16px; display: grid; gap: 10px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.card-title .ico { color: var(--accent); }
+.mission-text { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 800; }
+.stars { margin-left: auto; display: flex; gap: 2px; color: var(--track); }
+.stars .ico { width: 20px; height: 20px; stroke: none; fill: currentColor; color: inherit; }
+.stars .on { color: var(--star); }
+@keyframes pop { 40% { transform: translateX(-50%) scale(1.06); } }
+.mission.win { animation: popc .5s ease; }
+@keyframes popc { 40% { transform: scale(1.04); } }
+
+.pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+@media (min-width: 600px) and (max-width: 820px) { .pick-grid { grid-template-columns: repeat(4, 1fr); } }
+.pick-grid .btn { min-height: 48px; padding: 4px; font: 800 15px var(--font-ui); }
+.pick-name { margin: 0; font-size: 20px; font-weight: 800; color: var(--accent); }
+.fact { margin: 0; font-size: 16px; line-height: 1.4; color: var(--text-secondary); }
+.badge {
+  position: absolute; top: -8px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 999px; background: var(--accent); color: var(--on-accent);
+  font: 800 15px/1 var(--font-num); box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.badge .ico { width: 14px; height: 14px; stroke-width: 3.5; }
+.badge.done { background: var(--ok); color: var(--bg-app); }
+
+.toolbox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.toolbox .btn { flex-direction: column; min-height: 66px; padding: 6px 4px; font-size: 15px; gap: 4px; }
+.toolbox .btn .ico { width: 28px; height: 28px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 15px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid; flex: none; }
+.dot.o2 { background: var(--cv-o2); border-color: var(--cv-o2-edge); }
+.dot.co2 { background: var(--cv-co2); border-color: var(--cv-co2-edge); }
+.dot.lain { background: var(--cv-lain); border-color: var(--cv-ghost); }
+.dot.rich { background: var(--cv-blood); border-color: var(--cv-blood-edge); }
+.dot.poor { background: var(--cv-blood-poor); border-color: var(--cv-blood-edge); }
+
+.qdots { display: flex; flex-wrap: wrap; gap: 8px; }
+.qdots span { width: 24px; height: 24px; border-radius: 50%; background: var(--track); }
+.qdots .ok { background: var(--ok); }
+.qdots .bad { background: var(--bad); }
+.qdots .cur { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Dock bawah */
+.dock { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Ikon SVG sebaris: tampil sama di semua perangkat, tanpa unduhan -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lungs" viewBox="0 0 24 24"><path d="M12 3v8M12 11c-1.4.2-2.2 1-2.6 2M12 11c1.4.2 2.2 1 2.6 2"/><path d="M8.6 6.5C5.6 6.6 3.5 11 3.5 16c0 2.6 1.6 3.8 3.8 3.2 2-.5 2.6-2 2.6-4V9c0-1.3-.5-2.2-1.3-2.5zM15.4 6.5c3 .1 5.1 4.5 5.1 9.5 0 2.6-1.6 3.8-3.8 3.2-2-.5-2.6-2-2.6-4V9c0-1.3.5-2.2 1.3-2.5z"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></symbol>
+    <symbol id="i-cells" viewBox="0 0 24 24"><circle cx="8" cy="9" r="4"/><circle cx="15.5" cy="8.5" r="3.5"/><circle cx="12" cy="16" r="4.5"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="17" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-ribs" viewBox="0 0 24 24"><path d="M12 3v18M12 6c-3 0-6 1-8 3M12 6c3 0 6 1 8 3M12 11c-3 0-6 1-8 3M12 11c3 0 6 1 8 3M12 16c-3 0-5 .8-7 2.5M12 16c3 0 5 .8 7 2.5"/></symbol>
+    <symbol id="i-o2" viewBox="0 0 24 24"><circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2.5-6.5 6-11z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- HEADER: judul | modul | tema, suara, ulang -->
+  <header class="topbar glass">
+    <a class="btn btn-icon" id="btnHome" href="#" aria-label="Beranda" title="Beranda" hidden><svg class="ico"><use href="#i-home"/></svg></a>
+    <div class="title"><span class="logo" aria-hidden="true"><svg class="ico"><use href="#i-lungs"/></svg></span><span>Pernapasan</span></div>
+
+    <div class="seg" role="group" aria-label="Pilih kegiatan" id="segMod">
+      <button type="button" data-mod="a" aria-pressed="true"><svg class="ico"><use href="#i-wind"/></svg>Napas</button>
+      <button type="button" data-mod="b" aria-pressed="false"><svg class="ico"><use href="#i-cells"/></svg>Alveolus</button>
+      <button type="button" data-mod="c" aria-pressed="false"><svg class="ico"><use href="#i-quiz"/></svg>Kuis</button>
+    </div>
+
+    <div class="tools-right">
+      <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button type="button" class="btn btn-icon" id="btnSound" aria-label="Matikan suara" title="Suara" aria-pressed="false"><svg class="ico"><use href="#i-sound"/></svg></button>
+      <button type="button" class="btn" id="btnReset" title="Ulang semua"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-hide">Ulang</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage">
+      <canvas id="sim" role="img" aria-label="Gambar tubuh manusia: hidung, tenggorokan, paru-paru, dan diafragma."></canvas>
+      <div class="hud" id="hud" aria-live="off">
+        <div class="chip glass" id="chipA"><svg class="ico"><use id="hudAIco" href="#i-lungs"/></svg><span class="num" id="hudA">0</span><span class="unit" id="hudAU">% udara</span></div>
+        <div class="chip glass" id="chipB"><svg class="ico"><use id="hudBIco" href="#i-wind"/></svg><span class="num" id="hudB">0</span><span class="unit" id="hudBU">napas</span></div>
+      </div>
+      <div class="quiz glass" id="quizBox" hidden>
+        <div class="quiz-meta" id="quizMeta">Soal 1 dari 8</div>
+        <p class="quiz-q" id="quizQ">…</p>
+        <p class="quiz-why" id="quizWhy" hidden></p>
+      </div>
+      <div class="quiz-opts" id="quizOpts" role="group" aria-label="Pilihan jawaban" hidden></div>
+      <div class="banner glass" id="banner" role="status" hidden><svg class="ico"><use href="#i-check"/></svg><span id="bannerText"></span></div>
+      <div class="hint glass" id="hint"><svg class="ico"><use href="#i-hand"/></svg><span id="hintText">Seret diafragma ke bawah</span></div>
+    </section>
+
+    <aside class="panel">
+      <section class="card glass mission" id="missionCard" aria-live="polite">
+        <div class="card-title"><svg class="ico"><use href="#i-flag"/></svg>Misi<span class="stars" id="stars" aria-label="Bintang"></span></div>
+        <p class="mission-text" id="missionText">…</p>
+      </section>
+
+      <section class="card glass" data-mods="a">
+        <div class="card-title"><svg class="ico"><use href="#i-list"/></svg>Organ</div>
+        <p class="pick-name" id="pickName">Ketuk organ</p>
+        <p class="fact" id="factText">Ketuk gambar atau tombol di bawah.</p>
+        <div class="pick-grid" id="pickGrid" role="group" aria-label="Pilih organ"></div>
+      </section>
+
+      <section class="card glass" data-mods="b">
+        <div class="card-title"><svg class="ico"><use href="#i-cells"/></svg>Tukar gas</div>
+        <p class="fact">Di alveolus, O₂ masuk ke darah. CO₂ keluar dari darah, lalu diembuskan.</p>
+        <div class="legend">
+          <span><i class="dot o2"></i>O₂ oksigen</span>
+          <span><i class="dot co2"></i>CO₂ karbon dioksida</span>
+          <span><i class="dot poor"></i>Darah miskin O₂</span>
+          <span><i class="dot rich"></i>Darah kaya O₂</span>
+        </div>
+      </section>
+
+      <section class="card glass" data-mods="c">
+        <div class="card-title"><svg class="ico"><use href="#i-quiz"/></svg>Kuis</div>
+        <div class="qdots" id="qdots" aria-hidden="true"></div>
+        <p class="fact" id="quizScore">Benar langsung: 0</p>
+      </section>
+
+      <section class="card glass" data-mods="a b">
+        <div class="card-title"><svg class="ico"><use href="#i-tools"/></svg>Alat</div>
+        <div class="toolbox">
+          <button type="button" class="btn" data-tool="label" data-mods="a b" aria-pressed="false"><svg class="ico"><use href="#i-tag"/></svg>Label</button>
+          <button type="button" class="btn" data-tool="ribs" data-mods="a" aria-pressed="true"><svg class="ico"><use href="#i-ribs"/></svg>Tulang</button>
+          <button type="button" class="btn" data-tool="gas" data-mods="a" aria-pressed="true"><svg class="ico"><use href="#i-o2"/></svg>Gas</button>
+        </div>
+        <div class="legend" data-mods="a">
+          <span><i class="dot o2"></i>O₂</span>
+          <span><i class="dot co2"></i>CO₂</span>
+          <span><i class="dot lain"></i>Gas lain</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- DOCK: kiri | aksi utama | kanan -->
+  <footer class="dock glass">
+    <button type="button" class="btn" id="btnLeft" aria-label="Diafragma naik" title="Naik"><svg class="ico"><use href="#i-up"/></svg><span class="lbl-dock">Naik</span></button>
+    <button type="button" class="btn btn-go" id="btnGo"><svg class="ico"><use href="#i-wind"/></svg><span>Hirup</span></button>
+    <button type="button" class="btn" id="btnRight" aria-label="Diafragma turun" title="Turun"><svg class="ico"><use href="#i-down"/></svg><span class="lbl-dock">Turun</span></button>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   KONFIGURASI
+   Modul a = Napas (diafragma, paru-paru, aliran udara, organ)
+   Modul b = Alveolus (pertukaran O₂ dan CO₂ dengan darah)
+   Modul c = Kuis
+   ========================================================= */
+const CONFIG = {
+  homeUrl: null,
+  VW: 1200, VH: 680,
+  SAFE: { cx: 600, w: 790 },
+  SAFE_N: { a: { cx: 652, w: 650 }, b: { cx: 600, w: 700 }, c: { cx: 652, w: 650 } },
+  maxDpr: 2,
+  CX: 600,
+  DIA_EDGE_Y: 602, DIA_HALF: 186, DIA_H0: 80, DIA_H1: 28,   // kubah diafragma: tinggi saat buang (0) dan saat hirup (1)
+  BREATH_SEC: 1.8,
+  STEP: 0.25,
+  AIR_SPEED: 290,
+  SPAWN: 42,                                     // butir udara per satu tarikan penuh
+  INHALE_MIX: { o2: 0.30, co2: 0.00, lain: 0.70 },
+  EXHALE_MIX: { o2: 0.20, co2: 0.16, lain: 0.64 },   // udara embusan MASIH berisi O₂
+  INSET: { x: 882, y: 540, r: 64, spot: [724, 494] },
+  FLOW_SEC: 1.5,
+  QUIZ_N: 8, QUIZ_PASS: 6,
+};
+const CX = CONFIG.CX;
+const EXCHANGE = { toBlood: 'o2', toAir: 'co2' };
+
+/* =========================================================
+   DATA DOMAIN (kebenaran dihitung dari model, bukan ditulis tangan)
+   ========================================================= */
+const ORGANS = [
+  { id: 'hidung', name: 'Hidung', fact: 'Pintu masuk udara. Rambut dan lendir menyaring debu.', role: 'Menyaring debu' },
+  { id: 'faring', name: 'Faring', fact: 'Tenggorokan. Jalan bersama udara dan makanan.' },
+  { id: 'laring', name: 'Laring', fact: 'Pangkal tenggorok. Ada pita suara untuk bicara.' },
+  { id: 'trakea', name: 'Trakea', fact: 'Batang tenggorok. Pipa bercincin tulang rawan.' },
+  { id: 'bronkus', name: 'Bronkus', fact: 'Cabang tenggorok ke paru kanan dan kiri. Bercabang lagi jadi bronkiolus.' },
+  { id: 'paru', name: 'Paru-paru', fact: 'Mengembang saat menghirup, mengempis saat mengembuskan.' },
+  { id: 'alveolus', name: 'Alveolus', fact: 'Gelembung kecil di ujung bronkiolus. Tempat O₂ dan CO₂ bertukar.', exchange: true },
+  { id: 'diafragma', name: 'Diafragma', fact: 'Otot sekat rongga dada. Turun saat menghirup, naik saat mengembuskan.' },
+];
+const ORGAN = Object.fromEntries(ORGANS.map((o) => [o.id, o]));
+const PATH_ORDER = ['hidung', 'faring', 'laring', 'trakea', 'bronkus', 'paru', 'alveolus'];
+PATH_ORDER.forEach((id) => { if (!ORGAN[id]) throw new Error('Organ tidak dikenal: ' + id); });
+if (ORGANS.filter((o) => o.exchange).length !== 1) throw new Error('Harus ada tepat satu tempat pertukaran gas');
+
+/* Model gerak napas: b = 0 (habis buang) … 1 (penuh) */
+const diaH = (b) => CONFIG.DIA_H0 + (CONFIG.DIA_H1 - CONFIG.DIA_H0) * b;
+function diaY(x, b) { const u = Math.max(-1, Math.min(1, (x - CX) / CONFIG.DIA_HALF)); return CONFIG.DIA_EDGE_Y - diaH(b) * (1 - u * u); }
+const chestK = (b) => 1 + 0.035 * b;
+const lungW = (b) => 168 + 14 * b;
+const lungTop = (b) => 284 - 8 * b;
+
+/* Alveolus (modul b) */
+const SACS = [
+  { x: 530, y: 300, r: 76 }, { x: 655, y: 278, r: 80 }, { x: 760, y: 350, r: 70 }, { x: 455, y: 395, r: 68 },
+  { x: 600, y: 392, r: 86 }, { x: 725, y: 455, r: 70 }, { x: 520, y: 478, r: 66 },
+].sort((p, q) => p.y - q.y);
+const O2_SLOTS = [[528, 296], [662, 268], [596, 404], [738, 452]];
+const CO2_SLOTS = [[452, 392], [768, 344], [522, 482], [640, 336]];
+const RBC_X = [455, 575, 695, 815];
+const vy = (x) => 592 + 9 * Math.sin((x - 180) / 110);
+const inSac = (x, y) => SACS.some((s) => Math.hypot(x - s.x, y - s.y) < s.r);
+[...O2_SLOTS, ...CO2_SLOTS].forEach(([x, y]) => { if (!inSac(x, y)) throw new Error('Slot gas di luar alveolus'); });
+
+const DEFAULTS = Object.freeze({ mod: 'a', tools: { label: false, ribs: true, gas: true } });
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  mod: DEFAULTS.mod,
+  tools: { ...DEFAULTS.tools },
+  A: { b: 0, target: null, src: 'auto', full: false, breaths: 0, vel: 0, prev: 0, acc: 0, parts: [], sel: null, tickStep: 0 },
+  B: { mols: [], rbc: [], rounds: 0, phase: 'idle', flowT: 0, complete: false },
+  C: { b: 0.5 },
+  Q: null,
+  seen: new Set(),
+  G: null,
+  drag: null,
+  flags: { manualFull: false },
+  missionIdx: 0, confetti: [],
+  hints: { a: true, b: true, c: false },
+  time: 0,
+};
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t * t * (3 - 2 * t);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stemsim-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('stemsim-' + k, v); } catch (e) {} },
+};
+function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* Warna: semua berasal dari token; fungsi ini hanya mencerahkan/menggelapkan */
+const rgbCache = new Map();
+function rgbOf(c) {
+  if (rgbCache.has(c)) return rgbCache.get(c);
+  let v = [128, 128, 128];
+  const s = (c || '').trim();
+  if (s[0] === '#') { let h = s.slice(1); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h.slice(0, 6), 16); v = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  else { const m = s.match(/[\d.]+/g); if (m) v = m.slice(0, 3).map(Number); }
+  rgbCache.set(c, v); return v;
+}
+const rgba = (v, a = 1) => `rgba(${Math.round(v[0])},${Math.round(v[1])},${Math.round(v[2])},${a})`;
+function mix(c1, c2, t, a = 1) { const p = rgbOf(c1), q = rgbOf(c2); return rgba([0, 1, 2].map((i) => p[i] + (q[i] - p[i]) * t), a); }
+function shade(c, amt, a = 1) { const p = rgbOf(c), q = amt >= 0 ? [255, 255, 255] : [0, 0, 0], t = Math.abs(amt); return rgba([0, 1, 2].map((i) => p[i] + (q[i] - p[i]) * t), a); }
+const alpha = (c, a) => shade(c, 0, a);
+
+/* =========================================================
+   SUARA (Web Audio, prosedural)
+   ========================================================= */
+const Sound = {
+  ctx: null, on: store.get('sound', 'on') !== 'off',
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12) {
+    if (!this.on) return; const c = this.ensure(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  click() { this.tone(700, 0.05, 'triangle', 0.06); },
+  tick() { this.tone(1150, 0.03, 'triangle', 0.035); },
+  ding() { this.tone(880, 0.12, 'sine', 0.12); setTimeout(() => this.tone(1320, 0.18, 'sine', 0.11), 90); },
+  buzz() { this.tone(220, 0.12, 'triangle', 0.1); setTimeout(() => this.tone(165, 0.2, 'triangle', 0.1), 110); },
+  win() { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.12), k * 110)); },
+  pop() { this.tone(520, 0.06, 'sine', 0.08); },
+};
+
+/* =========================================================
+   TEMA → warna kanvas dibaca dari CSS variable
+   ========================================================= */
+const PAL = {};
+const PAL_KEYS = ['cv-bg', 'cv-grid', 'cv-glow', 'cv-text', 'cv-text-soft', 'cv-ghost', 'cv-guide', 'cv-ok', 'cv-bad',
+  'cv-skin', 'cv-skin-edge', 'cv-hair', 'cv-cavity', 'cv-lung', 'cv-lung-dark', 'cv-lung-edge', 'cv-airway', 'cv-airway-edge',
+  'cv-rib', 'cv-rib-edge', 'cv-muscle', 'cv-muscle-edge', 'cv-heart', 'cv-o2', 'cv-o2-edge', 'cv-co2', 'cv-co2-edge', 'cv-lain',
+  'cv-blood', 'cv-blood-poor', 'cv-blood-edge', 'cv-plasma'];
+let FONT = 'sans-serif', FONT_NUM = 'monospace';
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach((k) => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+  FONT = getComputedStyle(document.body).fontFamily;
+  FONT_NUM = cs.getPropertyValue('--font-num').trim() || 'monospace';
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  readPalette();
+  const dark = t === 'dark', b = $('btnTheme');
+  b.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  b.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+  b.title = dark ? 'Mode terang' : 'Mode gelap';
+}
+
+/* =========================================================
+   KANVAS: ukuran, DPR, koordinat virtual
+   ========================================================= */
+const stage = $('stage'), canvas = $('sim'), ctx = canvas.getContext('2d');
+/* Kanvas tersembunyi seukuran ruang virtual untuk uji ketuk (isPointInPath butuh titik di dalam bitmap) */
+const hitCanvas = document.createElement('canvas'); hitCanvas.width = 1300; hitCanvas.height = 800;
+const hctx = hitCanvas.getContext('2d');
+const view = { w: 1, h: 1, dpr: 1, scale: 1, ox: 0, oy: 0 };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
+  view.dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  fitView();
+}
+/* Kuis menyisakan ruang untuk kotak soal (atas) dan tombol jawaban (bawah) */
+function fitView() {
+  let padT = 0, padB = 0;
+  if (S.mod === 'c') {
+    const q = $('quizBox'), o = $('quizOpts');
+    padT = q.offsetTop + q.offsetHeight + 4;
+    padB = o.hidden ? 12 : o.offsetHeight + 20;
+  }
+  const h = Math.max(80, view.h - padT - padB);
+  const safe = view.w / h < 1.05 ? CONFIG.SAFE_N[S.mod] : CONFIG.SAFE;
+  view.scale = Math.min(view.w / safe.w, h / CONFIG.VH);
+  view.ox = view.w / 2 - safe.cx * view.scale;
+  view.oy = padT + (h - CONFIG.VH * view.scale) / 2;
+}
+function bounds() {
+  return { x0: -view.ox / view.scale, x1: (view.w - view.ox) / view.scale, y0: -view.oy / view.scale, y1: (view.h - view.oy) / view.scale };
+}
+function toV(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left - view.ox) / view.scale, (e.clientY - r.top - view.oy) / view.scale];
+}
+
+/* =========================================================
+   GEOMETRI TUBUH (koordinat virtual, digambar dari depan)
+   ========================================================= */
+function rrPath(x, y, w, h, r) {
+  const p = new Path2D();
+  p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r);
+  p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); return p;
+}
+function tubePath(x1, y1, x2, y2, w1, w2) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const p = new Path2D();
+  p.moveTo(x1 + nx * w1 / 2, y1 + ny * w1 / 2); p.lineTo(x2 + nx * w2 / 2, y2 + ny * w2 / 2);
+  p.arc(x2, y2, w2 / 2, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI, true);
+  p.lineTo(x1 - nx * w1 / 2, y1 - ny * w1 / 2); p.closePath(); return p;
+}
+function lungMapY(y, b) {
+  const t0 = lungTop(0), t1 = lungTop(b), y0 = diaY(CX + 110, 0) - 5, y1 = diaY(CX + 110, b) - 5;
+  return t1 + (y - t0) * (y1 - t1) / (y0 - t0);
+}
+const lungMap = (d, y, s, b) => [CX + s * d * lungW(b) / 168, lungMapY(y, b)];
+
+function lungPath(s, b) {
+  const p = new Path2D(), W = lungW(b), top = lungTop(b);
+  const P = (d, y) => [CX + s * d, y];
+  const bz = (a, c, e) => p.bezierCurveTo(...P(...a), ...P(...c), ...P(...e));
+  p.moveTo(...P(92, top));
+  bz([132, top - 2], [W - 8, top + 56], [W, top + 150]);
+  const dOut = W - 4, yOut = diaY(CX + s * dOut, b) - 5;
+  bz([W + 5, top + 220], [W + 2, yOut - 50], [dOut, yOut]);
+  const dIn = s > 0 ? 72 : 34;
+  for (let k = 1; k <= 16; k++) { const d = dOut + (dIn - dOut) * k / 16; p.lineTo(...P(d, diaY(CX + s * d, b) - 5)); }
+  const yIn = diaY(CX + s * dIn, b) - 5;
+  if (s > 0) { bz([98, yIn - 30], [90, 440], [46, 414]); p.lineTo(...P(40, 376)); }   // takik jantung (paru kiri)
+  else bz([26, yIn - 40], [26, 430], [38, 376]);
+  bz([30, 336], [58, top + 8], [92, top]);
+  p.closePath();
+  return p;
+}
+
+/* Pohon bronkiolus & bintik jaringan, dibangkitkan sekali (benih tetap) */
+function makeTree(s, seed) {
+  const rnd = rng(seed), segs = [], leaves = [];
+  const test = lungPath(s, 0);
+  function grow(d, y, ang, len, w, depth, chain) {
+    const d2 = d + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+    segs.push([d, y, d2, y2, w]);
+    const ch = chain.concat([[d2, y2]]);
+    if (depth === 0) {
+      if (hctx.isPointInPath(test, CX + s * d2, y2)) leaves.push(ch);
+      return;
+    }
+    const sp = 0.4 + rnd() * 0.2;
+    grow(d2, y2, ang - sp, len * (0.66 + rnd() * 0.08), w * 0.68, depth - 1, ch);
+    grow(d2, y2, ang + sp, len * (0.66 + rnd() * 0.08), w * 0.68, depth - 1, ch);
+  }
+  const root = [[48, 394]];
+  grow(48, 394, -1.0, 50, 9, 4, root);
+  grow(48, 394, 0.2, 48, 10, 4, root);
+  grow(48, 394, 1.0, 58, 9, 4, root);
+  if (leaves.length < 10) throw new Error('Pohon bronkiolus terlalu sedikit ujungnya');
+  const speck = [];
+  for (let i = 0; i < 280; i++) speck.push([20 + rnd() * 175, 270 + rnd() * 340, 1 + rnd() * 2.6, rnd() < 0.25]);
+  return { segs, leaves, speck };
+}
+const TREE = { '-1': makeTree(-1, 7), '1': makeTree(1, 13) };
+
+const TORSO = (() => {
+  const p = new Path2D();
+  p.moveTo(566, 236);
+  p.bezierCurveTo(540, 262, 468, 262, 422, 276);
+  p.bezierCurveTo(386, 288, 370, 318, 368, 364);
+  p.lineTo(372, 740); p.lineTo(828, 740); p.lineTo(832, 364);
+  p.bezierCurveTo(830, 318, 814, 288, 778, 276);
+  p.bezierCurveTo(732, 262, 660, 262, 634, 236);
+  p.closePath(); return p;
+})();
+const NECK = (() => {
+  const p = new Path2D();
+  p.moveTo(570, 160); p.lineTo(630, 160); p.quadraticCurveTo(628, 220, 638, 250); p.lineTo(562, 250); p.quadraticCurveTo(572, 220, 570, 160);
+  p.closePath(); return p;
+})();
+const CAVITY = (() => {
+  const p = new Path2D();
+  p.moveTo(600, 264);
+  p.bezierCurveTo(700, 262, 778, 290, 788, 364);
+  p.lineTo(792, 650); p.quadraticCurveTo(600, 676, 408, 650); p.lineTo(412, 364);
+  p.bezierCurveTo(422, 290, 500, 262, 600, 264);
+  p.closePath(); return p;
+})();
+const HAIR = (() => {
+  const p = new Path2D();
+  p.moveTo(541, 118); p.bezierCurveTo(526, 22, 674, 22, 659, 118);
+  p.bezierCurveTo(654, 92, 642, 80, 622, 78); p.quadraticCurveTo(604, 84, 586, 76); p.bezierCurveTo(560, 78, 546, 92, 541, 118);
+  p.closePath(); return p;
+})();
+const NOSE = (() => {
+  const p = new Path2D();
+  p.moveTo(597, 90); p.quadraticCurveTo(592, 116, 583, 129); p.quadraticCurveTo(578, 141, 591, 143);
+  p.quadraticCurveTo(600, 148, 609, 143); p.quadraticCurveTo(622, 141, 617, 129); p.quadraticCurveTo(608, 116, 603, 90);
+  p.closePath(); return p;
+})();
+const LARYNX = (() => { const p = new Path2D(); p.moveTo(583, 204); p.lineTo(617, 204); p.lineTo(621, 238); p.lineTo(579, 238); p.closePath(); return p; })();
+const FARING = rrPath(589, 140, 22, 68, 10);
+const NASAL = rrPath(585, 98, 30, 46, 13);
+const TRAKEA = rrPath(588, 236, 24, 118, 6);
+
+function diaBand(b) {
+  const p = new Path2D(), x0 = 414, x1 = 786, n = 24;
+  for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n; const y = diaY(x, b) - 8; k ? p.lineTo(x, y) : p.moveTo(x, y); }
+  for (let k = n; k >= 0; k--) { const x = x0 + (x1 - x0) * k / n; p.lineTo(x, diaY(x, b) + 9); }
+  p.closePath(); return p;
+}
+function geom(b) {
+  const lungs = { '-1': lungPath(-1, b), '1': lungPath(1, b) };
+  const paru = new Path2D(); paru.addPath(lungs['-1']); paru.addPath(lungs['1']);
+  const bron = {}, bronkus = new Path2D();
+  [-1, 1].forEach((s) => { const [ex, ey] = lungMap(48, 394, s, b); bron[s] = tubePath(CX + s * 3, 346, ex, ey, 21, 15); bronkus.addPath(bron[s]); });
+  const I = CONFIG.INSET, alv = new Path2D(); alv.arc(I.x, I.y, I.r, 0, Math.PI * 2);
+  return { b, lungs, bron, organ: { hidung: NOSE, faring: FARING, laring: LARYNX, trakea: TRAKEA, bronkus, paru, alveolus: alv, diafragma: diaBand(b) } };
+}
+function anchorOf(id, b) {
+  switch (id) {
+    case 'hidung': return [606, 126];
+    case 'faring': return [596, 180];
+    case 'laring': return [614, 222];
+    case 'trakea': return [608, 300];
+    case 'bronkus': { const [x, y] = lungMap(36, 384, -1, b); return [x, y]; }
+    case 'paru': return [CX - 112 * lungW(b) / 168, 470];
+    case 'alveolus': return [CONFIG.INSET.x, CONFIG.INSET.y];
+    case 'diafragma': return [520, diaY(520, b)];
+  }
+  return [CX, 340];
+}
+const LABEL_SIDE = { hidung: ['R', 128], laring: ['R', 220], trakea: ['R', 300], faring: ['L', 182], bronkus: ['L', 368], paru: ['L', 462], diafragma: ['L', 616] };
+
+/* Jalur butir udara: luar → lubang hidung → faring → laring → trakea → bronkus → ujung bronkiolus */
+function airPts(pt, b) {
+  const tree = TREE[pt.s], leaf = tree.leaves[pt.leaf];
+  const pts = [[CX + pt.jx, 170], [CX + pt.jx * 0.25, 143], [CX, 182], [CX, 222], [CX, 350]];
+  for (const [d, y] of leaf) pts.push(lungMap(d, y, pt.s, b));
+  return pts;
+}
+function polyLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+function polyAt(pts, d) {
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], c = pts[i], l = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    if (d <= l) { const t = l ? d / l : 0; return [lerp(a[0], c[0], t), lerp(a[1], c[1], t)]; }
+    d -= l;
+  }
+  return pts[pts.length - 1];
+}
+
+/* =========================================================
+   LOGIKA DOMAIN — MODUL NAPAS
+   ========================================================= */
+function setB(v) {
+  const A = S.A;
+  A.b = clamp(v, 0, 1); A.target = null; A.src = 'manual';
+  const step = Math.round(A.b * 8);
+  if (step !== A.tickStep) { A.tickStep = step; Sound.tick(); }
+}
+function stepBreath(dir) {   // tombol Naik/Turun & panah: diafragma naik = buang, turun = hirup
+  const A = S.A; Sound.ensure(); hideHint();
+  A.target = clamp(Math.round((A.b + dir * CONFIG.STEP) * 4) / 4, 0, 1); A.src = 'manual';
+}
+function autoBreath() {
+  const A = S.A;
+  A.target = A.target !== null ? (A.target === 1 ? 0 : 1) : (A.b < 0.5 ? 1 : 0);
+  A.src = 'auto';
+}
+function checkBreath() {     // satu pintu untuk banner + suara napas
+  const A = S.A;
+  if (A.b >= 0.97 && !A.full) {
+    A.full = true;
+    if (A.src === 'manual') S.flags.manualFull = true;
+    showBanner('ok', A.src === 'manual' ? 'Diafragma turun: udara masuk!' : 'Paru mengembang. Udara masuk!', 2000);
+    Sound.ding();
+  } else if (A.b <= 0.03 && A.full) {
+    A.full = false; A.breaths++;
+    showBanner('ok', 'Diafragma naik: udara keluar!', 2000);
+    Sound.ding();
+  }
+}
+function pickKind(mix) { const r = Math.random(); return r < mix.o2 ? 'o2' : r < mix.o2 + mix.co2 ? 'co2' : 'lain'; }
+function spawnAir(dir) {
+  const s = Math.random() < 0.5 ? -1 : 1, tree = TREE[s];
+  S.A.parts.push({ s, leaf: Math.floor(Math.random() * tree.leaves.length), jx: (Math.random() - 0.5) * 56, t: 0, dir,
+    kind: pickKind(dir > 0 ? CONFIG.INHALE_MIX : CONFIG.EXHALE_MIX), pts: null, L: 1 });
+}
+function stepA(dt) {
+  const A = S.A;
+  if (A.target !== null) {
+    const dir = Math.sign(A.target - A.b);
+    A.b = reduceMotion ? A.target : A.b + dir * dt / CONFIG.BREATH_SEC;
+    if ((dir >= 0 && A.b >= A.target) || (dir < 0 && A.b <= A.target)) { A.b = A.target; A.target = null; }
+  }
+  const db = A.b - A.prev; A.prev = A.b;
+  A.vel = dt ? A.vel * 0.8 + 0.2 * (db / dt) : A.vel;
+  if (S.mod !== 'a') return;
+  checkBreath();
+  if (S.tools.gas && !reduceMotion) {
+    A.acc += Math.abs(db) * CONFIG.SPAWN;
+    while (A.acc >= 1) { A.acc -= 1; spawnAir(db > 0 ? 1 : -1); }
+  }
+  for (const p of A.parts) { p.pts = airPts(p, A.b); p.L = polyLen(p.pts); p.t += CONFIG.AIR_SPEED * dt; }
+  A.parts = A.parts.filter((p) => p.t < p.L + 50);
+}
+function selectOrgan(id) {
+  S.A.sel = id; S.seen.add(id);
+  const o = ORGAN[id];
+  setText($('pickName'), o.name); setText($('factText'), o.fact);
+  setPressed('#pickGrid button', 'pick', id);
+  renderBadges(); Sound.pop();
+  showBanner('info', id === 'alveolus' ? 'Alveolus. Lihat dekat di menu Alveolus' : o.name, 1600);
+}
+
+/* =========================================================
+   LOGIKA DOMAIN — MODUL ALVEOLUS
+   ========================================================= */
+function newRound(enter) {
+  const B = S.B;
+  B.rbc = RBC_X.map((x, i) => ({ i, x, dx: enter && !reduceMotion ? -620 : 0, mixT: 0 }));
+  B.mols = [];
+  O2_SLOTS.forEach((p, i) => B.mols.push({ id: 'o' + i, kind: 'o2', where: 'alv', slot: i, x: enter && !reduceMotion ? 330 : p[0], y: enter && !reduceMotion ? -50 : p[1] }));
+  RBC_X.forEach((x, i) => B.mols.push({ id: 'c' + i, kind: 'co2', where: 'rbc', slot: i, x: x + 27 + (enter && !reduceMotion ? -620 : 0), y: vy(x) - 26 }));
+  B.complete = false; B.phase = 'idle'; B.flowT = 0;
+}
+const rbcHasO2 = (i) => S.B.mols.some((m) => m.kind === 'o2' && m.where === 'rbc' && m.slot === i);
+const o2InBlood = () => S.B.mols.filter((m) => m.kind === 'o2' && m.where === 'rbc').length;
+const co2Out = () => S.B.mols.filter((m) => m.kind === 'co2' && m.where === 'alv').length;
+function freeCo2Slot() { for (let i = 0; i < CO2_SLOTS.length; i++) if (!S.B.mols.some((m) => m.kind === 'co2' && m.where === 'alv' && m.slot === i)) return i; return -1; }
+function molHome(m) {
+  const B = S.B;
+  if (m.where === 'alv') {
+    const p = (m.kind === 'o2' ? O2_SLOTS : CO2_SLOTS)[m.slot];
+    const k = m.kind === 'o2' ? m.slot : m.slot + 4;
+    let x = p[0] + Math.sin(S.time * 1.7 + k) * 4, y = p[1] + Math.cos(S.time * 1.3 + k * 2) * 4;
+    if (B.phase === 'flow' && m.kind === 'co2') { const t = ease(clamp(B.flowT * 1.2, 0, 1)); x = lerp(x, 330, t); y = lerp(y, -70, t); }
+    return [x, y];
+  }
+  const r = B.rbc[m.slot];
+  return [r.x + r.dx + (m.kind === 'o2' ? -25 : 27), vy(r.x) - 26];
+}
+function moveO2(m, i) { m.where = 'rbc'; m.slot = i; afterExchange('o2'); }
+function moveCo2(m, slot) { m.where = 'alv'; m.slot = slot; afterExchange('co2'); }
+function afterExchange(kind) {   // satu pintu banner + suara modul alveolus
+  const B = S.B;
+  if (o2InBlood() === 4 && co2Out() === 4) {
+    B.complete = true;
+    showBanner('ok', 'Darah kaya oksigen! Tekan Alirkan'); Sound.win();
+  } else {
+    showBanner('ok', kind === 'o2' ? 'O₂ masuk ke darah!' : 'CO₂ keluar ke alveolus!', 1400); Sound.ding();
+  }
+}
+function nearestFreeRbc(x) {
+  let best = -1, bd = 1e9;
+  S.B.rbc.forEach((r, i) => { if (rbcHasO2(i)) return; const d = Math.abs(r.x - x); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function dropMol(m, x, y) {
+  const nearVessel = Math.abs(y - vy(x)) < 52 && x > 400 && x < 870;
+  if (m.kind === 'o2') {
+    if (nearVessel) { const i = nearestFreeRbc(x); if (i >= 0) { moveO2(m, i); return; } }
+    if (inSac(x, y)) { Sound.tick(); return; }
+    showBanner('bad', 'O₂ menuju darah. Taruh di sel darah merah', 2200); Sound.buzz();
+  } else {
+    if (inSac(x, y)) { const s = freeCo2Slot(); if (s >= 0) { moveCo2(m, s); return; } }
+    if (nearVessel) { Sound.tick(); return; }
+    showBanner('bad', 'CO₂ dibuang. Taruh di dalam alveolus', 2200); Sound.buzz();
+  }
+}
+function autoO2() {
+  const m = S.B.mols.find((q) => q.kind === 'o2' && q.where === 'alv'); if (!m || S.B.phase !== 'idle') return false;
+  moveO2(m, nearestFreeRbc(m.x)); return true;
+}
+function autoCo2() {
+  const m = S.B.mols.find((q) => q.kind === 'co2' && q.where === 'rbc'); if (!m || S.B.phase !== 'idle') return false;
+  moveCo2(m, freeCo2Slot()); return true;
+}
+function startFlow() {
+  const B = S.B; if (!B.complete || B.phase !== 'idle') return;
+  hideBanner(); Sound.click();
+  if (reduceMotion) { finishFlow(); return; }
+  B.phase = 'flow'; B.flowT = 0;
+}
+function finishFlow() {
+  S.B.rounds++; newRound(true);
+  showBanner('info', 'Darah baru datang. Tukar lagi!', 1800);
+}
+function stepB(dt) {
+  const B = S.B, k = reduceMotion ? 1 : Math.min(1, dt * 9);
+  if (B.phase === 'flow') {
+    B.flowT += dt / CONFIG.FLOW_SEC;
+    B.rbc.forEach((r) => { r.dx = ease(clamp(B.flowT, 0, 1)) * 720; });
+    if (B.flowT >= 1) finishFlow();
+  } else {
+    B.rbc.forEach((r) => { r.dx += (0 - r.dx) * (reduceMotion ? 1 : Math.min(1, dt * 3.2)); });
+  }
+  B.rbc.forEach((r, i) => { const tg = rbcHasO2(i) ? 1 : 0; r.mixT += (tg - r.mixT) * (reduceMotion ? 1 : Math.min(1, dt * 3)); });
+  for (const m of B.mols) {
+    if (S.drag && S.drag.mol === m) continue;
+    const [hx, hy] = molHome(m);
+    m.x += (hx - m.x) * k; m.y += (hy - m.y) * k;
+  }
+}
+
+/* =========================================================
+   KUIS — jawaban DIHITUNG dari model di atas
+   ========================================================= */
+const nameOf = (id) => ORGAN[id].name;
+const CONCEPTS = [
+  { must: true, focus: 'diafragma', q: 'Saat menghirup napas, diafragma …', opts: ['Turun', 'Naik', 'Diam'],
+    ans: () => (diaY(CX, 1) > diaY(CX, 0) ? 'Turun' : 'Naik'), why: 'Diafragma turun, rongga dada membesar, udara masuk.' },
+  { must: true, focus: null, q: 'Udara yang kita embuskan berisi …', opts: ['O₂ dan CO₂', 'Hanya CO₂', 'Hanya O₂'],
+    ans: () => { const m = CONFIG.EXHALE_MIX; return m.o2 > 0 && m.co2 > 0 ? 'O₂ dan CO₂' : m.co2 > 0 ? 'Hanya CO₂' : 'Hanya O₂'; },
+    why: 'Udara embusan masih berisi O₂. Tetapi CO₂-nya lebih banyak daripada udara hirupan.' },
+  { must: true, focus: 'diafragma', q: 'Udara masuk ke paru-paru karena …', opts: ['Rongga dada membesar', 'Paru-paru menyedot sendiri', 'Jantung memompa udara'],
+    ans: () => (chestK(1) > chestK(0) ? 'Rongga dada membesar' : 'Paru-paru menyedot sendiri'),
+    why: 'Paru-paru tidak punya otot. Diafragma dan tulang rusuk membuat rongga dada membesar, lalu udara masuk.' },
+  { focus: 'paru', q: 'Saat mengembuskan napas, paru-paru …', opts: ['Mengempis', 'Mengembang', 'Tetap'],
+    ans: () => (lungW(0) < lungW(1) ? 'Mengempis' : 'Mengembang'), why: 'Diafragma naik, rongga dada mengecil, paru-paru mengempis.' },
+  { focus: null, q: 'Tempat O₂ masuk ke darah adalah …', opts: ['Alveolus', 'Trakea', 'Hidung'],
+    ans: () => ORGANS.find((o) => o.exchange).name, why: 'Pertukaran gas terjadi di alveolus, gelembung kecil di paru-paru.' },
+  { focus: null, q: 'Gas yang diambil darah dari udara adalah …', opts: ['Oksigen', 'Karbon dioksida', 'Uap air'],
+    ans: () => (EXCHANGE.toBlood === 'o2' ? 'Oksigen' : 'Karbon dioksida'), why: 'Darah mengambil oksigen (O₂) di alveolus.' },
+  { focus: 'hidung', q: 'Rambut dan lendir di hidung berguna untuk …', opts: ['Menyaring debu', 'Mencium bau', 'Mengunyah'],
+    ans: () => ORGAN.hidung.role, why: 'Rambut dan lendir hidung menangkap debu dan kuman.' },
+  { focus: null, q: 'CO₂ dari darah dibuang lewat …', opts: ['Napas keluar', 'Napas masuk', 'Air liur'],
+    ans: () => (EXCHANGE.toAir === 'co2' ? 'Napas keluar' : 'Napas masuk'), why: 'CO₂ pindah ke alveolus, lalu keluar saat kita mengembuskan napas.' },
+];
+function organQ(id) {
+  const others = shuffle(ORGANS.filter((o) => o.id !== id).map((o) => o.name)).slice(0, 2);
+  return { q: 'Organ bertanda ? namanya …', opts: [nameOf(id), ...others], ans: nameOf(id), focus: id, mark: true, why: ORGAN[id].fact };
+}
+function orderQ(i) {
+  const a = PATH_ORDER[i], nx = PATH_ORDER[i + 1];
+  const others = shuffle(PATH_ORDER.filter((id) => id !== a && id !== nx)).slice(0, 2).map(nameOf);
+  return { q: `Setelah ${nameOf(a).toLowerCase()}, udara masuk ke …`, opts: [nameOf(nx), ...others], ans: nameOf(nx), focus: a, mark: true,
+    why: 'Jalan udara: hidung → faring → laring → trakea → bronkus → paru-paru → alveolus.' };
+}
+function genQuiz() {
+  const qs = shuffle(ORGANS.map((o) => o.id)).slice(0, 2).map(organQ);
+  qs.push(orderQ(Math.floor(Math.random() * (PATH_ORDER.length - 1))));
+  const must = CONCEPTS.filter((c) => c.must), rest = shuffle(CONCEPTS.filter((c) => !c.must));
+  must.concat(rest).slice(0, CONFIG.QUIZ_N - qs.length).forEach((c) => qs.push({ q: c.q, opts: c.opts.slice(), ans: c.ans(), focus: c.focus, mark: false, why: c.why }));
+  const list = shuffle(qs).map((q) => ({ ...q, opts: shuffle(q.opts) }));
+  list.forEach((q) => {
+    if (!q.opts.includes(q.ans)) throw new Error('Kunci tidak ada di pilihan: ' + q.q);
+    if (new Set(q.opts).size !== q.opts.length) throw new Error('Pilihan kembar: ' + q.q);
+  });
+  S.Q = { list, i: 0, tries: 0, hinted: false, answered: false, score: 0, results: [], done: false, wrong: new Set() };
+  renderQuiz();
+}
+function answerQuiz(k) {
+  const Q = S.Q; if (!Q || Q.done || Q.answered) return;
+  const q = Q.list[Q.i], opt = q.opts[k]; if (opt === undefined || Q.wrong.has(k)) return;
+  Sound.ensure();
+  if (opt === q.ans) {
+    Q.answered = true;
+    const first = Q.tries === 0 && !Q.hinted;
+    Q.results[Q.i] = first ? 'ok' : 'bad';
+    if (first) Q.score++;
+    showBanner('ok', first ? 'Benar!' : 'Benar. Ayo lanjut!', 1600); Sound.ding();
+    $('quizWhy').hidden = false; setText($('quizWhy'), q.why);
+  } else {
+    Q.tries++; Q.wrong.add(k);
+    showBanner('bad', 'Belum tepat. Baca petunjuknya', 1800); Sound.buzz();
+    $('quizWhy').hidden = false; setText($('quizWhy'), q.why);
+  }
+  renderQuiz(true);
+}
+function quizHint() {
+  const Q = S.Q; if (!Q || Q.done || Q.answered) return;
+  Q.hinted = true; $('quizWhy').hidden = false; setText($('quizWhy'), Q.list[Q.i].why);
+  showBanner('info', 'Petunjuk dibuka', 1200);
+}
+function nextQuiz() {
+  const Q = S.Q; Sound.click();
+  Q.i++; Q.tries = 0; Q.hinted = false; Q.answered = false; Q.wrong = new Set();
+  if (Q.i >= Q.list.length) {
+    Q.done = true;
+    if (Q.score >= CONFIG.QUIZ_PASS) { setTimeout(() => Sound.win(), 200); burstConfetti(); }
+  }
+  hideBanner(); renderQuiz();
+}
+
+/* =========================================================
+   MISI  (mudah → sulit; misi 2 & 6 menghadapi miskonsepsi)
+   ========================================================= */
+const MISSIONS = [
+  { text: 'Tekan Hirup, lalu Embus. Amati paru-paru.', mod: 'a', done: () => S.A.breaths >= 1 },
+  { text: 'Seret diafragma ke bawah sampai paru penuh. Udara masuk atau keluar?', mod: 'a', done: () => S.flags.manualFull },
+  { text: 'Ketuk 5 organ pernapasan untuk mengenalnya.', mod: 'a', done: () => S.seen.size >= 5 },
+  { text: 'Di alveolus: seret semua O₂ ke sel darah merah.', mod: 'b', done: () => S.B.rounds >= 1 || o2InBlood() === 4 },
+  { text: 'Buang semua CO₂ ke alveolus, lalu tekan Alirkan.', mod: 'b', done: () => S.B.rounds >= 1 },
+  { text: `Kuis: jawab langsung benar minimal ${CONFIG.QUIZ_PASS} dari ${CONFIG.QUIZ_N} soal.`, mod: 'c', done: () => !!S.Q && S.Q.done && S.Q.score >= CONFIG.QUIZ_PASS },
+];
+function renderMission() {
+  const all = S.missionIdx >= MISSIONS.length;
+  setText($('missionText'), all ? 'Hebat! Semua misi selesai.' : MISSIONS[S.missionIdx].text);
+  const st = $('stars');
+  st.innerHTML = MISSIONS.map((_, i) => `<svg class="ico ${i < S.missionIdx ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  st.setAttribute('aria-label', `${S.missionIdx} dari ${MISSIONS.length} bintang`);
+  renderNudges();
+}
+function renderNudges() {
+  const m = MISSIONS[S.missionIdx];
+  document.querySelectorAll('#segMod button').forEach((b) => b.classList.toggle('nudge', !!(m && m.mod && m.mod !== S.mod && b.dataset.mod === m.mod)));
+}
+function checkMission() {
+  if (S.missionIdx >= MISSIONS.length) return;
+  if (MISSIONS[S.missionIdx].done()) {
+    S.missionIdx++;
+    setTimeout(() => Sound.win(), 350); burstConfetti();
+    const card = $('missionCard'); card.classList.remove('win'); void card.offsetWidth; card.classList.add('win');
+    renderMission();
+  }
+}
+
+/* =========================================================
+   KONFETI
+   ========================================================= */
+function burstConfetti() {
+  if (reduceMotion) return;
+  const cols = ['#f97316', '#0ea5e9', '#22c55e', '#eab308', '#ec4899'];
+  for (let i = 0; i < 70; i++) {
+    S.confetti.push({ x: view.w / 2, y: view.h * 0.3, vx: (Math.random() - 0.5) * 520, vy: -Math.random() * 420 - 120,
+      r: 4 + Math.random() * 4, c: cols[i % cols.length], life: 1.6 + Math.random() * 0.6, a: Math.random() * 6 });
+  }
+}
+function updateConfetti(dt) {
+  for (const p of S.confetti) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a += dt * 8; }
+  S.confetti = S.confetti.filter((p) => p.life > 0 && p.y < view.h + 20);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function render() {
+  fitView();
+  const { dpr, scale } = view, px = 1 / scale;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.ox, dpr * view.oy);
+  const B = bounds();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const g = ctx.createRadialGradient(CX, 380, 40, CX, 380, 560);
+  g.addColorStop(0, PAL['cv-glow']); g.addColorStop(1, PAL['cv-bg']);
+  ctx.fillStyle = g; ctx.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0);
+
+  if (S.mod === 'a') {
+    S.G = geom(S.A.b);
+    drawBody(px, B, S.G, { b: S.A.b, ribs: S.tools.ribs, gas: S.tools.gas, labels: S.tools.label, sel: S.A.sel, handle: true, vel: S.A.vel });
+  } else if (S.mod === 'b') {
+    drawAlv(px, false);
+    if (S.tools.label) drawAlvLabels(px);
+  } else {
+    S.G = geom(S.C.b);
+    const q = S.Q && !S.Q.done ? S.Q.list[S.Q.i] : null;
+    drawBody(px, B, S.G, { b: S.C.b, ribs: true, gas: false, labels: false, focus: q ? q.focus : null, mark: q ? q.mark : false, handle: false, vel: 0 });
+  }
+
+  if (S.confetti.length) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of S.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function fontPx(k, min, px, num) { return `800 ${Math.max(min, k * px)}px ${num ? FONT_NUM : FONT}`; }
+function pill(text, x, y, align, px, edge) {
+  ctx.font = fontPx(15, 19, px);
+  const fs = Math.max(19, 15 * px), w = ctx.measureText(text).width + fs * 1.1, h = fs * 1.6;
+  const x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+  ctx.save();
+  ctx.fillStyle = alpha(PAL['cv-bg'], 0.94); ctx.fill(rrPath(x0, y - h / 2, w, h, h / 2));
+  ctx.strokeStyle = edge || PAL['cv-ghost']; ctx.lineWidth = 2 * px; ctx.stroke(rrPath(x0, y - h / 2, w, h, h / 2));
+  ctx.fillStyle = PAL['cv-text']; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x0 + w / 2, y + fs * 0.04);
+  ctx.restore();
+  return [x0, x0 + w];
+}
+function outlinedText(text, x, y, font, color, px) {
+  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 5 * px; ctx.strokeStyle = PAL['cv-bg']; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+
+/* ----- Tubuh: kulit, kepala, rongga dada, paru, saluran napas, diafragma, tulang ----- */
+function drawBody(px, B, G, o) {
+  const b = o.b;
+  const skin = PAL['cv-skin'], cav = PAL['cv-cavity'];
+  // leher & badan
+  let gr = ctx.createLinearGradient(560, 0, 640, 0);
+  gr.addColorStop(0, shade(skin, -0.18)); gr.addColorStop(0.5, shade(skin, 0.04)); gr.addColorStop(1, shade(skin, -0.18));
+  ctx.fillStyle = gr; ctx.fill(NECK);
+  gr = ctx.createLinearGradient(368, 0, 832, 0);
+  gr.addColorStop(0, shade(skin, -0.22)); gr.addColorStop(0.18, shade(skin, -0.02)); gr.addColorStop(0.5, shade(skin, 0.08));
+  gr.addColorStop(0.82, shade(skin, -0.02)); gr.addColorStop(1, shade(skin, -0.22));
+  ctx.fillStyle = gr; ctx.fill(TORSO);
+  ctx.strokeStyle = alpha(PAL['cv-skin-edge'], 0.7); ctx.lineWidth = 2.5 * px; ctx.stroke(TORSO);
+  ctx.save(); ctx.strokeStyle = alpha(PAL['cv-skin-edge'], 0.35); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(420, 380); ctx.quadraticCurveTo(416, 540, 426, 740); ctx.moveTo(780, 380); ctx.quadraticCurveTo(784, 540, 774, 740); ctx.stroke();
+  ctx.restore();
+  // bayangan dagu
+  ctx.save(); ctx.fillStyle = shade(skin, -0.25, 0.45); ctx.beginPath(); ctx.ellipse(600, 186, 30, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+  // rongga dada (potongan)
+  ctx.save();
+  gr = ctx.createRadialGradient(CX, 420, 30, CX, 440, 300);
+  gr.addColorStop(0, shade(cav, 0.12)); gr.addColorStop(0.75, cav); gr.addColorStop(1, shade(cav, -0.2));
+  ctx.fillStyle = gr; ctx.fill(CAVITY);
+  ctx.clip(CAVITY);
+  // perut di bawah diafragma
+  const ab = new Path2D(); ab.moveTo(400, diaY(400, b));
+  for (let x = 400; x <= 800; x += 16) ab.lineTo(x, diaY(x, b));
+  ab.lineTo(800, 700); ab.lineTo(400, 700); ab.closePath();
+  gr = ctx.createLinearGradient(0, 520, 0, 690);
+  gr.addColorStop(0, shade(cav, -0.12)); gr.addColorStop(1, shade(cav, -0.22));
+  ctx.fillStyle = gr; ctx.fill(ab);
+  // hati (organ, samar) di bawah diafragma kanan
+  ctx.fillStyle = shade(PAL['cv-heart'], -0.25, 0.28);
+  ctx.beginPath(); ctx.moveTo(414, diaY(414, b) + 14);
+  for (let x = 414; x <= 640; x += 14) ctx.lineTo(x, diaY(x, b) + 14);
+  ctx.quadraticCurveTo(600, 668, 430, 660); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = alpha(PAL['cv-skin-edge'], 0.55); ctx.lineWidth = 3 * px; ctx.stroke(CAVITY);
+
+  // jantung (sebagian tertutup paru)
+  drawHeart();
+  // paru-paru
+  for (const s of [-1, 1]) drawLung(s, b, G.lungs[s], px);
+  // saluran napas
+  drawAirway(G, b, px);
+  // butir udara
+  if (o.gas) drawParticles(px);
+  // diafragma
+  drawDiaphragm(G, b, px);
+  // tulang rusuk
+  if (o.ribs) drawRibs(b, px);
+  // kepala di atas leher
+  drawHead(px, G);
+  // kaca pembesar alveolus
+  drawInset(px, o);
+  // label
+  const ids = o.labels ? ['hidung', 'laring', 'trakea', 'faring', 'bronkus', 'paru', 'diafragma', 'alveolus'] : (o.sel ? [o.sel] : []);
+  for (const id of ids) drawLabel(id, b, px, B, id === o.sel);
+  // sorotan
+  const hl = o.sel || o.focus;
+  if (hl) {
+    const pulse = o.focus ? 0.5 + 0.5 * Math.sin(S.time * 5) : 1;
+    ctx.save(); ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = (4 + 2 * pulse) * px;
+    ctx.shadowColor = PAL['cv-guide']; ctx.shadowBlur = 12;
+    ctx.stroke(G.organ[hl]); ctx.restore();
+    if (o.mark) {
+      const [ax, ay] = anchorOf(hl, b), r = Math.max(22, 16 * px);
+      const mx = hl === 'alveolus' ? ax : ax + (LABEL_SIDE[hl] && LABEL_SIDE[hl][0] === 'L' ? -r * 1.6 : r * 1.6);
+      const my = hl === 'alveolus' ? ay - CONFIG.INSET.r - r - 6 : ay;
+      ctx.save(); ctx.fillStyle = PAL['cv-guide']; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PAL['cv-bg']; ctx.font = fontPx(20, 28, px); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', mx, my + 1);
+      ctx.restore();
+    }
+  }
+  if (o.handle) drawHandle(b, px, o.vel);
+}
+
+function drawHead(px) {
+  const skin = PAL['cv-skin'], hair = PAL['cv-hair'];
+  // telinga
+  ctx.fillStyle = shade(skin, -0.12);
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + s * 58, 118, 10, 18, 0, 0, Math.PI * 2); ctx.fill(); }
+  // wajah
+  const g = ctx.createRadialGradient(588, 100, 10, 600, 116, 82);
+  g.addColorStop(0, shade(skin, 0.12)); g.addColorStop(0.7, skin); g.addColorStop(1, shade(skin, -0.16));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(CX, 114, 58, 72, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = alpha(PAL['cv-skin-edge'], 0.7); ctx.lineWidth = 2.5 * px; ctx.stroke();
+  // rambut
+  const hg = ctx.createLinearGradient(0, 50, 0, 116);
+  hg.addColorStop(0, shade(hair, 0.18)); hg.addColorStop(1, hair);
+  ctx.fillStyle = hg; ctx.fill(HAIR);
+  // pipi
+  ctx.fillStyle = alpha(PAL['cv-lung'], 0.28);
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + s * 30, 140, 12, 8, 0, 0, Math.PI * 2); ctx.fill(); }
+  // alis & mata terpejam (tenang bernapas)
+  ctx.strokeStyle = hair; ctx.lineWidth = 3.5;
+  for (const s of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(CX + s * 12, 88); ctx.quadraticCurveTo(CX + s * 24, 82, CX + s * 34, 88); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CX + s * 13, 103); ctx.quadraticCurveTo(CX + s * 23, 110, CX + s * 33, 103); ctx.stroke();
+  }
+  // mulut
+  ctx.strokeStyle = shade(PAL['cv-heart'], 0.2); ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.moveTo(587, 162); ctx.quadraticCurveTo(600, 169, 613, 162); ctx.stroke();
+  // rongga hidung (potongan) + hidung
+  const air = PAL['cv-airway'];
+  ctx.save(); ctx.globalAlpha = 0.85;
+  ctx.fillStyle = shade(air, -0.05); ctx.fill(NASAL);
+  ctx.strokeStyle = PAL['cv-airway-edge']; ctx.lineWidth = 2 * px; ctx.stroke(NASAL);
+  ctx.strokeStyle = shade(air, -0.25); ctx.lineWidth = 2.5;   // konka (lipatan)
+  for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(592, 110 + k * 11, 6, -1.2, 1.2); ctx.stroke(); ctx.beginPath(); ctx.arc(608, 110 + k * 11, 6, Math.PI - 1.2, Math.PI + 1.2); ctx.stroke(); }
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = shade(skin, -0.05); ctx.fill(NOSE); ctx.restore();
+  ctx.strokeStyle = alpha(PAL['cv-skin-edge'], 0.9); ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(586, 136); ctx.quadraticCurveTo(593, 142, 597, 139); ctx.moveTo(614, 136); ctx.quadraticCurveTo(607, 142, 603, 139); ctx.stroke();
+}
+
+function drawHeart() {
+  const h = PAL['cv-heart'];
+  ctx.save();
+  ctx.strokeStyle = shade(h, -0.1); ctx.lineWidth = 15;   // lengkung aorta
+  ctx.beginPath(); ctx.moveTo(612, 446); ctx.bezierCurveTo(608, 400, 650, 392, 652, 430); ctx.stroke();
+  const p = new Path2D();
+  p.moveTo(600, 440); p.bezierCurveTo(622, 418, 680, 424, 688, 472); p.bezierCurveTo(694, 512, 662, 542, 630, 560);
+  p.bezierCurveTo(608, 542, 584, 512, 586, 476); p.bezierCurveTo(588, 456, 594, 446, 600, 440); p.closePath();
+  const g = ctx.createRadialGradient(626, 470, 8, 636, 488, 80);
+  g.addColorStop(0, shade(h, 0.3)); g.addColorStop(0.6, h); g.addColorStop(1, shade(h, -0.3));
+  ctx.fillStyle = g; ctx.fill(p);
+  ctx.strokeStyle = shade(h, -0.35); ctx.lineWidth = 2; ctx.stroke(p);
+  ctx.restore();
+}
+
+function drawLung(s, b, path, px) {
+  const L = PAL['cv-lung'], tree = TREE[s];
+  ctx.save();
+  ctx.shadowColor = shade(L, -0.6, 0.35); ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  const g = ctx.createRadialGradient(CX + s * 98, 360, 10, CX + s * 110, 430, 250);
+  g.addColorStop(0, shade(L, 0.32)); g.addColorStop(0.55, L); g.addColorStop(1, PAL['cv-lung-dark']);
+  ctx.fillStyle = g; ctx.fill(path);
+  ctx.restore();
+  ctx.save(); ctx.clip(path);
+  // isi udara: sedikit lebih terang saat penuh
+  ctx.fillStyle = alpha(PAL['cv-o2'], 0.07 * b); ctx.fill(path);
+  // bintik jaringan seperti spons
+  for (const [d, y, r, light] of tree.speck) {
+    const [x, yy] = lungMap(d, y, s, b);
+    ctx.fillStyle = light ? shade(L, 0.5, 0.35) : alpha(PAL['cv-lung-dark'], 0.33);
+    ctx.beginPath(); ctx.arc(x, yy, r, 0, Math.PI * 2); ctx.fill();
+  }
+  // pohon bronkiolus
+  for (const [d1, y1, d2, y2, w] of tree.segs) {
+    const [x1, yy1] = lungMap(d1, y1, s, b), [x2, yy2] = lungMap(d2, y2, s, b);
+    ctx.strokeStyle = shade(PAL['cv-airway'], -0.08, 0.7); ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x1, yy1); ctx.lineTo(x2, yy2); ctx.stroke();
+    if (w > 3) { ctx.strokeStyle = shade(PAL['cv-airway'], 0.3, 0.6); ctx.lineWidth = w * 0.35; ctx.stroke(); }
+  }
+  // celah antar-lobus
+  ctx.strokeStyle = alpha(PAL['cv-lung-edge'], 0.45); ctx.lineWidth = 2.5 * px;
+  const line = (pts) => { ctx.beginPath(); pts.forEach(([d, y], i) => { const [x, yy] = lungMap(d, y, s, b); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.stroke(); };
+  line([[150, 318], [120, 400], [90, 480], [60, 600]]);
+  if (s < 0) line([[110, 412], [150, 420], [200, 414]]);
+  ctx.restore();
+  ctx.strokeStyle = PAL['cv-lung-edge']; ctx.lineWidth = 2.5 * px; ctx.stroke(path);
+}
+
+function drawAirway(G, b, px) {
+  const air = PAL['cv-airway'], edge = PAL['cv-airway-edge'];
+  const tube = ctx.createLinearGradient(578, 0, 622, 0);
+  tube.addColorStop(0, shade(air, -0.2)); tube.addColorStop(0.45, shade(air, 0.25)); tube.addColorStop(1, shade(air, -0.2));
+  // bronkus
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = shade(air, -0.02); ctx.fill(G.bron[s]);
+    ctx.strokeStyle = edge; ctx.lineWidth = 2 * px; ctx.stroke(G.bron[s]);
+  }
+  // faring (dalam leher, sebagian di belakang wajah)
+  ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = tube; ctx.fill(FARING); ctx.strokeStyle = edge; ctx.lineWidth = 2 * px; ctx.stroke(FARING); ctx.restore();
+  // trakea bercincin
+  ctx.fillStyle = tube; ctx.fill(TRAKEA); ctx.strokeStyle = edge; ctx.lineWidth = 2 * px; ctx.stroke(TRAKEA);
+  ctx.save(); ctx.clip(TRAKEA);
+  ctx.strokeStyle = shade(air, 0.45); ctx.lineWidth = 4;
+  for (let y = 242; y < 352; y += 10) { ctx.beginPath(); ctx.moveTo(588, y); ctx.quadraticCurveTo(600, y + 4, 612, y); ctx.stroke(); }
+  ctx.strokeStyle = shade(air, -0.2, 0.5); ctx.lineWidth = 1.5;
+  for (let y = 247; y < 352; y += 10) { ctx.beginPath(); ctx.moveTo(588, y); ctx.quadraticCurveTo(600, y + 4, 612, y); ctx.stroke(); }
+  ctx.restore();
+  // laring dengan jakun
+  ctx.fillStyle = tube; ctx.fill(LARYNX); ctx.strokeStyle = edge; ctx.lineWidth = 2 * px; ctx.stroke(LARYNX);
+  ctx.strokeStyle = alpha(edge, 0.7); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(586, 208); ctx.lineTo(600, 222); ctx.lineTo(614, 208); ctx.stroke();
+}
+
+function drawParticles(px) {
+  const P = S.A;
+  for (const p of P.parts) {
+    if (!p.pts) continue;
+    const d = p.dir > 0 ? Math.min(p.t, p.L) : Math.max(0, p.L - p.t);
+    const [x, y] = polyAt(p.pts, d);
+    let a = 1;
+    if (p.dir > 0) { a = Math.min(1, p.t / 25) * (p.t > p.L ? Math.max(0, 1 - (p.t - p.L) / 50) : 1); }
+    else { a = p.t > p.L - 30 ? Math.max(0, (p.L + 50 - p.t) / 80) : Math.min(1, p.t / 20); }
+    ctx.save(); ctx.globalAlpha = a; ctx.lineWidth = 1.5 * px;
+    if (p.kind === 'o2') {
+      ctx.fillStyle = PAL['cv-o2']; ctx.strokeStyle = PAL['cv-o2-edge'];
+      for (const dx of [-4, 4]) { ctx.beginPath(); ctx.arc(x + dx, y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    } else if (p.kind === 'co2') {
+      ctx.fillStyle = PAL['cv-co2']; ctx.strokeStyle = PAL['cv-co2-edge'];
+      for (const dx of [-7, 7]) { ctx.beginPath(); ctx.arc(x + dx, y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = shade(PAL['cv-co2'], -0.35); ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = PAL['cv-lain']; ctx.strokeStyle = PAL['cv-ghost'];
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawDiaphragm(G, b, px) {
+  const m = PAL['cv-muscle'], band = G.organ.diafragma;
+  const g = ctx.createLinearGradient(0, diaY(CX, b) - 10, 0, diaY(CX, b) + 12);
+  g.addColorStop(0, shade(m, 0.25)); g.addColorStop(1, shade(m, -0.15));
+  ctx.fillStyle = g; ctx.fill(band);
+  ctx.save(); ctx.clip(band);
+  ctx.strokeStyle = alpha(PAL['cv-muscle-edge'], 0.35); ctx.lineWidth = 2;
+  for (let x = 420; x < 786; x += 12) { const y = diaY(x, b); ctx.beginPath(); ctx.moveTo(x - 3, y - 9); ctx.lineTo(x + 3, y + 9); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = PAL['cv-muscle-edge']; ctx.lineWidth = 2 * px; ctx.stroke(band);
+}
+
+function drawRibs(b, px) {
+  const W = [128, 150, 166, 176, 180, 176, 166], k = chestK(b);
+  ctx.save(); ctx.globalAlpha = 0.82;
+  const rib = (pathFn) => {
+    ctx.strokeStyle = PAL['cv-rib-edge']; ctx.lineWidth = 15; pathFn(); ctx.stroke();
+    ctx.strokeStyle = PAL['cv-rib']; ctx.lineWidth = 10; pathFn(); ctx.stroke();
+  };
+  for (let i = 0; i < W.length; i++) {
+    const y0 = 300 + i * 37 - 7 * b * (1 - i / 10), w = W[i] * k;
+    for (const s of [-1, 1]) {
+      const P = (d, y) => [CX + s * d, y];
+      rib(() => { ctx.beginPath(); ctx.moveTo(...P(16, y0)); ctx.bezierCurveTo(...P(60, y0 + 30), ...P(w - 40, y0 + 44), ...P(w, y0 + 12));
+        ctx.bezierCurveTo(...P(w + 10, y0 - 2), ...P(w + 8, y0 - 24), ...P(w - 4, y0 - 34)); });
+    }
+  }
+  for (const s of [-1, 1]) {   // tulang selangka
+    const P = (d, y) => [CX + s * d, y];
+    rib(() => { ctx.beginPath(); ctx.moveTo(...P(14, 268)); ctx.bezierCurveTo(...P(60, 280), ...P(120, 252), ...P(176, 264)); });
+  }
+  const st = rrPath(589, 284 - 6 * b, 22, 216, 9);   // tulang dada
+  ctx.globalAlpha = 0.35; ctx.fillStyle = PAL['cv-rib']; ctx.fill(st); ctx.strokeStyle = PAL['cv-rib-edge']; ctx.lineWidth = 2.5 * px; ctx.stroke(st);
+  ctx.restore();
+}
+
+function drawInset(px, o) {
+  const I = CONFIG.INSET, [sx, sy] = I.spot;
+  ctx.save();
+  ctx.strokeStyle = PAL['cv-text-soft']; ctx.lineWidth = 2 * px; ctx.setLineDash([6 * px, 5 * px]);
+  const ang = Math.atan2(sy - I.y, sx - I.x);
+  for (const da of [-0.9, 0.9]) { ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(I.x + Math.cos(ang + da) * I.r, I.y + Math.sin(ang + da) * I.r); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(I.x, I.y, I.r, 0, Math.PI * 2);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fill();
+  ctx.clip();
+  const k = 0.21; ctx.translate(I.x, I.y); ctx.scale(k, k); ctx.translate(-612, -410);
+  drawAlv(px / k, true);
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = PAL['cv-text-soft']; ctx.lineWidth = 4 * px; ctx.beginPath(); ctx.arc(I.x, I.y, I.r, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 9 * px; ctx.beginPath(); ctx.moveTo(I.x + I.r * 0.72, I.y + I.r * 0.72); ctx.lineTo(I.x + I.r * 1.05, I.y + I.r * 1.05); ctx.stroke();
+  ctx.restore();
+}
+
+function drawLabel(id, b, px, B, selected) {
+  const [ax, ay] = anchorOf(id, b), edge = selected ? PAL['cv-guide'] : null, name = ORGAN[id].name;
+  if (id === 'alveolus') { pill(name, CONFIG.INSET.x, CONFIG.INSET.y - CONFIG.INSET.r - 22, 'center', px, edge); return; }
+  const [side, ly] = LABEL_SIDE[id], y = id === 'diafragma' ? Math.max(ly, diaY(440, b) + 24) : ly;
+  const lx = side === 'L' ? Math.max(B.x0 + 8, 236) : Math.min(B.x1 - 8, 964);
+  const [x0, x1] = pill(name, lx, y, side === 'L' ? 'left' : 'right', px, edge);
+  ctx.save(); ctx.strokeStyle = selected ? PAL['cv-guide'] : PAL['cv-text-soft']; ctx.lineWidth = 2 * px;
+  ctx.beginPath(); ctx.moveTo(side === 'L' ? x1 : x0, y); ctx.lineTo(ax, ay); ctx.stroke();
+  ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(ax, ay, 4.5 * px, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawHandle(b, px, vel) {
+  const y = diaY(CX, b) + 36, gd = PAL['cv-guide'], bg = PAL['cv-bg'];
+  ctx.save();
+  ctx.fillStyle = gd; ctx.shadowColor = alpha(gd, 0.5); ctx.shadowBlur = 10;
+  ctx.fill(rrPath(CX - 44, y - 21, 88, 42, 21));
+  ctx.shadowBlur = 0; ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.moveTo(CX - 22, y - 3); ctx.lineTo(CX - 12, y - 14); ctx.lineTo(CX - 2, y - 3); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(CX + 2, y + 3); ctx.lineTo(CX + 12, y + 14); ctx.lineTo(CX + 22, y + 3); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // panah arah gerak: diafragma & udara di hidung
+  if (Math.abs(vel) > 0.08) {
+    const down = vel > 0;
+    ctx.save(); ctx.strokeStyle = gd; ctx.fillStyle = gd; ctx.lineWidth = 5;
+    for (const x of [486, 714]) {
+      const yy = diaY(x, b) + 30, d = down ? 1 : -1;
+      ctx.beginPath(); ctx.moveTo(x, yy - 14 * d); ctx.lineTo(x, yy + 10 * d); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 9, yy + 6 * d); ctx.lineTo(x, yy + 18 * d); ctx.lineTo(x + 9, yy + 6 * d); ctx.closePath(); ctx.fill();
+    }
+    const [x1, y1, x2, y2] = down ? [682, 192, 622, 150] : [622, 150, 682, 192];
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(672, 152, x2, y2); ctx.stroke();
+    const an = Math.atan2(y2 - (down ? 152 : 152), x2 - 672);
+    ctx.beginPath(); ctx.moveTo(x2 + Math.cos(an) * 12, y2 + Math.sin(an) * 12);
+    ctx.lineTo(x2 + Math.cos(an + 2.4) * 12, y2 + Math.sin(an + 2.4) * 12); ctx.lineTo(x2 + Math.cos(an - 2.4) * 12, y2 + Math.sin(an - 2.4) * 12); ctx.closePath(); ctx.fill();
+    outlinedText(down ? 'masuk' : 'keluar', 700, 210, fontPx(14, 20, px), gd, px);
+    ctx.restore();
+  }
+}
+
+/* ----- Alveolus & kapiler darah ----- */
+function drawAlv(px, mini) {
+  const L = PAL['cv-lung'], air = PAL['cv-airway'], rich = PAL['cv-blood'], poor = PAL['cv-blood-poor'];
+  // jaringan latar
+  ctx.save(); ctx.globalAlpha = mini ? 1 : 0.6; ctx.fillStyle = PAL['cv-cavity'];
+  ctx.beginPath(); ctx.arc(612, 400, mini ? 400 : 440, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  // bronkiolus
+  const bron = () => { ctx.beginPath(); ctx.moveTo(300, -60); ctx.bezierCurveTo(360, 110, 470, 180, 584, 236); };
+  ctx.strokeStyle = PAL['cv-airway-edge']; ctx.lineWidth = 62; bron(); ctx.stroke();
+  ctx.strokeStyle = air; ctx.lineWidth = 54; bron(); ctx.stroke();
+  ctx.strokeStyle = shade(air, 0.2); ctx.lineWidth = 30; bron(); ctx.stroke();
+  ctx.strokeStyle = shade(air, 0.45, 0.8); ctx.lineWidth = 10; bron(); ctx.stroke();
+  ctx.strokeStyle = shade(air, -0.18, 0.5); ctx.lineWidth = 3;
+  for (let t = 0.08; t < 0.95; t += 0.09) {
+    const bx = (u, a, c, d, e) => (1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * c + 3 * (1 - u) * u * u * d + u ** 3 * e;
+    const x = bx(t, 300, 360, 470, 584), y = bx(t, -60, 110, 180, 236);
+    const x2 = bx(t + 0.01, 300, 360, 470, 584), y2 = bx(t + 0.01, -60, 110, 180, 236);
+    const an = Math.atan2(y2 - y, x2 - x) + Math.PI / 2;
+    ctx.beginPath(); ctx.moveTo(x - Math.cos(an) * 24, y - Math.sin(an) * 24); ctx.lineTo(x + Math.cos(an) * 24, y + Math.sin(an) * 24); ctx.stroke();
+  }
+  // gradasi darah kiri (miskin O₂) → kanan (kaya O₂)
+  const bg = ctx.createLinearGradient(330, 0, 900, 0);
+  bg.addColorStop(0, poor); bg.addColorStop(1, rich);
+  // kantong alveolus
+  for (const s of SACS) {
+    const g = ctx.createRadialGradient(s.x - s.r * 0.35, s.y - s.r * 0.4, s.r * 0.08, s.x, s.y, s.r);
+    g.addColorStop(0, shade(L, 0.72)); g.addColorStop(0.6, shade(L, 0.28)); g.addColorStop(1, shade(L, -0.05));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = bg; ctx.globalAlpha = 0.7; ctx.lineWidth = 6;   // kapiler melilit
+    ctx.beginPath(); ctx.moveTo(s.x - s.r * 0.9, s.y + s.r * 0.35); ctx.bezierCurveTo(s.x - s.r * 0.3, s.y - s.r * 0.6, s.x + s.r * 0.3, s.y + s.r * 0.6, s.x + s.r * 0.9, s.y - s.r * 0.2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s.x - s.r * 0.6, s.y + s.r * 0.95); ctx.bezierCurveTo(s.x - s.r * 0.2, s.y + s.r * 0.2, s.x + s.r * 0.5, s.y + s.r * 0.1, s.x + s.r * 0.7, s.y - s.r * 0.8); ctx.stroke();
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(s.x - s.r, s.y - s.r * 0.3); ctx.quadraticCurveTo(s.x, s.y - s.r * 0.1, s.x + s.r * 0.2, s.y - s.r); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = alpha(PAL['cv-lung-edge'], 0.85); ctx.lineWidth = (mini ? 6 : 2.5) * px * (mini ? 0.21 : 1);
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = shade(L, 0.9, 0.75); ctx.lineWidth = s.r * 0.06;
+    ctx.beginPath(); ctx.arc(s.x - s.r * 0.22, s.y - s.r * 0.25, s.r * 0.5, Math.PI * 1.12, Math.PI * 1.55); ctx.stroke();
+  }
+  // pembuluh kapiler utama
+  const vessel = () => { ctx.beginPath(); for (let x = 150; x <= 1060; x += 20) { const y = vy(x); x === 150 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
+  ctx.strokeStyle = alpha(PAL['cv-blood-edge'], 0.45); ctx.lineWidth = 72; vessel(); ctx.stroke();
+  ctx.strokeStyle = PAL['cv-plasma']; ctx.lineWidth = 62; vessel(); ctx.stroke();
+  ctx.save(); ctx.globalAlpha = 0.3; ctx.strokeStyle = bg; ctx.lineWidth = 62; vessel(); ctx.stroke(); ctx.restore();
+  if (mini) {   // sel darah statis
+    [430, 540, 650, 760].forEach((x, i) => drawRBC(x, vy(x), mix(poor, rich, i / 3), px));
+    return;
+  }
+  // panah aliran darah
+  ctx.save(); ctx.strokeStyle = alpha(PAL['cv-text'], 0.45); ctx.lineWidth = 5;
+  for (const x of [250, 950]) { const y = vy(x); ctx.beginPath(); ctx.moveTo(x - 10, y - 14); ctx.lineTo(x + 6, y); ctx.lineTo(x - 10, y + 14); ctx.stroke(); }
+  ctx.restore();
+  // sel darah merah
+  S.B.rbc.forEach((r) => drawRBC(r.x + r.dx, vy(r.x), mix(poor, rich, r.mixT), px));
+  // molekul (yang diseret digambar terakhir)
+  const order = S.B.mols.slice().sort((m1, m2) => (S.drag && S.drag.mol === m1 ? 1 : 0) - (S.drag && S.drag.mol === m2 ? 1 : 0));
+  for (const m of order) {
+    let a = 1;
+    if (S.B.phase === 'flow' && m.kind === 'co2' && m.where === 'alv') a = 1 - clamp(S.B.flowT * 1.3 - 0.3, 0, 1);
+    drawMol(m, px, a, S.drag && S.drag.mol === m);
+  }
+}
+function drawRBC(x, y, col, px) {
+  ctx.save(); ctx.translate(x, y);
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+  g.addColorStop(0, shade(col, -0.28)); g.addColorStop(0.45, shade(col, -0.06)); g.addColorStop(0.78, shade(col, 0.2)); g.addColorStop(1, col);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 33, 19, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL['cv-blood-edge']; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+function sphere(x, y, r, col, edge, px) {
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, shade(col, 0.55)); g.addColorStop(1, col);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = edge; ctx.lineWidth = 2 * px; ctx.stroke();
+}
+function drawMol(m, px, a, held) {
+  const sc = held ? 1.25 : 1;
+  ctx.save(); ctx.globalAlpha = a;
+  if (held) { ctx.shadowColor = alpha(PAL['cv-text'], 0.35); ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; }
+  if (m.kind === 'o2') {
+    sphere(m.x - 9 * sc, m.y, 13 * sc, PAL['cv-o2'], PAL['cv-o2-edge'], px);
+    sphere(m.x + 9 * sc, m.y, 13 * sc, PAL['cv-o2'], PAL['cv-o2-edge'], px);
+  } else {
+    sphere(m.x - 17 * sc, m.y, 10 * sc, PAL['cv-co2'], PAL['cv-co2-edge'], px);
+    sphere(m.x + 17 * sc, m.y, 10 * sc, PAL['cv-co2'], PAL['cv-co2-edge'], px);
+    sphere(m.x, m.y, 13 * sc, shade(PAL['cv-co2'], -0.35), PAL['cv-co2-edge'], px);
+  }
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  outlinedText(m.kind === 'o2' ? 'O₂' : 'CO₂', m.x, m.y + 26 * sc, fontPx(12, 17, px, false), PAL['cv-text'], px);
+  ctx.restore();
+}
+function drawAlvLabels(px) {
+  pill('Bronkiolus', 452, 96, 'left', px);
+  pill('Alveolus', 880, 250, 'center', px);
+  ctx.save(); ctx.strokeStyle = PAL['cv-text-soft']; ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.moveTo(850, 268); ctx.lineTo(806, 312); ctx.stroke(); ctx.restore();
+  pill('Kapiler darah', 600, 654, 'center', px);
+  pill('Darah miskin O₂', 300, 520, 'center', px);
+  pill('Darah kaya O₂', 915, 520, 'center', px);
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const ui = { hudA: $('hudA'), hudB: $('hudB'), hudAU: $('hudAU'), hudBU: $('hudBU'), goKey: '', hudKey: '' };
+function updateHud() {
+  if (S.mod !== ui.hudKey) {
+    ui.hudKey = S.mod;
+    $('hud').hidden = S.mod === 'c';
+    $('hudAIco').setAttribute('href', S.mod === 'a' ? '#i-lungs' : '#i-o2');
+    $('hudBIco').setAttribute('href', S.mod === 'a' ? '#i-wind' : '#i-drop');
+    setText(ui.hudAU, S.mod === 'a' ? '% udara' : 'O₂ masuk');
+    setText(ui.hudBU, S.mod === 'a' ? 'napas' : 'putaran');
+  }
+  if (S.mod === 'a') {
+    setText(ui.hudA, String(Math.round(S.A.b * 100)));
+    setText(ui.hudB, String(S.A.breaths));
+    $('chipA').classList.toggle('done', S.A.b >= 0.97);
+    $('chipB').classList.toggle('done', S.A.breaths >= 1);
+  } else if (S.mod === 'b') {
+    setText(ui.hudA, `${o2InBlood()}/4`);
+    setText(ui.hudB, String(S.B.rounds));
+    $('chipA').classList.toggle('done', o2InBlood() === 4);
+    $('chipB').classList.toggle('done', S.B.rounds >= 1);
+  }
+  updateGoBtn();
+}
+function updateGoBtn() {
+  let key;
+  if (S.mod === 'a') key = S.A.target === 1 ? 'out' : S.A.target === 0 ? 'in' : (S.A.b < 0.5 ? 'in' : 'out');
+  else if (S.mod === 'b') key = S.B.phase === 'flow' ? 'wait' : S.B.complete ? 'flow' : 'swap';
+  else key = !S.Q || S.Q.done ? 'again' : S.Q.answered ? 'next' : 'hint';
+  if (key === ui.goKey) return;
+  ui.goKey = key;
+  const map = { in: ['#i-down', 'Hirup'], out: ['#i-up', 'Embus'], swap: ['#i-swap', 'Tukar'], flow: ['#i-next', 'Alirkan'], wait: ['#i-drop', 'Mengalir…'],
+    hint: ['#i-bulb', 'Petunjuk'], next: ['#i-next', 'Berikut'], again: ['#i-reset', 'Kuis lagi'] };
+  const b = $('btnGo');
+  b.querySelector('use').setAttribute('href', map[key][0]);
+  b.querySelector('span').textContent = map[key][1];
+  b.disabled = key === 'wait';
+}
+let bannerTimer = 0;
+function placeBanner() {
+  const el = $('banner');
+  el.style.bottom = S.mod === 'c' && !$('quizOpts').hidden ? ($('quizOpts').offsetHeight + 24) + 'px' : '';
+}
+function showBanner(kind, text, ms) {
+  const el = $('banner');
+  el.className = 'banner glass ' + kind;
+  el.querySelector('use').setAttribute('href', kind === 'ok' ? '#i-check' : kind === 'bad' ? '#i-x' : '#i-star');
+  $('bannerText').textContent = text;
+  placeBanner();
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  hideHint();
+  clearTimeout(bannerTimer);
+  if (ms) bannerTimer = setTimeout(hideBanner, ms);
+}
+function hideBanner() { clearTimeout(bannerTimer); $('banner').hidden = true; }
+function hideHint() { S.hints[S.mod] = false; $('hint').hidden = true; }
+function showHintFor(mod) {
+  if (!S.hints[mod]) { $('hint').hidden = true; return; }
+  $('hintText').textContent = mod === 'a' ? 'Seret diafragma ke bawah' : 'Seret O₂ ke sel darah merah';
+  $('hint').hidden = false;
+}
+function buildPickGrid() {
+  const g = $('pickGrid');
+  g.innerHTML = ORGANS.map((o) => `<button type="button" class="btn" data-pick="${o.id}" aria-pressed="false">${o.name}<span class="badge" hidden></span></button>`).join('');
+  g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); hideHint(); selectOrgan(b.dataset.pick); }));
+}
+function renderBadges() {
+  document.querySelectorAll('#pickGrid button').forEach((b) => {
+    const done = S.seen.has(b.dataset.pick), el = b.querySelector('.badge');
+    el.hidden = !done; el.classList.toggle('done', done);
+    el.innerHTML = done ? '<svg class="ico"><use href="#i-check"/></svg>' : '';
+  });
+}
+function setPressed(sel, attr, val) {
+  document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+}
+function renderQuiz(keepWhy) {
+  const Q = S.Q, box = $('quizBox'), opts = $('quizOpts');
+  if (Q.done) {
+    setText($('quizMeta'), 'Kuis selesai');
+    setText($('quizQ'), `Benar langsung ${Q.score} dari ${Q.list.length}.`);
+    $('quizWhy').hidden = false;
+    setText($('quizWhy'), Q.score >= CONFIG.QUIZ_PASS ? 'Hebat! Kamu paham proses pernapasan.' : 'Ulangi di menu Napas & Alveolus, lalu coba lagi.');
+    opts.hidden = true; opts.innerHTML = '';
+  } else {
+    const q = Q.list[Q.i];
+    setText($('quizMeta'), `Soal ${Q.i + 1} dari ${Q.list.length}`);
+    setText($('quizQ'), q.q);
+    if (!keepWhy) $('quizWhy').hidden = true;
+    opts.hidden = false;
+    opts.innerHTML = q.opts.map((t, k) => {
+      const cls = Q.wrong.has(k) ? 'wrong' : Q.answered && t === q.ans ? 'right' : '';
+      return `<button type="button" class="btn ${cls}" data-k="${k}" ${Q.wrong.has(k) || Q.answered ? 'aria-disabled="true"' : ''}>${t}</button>`;
+    }).join('');
+    opts.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => answerQuiz(Number(b.dataset.k))));
+  }
+  box.hidden = S.mod !== 'c';
+  if (S.mod !== 'c') opts.hidden = true;
+  $('qdots').innerHTML = Q.list.map((_, i) => `<span class="${Q.results[i] || ''} ${i === Q.i && !Q.done ? 'cur' : ''}"></span>`).join('');
+  setText($('quizScore'), `Benar langsung: ${Q.score} dari ${Q.list.length}`);
+  placeBanner();
+}
+
+/* =========================================================
+   KONTROL
+   ========================================================= */
+function setMod(m) {
+  S.mod = m; hideBanner(); S.drag = null;
+  setPressed('#segMod button', 'mod', m);
+  document.querySelectorAll('[data-mods]').forEach((el) => { el.hidden = !el.dataset.mods.split(' ').includes(m); });
+  stage.classList.toggle('banner-top', m !== 'c');   // bawah kanvas berisi pegangan diafragma / sel darah
+  stage.classList.toggle('hint-top', m === 'b');
+  stage.classList.toggle('mod-c', m === 'c');
+  const lr = { a: [['#i-up', 'Naik', 'Diafragma naik'], ['#i-down', 'Turun', 'Diafragma turun']], b: [['#i-up', 'CO₂', 'Pindahkan CO₂ ke alveolus'], ['#i-down', 'O₂', 'Pindahkan O₂ ke darah']] }[m];
+  [$('btnLeft'), $('btnRight')].forEach((btn, i) => {
+    btn.hidden = m === 'c';
+    if (lr) { btn.querySelector('use').setAttribute('href', lr[i][0]); btn.querySelector('.lbl-dock').textContent = lr[i][1]; btn.setAttribute('aria-label', lr[i][2]); btn.title = lr[i][2]; }
+  });
+  canvas.setAttribute('aria-label', {
+    a: 'Gambar tubuh dari depan: hidung, faring, laring, trakea, bronkus, paru-paru, dan diafragma. Seret diafragma untuk bernapas.',
+    b: 'Alveolus dibungkus kapiler darah. Seret O₂ ke sel darah merah dan CO₂ ke alveolus.',
+    c: 'Gambar tubuh untuk kuis. Organ yang ditanya diberi tanda.',
+  }[m]);
+  canvas.style.cursor = m === 'c' ? 'default' : 'grab';
+  renderQuiz();
+  showHintFor(m); renderNudges(); updateGoBtn();
+  resize();
+}
+function setTool(name, on) {
+  S.tools[name] = on;
+  document.querySelector(`[data-tool="${name}"]`).setAttribute('aria-pressed', String(on));
+  if (name === 'gas' && !on) S.A.parts = [];
+}
+function goAction() {
+  Sound.click(); hideHint();
+  if (S.mod === 'a') autoBreath();
+  else if (S.mod === 'b') { if (S.B.complete) startFlow(); else { const a = autoO2(); const c = autoCo2(); if (!a && !c) Sound.tick(); } }
+  else { if (!S.Q || S.Q.done) { genQuiz(); hideBanner(); } else if (S.Q.answered) nextQuiz(); else quizHint(); }
+}
+function sideAction(dir) {   // dir -1 = kiri, +1 = kanan
+  Sound.ensure(); hideHint();
+  if (S.mod === 'a') stepBreath(dir);
+  else if (S.mod === 'b') { const ok = dir < 0 ? autoCo2() : autoO2(); if (!ok) { showBanner('info', dir < 0 ? 'Semua CO₂ sudah keluar' : 'Semua O₂ sudah di darah', 1400); } }
+}
+function resetAll() {
+  Sound.click();
+  S.drag = null;
+  Object.assign(S.A, { b: 0, target: null, src: 'auto', full: false, breaths: 0, vel: 0, prev: 0, acc: 0, parts: [], sel: null });
+  S.B.rounds = 0; newRound(false);
+  S.seen = new Set();
+  Object.keys(DEFAULTS.tools).forEach((k) => setTool(k, DEFAULTS.tools[k]));
+  setText($('pickName'), 'Ketuk organ'); setText($('factText'), 'Ketuk gambar atau tombol di bawah.');
+  setPressed('#pickGrid button', 'pick', '');
+  renderBadges(); genQuiz(); hideBanner();
+  // progres misi (bintang) sengaja dipertahankan
+}
+
+/* =========================================================
+   INTERAKSI KANVAS (Pointer Events: mouse + sentuh)
+   ========================================================= */
+function hitPath(path, p, sw) {
+  hctx.lineWidth = sw || 1;
+  return hctx.isPointInPath(path, p[0], p[1]) || (sw ? hctx.isPointInStroke(path, p[0], p[1]) : false);
+}
+function hitDiaphragm(p) {
+  const b = S.A.b, hy = diaY(CX, b) + 36;
+  if (Math.abs(p[0] - CX) < 60 && Math.abs(p[1] - hy) < 34) return true;
+  return p[0] > 414 && p[0] < 786 && Math.abs(p[1] - diaY(p[0], b)) < 22;
+}
+function hitOrgan(p) {
+  if (!S.G) return null;
+  const px = 1 / view.scale;
+  for (const id of ['hidung', 'laring', 'faring', 'trakea', 'bronkus', 'alveolus', 'paru']) if (hitPath(S.G.organ[id], p, 18 * px)) return id;
+  return null;
+}
+function hitMol(p) {
+  const px = 1 / view.scale, R = Math.max(38, 26 * px);
+  let best = null, bd = R;
+  for (const m of S.B.mols) {
+    const movable = (m.kind === 'o2' && m.where === 'alv') || (m.kind === 'co2' && m.where === 'rbc');
+    const d = Math.hypot(p[0] - m.x, p[1] - m.y);
+    if (movable && d < bd) { bd = d; best = m; }
+  }
+  return best;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  Sound.ensure();
+  if (S.drag) return;
+  const p = toV(e);
+  if (S.mod === 'a') {
+    hideHint();
+    if (hitDiaphragm(p)) S.drag = { id: e.pointerId, type: 'dia', y0: p[1], b0: S.A.b, sx: e.clientX, sy: e.clientY, moved: false };
+    else { const o = hitOrgan(p); if (o) selectOrgan(o); return; }
+  } else if (S.mod === 'b') {
+    if (S.B.phase !== 'idle') return;
+    const m = hitMol(p);
+    if (!m) return;
+    hideHint(); Sound.pop();
+    S.drag = { id: e.pointerId, type: 'mol', mol: m, ox: p[0] - m.x, oy: p[1] - m.y };
+  } else return;
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => {
+  const d = S.drag;
+  if (!d || e.pointerId !== d.id) return;
+  const p = toV(e);
+  if (d.type === 'dia') {
+    if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 8) d.moved = true;
+    if (d.moved) setB(d.b0 + (p[1] - d.y0) / (CONFIG.DIA_H0 - CONFIG.DIA_H1));
+  } else { d.mol.x = p[0] - d.ox; d.mol.y = p[1] - d.oy; }
+});
+function endDrag(e) {
+  const d = S.drag;
+  if (!d || e.pointerId !== d.id) return;
+  S.drag = null; canvas.style.cursor = 'grab';
+  if (e.type === 'pointercancel') return;
+  if (d.type === 'dia' && !d.moved) selectOrgan('diafragma');
+  if (d.type === 'mol') dropMol(d.mol, d.mol.x, d.mol.y);
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* =========================================================
+   PASANG EVENT
+   ========================================================= */
+function bind() {
+  if (CONFIG.homeUrl) { const h = $('btnHome'); h.href = CONFIG.homeUrl; h.hidden = false; }
+  $('btnGo').addEventListener('click', goAction);
+  $('btnLeft').addEventListener('click', () => sideAction(-1));
+  $('btnRight').addEventListener('click', () => sideAction(1));
+  $('btnReset').addEventListener('click', resetAll);
+  $('btnTheme').addEventListener('click', () => { Sound.click(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('btnSound').addEventListener('click', () => { Sound.on = !Sound.on; store.set('sound', Sound.on ? 'on' : 'off'); updateSoundBtn(); Sound.click(); });
+  document.querySelectorAll('#segMod button').forEach((b) => b.addEventListener('click', () => { Sound.click(); if (S.mod !== b.dataset.mod) setMod(b.dataset.mod); }));
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { Sound.click(); setTool(b.dataset.tool, !S.tools[b.dataset.tool]); }));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea')) return;
+    if (e.code === 'Space' && !e.target.closest('button, a')) { e.preventDefault(); goAction(); }
+    else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') { e.preventDefault(); sideAction(-1); }
+    else if (e.code === 'ArrowRight' || e.code === 'ArrowDown') { e.preventDefault(); sideAction(1); }
+    else if (S.mod === 'c' && /^[1-3]$/.test(e.key)) { answerQuiz(Number(e.key) - 1); }
+  });
+  document.addEventListener('visibilitychange', () => { lastTs = 0; });
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+}
+function updateSoundBtn() {
+  const b = $('btnSound');
+  b.querySelector('use').setAttribute('href', Sound.on ? '#i-sound' : '#i-mute');
+  b.setAttribute('aria-label', Sound.on ? 'Matikan suara' : 'Nyalakan suara');
+  b.setAttribute('aria-pressed', String(!Sound.on));
+}
+
+/* =========================================================
+   LOOP UTAMA
+   ========================================================= */
+let lastTs = 0;
+function frame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts; S.time += dt;
+  stepA(dt);
+  if (S.mod === 'b' || S.B.phase === 'flow') stepB(dt);
+  S.C.b = reduceMotion ? 0.5 : 0.5 - 0.5 * Math.cos(S.time * 1.3);
+  updateConfetti(dt);
+  checkMission();
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* MULAI */
+applyTheme(document.documentElement.dataset.theme);
+updateSoundBtn();
+buildPickGrid();
+newRound(false);
+genQuiz();
+bind();
+setMod(DEFAULTS.mod);
+resize();
+renderMission();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
