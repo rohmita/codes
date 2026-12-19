@@ -76,7 +76,9 @@
         <button class="chip">Rumah kecil dengan matahari terbit</button>
         <button class="chip">Logo kopi minimalis</button>
         <button class="chip">Roket meluncur ke luar angkasa</button>
-        <button class="chip">Diagram siklus air</button>
+        <button class="chip" data-style="textbook">Diagram siklus air</button>
+        <button class="chip" data-style="textbook">Bagian-bagian bunga</button>
+        <button class="chip" data-style="textbook">Grafik fungsi y = x² - 4</button>
         <button class="chip">Bunga matahari di pot</button>
       </div>
       <div class="row">
@@ -86,6 +88,7 @@
           <option value="cartoon">Gaya: Kartun</option>
           <option value="minimal">Gaya: Minimalis</option>
           <option value="icon">Gaya: Ikon</option>
+          <option value="textbook">Gaya: Ilustrasi buku teks</option>
         </select>
         <button class="primary" id="go"><span class="btn-spin"></span><span id="goLabel">Buat SVG</span></button>
       </div>
@@ -127,7 +130,29 @@ const STYLE_TEXT = {
   line: 'gaya line art: garis kontur tegas, tanpa isian atau isian minim',
   cartoon: 'gaya kartun lucu dengan outline gelap dan warna ceria',
   minimal: 'gaya minimalis, sedikit elemen, palet 2-3 warna',
-  icon: 'gaya ikon aplikasi, simetris, rapi, mudah dikenali di ukuran kecil'
+  icon: 'gaya ikon aplikasi, simetris, rapi, mudah dikenali di ukuran kecil',
+  textbook: `gaya ilustrasi buku teks sekolah (sains, matematika, IPS, dll.): SATU grafik, diagram, atau ilustrasi penjelasan yang akurat secara konsep.
+Ketentuan gaya buku teks:
+- Latar putih, garis kontur rapi (stroke 2-3), warna lembut terbatas (3-5 warna), cocok untuk dicetak.
+- Fokus pada SATU gambar utama yang besar di tengah. Jangan tambahkan panel lain, grafik tambahan, legenda panjang, atau kotak ringkasan.
+- Teks: font-family="Arial, sans-serif", font-size 14-16, warna #222; pastikan tidak ada teks yang bertumpuk atau keluar dari viewBox (sisakan margin 16px).
+- Judul singkat opsional di atas (y≈32, font-size 20, text-anchor="middle", x=256).
+- Gunakan panah untuk arah, proses, gaya, atau aliran bila relevan.
+JIKA ILUSTRASI/DIAGRAM (makhluk hidup, benda, alat, proses, siklus):
+- Maksimal 6-8 label berbahasa Indonesia, masing-masing 1-3 kata (tanpa kalimat penjelasan), dan setiap label harus benar secara ilmiah.
+- Struktur/bagian benda (organ, bunga, sel, alat): letakkan label di margin kiri dan kanan (kolom x≈20-130 dan x≈382-492), berjarak vertikal minimal 36px; hubungkan ke bagiannya dengan garis penunjuk tipis abu-abu yang tidak bersilangan.
+- Proses/siklus (siklus air, rantai makanan, fotosintesis): susun tahap secara logis dan realistis, gunakan panah tebal berwarna yang jelas arahnya, dan letakkan setiap label LANGSUNG di samping panah/tahapnya tanpa garis penunjuk.
+JIKA GRAFIK FUNGSI / BIDANG KOORDINAT:
+- JANGAN menggambar sumbu, grid, angka skala, atau kurva sendiri. Cukup tulis spesifikasi berikut (aplikasi akan menggambarnya secara presisi):
+  <g data-plot="1" data-xmin="-5" data-xmax="5" data-ymin="-6" data-ymax="6">
+    <path data-fn="x^2-4" stroke="#d9534f"/>
+    <circle data-pt="2,0" data-label="(2, 0)" fill="#2b6cb0"/>
+  </g>
+- data-xmin/xmax/ymin/ymax: rentang tampilan yang memuat seluruh bagian penting grafik (gunakan bilangan bulat).
+- data-fn memakai variabel x dan notasi seperti x^2, 2*x+1, sqrt(x), sin(x), abs(x), 1/x. Satu path per fungsi; boleh beberapa fungsi dengan warna berbeda.
+- data-pt untuk titik penting (titik potong sumbu, puncak, perpotongan) dengan data-label koordinatnya.
+- Di luar grup itu hanya boleh ada judul di atas (y≈32) dan, bila perlu, keterangan singkat warna di bagian bawah (y≈500).
+- Utamakan kejelasan dan ketepatan ilmiah, bukan dekorasi.`
 };
 const SYSTEM = `Kamu adalah ilustrator SVG ahli. Balas HANYA dengan satu kode SVG yang valid, tanpa penjelasan, tanpa markdown, tanpa code fence.
 Aturan:
@@ -185,6 +210,86 @@ function extractSvg(text){
   return new XMLSerializer().serializeToString(svg);
 }
 
+// Grafik fungsi: aplikasi menggambar sendiri sistem koordinat dari spesifikasi <g data-plot>
+function compileFn(expr){
+  let e = String(expr).toLowerCase().replace(/\s+/g,'').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3')
+          .replace(/^y=|^f\(x\)=/,'').replace(/−/g,'-').replace(/×/g,'*');
+  if (!/^[0-9x+\-*/^().,a-z]+$/.test(e)) return null;
+  const ok = ['x','sin','cos','tan','asin','acos','atan','sqrt','abs','log','ln','exp','pi','e','pow','floor','ceil','round','min','max'];
+  if ((e.match(/[a-z]+/g) || []).some(n => !ok.includes(n))) return null;
+  e = e.replace(/(\d|\)|\bx\b)(?=[a-z(])/g,'$1*').replace(/\^/g,'**').replace(/\bln\(/g,'log(');
+  try{
+    const f = new Function('x','const {sin,cos,tan,asin,acos,atan,sqrt,abs,log,exp,pow,floor,ceil,round,min,max}=Math,pi=Math.PI,e=Math.E;return ('+e+');');
+    f(1); return f;
+  }catch{ return null; }
+}
+function niceStep(range){ const raw = range / 10, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function fmt(v){ return String(+v.toFixed(6)).replace('-', '−'); }
+function plotGraphs(svgStr){
+  if (!svgStr.includes('data-plot')) return svgStr;
+  const NS = 'http://www.w3.org/2000/svg';
+  const doc = new DOMParser().parseFromString(svgStr, 'image/svg+xml');
+  const root = doc.documentElement;
+  const vb = (root.getAttribute('viewBox') || '0 0 512 512').split(/[\s,]+/).map(Number);
+  doc.querySelectorAll('[data-plot]').forEach(g => {
+    const num = (k, d) => { const v = parseFloat(g.getAttribute(k)); return isFinite(v) ? v : d; };
+    let x0 = num('data-xmin', -5), x1 = num('data-xmax', 5), y0 = num('data-ymin', -5), y1 = num('data-ymax', 5);
+    if (x1 <= x0){ x0 = -5; x1 = 5; } if (y1 <= y0){ y0 = -5; y1 = 5; }
+    const L = vb[0] + 40, R = vb[0] + vb[2] - 30, T = vb[1] + 60, B = vb[1] + vb[3] - 44;
+    const sx = (R - L) / (x1 - x0), sy = (B - T) / (y1 - y0);
+    const X = x => L + (x - x0) * sx, Y = y => B - (y - y0) * sy;
+    const out = doc.createElementNS(NS, 'g');
+    const mk = (tag, attrs, text) => { const el = doc.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (text != null) el.textContent = text; out.appendChild(el); return el; };
+    const stx = num('data-xstep', niceStep(x1 - x0)), sty = num('data-ystep', niceStep(y1 - y0));
+    const ax = Math.min(Math.max(0, x0), x1), ay = Math.min(Math.max(0, y0), y1);
+    const font = {'font-family':'Arial, sans-serif','font-size':'13','fill':'#333'};
+    for (let v = Math.ceil(x0 / stx) * stx; v <= x1 + 1e-9; v += stx){
+      mk('line', {x1:X(v), y1:T, x2:X(v), y2:B, stroke:'#e2e6ec', 'stroke-width':1});
+      if (Math.abs(v) > 1e-9) mk('text', {...font, x:X(v), y:Math.min(Y(ay) + 18, B + 18), 'text-anchor':'middle'}, fmt(v));
+    }
+    for (let v = Math.ceil(y0 / sty) * sty; v <= y1 + 1e-9; v += sty){
+      mk('line', {x1:L, y1:Y(v), x2:R, y2:Y(v), stroke:'#e2e6ec', 'stroke-width':1});
+      if (Math.abs(v) > 1e-9) mk('text', {...font, x:Math.max(X(ax) - 7, L - 7), y:Y(v) + 4, 'text-anchor':'end'}, fmt(v));
+    }
+    if (x0 <= 0 && x1 >= 0 && y0 <= 0 && y1 >= 0) mk('text', {...font, x:X(0) - 7, y:Y(0) + 18, 'text-anchor':'end'}, '0');
+    mk('line', {x1:L - 8, y1:Y(ay), x2:R + 14, y2:Y(ay), stroke:'#222', 'stroke-width':1.8});
+    mk('path', {d:`M${R + 20} ${Y(ay)} l-10 -5 v10 z`, fill:'#222'});
+    mk('text', {...font, 'font-size':'15', 'font-style':'italic', x:R + 14, y:Y(ay) - 9, 'text-anchor':'middle'}, 'x');
+    mk('line', {x1:X(ax), y1:B + 8, x2:X(ax), y2:T - 14, stroke:'#222', 'stroke-width':1.8});
+    mk('path', {d:`M${X(ax)} ${T - 20} l-5 10 h10 z`, fill:'#222'});
+    mk('text', {...font, 'font-size':'15', 'font-style':'italic', x:X(ax) + 12, y:T - 12}, 'y');
+    const clipId = 'clip' + Math.random().toString(36).slice(2, 8);
+    const cp = mk('clipPath', {id:clipId}); const cr = doc.createElementNS(NS, 'rect');
+    cr.setAttribute('x', L); cr.setAttribute('y', T); cr.setAttribute('width', R - L); cr.setAttribute('height', B - T); cp.appendChild(cr);
+    const palette = ['#d9534f','#2b6cb0','#2f855a','#b7791f'];
+    g.querySelectorAll('[data-fn]').forEach((el, i) => {
+      const f = compileFn(el.getAttribute('data-fn')); if (!f) return;
+      const a = parseFloat(el.getAttribute('data-xmin')), b = parseFloat(el.getAttribute('data-xmax'));
+      const fa = isFinite(a) ? a : x0, fb = isFinite(b) ? b : x1, N = 600, lim = (y1 - y0) * 3;
+      let d = '', pen = false;
+      for (let k = 0; k <= N; k++){
+        const x = fa + (fb - fa) * k / N; let y; try{ y = f(x); }catch{ y = NaN; }
+        if (!isFinite(y) || y < y0 - lim || y > y1 + lim){ pen = false; continue; }
+        d += (pen ? 'L' : 'M') + X(x).toFixed(2) + ' ' + Y(y).toFixed(2) + ' '; pen = true;
+      }
+      mk('path', {d:d.trim(), fill:'none', stroke:el.getAttribute('stroke') || palette[i % 4], 'stroke-width':3, 'stroke-linejoin':'round', 'stroke-linecap':'round', 'clip-path':`url(#${clipId})`});
+    });
+    g.querySelectorAll('[data-pt]').forEach(el => {
+      const [px, py] = el.getAttribute('data-pt').replace(/−/g,'-').split(/[,\s]+/).map(Number);
+      if (!isFinite(px) || !isFinite(py) || px < x0 || px > x1 || py < y0 || py > y1) return;
+      const cx = X(px), cy = Y(py), color = el.getAttribute('fill') || '#2b6cb0';
+      mk('circle', {cx, cy, r:5, fill:color, stroke:'#fff', 'stroke-width':1.5});
+      const lab = el.getAttribute('data-label');
+      if (lab){
+        const right = cx < (L + R) / 2 + 40;
+        mk('text', {...font, 'font-size':'14', 'font-weight':'bold', fill:color, x:cx + (right ? 9 : -9), y:cy - 9, 'text-anchor':right ? 'start' : 'end', stroke:'#fff', 'stroke-width':4, 'paint-order':'stroke'}, lab);
+      }
+    });
+    g.replaceWith(out);
+  });
+  return new XMLSerializer().serializeToString(root);
+}
+
 function setLoading(on){
   busy = on;
   els.go.disabled = on;
@@ -227,7 +332,7 @@ async function generate(){
     });
     const raw = await res.text();
     if (!res.ok) throw new Error(`Server menolak permintaan (HTTP ${res.status}).`);
-    const svg = extractSvg(readText(raw));
+    const svg = plotGraphs(extractSvg(readText(raw)));
     show(svg); addHistory(svg, p);
   }catch(e){
     els.err.textContent = '⚠️ ' + (e.name === 'AbortError' ? 'Waktu habis (lebih dari 2 menit). Coba lagi.'
@@ -241,7 +346,7 @@ async function generate(){
 
 els.go.onclick = generate;
 els.prompt.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) generate(); });
-document.querySelectorAll('.chip').forEach(c => c.onclick = () => { els.prompt.value = c.textContent; els.prompt.focus(); });
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { els.prompt.value = c.textContent; if (c.dataset.style) els.style.value = c.dataset.style; els.prompt.focus(); });
 els.copy.onclick = async () => {
   try{ await navigator.clipboard.writeText(current); toast('Kode SVG disalin'); }
   catch{ toast('Gagal menyalin'); }
