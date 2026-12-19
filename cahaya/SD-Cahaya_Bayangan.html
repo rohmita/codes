@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Senter, Cermin &amp; Bayangan</title>
+<meta name="claude:search" content="Simulasi IPA interaktif untuk murid SD tentang sifat cahaya: cahaya merambat lurus, benda bening, buram, dan gelap, pengaruh jarak senter terhadap ukuran bayangan, serta pemantulan pada cermin datar. Di ruang gelap murid menggeser senter, mengganti bahan benda (kaca, kertas minyak, karton), dan menyusun cermin agar sinar mengenai berlian. Ada penjelasan konsep bertahap, latihan bebas, dan misi berbintang. Alat peraga digital, virtual manipulative.">
+<script>
+/* Pasang tema sebelum halaman dilukis agar tidak berkedip. Kunci dipakai bersama semua simulasi. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA (satu-satunya sumber warna, juga untuk kanvas)
+   Kanvas = ruang gelap di kedua tema (percobaan cahaya butuh gelap).
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 20px;
+  --gap: 12px;
+  --tap: 48px;
+}
+[data-theme="light"] {
+  --bg-app: #eaf2fb;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --border-panel: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --on-accent: #ffffff;
+  --go: #15803d;
+  --on-go: #ffffff;
+  --track: #cbd5e1;
+  --star: #d97706;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+  /* warna kanvas (ruang gelap) */
+  --cv-bg: #172033;
+  --cv-grid: rgba(148, 163, 184, 0.08);
+  --cv-text: #f8fafc;
+  --cv-text-soft: #cbd5e1;
+  --cv-floor: #2a3550;
+  --cv-wall: #475569;
+  --cv-wall-edge: #94a3b8;
+  --cv-light: #fde68a;        /* cahaya senter */
+  --cv-light-core: #fffbeb;
+  --cv-shadow: #030712;       /* bayangan */
+  --cv-screen: #e2e8f0;       /* layar */
+  --cv-screen-edge: #94a3b8;
+  --cv-obj: #b7791f;          /* karton */
+  --cv-obj-edge: #fde68a;
+  --cv-paper: rgba(254, 243, 199, 0.55);   /* kertas minyak (buram) */
+  --cv-paper-edge: #fef3c7;
+  --cv-glass: rgba(186, 230, 253, 0.18);   /* kaca bening */
+  --cv-glass-edge: #bae6fd;
+  --cv-mirror: #e2e8f0;
+  --cv-mirror-back: #64748b;
+  --cv-gem: #38bdf8;
+  --cv-gem-edge: #e0f2fe;
+  --cv-torch: #ef4444;
+  --cv-torch-edge: #fecaca;
+  --cv-ghost: rgba(226, 232, 240, 0.40);
+  --cv-guide: #c4b5fd;        /* pegangan, garis normal */
+  --cv-ok: #4ade80;
+  --cv-bad: #f87171;
+}
+[data-theme="dark"] {
+  --bg-app: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --border-panel: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --on-accent: #04121f;
+  --go: #22c55e;
+  --on-go: #052e14;
+  --track: #334155;
+  --star: #fbbf24;
+  --ok: #4ade80;
+  --bad: #f87171;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --cv-bg: #060a13;
+  --cv-grid: rgba(148, 163, 184, 0.07);
+  --cv-text: #f8fafc;
+  --cv-text-soft: #cbd5e1;
+  --cv-floor: #141c2e;
+  --cv-wall: #334155;
+  --cv-wall-edge: #94a3b8;
+  --cv-light: #fde68a;
+  --cv-light-core: #fffbeb;
+  --cv-shadow: #000000;
+  --cv-screen: #cbd5e1;
+  --cv-screen-edge: #94a3b8;
+  --cv-obj: #b7791f;
+  --cv-obj-edge: #fde68a;
+  --cv-paper: rgba(254, 243, 199, 0.5);
+  --cv-paper-edge: #fef3c7;
+  --cv-glass: rgba(186, 230, 253, 0.16);
+  --cv-glass-edge: #bae6fd;
+  --cv-mirror: #e2e8f0;
+  --cv-mirror-back: #64748b;
+  --cv-gem: #38bdf8;
+  --cv-gem-edge: #e0f2fe;
+  --cv-torch: #ef4444;
+  --cv-torch-edge: #fecaca;
+  --cv-ghost: rgba(226, 232, 240, 0.40);
+  --cv-guide: #c4b5fd;
+  --cv-ok: #4ade80;
+  --cv-bad: #f87171;
+}
+/* Tombol pilihan bergambar (bahan, bentuk, percobaan) */
+.choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.choice.two { grid-template-columns: repeat(2, 1fr); }
+.choice .btn { flex-direction: column; min-height: 72px; padding: 6px 4px; font-size: 15px; gap: 4px; }
+.choice .btn .ico { width: 30px; height: 30px; }
+.choice-lbl { margin: 0; font-size: 15px; color: var(--text-secondary); }
+.sub { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.btn[aria-pressed="true"] .sub { color: var(--accent); }
+.concept-text b.y { color: var(--star); }
+/* =========================================================
+   2. TATA LETAK: pas satu layar, aman bila layar sempit
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  width: 100%;
+  height: 100vh; height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--gap);
+}
+.stage {
+  position: relative;
+  min-height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cv-bg);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow);
+}
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+@media (max-width: 820px) {
+  .main { flex: none; grid-template-columns: 1fr; }
+  .stage { min-height: 0; aspect-ratio: 1120 / 760; max-height: 70vh; max-height: 70dvh; }
+  .panel { overflow: visible; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (min-width: 821px) and (max-height: 560px) {
+  .main { flex: none; }
+  .stage { min-height: 380px; }
+}
+
+/* =========================================================
+   3. KOMPONEN
+   ========================================================= */
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+}
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn {
+  position: relative;
+  min-width: var(--tap); min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: 800 17px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible, .seg button:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-go {
+  min-height: 64px; min-width: 170px; padding: 0 30px;
+  border-radius: 999px; border-color: transparent;
+  background: var(--go); color: var(--on-go);
+  font-size: 22px;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .35);
+}
+.btn-go .ico { width: 28px; height: 28px; }
+.btn-go:hover { border-color: transparent; filter: brightness(1.06); }
+
+/* Header */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px; }
+.title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 22px; font-weight: 800; padding-left: 6px; }
+.title .logo { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--star); color: #1f1300; }
+.tools-right { display: flex; gap: 8px; margin-left: auto; }
+
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); }
+.seg button {
+  min-height: 48px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-secondary); font: 800 18px var(--font-ui); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* Ajakan lembut ke tombol yang dibutuhkan misi */
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); } 50% { box-shadow: 0 0 0 5px var(--star); } }
+
+@media (max-width: 640px) {
+  .topbar .seg { order: 3; width: 100%; justify-content: center; }
+  .seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .title { font-size: 19px; }
+}
+@media (max-width: 420px) { .btn .lbl-hide { display: none; } }
+@media (max-width: 520px) {
+  .dock .lbl-dock { display: none; }
+  .dock .btn:not(.btn-go) { width: 56px; min-height: 56px; padding: 0; }
+  .btn-go { min-width: 128px; padding: 0 22px; }
+}
+
+/* Telemetri di atas kanvas (satu baris, kiri atas) */
+.hud { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 16px; border: 2px solid var(--border-panel); }
+.chip .ico { width: 26px; height: 26px; color: var(--accent); }
+.chip.done { border-color: var(--ok); }
+.chip.done .ico { color: var(--ok); }
+.chip.bad { border-color: var(--bad); }
+.chip.bad .ico { color: var(--bad); }
+.num { font: 800 24px var(--font-num); font-variant-numeric: tabular-nums; min-width: 2.4ch; text-align: right; }
+.unit { font-size: 16px; color: var(--text-secondary); }
+@media (max-width: 820px) {
+  .hud { top: 6px; left: 6px; }
+  .chip { padding: 3px 10px; gap: 6px; }
+  .chip .ico { width: 22px; height: 22px; }
+  .num { font-size: 20px; }
+  .unit { font-size: 14px; }
+}
+
+/* Petunjuk & spanduk hasil: di bawah kanvas (bawah kanvas kosong) */
+.hint, .banner {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-size: 18px;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  max-width: calc(100% - 24px); text-align: center;
+}
+.hint { white-space: nowrap; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.banner { border: 3px solid var(--accent); font-size: 20px; font-weight: 800; }
+.banner .ico { width: 28px; height: 28px; color: var(--accent); }
+.banner.ok { border-color: var(--ok); } .banner.ok .ico { color: var(--ok); }
+.banner.bad { border-color: var(--bad); } .banner.bad .ico { color: var(--bad); }
+.banner.show { animation: pop .35s ease; }
+@media (max-width: 520px) { .hint, .banner { font-size: 15px; padding: 7px 12px; bottom: 6px; } .hint { white-space: normal; } }
+
+/* Panel kanan */
+.card { padding: 14px 16px; display: grid; gap: 12px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.card-title .ico { color: var(--accent); }
+.mission-text { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 800; }
+.stars { margin-left: auto; display: flex; gap: 2px; color: var(--track); }
+.stars .ico { width: 20px; height: 20px; stroke: none; fill: currentColor; color: inherit; }
+.stars .on { color: var(--star); }
+@keyframes pop { 40% { transform: translateX(-50%) scale(1.06); } }
+.mission.win { animation: popc .5s ease; }
+@keyframes popc { 40% { transform: scale(1.04); } }
+
+/* Kartu konsep */
+.step-no { margin-left: auto; font: 800 16px var(--font-num); color: var(--text-secondary); }
+.concept-text { margin: 0; font-size: 18px; line-height: 1.55; font-weight: 700; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--track); }
+.dots i.on { background: var(--accent); }
+
+.pick-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.pick-grid .btn { min-height: 48px; padding: 0; font: 800 19px var(--font-num); }
+.badge {
+  position: absolute; top: -8px; right: -6px; min-width: 22px; height: 22px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 999px; background: var(--accent); color: var(--on-accent);
+  font: 800 15px/1 var(--font-num); box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.badge .ico { width: 13px; height: 13px; stroke-width: 3.5; }
+.badge.done { background: var(--ok); color: var(--bg-app); }
+
+.toolbox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.toolbox .btn { flex-direction: column; min-height: 76px; padding: 8px 4px; font-size: 15px; gap: 6px; }
+.toolbox .btn .ico { width: 28px; height: 28px; }
+
+/* Dock bawah */
+.dock { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Ikon SVG sebaris: tampil sama di semua perangkat, tanpa unduhan -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-torch" viewBox="0 0 24 24"><rect x="2" y="9.5" width="10" height="5" rx="1.2"/><path d="M12 8.5l4-2v11l-4-2z"/><path d="M19 9l2.5-1.5M19.5 12h2.5M19 15l2.5 1.5"/></symbol>
+    <symbol id="i-shadow" viewBox="0 0 24 24"><circle cx="7" cy="8" r="3"/><path d="M7 11v7M4 14h6"/><path d="M14 20l6-14" opacity=".5"/><path d="M13 20h9"/></symbol>
+    <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M7.5 21.5L21.5 7.5" opacity=".5"/><path d="M3 9l5 5M9 3l2 5"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 4h12l4 5-10 12L2 9z"/><path d="M2 9h20M9 4l3 5 3-5M12 9v12"/></symbol>
+    <symbol id="i-ray" viewBox="0 0 24 24"><circle cx="4" cy="12" r="2"/><path d="M7 12h14M7 9l13-5M7 15l13 5"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3.5M10.5 8v2.5M14.5 8v3.5M18.5 8v2.5"/></symbol>
+    <symbol id="i-angle" viewBox="0 0 24 24"><path d="M3 20h18M12 20V5"/><path d="M5 9l7 11 7-11"/><path d="M9.2 14.5a4 4 0 0 1 5.6 0"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2l6 9h-3l4 6H5l4-6H6z"/><path d="M12 17v5"/></symbol>
+    <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-star5" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z"/></symbol>
+    <symbol id="i-glass" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7l3-3M8 12l7-7"/></symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5" opacity=".6"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.5 9A8 8 0 1 1 6 17"/></symbol>
+    <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19.5 9A8 8 0 1 0 18 17"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.5 7a8 8 0 1 0 11 0"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M6.5 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- HEADER: judul | modul | tema, suara, ulang -->
+  <header class="topbar glass">
+    <a class="btn btn-icon" id="btnHome" href="#" aria-label="Beranda" title="Beranda" hidden><svg class="ico"><use href="#i-home"/></svg></a>
+    <div class="title"><span class="logo" aria-hidden="true"><svg class="ico"><use href="#i-torch"/></svg></span><span>Cahaya</span></div>
+
+    <div class="seg" role="group" aria-label="Pilih kegiatan" id="segMod">
+      <button type="button" data-mod="konsep" aria-pressed="true"><svg class="ico"><use href="#i-book"/></svg>Konsep</button>
+      <button type="button" data-mod="latihan" aria-pressed="false"><svg class="ico"><use href="#i-pencil"/></svg>Latihan</button>
+      <button type="button" data-mod="misi" aria-pressed="false"><svg class="ico"><use href="#i-flag"/></svg>Misi</button>
+    </div>
+
+    <div class="tools-right">
+      <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button type="button" class="btn btn-icon" id="btnSound" aria-label="Matikan suara" title="Suara" aria-pressed="false"><svg class="ico"><use href="#i-sound"/></svg></button>
+      <button type="button" class="btn" id="btnReset" title="Ulang semua"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-hide">Ulang</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage">
+      <canvas id="sim" role="img" aria-label="Ruang gelap percobaan cahaya"></canvas>
+      <div class="hud" aria-live="off">
+        <div class="chip glass" id="chipA"><svg class="ico"><use id="hudAI" href="#i-ruler"/></svg><span class="unit" id="hudAU">jarak</span><span class="num" id="hudA">–</span></div>
+        <div class="chip glass" id="chipB"><svg class="ico"><use id="hudBI" href="#i-shadow"/></svg><span class="unit" id="hudBU">bayangan</span><span class="num" id="hudB">–</span></div>
+      </div>
+      <div class="banner glass" id="banner" role="status" hidden><svg class="ico"><use href="#i-check"/></svg><span id="bannerText"></span></div>
+      <div class="hint glass" id="hint"><svg class="ico"><use href="#i-hand"/></svg><span id="hintText">Tekan Lanjut</span></div>
+    </section>
+
+    <aside class="panel">
+      <section class="card glass" data-mod="konsep">
+        <div class="card-title"><svg class="ico"><use href="#i-book"/></svg><span id="conceptTitle">Konsep</span><span class="step-no" id="stepNo">1/9</span></div>
+        <p class="concept-text" id="conceptText">…</p>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </section>
+
+      <section class="card glass mission" id="missionCard" aria-live="polite" data-mod="konsep misi">
+        <div class="card-title"><svg class="ico"><use href="#i-flag"/></svg><span id="missionTitle">Misi</span><span class="stars" id="stars" aria-label="Bintang"></span></div>
+        <p class="mission-text" id="missionText">…</p>
+        <div class="pick-grid" id="missionGrid" role="group" aria-label="Pilih misi" data-mod="misi" style="grid-template-columns:repeat(4,1fr)"></div>
+      </section>
+
+      <section class="card glass" data-mod="latihan">
+        <div class="card-title"><svg class="ico"><use href="#i-list"/></svg>Percobaan</div>
+        <div class="choice two" role="group" aria-label="Pilih percobaan">
+          <button type="button" class="btn" data-scene="bayangan" aria-pressed="true"><svg class="ico"><use href="#i-shadow"/></svg>Bayangan</button>
+          <button type="button" class="btn" data-scene="cermin" aria-pressed="false"><svg class="ico"><use href="#i-mirror"/></svg>Cermin</button>
+        </div>
+      </section>
+
+      <section class="card glass" data-mod="latihan misi" data-sc="bayangan">
+        <div class="card-title"><svg class="ico"><use href="#i-glass"/></svg>Benda</div>
+        <p class="choice-lbl">Bahan</p>
+        <div class="choice" role="group" aria-label="Pilih bahan">
+          <button type="button" class="btn" data-mat="kaca" aria-pressed="false"><svg class="ico"><use href="#i-glass"/></svg>Kaca<span class="sub">bening</span></button>
+          <button type="button" class="btn" data-mat="kertas" aria-pressed="false"><svg class="ico"><use href="#i-paper"/></svg>Kertas minyak<span class="sub">buram</span></button>
+          <button type="button" class="btn" data-mat="karton" aria-pressed="true"><svg class="ico"><use href="#i-board"/></svg>Karton<span class="sub">gelap</span></button>
+        </div>
+        <p class="choice-lbl">Bentuk</p>
+        <div class="choice" role="group" aria-label="Pilih bentuk">
+          <button type="button" class="btn" data-shape="pohon" aria-pressed="true"><svg class="ico"><use href="#i-tree"/></svg>Pohon</button>
+          <button type="button" class="btn" data-shape="rumah" aria-pressed="false"><svg class="ico"><use href="#i-house"/></svg>Rumah</button>
+          <button type="button" class="btn" data-shape="bintang" aria-pressed="false"><svg class="ico"><use href="#i-star5"/></svg>Bintang</button>
+        </div>
+      </section>
+
+      <section class="card glass" data-mod="latihan misi" data-sc="cermin">
+        <div class="card-title"><svg class="ico"><use href="#i-mirror"/></svg>Cermin</div>
+        <div class="choice">
+          <button type="button" class="btn" id="btnAddMirror" data-mod="latihan"><svg class="ico"><use href="#i-plus"/></svg>Tambah</button>
+          <button type="button" class="btn" id="btnDelMirror" data-mod="latihan"><svg class="ico"><use href="#i-trash"/></svg>Hapus</button>
+          <button type="button" class="btn" id="btnNextSel"><svg class="ico"><use href="#i-select"/></svg>Pilih lain</button>
+        </div>
+        <p class="choice-lbl" id="selName">Terpilih: cermin 1</p>
+      </section>
+
+      <section class="card glass" data-mod="latihan misi">
+        <div class="card-title"><svg class="ico"><use href="#i-tools"/></svg>Alat</div>
+        <div class="toolbox">
+          <button type="button" class="btn" data-tool="ray" aria-pressed="true"><svg class="ico"><use href="#i-ray"/></svg>Sinar</button>
+          <button type="button" class="btn" data-tool="ruler" data-sc="bayangan" aria-pressed="true"><svg class="ico"><use href="#i-ruler"/></svg>Penggaris</button>
+          <button type="button" class="btn" data-tool="angle" data-sc="cermin" aria-pressed="false"><svg class="ico"><use href="#i-angle"/></svg>Sudut</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- DOCK: kiri | aksi utama | kanan (label berganti per mode & percobaan) -->
+  <footer class="dock glass">
+    <button type="button" class="btn" id="btnLeft" aria-label="Kembali" title="Kembali"><svg class="ico"><use href="#i-back"/></svg><span class="lbl-dock">Kembali</span></button>
+    <button type="button" class="btn btn-go" id="btnGo"><svg class="ico"><use href="#i-next"/></svg><span>Lanjut</span></button>
+    <button type="button" class="btn" id="btnRight" aria-label="Putar lagi" title="Putar lagi"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-dock">Putar lagi</span></button>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   KONFIGURASI
+   Percobaan BAYANGAN (tampak samping): senter — benda — layar, satu sumbu.
+   Percobaan CERMIN: sinar senter dipantulkan cermin datar ke berlian.
+   20 satuan virtual = 1 cm.
+   ========================================================= */
+const CONFIG = {
+  homeUrl: null,                 // isi mis. 'index.html' bila bagian dari koleksi
+  VW: 1200, VH: 700,
+  SAFE: { cx: 600, w: 1120 },
+  maxDpr: 2,
+  PX_CM: 20,
+  AY: 330, OX: 600, XS: 1000, PANEL: { x: 1000, y: 70, w: 150, h: 530 }, TABLE: 610,
+  SX_MIN: 100, SX_MAX: 540, SX_SNAP: 10,
+  CONE: 24 * Math.PI / 180,      // setengah sudut sorot senter
+  ROOM: { x0: 40, y0: 30, x1: 1160, y1: 650 },
+  MIRROR_HALF: 65, GEM_R: 30, MAX_MIRRORS: 4, MAX_BOUNCE: 12,
+  ROT_STEP: 5,
+};
+const { AY, OX, XS, PANEL, TABLE, ROOM } = CONFIG;
+
+/* =========================================================
+   DATA DOMAIN
+   Bahan: berapa bagian cahaya yang DITAHAN (0 = tembus semua, 1 = tahan semua).
+   Ukuran bayangan DIHITUNG dari garis lurus senter → tepi benda → layar.
+   ========================================================= */
+const MATS = {
+  kaca: { name: 'Kaca', kind: 'bening', block: 0.06 },
+  kertas: { name: 'Kertas minyak', kind: 'buram', block: 0.55 },
+  karton: { name: 'Karton', kind: 'gelap', block: 0.95 },
+};
+function starPts() { const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 30 : 72, a = -Math.PI / 2 + i * Math.PI / 5; p.push([r * Math.cos(a), r * Math.sin(a) + 6]); } return p; }
+const SHAPES = {
+  pohon: { name: 'pohon', pts: [[-10, 70], [-10, 40], [-46, 40], [-20, 6], [-36, 6], [0, -70], [36, 6], [20, 6], [46, 40], [10, 40], [10, 70]] },
+  rumah: { name: 'rumah', pts: [[-42, 70], [-42, -8], [0, -70], [42, -8], [42, 70]] },
+  bintang: { name: 'bintang', pts: starPts() },
+};
+Object.values(SHAPES).forEach((s) => { const ys = s.pts.map((p) => p[1]); s.top = Math.min(...ys); s.bot = Math.max(...ys); s.h = s.bot - s.top; });
+
+const ratioAt = (sx) => (XS - sx) / (OX - sx);                 // tinggi bayangan ÷ tinggi benda
+const cm = (v) => { const r = Math.round(v / CONFIG.PX_CM * 10) / 10; return (Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ','); };
+const fmtX = (r) => r.toFixed(1).replace('.', ',') + '×';
+
+/* Pemantulan: geometri sinar */
+const rad = (d) => d * Math.PI / 180, deg = (r) => r * 180 / Math.PI;
+function mirrorEnds(m) { const c = Math.cos(rad(m.ang)), s = Math.sin(rad(m.ang)), h = CONFIG.MIRROR_HALF; return [[m.x - c * h, m.y - s * h], [m.x + c * h, m.y + s * h]]; }
+function rectSegs(r) { return [[[r.x0, r.y0], [r.x1, r.y0]], [[r.x1, r.y0], [r.x1, r.y1]], [[r.x1, r.y1], [r.x0, r.y1]], [[r.x0, r.y1], [r.x0, r.y0]]]; }
+function raySeg(p, d, a, b) {          // jarak t sepanjang sinar ke ruas a-b (atau Infinity)
+  const ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
+  if (Math.abs(den) < 1e-9) return Infinity;
+  const qx = a[0] - p[0], qy = a[1] - p[1];
+  const t = (qx * ey - qy * ex) / den, u = (qx * d[1] - qy * d[0]) / den;
+  return t > 1e-6 && u >= 0 && u <= 1 ? t : Infinity;
+}
+function rayCircle(p, d, c, r) {
+  const fx = p[0] - c[0], fy = p[1] - c[1], b = fx * d[0] + fy * d[1], cc = fx * fx + fy * fy - r * r, disc = b * b - cc;
+  if (disc < 0) return Infinity; const t = -b - Math.sqrt(disc); return t > 1e-6 ? t : Infinity;
+}
+function torchHead(T) { return [T.x + Math.cos(rad(T.ang)) * 44, T.y + Math.sin(rad(T.ang)) * 44]; }
+function trace(C) {
+  let p = torchHead(C.torch), d = [Math.cos(rad(C.torch.ang)), Math.sin(rad(C.torch.ang))];
+  const pts = [p], hits = [];
+  const walls = [...rectSegs(ROOM), ...C.walls.flatMap(rectSegs)];
+  let hitGem = false, end = 'wall';
+  for (let k = 0; k <= CONFIG.MAX_BOUNCE; k++) {
+    let best = Infinity, what = null;
+    walls.forEach((s) => { const t = raySeg(p, d, s[0], s[1]); if (t < best) { best = t; what = { type: 'wall' }; } });
+    C.mirrors.forEach((m, i) => { const [a, b] = mirrorEnds(m); const t = raySeg(p, d, a, b); if (t < best) { best = t; what = { type: 'mirror', i }; } });
+    if (C.gem) { const t = rayCircle(p, d, [C.gem.x, C.gem.y], CONFIG.GEM_R); if (t < best) { best = t; what = { type: 'gem' }; } }
+    if (!what) break;
+    const q = [p[0] + d[0] * best, p[1] + d[1] * best]; pts.push(q);
+    if (what.type === 'gem') { hitGem = true; end = 'gem'; break; }
+    if (what.type === 'wall') { end = C.walls.length && !rectSegs(ROOM).some((s) => raySeg(p, d, s[0], s[1]) === best) ? 'block' : 'wall'; break; }
+    const m = C.mirrors[what.i], n = [-Math.sin(rad(m.ang)), Math.cos(rad(m.ang))], dn = d[0] * n[0] + d[1] * n[1];
+    const dOut = [d[0] - 2 * dn * n[0], d[1] - 2 * dn * n[1]];
+    hits.push({ p: q, n: dn > 0 ? [-n[0], -n[1]] : n, dIn: d, dOut, ang: deg(Math.acos(Math.min(1, Math.abs(dn)))), i: what.i });
+    p = q; d = dOut;
+  }
+  return { pts, hits, hitGem, end };
+}
+
+/* Tahapan konsep. Teks memakai angka yang dihitung. */
+const B0 = (o) => ({ scene: 'bayangan', sx: 260, shape: 'pohon', mat: 'karton', ...o });
+const STEPS = [
+  { title: 'Cahaya merambat lurus', set: B0({ shape: null }), rays: true,
+    text: () => 'Nyalakan senter di ruang gelap. Sinar cahaya bergerak <b class="y">lurus</b>, tidak berbelok. Lihat garis-garis sinarnya.' },
+  { title: 'Benda gelap', set: B0({ mat: 'karton' }), rays: true,
+    text: () => '<b>Karton</b> adalah benda <b>gelap</b>: cahaya <b>tidak bisa tembus</b>. Di belakangnya terbentuk <b>bayangan gelap</b>.' },
+  { title: 'Benda buram', set: B0({ mat: 'kertas' }), rays: true,
+    text: () => '<b>Kertas minyak</b> adalah benda <b>buram</b>: hanya <b>sebagian</b> cahaya tembus. Bayangannya <b>samar</b>.' },
+  { title: 'Benda bening', set: B0({ mat: 'kaca' }), rays: true,
+    text: () => '<b>Kaca</b> adalah benda <b>bening</b>: hampir semua cahaya <b>tembus</b>. Bayangannya hampir <b>tidak ada</b>.' },
+  { title: 'Senter didekatkan', set: B0({ sx: 140 }), to: 440, ruler: true,
+    text: () => `Senter <b>didekatkan</b> ke benda: sinar makin melebar, bayangan makin <b>besar</b>. Pada jarak ${cm(OX - 440)} cm, bayangan jadi <b>${fmtX(ratioAt(440))}</b> tinggi pohon.` },
+  { title: 'Senter dijauhkan', set: B0({ sx: 440 }), to: CONFIG.SX_MIN, ruler: true,
+    text: () => `Senter <b>dijauhkan</b>: bayangan makin <b>kecil</b>, tapi tetap ${fmtX(ratioAt(CONFIG.SX_MIN))}, <b>tidak pernah lebih kecil</b> dari pohon.` },
+  { title: 'Cermin memantulkan', set: { scene: 'cermin', torch: { x: 150, y: 470, ang: 0 }, mirrors: [{ x: 620, y: 470, ang: -45 }], gem: { x: 620, y: 140 }, walls: [] },
+    text: () => 'Cahaya yang mengenai <b>cermin datar</b> dipantulkan (dibelokkan). Dengan cermin, cahaya bisa sampai ke berlian.' },
+  { title: 'Sudut datang = sudut pantul', set: { scene: 'cermin', torch: { x: 150, y: 470, ang: 0 }, mirrors: [{ x: 620, y: 470, ang: -30 }], gem: null, walls: [] }, angles: true, mirrorTo: -60,
+    text: () => 'Garis ungu = <b>garis normal</b> (tegak lurus cermin). Saat cermin diputar, <b>sudut datang</b> selalu <b>sama</b> dengan <b>sudut pantul</b>.' },
+  { title: 'Ingat', set: B0({ sx: 200 }), ruler: true,
+    text: () => '1. Cahaya merambat <b class="y">lurus</b>.<br>2. Benda <b>gelap</b> → bayangan gelap, <b>buram</b> → samar, <b>bening</b> → hampir tanpa bayangan.<br>3. Senter <b>dekat</b> → bayangan <b>besar</b>.<br>4. Cermin: sudut datang = sudut pantul.' },
+];
+
+/* Misi bertahap. Kunci jawaban cermin diuji dengan contoh susunan saat muat. */
+const C_TRAY = (n) => Array.from({ length: n }, (_, i) => ({ x: 720 + i * 150, y: 80, ang: 0 }));
+const WALL = { x0: 560, y0: 250, x1: 620, y1: 650 };
+const MISSIONS = [
+  { id: 1, text: 'Coba ketiga bahan. Pilih bahan yang bayangannya paling gelap, lalu Cek.',
+    set: B0({ sx: 260, mat: 'kaca' }), done: () => S.solved.has(1) },
+  { id: 2, text: 'Buat bayangan pohon jadi 2 kali lebih tinggi dari pohonnya!',
+    set: B0({ sx: CONFIG.SX_MIN }), want: 2, done: () => S.solved.has(2) },
+  { id: 3, text: 'Sekarang buat bayangan pohon 3 kali lebih tinggi!',
+    set: B0({ sx: CONFIG.SX_MIN }), want: 3, done: () => S.solved.has(3) },
+  { id: 4, text: 'Bisakah bayangan pohon lebih kecil dari pohonnya? Jauhkan senter sejauh mungkin, lalu Cek.',
+    set: B0({ sx: 400 }), done: () => S.solved.has(4) },
+  { id: 5, text: 'Putar cermin. Pantulkan cahaya senter agar mengenai berlian.',
+    set: { scene: 'cermin', torch: { x: 150, y: 470, ang: 0, lock: true }, mirrors: [{ x: 640, y: 470, ang: 90, lockMove: true }], gem: { x: 640, y: 130 }, walls: [] },
+    sol: [{ x: 640, y: 470, ang: -45 }], done: () => S.solved.has(5) },
+  { id: 6, text: 'Ada tembok! Seret dua cermin agar cahaya melompati tembok ke berlian.',
+    set: { scene: 'cermin', torch: { x: 150, y: 560, ang: 0, lock: true }, mirrors: C_TRAY(2), gem: { x: 1000, y: 150 }, walls: [WALL] },
+    sol: [{ x: 350, y: 560, ang: -45 }, { x: 350, y: 150, ang: -45 }], done: () => S.solved.has(6) },
+  { id: 7, text: 'Tantangan: berlian di balik tembok, di bawah. Pakai tiga cermin!',
+    set: { scene: 'cermin', torch: { x: 150, y: 560, ang: 0, lock: true }, mirrors: C_TRAY(3), gem: { x: 1000, y: 560 }, walls: [WALL] },
+    sol: [{ x: 350, y: 560, ang: -45 }, { x: 350, y: 150, ang: -45 }, { x: 1000, y: 150, ang: 45 }], done: () => S.solved.has(7) },
+];
+MISSIONS.forEach((m) => {
+  if (m.want && !(ratioAt(CONFIG.SX_MIN) < m.want && ratioAt(CONFIG.SX_MAX) > m.want)) throw new Error('Misi ' + m.id + ' tak tercapai');
+  if (m.sol) {
+    const C = { ...JSON.parse(JSON.stringify(m.set)), mirrors: m.sol };
+    if (!trace(C).hitGem) throw new Error('Contoh jawaban misi ' + m.id + ' tidak mengenai berlian');
+    if (m.set.mirrors.length < m.sol.length) throw new Error('Cermin misi ' + m.id + ' kurang');
+  }
+});
+const BEST_MAT = Object.keys(MATS).reduce((a, b) => (MATS[b].block > MATS[a].block ? b : a));   // bahan paling gelap
+
+const DEFAULTS = Object.freeze({ mod: 'konsep', tools: { ray: true, ruler: true, angle: false } });
+const LATIHAN = {
+  bayangan: B0({ sx: 300 }),
+  cermin: { scene: 'cermin', torch: { x: 150, y: 420, ang: 0 }, mirrors: [{ x: 600, y: 420, ang: 70 }], gem: { x: 600, y: 120 }, walls: [] },
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  mod: DEFAULTS.mod, scene: 'bayangan',
+  B: { sx: 260, sxTo: null, shape: 'pohon', mat: 'karton' },
+  C: { torch: { x: 150, y: 420, ang: 0 }, mirrors: [], gem: null, walls: [], mirrorTo: null },
+  sel: 0,                        // pilihan di percobaan cermin: indeks cermin, -1 = senter
+  light: true,
+  step: 0, mi: 0,
+  tried: new Set(),              // bahan yang sudah dicoba (misi 1)
+  solved: new Set(), checkedOk: false,
+  saved: { bayangan: null, cermin: null },   // simpanan latihan
+  lastGem: false, time: 0,
+  tools: { ...DEFAULTS.tools },
+  drag: null,
+  flags: { played: false },
+  missionIdx: 0, confetti: [],
+  hints: { konsep: true, latihan: true, misi: true },
+};
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stemsim-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('stemsim-' + k, v); } catch (e) {} },
+};
+function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+function setHTML(el, html) { if (el.innerHTML !== html) el.innerHTML = html; }
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const wrapAng = (a) => { a = ((a + 180) % 360 + 360) % 360 - 180; return a; };
+
+/* =========================================================
+   SUARA (Web Audio, prosedural)
+   ========================================================= */
+const Sound = {
+  ctx: null, on: store.get('sound', 'on') !== 'off',
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12) {
+    if (!this.on || !this.ctx) return; const c = this.ensure(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  click() { this.tone(700, 0.05, 'triangle', 0.06); },
+  tick() { this.tone(1150, 0.03, 'triangle', 0.035); },
+  switchOn() { this.tone(1400, 0.04, 'square', 0.04); },
+  ding() { this.tone(880, 0.12, 'sine', 0.12); setTimeout(() => this.tone(1320, 0.18, 'sine', 0.11), 90); },
+  sparkle() { [1568, 2093, 2637].forEach((f, k) => setTimeout(() => this.tone(f, 0.09, 'sine', 0.06), k * 60)); },
+  buzz() { this.tone(220, 0.12, 'triangle', 0.1); setTimeout(() => this.tone(165, 0.2, 'triangle', 0.1), 110); },
+  win() { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.12), k * 110)); },
+};
+
+/* =========================================================
+   TEMA → warna kanvas dibaca dari CSS variable
+   ========================================================= */
+const PAL = {};
+const PAL_KEYS = ['cv-bg', 'cv-grid', 'cv-text', 'cv-text-soft', 'cv-floor', 'cv-wall', 'cv-wall-edge', 'cv-light', 'cv-light-core', 'cv-shadow',
+  'cv-screen', 'cv-screen-edge', 'cv-obj', 'cv-obj-edge', 'cv-paper', 'cv-paper-edge', 'cv-glass', 'cv-glass-edge', 'cv-mirror', 'cv-mirror-back',
+  'cv-gem', 'cv-gem-edge', 'cv-torch', 'cv-torch-edge', 'cv-ghost', 'cv-guide', 'cv-ok', 'cv-bad'];
+let FONT = 'sans-serif', FONT_NUM = 'monospace';
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach((k) => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+  FONT = getComputedStyle(document.body).fontFamily;
+  FONT_NUM = cs.getPropertyValue('--font-num').trim() || 'monospace';
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  readPalette();
+  const dark = t === 'dark', b = $('btnTheme');
+  b.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  b.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+  b.title = dark ? 'Mode terang' : 'Mode gelap';
+}
+
+/* =========================================================
+   KANVAS: ukuran, DPR, koordinat virtual
+   ========================================================= */
+const stage = $('stage'), canvas = $('sim'), ctx = canvas.getContext('2d');
+const view = { w: 1, h: 1, dpr: 1, scale: 1, ox: 0, oy: 0 };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
+  view.dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  view.scale = Math.min(view.w / CONFIG.SAFE.w, view.h / CONFIG.VH);
+  view.ox = view.w / 2 - CONFIG.SAFE.cx * view.scale;
+  view.oy = (view.h - CONFIG.VH * view.scale) / 2;
+}
+function bounds() {
+  return { x0: -view.ox / view.scale, x1: (view.w - view.ox) / view.scale, y0: -view.oy / view.scale, y1: (view.h - view.oy) / view.scale };
+}
+function toV(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left - view.ox) / view.scale, (e.clientY - r.top - view.oy) / view.scale];
+}
+
+/* =========================================================
+   LOGIKA DOMAIN
+   ========================================================= */
+function loadSet(set) {               // memuat susunan percobaan (konsep, latihan, misi)
+  const s = clone(set);
+  S.scene = s.scene;
+  if (s.scene === 'bayangan') { S.B = { sx: s.sx, sxTo: null, shape: s.shape, mat: s.mat }; }
+  else {
+    S.C = { torch: s.torch, mirrors: s.mirrors, gem: s.gem, walls: s.walls || [], mirrorTo: null };
+    S.sel = S.C.mirrors.length ? 0 : -1;
+  }
+  S.lastGem = S.scene === 'cermin' && S.C.gem ? trace(S.C).hitGem : false;
+  afterChange(true);
+}
+function shadowInfo() {               // ukuran bayangan dihitung dari garis lurus
+  const sh = SHAPES[S.B.shape]; if (!sh) return null;
+  const k = ratioAt(S.B.sx);
+  return { k, objH: sh.h, shH: sh.h * k, block: MATS[S.B.mat].block };
+}
+function setSx(x, snd = true) {
+  x = clamp(Math.round(x / CONFIG.SX_SNAP) * CONFIG.SX_SNAP, CONFIG.SX_MIN, CONFIG.SX_MAX);
+  if (x === S.B.sx) return;
+  S.B.sx = x; if (snd) Sound.tick();
+  afterChange();
+}
+function setMat(m) {
+  S.B.mat = m; S.tried.add(m); Sound.click();
+  afterChange();
+  if (S.mod !== 'konsep' && S.light) showBanner('info', `${MATS[m].name}: benda ${MATS[m].kind}`, 1800);
+}
+function setShape(s) { S.B.shape = s; Sound.click(); afterChange(); }
+function selected() { return S.sel < 0 ? S.C.torch : S.C.mirrors[S.sel]; }
+function rotateSel(dir) {
+  const it = selected(); if (!it) return;
+  if (S.sel < 0 && it.lock) { showBanner('info', 'Senter dikunci di misi ini. Putar cermin', 2000); return; }
+  it.ang = wrapAng(Math.round((it.ang + dir * CONFIG.ROT_STEP) / CONFIG.ROT_STEP) * CONFIG.ROT_STEP);
+  Sound.tick(); afterChange();
+}
+function moveSel(dx, dy) {
+  const it = selected(); if (!it || it.lock || it.lockMove) return;
+  it.x = clamp(it.x + dx, ROOM.x0 + 40, ROOM.x1 - 40); it.y = clamp(it.y + dy, ROOM.y0 + 30, ROOM.y1 - 30);
+  Sound.tick(); afterChange();
+}
+function cycleSel() {
+  const n = S.C.mirrors.length, torchFree = !S.C.torch.lock;
+  const order = [...Array(n).keys()]; if (torchFree) order.push(-1);
+  if (!order.length) return;
+  const i = order.indexOf(S.sel); S.sel = order[(i + 1) % order.length];
+  Sound.click(); renderSel();
+}
+function addMirror() {
+  if (S.C.mirrors.length >= CONFIG.MAX_MIRRORS) { showBanner('info', `Paling banyak ${CONFIG.MAX_MIRRORS} cermin`, 1800); return; }
+  S.C.mirrors.push({ x: 300 + S.C.mirrors.length * 160, y: 120, ang: 0 }); S.sel = S.C.mirrors.length - 1;
+  Sound.click(); afterChange();
+}
+function delMirror() {
+  if (S.sel < 0 || !S.C.mirrors.length) return;
+  S.C.mirrors.splice(S.sel, 1); S.sel = S.C.mirrors.length ? 0 : (S.C.torch.lock ? 0 : -1);
+  Sound.click(); afterChange();
+}
+/* Satu pintu setelah anak mengubah sesuatu */
+function afterChange(quiet) {
+  S.checkedOk = false;
+  if (S.scene === 'cermin' && S.C.gem) {
+    const hit = S.light && trace(S.C).hitGem;
+    if (hit && !S.lastGem && !quiet && S.mod !== 'konsep') { showBanner('ok', 'Kena berlian!', 1800); Sound.sparkle(); }
+    S.lastGem = hit;
+  }
+  renderChoices(); renderSel(); updateDock();
+}
+
+/* =========================================================
+   MISI
+   ========================================================= */
+function evalMission(m) {
+  if (m.id === 1) {
+    const left = Object.keys(MATS).filter((k) => !S.tried.has(k));
+    if (left.length) return { ok: false, msg: `Coba dulu: ${left.map((k) => MATS[k].name.toLowerCase()).join(', ')}` };
+    if (S.B.mat !== BEST_MAT) return { ok: false, msg: MATS[S.B.mat].kind === 'bening' ? 'Kaca bening: cahaya tembus. Hampir tanpa bayangan' : 'Kertas minyak buram: bayangannya masih samar' };
+    return { ok: true, msg: 'Benar! Karton benda gelap: cahaya tidak tembus' };
+  }
+  if (m.want) {
+    if (S.B.shape !== 'pohon' || S.B.mat !== 'karton') return { ok: false, msg: 'Pakai pohon dari karton dulu' };
+    const k = ratioAt(S.B.sx);
+    if (Math.abs(k - m.want) < 0.08) return { ok: true, msg: `Pas! Bayangan ${fmtX(k)} tinggi pohon` };
+    return { ok: false, msg: k < m.want ? `Baru ${fmtX(k)}. Dekatkan senter ke pohon` : `Sudah ${fmtX(k)}. Jauhkan sedikit senternya` };
+  }
+  if (m.id === 4) {
+    if (S.B.sx > CONFIG.SX_MIN) return { ok: false, msg: 'Senter masih bisa dijauhkan. Geser ke kiri' };
+    return { ok: true, msg: `Tidak bisa! Paling kecil ${fmtX(ratioAt(S.B.sx))}, tetap lebih besar` };
+  }
+  const T = trace(S.C);
+  if (T.hitGem) return { ok: true, msg: `Kena berlian! ${T.hits.length} kali dipantulkan` };
+  if (T.end === 'block') return { ok: false, msg: 'Cahaya terhalang tembok. Belokkan ke atas dulu' };
+  if (!T.hits.length) return { ok: false, msg: 'Cahaya belum kena cermin. Geser cermin ke jalur sinar' };
+  return { ok: false, msg: 'Hampir! Putar cermin terakhir sedikit' };
+}
+function loadMission(i) {
+  const m = MISSIONS[i];
+  S.mi = i; S.light = true;
+  if (m.id === 1) S.tried = new Set([m.set.mat]);
+  loadSet(m.set);
+  if (m.sol) setTool('angle', m.id === 5);
+  setPressed('#missionGrid button', 'mi', i);
+  updatePanels(); renderMission(); hideBanner();
+}
+function checkMission() {
+  const m = MISSIONS[S.mi], r = evalMission(m);
+  if (!r.ok) { S.checkedOk = false; showBanner('bad', r.msg); Sound.buzz(); return; }
+  S.checkedOk = true;
+  const fresh = !S.solved.has(m.id);
+  S.solved.add(m.id); S.missionIdx = S.solved.size;
+  showBanner('ok', r.msg);
+  if (fresh) {
+    setTimeout(() => Sound.win(), 350); burstConfetti();
+    const card = $('missionCard'); card.classList.remove('win'); void card.offsetWidth; card.classList.add('win');
+  } else Sound.ding();
+  renderMission(); renderBadges();
+}
+function renderMission() {
+  const m = MISSIONS[S.mi], all = S.solved.size >= MISSIONS.length;
+  setText($('missionTitle'), S.mod === 'misi' ? `Misi ${m.id}` : 'Misi');
+  const st = $('stars');
+  st.innerHTML = MISSIONS.map((mm) => `<svg class="ico ${S.solved.has(mm.id) ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  st.setAttribute('aria-label', `${S.solved.size} dari ${MISSIONS.length} bintang`);
+  setText($('missionText'), S.mod !== 'misi'
+    ? (all ? 'Hebat! Semua misi selesai.' : `${S.solved.size} dari ${MISSIONS.length} misi selesai. Selesaikan Konsep, lalu Latihan.`)
+    : m.text + (S.solved.has(m.id) ? ' ✓' : ''));
+  renderNudges();
+}
+function renderNudges() {
+  const want = S.mod === 'konsep' && S.step === STEPS.length - 1 ? 'latihan'
+    : (S.mod === 'latihan' && S.flags.played && S.solved.size < MISSIONS.length ? 'misi' : null);
+  document.querySelectorAll('#segMod button').forEach((b) => b.classList.toggle('nudge', b.dataset.mod === want));
+}
+function firstUnsolved(from) {
+  for (let k = 1; k <= MISSIONS.length; k++) { const j = (from + k) % MISSIONS.length; if (!S.solved.has(MISSIONS[j].id)) return j; }
+  return (from + 1) % MISSIONS.length;
+}
+
+/* =========================================================
+   KONFETI
+   ========================================================= */
+function burstConfetti() {
+  if (reduceMotion) return;
+  const cols = ['#f97316', '#0ea5e9', '#22c55e', '#eab308', '#ec4899'];
+  for (let i = 0; i < 70; i++) {
+    S.confetti.push({ x: view.w / 2, y: view.h * 0.3, vx: (Math.random() - 0.5) * 520, vy: -Math.random() * 420 - 120,
+      r: 4 + Math.random() * 4, c: cols[i % cols.length], life: 1.6 + Math.random() * 0.6, a: Math.random() * 6 });
+  }
+}
+function updateConfetti(dt) {
+  for (const p of S.confetti) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a += dt * 8; }
+  S.confetti = S.confetti.filter((p) => p.life > 0 && p.y < view.h + 20);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const fsz = (k, px, min) => Math.max(k, min * px);
+function label(t, x, y, color, size, px, align = 'center') {
+  ctx.save(); ctx.font = `800 ${fsz(size, px, 13)}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 6; ctx.strokeStyle = PAL['cv-bg']; ctx.strokeText(t, x, y);
+  ctx.fillStyle = color; ctx.fillText(t, x, y); ctx.restore();
+}
+function render() {
+  const { dpr, scale } = view, px = 1 / scale;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.ox, dpr * view.oy);
+  const B = bounds();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const G = 40;
+  ctx.strokeStyle = PAL['cv-grid']; ctx.lineWidth = px; ctx.beginPath();
+  for (let x = Math.floor(B.x0 / G) * G; x < B.x1; x += G) { ctx.moveTo(x, B.y0); ctx.lineTo(x, B.y1); }
+  for (let y = Math.floor(B.y0 / G) * G; y < B.y1; y += G) { ctx.moveTo(B.x0, y); ctx.lineTo(B.x1, y); }
+  ctx.stroke();
+  if (S.scene === 'bayangan') renderBayangan(px, B); else renderCermin(px, B);
+  if (S.confetti.length) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of S.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawTorch(x, y, ang, on, selectedRing) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rad(ang));
+  if (selectedRing) { ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); rr(-82, -30, 136, 60, 14); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.fillStyle = PAL['cv-torch']; ctx.strokeStyle = PAL['cv-torch-edge']; ctx.lineWidth = 3;
+  rr(-74, -15, 58, 30, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-18, -15); ctx.lineTo(36, -26); ctx.lineTo(36, 26); ctx.lineTo(-18, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = on ? PAL['cv-light-core'] : PAL['cv-wall']; ctx.fillRect(34, -24, 8, 48);
+  ctx.fillStyle = PAL['cv-torch-edge']; ctx.fillRect(-58, -6, 14, 12);   // tombol
+  ctx.restore();
+}
+function objPath(sh, cx, cy, sx = 1, sy = 1) {
+  ctx.beginPath(); sh.pts.forEach(([x, y], i) => (i ? ctx.lineTo(cx + x * sx, cy + y * sy) : ctx.moveTo(cx + x * sx, cy + y * sy))); ctx.closePath();
+}
+function renderBayangan(px, Bd) {
+  const B = S.B, sh = SHAPES[B.shape], on = S.light, k = ratioAt(B.sx), T = Math.tan(CONFIG.CONE);
+  const inK = S.mod === 'konsep', st = STEPS[S.step];
+  // meja & layar
+  ctx.fillStyle = PAL['cv-floor']; ctx.fillRect(Bd.x0, TABLE, Bd.x1 - Bd.x0, Bd.y1 - TABLE);
+  ctx.fillStyle = PAL['cv-screen']; ctx.strokeStyle = PAL['cv-screen-edge']; ctx.lineWidth = 4;
+  ctx.globalAlpha = on ? 0.55 : 0.25; rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 8); ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+  label('layar', PANEL.x + PANEL.w / 2, PANEL.y - 22, PAL['cv-text-soft'], 22, px);
+  // tiang benda
+  if (sh) { ctx.strokeStyle = PAL['cv-wall-edge']; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(OX, AY + sh.bot); ctx.lineTo(OX, TABLE); ctx.moveTo(OX - 30, TABLE); ctx.lineTo(OX + 30, TABLE); ctx.stroke(); }
+  const S0 = [B.sx, AY];
+  const coneTop = AY - (XS - S0[0]) * T, coneBot = AY + (XS - S0[0]) * T;
+  if (on) {
+    // kerucut cahaya
+    ctx.save(); ctx.beginPath(); ctx.moveTo(S0[0], S0[1]); ctx.lineTo(XS, coneTop); ctx.lineTo(XS, coneBot); ctx.closePath();
+    ctx.clip();
+    const g = ctx.createLinearGradient(S0[0], 0, XS, 0);
+    g.addColorStop(0, PAL['cv-light']); g.addColorStop(1, PAL['cv-bg']);
+    ctx.globalAlpha = 0.42; ctx.fillStyle = g; ctx.fillRect(S0[0], coneTop, XS - S0[0], coneBot - coneTop);
+    // daerah bayangan di belakang benda
+    if (sh) {
+      const kk = (XS - S0[0]) / (OX - S0[0]);
+      ctx.globalAlpha = MATS[B.mat].block; ctx.fillStyle = PAL['cv-bg'];
+      ctx.beginPath(); ctx.moveTo(OX, AY + sh.top); ctx.lineTo(XS, AY + sh.top * kk); ctx.lineTo(XS, AY + sh.bot * kk); ctx.lineTo(OX, AY + sh.bot); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    // cahaya di layar + siluet bayangan
+    const ry = Math.min((XS - S0[0]) * T, PANEL.h / 2 - 6), rx = Math.min(ry * 0.6, PANEL.w / 2 - 6), pcx = PANEL.x + PANEL.w / 2;
+    ctx.save(); rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 8); ctx.clip();
+    ctx.beginPath(); ctx.ellipse(pcx, AY, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = PAL['cv-light']; ctx.globalAlpha = 0.9; ctx.fill();
+    ctx.clip();
+    if (sh) { ctx.globalAlpha = MATS[B.mat].block; ctx.fillStyle = PAL['cv-shadow']; objPath(sh, pcx, AY, k * 0.5, k); ctx.fill(); }
+    if (sh && B.mat === 'kaca') { ctx.globalAlpha = 0.35; ctx.strokeStyle = PAL['cv-glass-edge']; ctx.lineWidth = 2; objPath(sh, pcx, AY, k * 0.5, k); ctx.stroke(); }
+    ctx.restore();
+    // garis-garis sinar (merambat lurus)
+    const raysOn = inK ? st.rays : S.tools.ray;
+    if (raysOn) {
+      const n = 11;
+      for (let i = 0; i < n; i++) {
+        const a = -CONFIG.CONE + (2 * CONFIG.CONE * i) / (n - 1), dy = Math.tan(a);
+        const yo = AY + (OX - S0[0]) * dy, ye = AY + (XS - S0[0]) * dy;
+        const hitObj = sh && yo >= AY + sh.top && yo <= AY + sh.bot;
+        const block = hitObj ? MATS[B.mat].block : 0;
+        ctx.strokeStyle = PAL['cv-light-core']; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.9;
+        ctx.beginPath(); ctx.moveTo(S0[0], S0[1]); ctx.lineTo(hitObj ? OX : XS, hitObj ? yo : ye); ctx.stroke();
+        if (hitObj && block < 0.9) { ctx.globalAlpha = 0.9 * (1 - block); ctx.beginPath(); ctx.moveTo(OX, yo); ctx.lineTo(XS, ye); ctx.stroke(); }
+        if (hitObj && block >= 0.9) { ctx.globalAlpha = 1; ctx.fillStyle = PAL['cv-light']; ctx.beginPath(); ctx.arc(OX - 3, yo, 4, 0, Math.PI * 2); ctx.fill(); }
+        // panah arah
+        const mx = S0[0] + (OX - S0[0]) * 0.55, my = AY + (mx - S0[0]) * dy, ang = Math.atan2(dy, 1);
+        ctx.globalAlpha = 0.9; ctx.save(); ctx.translate(mx, my); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -6); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fillStyle = PAL['cv-light-core']; ctx.fill(); ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  // benda
+  if (sh) {
+    const mat = B.mat;
+    ctx.fillStyle = PAL[mat === 'karton' ? 'cv-obj' : mat === 'kertas' ? 'cv-paper' : 'cv-glass'];
+    ctx.strokeStyle = PAL[mat === 'karton' ? 'cv-obj-edge' : mat === 'kertas' ? 'cv-paper-edge' : 'cv-glass-edge'];
+    ctx.lineWidth = 3; objPath(sh, OX, AY); ctx.fill(); ctx.stroke();
+    if (mat === 'kaca') { ctx.strokeStyle = PAL['cv-glass-edge']; ctx.lineWidth = 2; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(OX - 18, AY - 10); ctx.lineTo(OX - 4, AY - 30); ctx.moveTo(OX - 10, AY + 12); ctx.lineTo(OX + 12, AY - 16); ctx.stroke(); ctx.globalAlpha = 1; }
+    label(MATS[mat].kind, OX, AY + sh.bot + 26, PAL['cv-text-soft'], 20, px);
+  }
+  drawTorch(B.sx - 40, AY, 0, on, !inK && S.drag && S.drag.kind === 'sx');
+  if (!inK && !S.drag && S.hints[S.mod]) label('⟷ geser', B.sx - 50, AY - 50, PAL['cv-guide'], 22, px);
+  // penggaris
+  const rulerOn = inK ? st.ruler : S.tools.ruler;
+  if (rulerOn) {
+    const y = TABLE + 30, x0 = B.sx;
+    ctx.strokeStyle = PAL['cv-text-soft']; ctx.lineWidth = 2.5; ctx.beginPath();
+    [[x0, OX], [OX, XS]].forEach(([a, b]) => { ctx.moveTo(a, y); ctx.lineTo(b, y); ctx.moveTo(a, y - 9); ctx.lineTo(a, y + 9); ctx.moveTo(b, y - 9); ctx.lineTo(b, y + 9); });
+    ctx.stroke();
+    label(`${cm(OX - x0)} cm`, (x0 + OX) / 2, y, PAL['cv-light'], 22, px);
+    label(`${cm(XS - OX)} cm`, (OX + XS) / 2, y, PAL['cv-text-soft'], 22, px);
+    if (sh) {
+      const bx = OX - 70;
+      ctx.strokeStyle = PAL['cv-guide']; ctx.beginPath(); ctx.moveTo(bx, AY + sh.top); ctx.lineTo(bx, AY + sh.bot); ctx.moveTo(bx - 8, AY + sh.top); ctx.lineTo(bx + 8, AY + sh.top); ctx.moveTo(bx - 8, AY + sh.bot); ctx.lineTo(bx + 8, AY + sh.bot); ctx.stroke();
+      label(`${cm(sh.h)} cm`, bx - 10, AY, PAL['cv-guide'], 20, px, 'right');
+      if (on && MATS[B.mat].block > 0.3) {
+        const t = Math.max(PANEL.y, AY + sh.top * k), b = Math.min(PANEL.y + PANEL.h, AY + sh.bot * k), bx2 = PANEL.x - 14;
+        ctx.beginPath(); ctx.moveTo(bx2, t); ctx.lineTo(bx2, b); ctx.moveTo(bx2 - 8, t); ctx.lineTo(bx2 + 8, t); ctx.moveTo(bx2 - 8, b); ctx.lineTo(bx2 + 8, b); ctx.stroke();
+        label(`${cm(sh.h * k)} cm`, bx2 - 8, Math.max(t, PANEL.y) + 22, PAL['cv-guide'], 20, px, 'right');
+      }
+    }
+  }
+}
+function renderCermin(px) {
+  const C = S.C, on = S.light, inK = S.mod === 'konsep', st = STEPS[S.step];
+  // ruangan & tembok
+  ctx.strokeStyle = PAL['cv-wall']; ctx.lineWidth = 10; ctx.strokeRect(ROOM.x0 - 5, ROOM.y0 - 5, ROOM.x1 - ROOM.x0 + 10, ROOM.y1 - ROOM.y0 + 10);
+  C.walls.forEach((w) => { ctx.fillStyle = PAL['cv-wall']; ctx.strokeStyle = PAL['cv-wall-edge']; ctx.lineWidth = 3; ctx.fillRect(w.x0, w.y0, w.x1 - w.x0, w.y1 - w.y0); ctx.strokeRect(w.x0, w.y0, w.x1 - w.x0, w.y1 - w.y0); label('tembok', (w.x0 + w.x1) / 2, w.y0 - 20, PAL['cv-text-soft'], 20, px); });
+  const T = on ? trace(C) : null;
+  // berlian
+  if (C.gem) {
+    const g = C.gem, r = CONFIG.GEM_R, hit = T && T.hitGem;
+    if (hit) {
+      ctx.save(); ctx.globalAlpha = 0.35 + 0.15 * Math.sin(S.time * 6); ctx.fillStyle = PAL['cv-light']; ctx.beginPath(); ctx.arc(g.x, g.y, r * 2.1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.strokeStyle = PAL['cv-light-core']; ctx.lineWidth = 3; ctx.translate(g.x, g.y); ctx.rotate(S.time);
+      for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(r * 1.3, 0); ctx.lineTo(r * 1.9, 0); ctx.stroke(); }
+      ctx.restore();
+    }
+    ctx.fillStyle = PAL['cv-gem']; ctx.strokeStyle = PAL['cv-gem-edge']; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(g.x - r, g.y - r * 0.3); ctx.lineTo(g.x - r * 0.55, g.y - r * 0.8); ctx.lineTo(g.x + r * 0.55, g.y - r * 0.8); ctx.lineTo(g.x + r, g.y - r * 0.3); ctx.lineTo(g.x, g.y + r); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(g.x - r, g.y - r * 0.3); ctx.lineTo(g.x + r, g.y - r * 0.3); ctx.moveTo(g.x, g.y - r * 0.3); ctx.lineTo(g.x, g.y + r); ctx.stroke();
+    label('berlian', g.x, g.y + r + 22, PAL['cv-text-soft'], 20, px);
+  }
+  // sinar
+  if (T) {
+    const path = () => { ctx.beginPath(); T.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); };
+    ctx.save(); ctx.strokeStyle = PAL['cv-light']; ctx.globalAlpha = 0.3; ctx.lineWidth = 18; path(); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 5; ctx.strokeStyle = PAL['cv-light-core']; path(); ctx.stroke(); ctx.restore();
+    const raysOn = inK ? true : S.tools.ray;
+    if (raysOn) {   // titik-titik cahaya bergerak lurus di sepanjang jalur
+      let total = 0; const segs = [];
+      for (let i = 1; i < T.pts.length; i++) { const [a, b] = [T.pts[i - 1], T.pts[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push([a, b, total, L]); total += L; }
+      const off = reduceMotion ? 0 : (S.time * 260) % 70;
+      ctx.fillStyle = PAL['cv-light']; 
+      for (let s = off; s < total; s += 70) {
+        const sg = segs.find((q) => s >= q[2] && s <= q[2] + q[3]); if (!sg) continue;
+        const f = (s - sg[2]) / sg[3]; ctx.beginPath(); ctx.arc(sg[0][0] + (sg[1][0] - sg[0][0]) * f, sg[0][1] + (sg[1][1] - sg[0][1]) * f, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (T.end === 'block' && !T.hitGem) { const e = T.pts[T.pts.length - 1]; ctx.fillStyle = PAL['cv-bad']; ctx.beginPath(); ctx.arc(e[0], e[1], 9, 0, Math.PI * 2); ctx.fill(); }
+  }
+  // cermin
+  C.mirrors.forEach((m, i) => {
+    const [a, b] = mirrorEnds(m), n = [-Math.sin(rad(m.ang)), Math.cos(rad(m.ang))], sel = !inK && S.sel === i;
+    ctx.strokeStyle = PAL['cv-mirror-back']; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(a[0] + n[0] * 6, a[1] + n[1] * 6); ctx.lineTo(b[0] + n[0] * 6, b[1] + n[1] * 6); ctx.stroke();
+    ctx.strokeStyle = PAL['cv-mirror']; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    if (sel) {
+      ctx.save(); ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.arc(m.x, m.y, CONFIG.MIRROR_HALF + 14, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      [a, b].forEach((p) => { ctx.fillStyle = PAL['cv-guide']; ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, Math.PI * 2); ctx.fill(); });
+      if (!m.lockMove) { ctx.fillStyle = PAL['cv-guide']; ctx.beginPath(); ctx.arc(m.x, m.y, 7, 0, Math.PI * 2); ctx.fill(); }
+    }
+    label(String(i + 1), m.x - n[0] * 26, m.y - n[1] * 26, PAL['cv-text-soft'], 18, px);
+  });
+  // sudut datang & pantul
+  const angOn = inK ? st.angles : S.tools.angle;
+  if (T && angOn) T.hits.forEach((h) => {
+    const [x, y] = h.p, n = h.n, L = 80;
+    ctx.save(); ctx.strokeStyle = PAL['cv-guide']; ctx.lineWidth = 2.5; ctx.setLineDash([7, 6]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + n[0] * L, y + n[1] * L); ctx.stroke(); ctx.restore();
+    const an = Math.atan2(n[1], n[0]), ai = Math.atan2(-h.dIn[1], -h.dIn[0]), ao = Math.atan2(h.dOut[1], h.dOut[0]);
+    [[ai, PAL['cv-light']], [ao, PAL['cv-ok']]].forEach(([a2, col]) => {
+      let d = wrapAng(deg(a2 - an)); const r = 46;
+      ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r, an, an + rad(d), d < 0); ctx.stroke();
+      const mid = an + rad(d) / 2; label(`${Math.round(h.ang)}°`, x + Math.cos(mid) * (r + 26), y + Math.sin(mid) * (r + 26), col, 22, px);
+    });
+  });
+  // senter
+  const tsel = !inK && S.sel === -1;
+  drawTorch(C.torch.x, C.torch.y, C.torch.ang, on, tsel);
+  if (tsel && !C.torch.lock) { const h = torchHead(C.torch); ctx.fillStyle = PAL['cv-guide']; ctx.beginPath(); ctx.arc(h[0] + Math.cos(rad(C.torch.ang)) * 30, h[1] + Math.sin(rad(C.torch.ang)) * 30, 11, 0, Math.PI * 2); ctx.fill(); }
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const ui = { goKey: '', hudKey: '' };
+function updateHud() {
+  let ai, au, av, bi, bu, bv, aDone = false, bDone = false;
+  if (S.scene === 'bayangan') {
+    const sh = shadowInfo();
+    ai = '#i-ruler'; au = 'senter–benda'; av = `${cm(OX - S.B.sx)} cm`;
+    bi = '#i-shadow'; bu = 'bayangan';
+    bv = !S.light ? '–' : !sh ? 'tidak ada' : sh.block < 0.3 ? 'hampir tak ada' : fmtX(sh.k);
+    const m = MISSIONS[S.mi]; bDone = S.mod === 'misi' && m.want && sh && Math.abs(sh.k - m.want) < 0.08;
+  } else {
+    const T = S.light ? trace(S.C) : null;
+    ai = '#i-mirror'; au = 'pantulan'; av = T ? String(T.hits.length) : '–';
+    bi = '#i-gem'; bu = 'berlian'; bv = !S.C.gem ? '–' : T && T.hitGem ? 'kena!' : 'belum'; bDone = !!(T && T.hitGem);
+  }
+  $('hudAI').setAttribute('href', ai); $('hudBI').setAttribute('href', bi);
+  setText($('hudAU'), au); setText($('hudA'), av); setText($('hudBU'), bu); setText($('hudB'), bv);
+  $('chipA').classList.toggle('done', aDone); $('chipB').classList.toggle('done', bDone);
+  updateGoBtn();
+}
+function updateDock() {
+  let L, R;
+  if (S.mod === 'konsep') { L = ['#i-back', 'Kembali']; R = ['#i-reset', 'Putar lagi']; }
+  else if (S.scene === 'bayangan') { L = ['#i-left', 'Jauhkan']; R = ['#i-right', 'Dekatkan']; }
+  else { L = ['#i-rotl', 'Putar ↺']; R = ['#i-rotr', 'Putar ↻']; }
+  [['btnLeft', L], ['btnRight', R]].forEach(([id, [ico, lbl]]) => {
+    const b = $(id); b.querySelector('use').setAttribute('href', ico); setText(b.querySelector('span'), lbl);
+    b.setAttribute('aria-label', lbl); b.title = lbl;
+  });
+  $('btnLeft').disabled = S.mod === 'konsep' ? S.step === 0 : (S.scene === 'bayangan' && S.B.sx <= CONFIG.SX_MIN);
+  $('btnRight').disabled = S.mod !== 'konsep' && S.scene === 'bayangan' && S.B.sx >= CONFIG.SX_MAX;
+}
+function updateGoBtn() {
+  const key = S.mod === 'konsep' ? (S.step === STEPS.length - 1 ? 'try' : 'next')
+    : S.mod === 'latihan' ? (S.light ? 'off' : 'on') : (S.checkedOk ? 'nextm' : 'check');
+  if (key === ui.goKey) return;
+  ui.goKey = key;
+  const map = { next: ['#i-next', 'Lanjut'], try: ['#i-pencil', 'Ayo latihan!'], on: ['#i-power', 'Nyalakan'], off: ['#i-power', 'Matikan'],
+    check: ['#i-check', 'Cek'], nextm: ['#i-next', 'Berikut'] };
+  const b = $('btnGo');
+  b.querySelector('use').setAttribute('href', map[key][0]);
+  b.querySelector('span').textContent = map[key][1];
+}
+let bannerTimer = 0;
+function showBanner(kind, text, ms) {
+  const el = $('banner');
+  el.className = 'banner glass ' + kind;
+  el.querySelector('use').setAttribute('href', kind === 'ok' ? '#i-check' : kind === 'bad' ? '#i-x' : '#i-star');
+  $('bannerText').textContent = text;
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  hideHint();
+  clearTimeout(bannerTimer);
+  if (ms) bannerTimer = setTimeout(hideBanner, ms);
+}
+function hideBanner() { clearTimeout(bannerTimer); $('banner').hidden = true; }
+function hideHint() { S.hints[S.mod] = false; $('hint').hidden = true; }
+function showHintFor(mod) {
+  if (!S.hints[mod]) { $('hint').hidden = true; return; }
+  $('hintText').textContent = mod === 'konsep' ? 'Baca, lalu tekan Lanjut' : mod === 'latihan' ? 'Seret senter. Ganti bahan benda' : 'Ikuti misi, lalu tekan Cek';
+  $('hint').hidden = false;
+}
+function setPressed(sel, attr, val) {
+  document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+}
+function renderChoices() {
+  setPressed('[data-mat]', 'mat', S.B.mat); setPressed('[data-shape]', 'shape', S.B.shape);
+  setPressed('[data-scene]', 'scene', S.scene);
+}
+function renderSel() {
+  const n = S.C.mirrors.length;
+  setText($('selName'), S.sel < 0 ? 'Terpilih: senter' : n ? `Terpilih: cermin ${S.sel + 1}${S.C.mirrors[S.sel] && S.C.mirrors[S.sel].lockMove ? ' (hanya bisa diputar)' : ''}` : 'Belum ada cermin');
+  $('btnAddMirror').disabled = n >= CONFIG.MAX_MIRRORS;
+  $('btnDelMirror').disabled = S.sel < 0 || !n;
+}
+function updatePanels() {   // kartu tampil sesuai mode (data-mod) dan percobaan (data-sc)
+  document.querySelectorAll('.panel [data-mod], .panel [data-sc]').forEach((el) => {
+    const okM = !el.dataset.mod || el.dataset.mod.split(' ').includes(S.mod);
+    const okS = !el.dataset.sc || el.dataset.sc === S.scene;
+    el.hidden = !(okM && okS);
+  });
+  if (S.mod === 'misi') { const m = MISSIONS[S.mi]; document.querySelectorAll('[data-shape]').forEach((b) => { b.disabled = !!m.want || m.id === 4; }); }
+  else document.querySelectorAll('[data-shape]').forEach((b) => { b.disabled = false; });
+}
+function buildMissionGrid() {
+  const g = $('missionGrid');
+  g.innerHTML = MISSIONS.map((m, i) => `<button type="button" class="btn" data-mi="${i}" aria-label="Misi ${m.id}" aria-pressed="false">${m.id}<span class="badge" hidden></span></button>`).join('');
+  g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); hideHint(); loadMission(Number(b.dataset.mi)); }));
+}
+function renderBadges() {
+  document.querySelectorAll('#missionGrid button').forEach((b) => {
+    const done = S.solved.has(MISSIONS[Number(b.dataset.mi)].id), el = b.querySelector('.badge');
+    el.hidden = !done; el.classList.toggle('done', done);
+    el.innerHTML = done ? '<svg class="ico"><use href="#i-check"/></svg>' : '';
+  });
+}
+function renderConcept() {
+  const st = STEPS[S.step];
+  setText($('conceptTitle'), st.title);
+  setText($('stepNo'), `${S.step + 1}/${STEPS.length}`);
+  setHTML($('conceptText'), st.text());
+  $('dots').innerHTML = STEPS.map((_, i) => `<i class="${i <= S.step ? 'on' : ''}"></i>`).join('');
+}
+
+/* =========================================================
+   KONTROL
+   ========================================================= */
+function setStep(i) {
+  S.step = clamp(i, 0, STEPS.length - 1);
+  hideBanner(); playStep();
+  renderConcept(); updateDock(); renderNudges(); updatePanels();
+}
+function playStep() {
+  const st = STEPS[S.step];
+  S.light = true; loadSet(st.set);
+  if (st.to != null) S.B.sxTo = st.to;
+  if (st.mirrorTo != null) S.C.mirrorTo = st.mirrorTo;
+}
+function setScene(sc) {
+  if (S.scene === sc) return;
+  S.saved[S.scene] = S.scene === 'bayangan' ? { ...LATIHAN.bayangan, ...clone(S.B) } : { scene: 'cermin', ...clone(S.C) };
+  loadSet(S.saved[sc] || LATIHAN[sc]);
+  Sound.click(); updatePanels(); updateDock(); hideBanner();
+}
+function setMod(m) {
+  if (S.mod === 'latihan') S.saved[S.scene] = S.scene === 'bayangan' ? { ...LATIHAN.bayangan, ...clone(S.B) } : { scene: 'cermin', ...clone(S.C) };
+  const prevScene = S.scene;
+  S.mod = m; S.drag = null; S.checkedOk = false; hideBanner();
+  setPressed('#segMod button', 'mod', m);
+  if (m === 'konsep') setStep(S.step);
+  else if (m === 'latihan') { S.light = true; const sc = S.saved[prevScene] ? prevScene : 'bayangan'; loadSet(S.saved[sc] || LATIHAN[sc]); }
+  else loadMission(S.mi);
+  canvas.setAttribute('aria-label', 'Ruang gelap: senter, benda, layar, dan cermin. Panah kiri dan kanan menggeser senter atau memutar cermin.');
+  updatePanels(); renderMission(); updateDock(); showHintFor(m); renderNudges(); updateGoBtn();
+}
+function setTool(name, on) {
+  S.tools[name] = on;
+  document.querySelector(`[data-tool="${name}"]`).setAttribute('aria-pressed', String(on));
+}
+function goAction() {
+  Sound.ensure(); Sound.click(); hideHint();
+  if (S.mod === 'konsep') {
+    if (S.step < STEPS.length - 1) setStep(S.step + 1);
+    else setMod('latihan');
+  } else if (S.mod === 'latihan') {
+    S.light = !S.light; Sound.switchOn(); S.flags.played = true; afterChange(); renderNudges();
+  } else {
+    if (S.checkedOk) loadMission(firstUnsolved(S.mi));
+    else checkMission();
+  }
+}
+function sideAction(dir) {
+  Sound.ensure(); hideHint();
+  if (S.mod === 'konsep') { Sound.click(); if (dir < 0) setStep(S.step - 1); else { playStep(); hideBanner(); } return; }
+  S.flags.played = true; renderNudges();
+  if (S.scene === 'bayangan') setSx(S.B.sx + dir * CONFIG.PX_CM);
+  else rotateSel(dir);
+}
+function resetAll() {
+  Sound.click();
+  S.drag = null; S.confetti = []; S.checkedOk = false; S.saved = { bayangan: null, cermin: null };
+  Object.keys(DEFAULTS.tools).forEach((k) => setTool(k, DEFAULTS.tools[k]));
+  hideBanner();
+  if (S.mod === 'konsep') setStep(0);
+  else if (S.mod === 'latihan') { S.light = true; loadSet(LATIHAN[S.scene]); }
+  else loadMission(S.mi);
+  updatePanels(); renderMission();
+  // progres misi (bintang) sengaja dipertahankan
+}
+
+/* =========================================================
+   INTERAKSI KANVAS (Pointer Events: mouse + sentuh)
+   Bayangan: seret senter kiri–kanan. Cermin: seret untuk memindah,
+   seret titik ujung untuk memutar; senter juga (kecuali dikunci).
+   ========================================================= */
+function distSeg(p, a, b) {
+  const ex = b[0] - a[0], ey = b[1] - a[1], t = clamp(((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / (ex * ex + ey * ey), 0, 1);
+  return Math.hypot(p[0] - a[0] - ex * t, p[1] - a[1] - ey * t);
+}
+function hitCermin(p) {
+  const C = S.C, slop = Math.max(26, 22 / view.scale);
+  if (!C.torch.lock) {
+    const h = torchHead(C.torch), rh = [h[0] + Math.cos(rad(C.torch.ang)) * 30, h[1] + Math.sin(rad(C.torch.ang)) * 30];
+    if (S.sel === -1 && Math.hypot(p[0] - rh[0], p[1] - rh[1]) < slop) return { kind: 'rot', who: -1 };
+  }
+  for (let i = C.mirrors.length - 1; i >= 0; i--) {
+    const m = C.mirrors[i], [a, b] = mirrorEnds(m);
+    if (Math.hypot(p[0] - a[0], p[1] - a[1]) < slop || Math.hypot(p[0] - b[0], p[1] - b[1]) < slop) return { kind: 'rot', who: i };
+    if (distSeg(p, a, b) < slop) return { kind: m.lockMove ? 'rot' : 'move', who: i };
+  }
+  if (!C.torch.lock && Math.hypot(p[0] - C.torch.x, p[1] - C.torch.y) < 60) return { kind: 'move', who: -1 };
+  if (S.mod === 'latihan' && C.gem && Math.hypot(p[0] - C.gem.x, p[1] - C.gem.y) < 45) return { kind: 'gem' };
+  return null;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  Sound.ensure();
+  if (S.drag) return;
+  if (S.mod === 'konsep') return;
+  const p = toV(e);
+  let d = null;
+  if (S.scene === 'bayangan') {
+    if (Math.abs(p[0] - (S.B.sx - 40)) < 90 && Math.abs(p[1] - AY) < 70) d = { kind: 'sx', off: p[0] - S.B.sx };
+  } else {
+    const h = hitCermin(p);
+    if (h) {
+      if (h.kind !== 'gem') { S.sel = h.who; renderSel(); }
+      const it = h.kind === 'gem' ? S.C.gem : selected();
+      d = { ...h, off: [p[0] - it.x, p[1] - it.y], a0: it.ang, p0: Math.atan2(p[1] - it.y, p[0] - it.x) };
+    }
+  }
+  if (!d) return;
+  hideHint(); S.flags.played = true; renderNudges();
+  S.drag = { id: e.pointerId, ...d };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!S.drag || e.pointerId !== S.drag.id) return;
+  const p = toV(e), D = S.drag;
+  if (D.kind === 'sx') { setSx(p[0] - D.off); return; }
+  if (D.kind === 'gem') { S.C.gem.x = clamp(p[0] - D.off[0], ROOM.x0 + 40, ROOM.x1 - 40); S.C.gem.y = clamp(p[1] - D.off[1], ROOM.y0 + 40, ROOM.y1 - 40); afterChange(); return; }
+  const it = selected(); if (!it) return;
+  if (D.kind === 'move') { it.x = clamp(p[0] - D.off[0], ROOM.x0 + 40, ROOM.x1 - 40); it.y = clamp(p[1] - D.off[1], ROOM.y0 + 30, ROOM.y1 - 30); }
+  else { const a = Math.round(wrapAng(D.a0 + deg(Math.atan2(p[1] - it.y, p[0] - it.x) - D.p0))); if (a !== it.ang) Sound.tick(); it.ang = a; }
+  afterChange();
+});
+function endDrag(e) {
+  if (!S.drag || e.pointerId !== S.drag.id) return;
+  S.drag = null; canvas.style.cursor = 'pointer';
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* =========================================================
+   PASANG EVENT
+   ========================================================= */
+function bind() {
+  if (CONFIG.homeUrl) { const h = $('btnHome'); h.href = CONFIG.homeUrl; h.hidden = false; }
+  $('btnGo').addEventListener('click', goAction);
+  $('btnLeft').addEventListener('click', () => sideAction(-1));
+  $('btnRight').addEventListener('click', () => sideAction(1));
+  $('btnReset').addEventListener('click', resetAll);
+  $('btnTheme').addEventListener('click', () => { Sound.ensure(); Sound.click(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('btnSound').addEventListener('click', () => { Sound.ensure(); Sound.on = !Sound.on; store.set('sound', Sound.on ? 'on' : 'off'); updateSoundBtn(); Sound.click(); });
+  document.querySelectorAll('#segMod button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); if (S.mod !== b.dataset.mod) setMod(b.dataset.mod); }));
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); setTool(b.dataset.tool, !S.tools[b.dataset.tool]); }));
+  document.querySelectorAll('[data-scene]').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); hideHint(); setScene(b.dataset.scene); }));
+  document.querySelectorAll('[data-mat]').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); hideHint(); S.flags.played = true; setMat(b.dataset.mat); renderNudges(); }));
+  document.querySelectorAll('[data-shape]').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); hideHint(); setShape(b.dataset.shape); }));
+  $('btnAddMirror').addEventListener('click', () => { Sound.ensure(); addMirror(); });
+  $('btnDelMirror').addEventListener('click', () => { Sound.ensure(); delMirror(); });
+  $('btnNextSel').addEventListener('click', () => { Sound.ensure(); cycleSel(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea')) return;
+    if (e.code === 'Space' && !e.target.closest('button, a')) { e.preventDefault(); goAction(); return; }
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+      e.preventDefault(); const dir = e.code === 'ArrowLeft' ? -1 : 1;
+      if (S.mod === 'konsep') { if (dir > 0) goAction(); else if (S.step > 0) setStep(S.step - 1); }
+      else if (S.scene === 'cermin' && e.shiftKey) moveSel(dir * 10, 0);
+      else sideAction(dir);
+    } else if ((e.code === 'ArrowUp' || e.code === 'ArrowDown') && S.scene === 'cermin' && S.mod !== 'konsep') {
+      e.preventDefault(); moveSel(0, e.code === 'ArrowUp' ? -10 : 10);
+    }
+  });
+  document.addEventListener('visibilitychange', () => { lastTs = 0; });
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+}
+function updateSoundBtn() {
+  const b = $('btnSound');
+  b.querySelector('use').setAttribute('href', Sound.on ? '#i-sound' : '#i-mute');
+  b.setAttribute('aria-label', Sound.on ? 'Matikan suara' : 'Nyalakan suara');
+  b.setAttribute('aria-pressed', String(!Sound.on));
+}
+
+/* =========================================================
+   LOOP UTAMA
+   ========================================================= */
+let lastTs = 0;
+function frame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts;
+  S.time += dt;
+  // animasi konsep: senter / cermin bergerak menuju sasaran
+  if (S.B.sxTo != null) {
+    const d = S.B.sxTo - S.B.sx;
+    S.B.sx = reduceMotion || Math.abs(d) < 0.5 ? S.B.sxTo : S.B.sx + Math.sign(d) * Math.min(Math.abs(d), 160 * dt);
+    if (S.B.sx === S.B.sxTo) S.B.sxTo = null;
+  }
+  if (S.scene === 'cermin' && S.C.mirrorTo != null && S.C.mirrors[0]) {
+    const m = S.C.mirrors[0], d = S.C.mirrorTo - m.ang;
+    m.ang = reduceMotion || Math.abs(d) < 0.2 ? S.C.mirrorTo : m.ang + Math.sign(d) * Math.min(Math.abs(d), 7 * dt);
+    if (m.ang === S.C.mirrorTo) S.C.mirrorTo = null;
+  }
+  updateConfetti(dt);
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* MULAI */
+applyTheme(document.documentElement.dataset.theme);
+updateSoundBtn();
+buildMissionGrid();
+bind();
+setMod(DEFAULTS.mod);
+renderBadges();
+resize();
+renderMission();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
