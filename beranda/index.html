@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beranda Aplikasi Interaktif</title>
+<meta name="color-scheme" content="light dark">
+<script>
+/* Pasang tema sebelum halaman dilukis agar sinkron dengan seluruh simulasi (stemsim-theme). */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA
+   ---------------------------------------------------------
+   Skema warna:
+   - Netral  : latar abu-biru lembut, panel putih, teks slate.
+   - Aksen UI: indigo (fokus, tombol, lencana) — sengaja dibedakan
+               dari keempat warna mapel agar tidak tertukar.
+   - Mapel   : MAT biru langit · IPA hijau · BHS oranye · KKA ungu fuchsia.
+               Tiap mapel punya 3 nada: --x (teks/ikon, kontras ≥ 4.5:1
+               di atas putih/latar gelap), --x-soft (isian), --x-bd (garis).
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius-lg: 24px;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --gap: 16px;
+}
+
+[data-theme="light"] {
+  --bg-app: #eef2f8;
+  --bg-glow-1: rgba(99, 102, 241, 0.10);
+  --bg-glow-2: rgba(14, 165, 233, 0.10);
+  --bg-panel: rgba(255, 255, 255, 0.88);
+  --bg-panel-solid: #ffffff;
+  --bg-sunken: #f4f6fb;
+  --border-panel: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(67, 56, 202, 0.28);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #556274;
+  --accent: #4338ca;
+  --accent-soft: #e0e7ff;
+  --on-accent: #ffffff;
+  --grid-line: rgba(15, 23, 42, 0.04);
+
+  --mat: #0369a1; --mat-soft: #e0f2fe; --mat-bd: #b9e3fb;
+  --ipa: #15803d; --ipa-soft: #dcfce7; --ipa-bd: #b5efc8;
+  --bhs: #c2410c; --bhs-soft: #ffedd5; --bhs-bd: #fdd5a8;
+  --kka: #a21caf; --kka-soft: #fae8ff; --kka-bd: #f1cdf9;
+  --etc: #475569; --etc-soft: #f1f5f9; --etc-bd: #dbe2ea;
+
+  --hero-bg: linear-gradient(135deg, #ffffff 0%, #f3f5ff 55%, #eef8ff 100%);
+  --thumb-shine: rgba(255, 255, 255, 0.7);
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow: 0 8px 26px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 18px 36px -10px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] {
+  --bg-app: #0a0f1c;
+  --bg-glow-1: rgba(129, 140, 248, 0.12);
+  --bg-glow-2: rgba(56, 189, 248, 0.08);
+  --bg-panel: rgba(17, 24, 39, 0.84);
+  --bg-panel-solid: #111827;
+  --bg-sunken: #0d1424;
+  --border-panel: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(165, 180, 252, 0.40);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #a5b4fc;
+  --accent-soft: rgba(129, 140, 248, 0.18);
+  --on-accent: #0b1020;
+  --grid-line: rgba(148, 163, 184, 0.05);
+
+  --mat: #7dd3fc; --mat-soft: rgba(56, 189, 248, 0.14); --mat-bd: rgba(125, 211, 252, 0.30);
+  --ipa: #86efac; --ipa-soft: rgba(74, 222, 128, 0.13); --ipa-bd: rgba(134, 239, 172, 0.28);
+  --bhs: #fdba74; --bhs-soft: rgba(251, 146, 60, 0.14); --bhs-bd: rgba(253, 186, 116, 0.30);
+  --kka: #f0abfc; --kka-soft: rgba(232, 121, 249, 0.14); --kka-bd: rgba(240, 171, 252, 0.30);
+  --etc: #cbd5e1; --etc-soft: rgba(148, 163, 184, 0.14); --etc-bd: rgba(203, 213, 225, 0.26);
+
+  --hero-bg: linear-gradient(135deg, #111827 0%, #141a33 55%, #0f1d2e 100%);
+  --thumb-shine: rgba(255, 255, 255, 0.05);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.30);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.40);
+  --shadow-hover: 0 18px 38px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* Pemetaan kategori -> warna lokal (--c, --c-soft, --c-bd) */
+[data-cat="mat"] { --c: var(--mat); --c-soft: var(--mat-soft); --c-bd: var(--mat-bd); }
+[data-cat="ipa"] { --c: var(--ipa); --c-soft: var(--ipa-soft); --c-bd: var(--ipa-bd); }
+[data-cat="bhs"] { --c: var(--bhs); --c-soft: var(--bhs-soft); --c-bd: var(--bhs-bd); }
+[data-cat="kka"] { --c: var(--kka); --c-soft: var(--kka-soft); --c-bd: var(--kka-bd); }
+[data-cat="etc"] { --c: var(--etc); --c-soft: var(--etc-soft); --c-bd: var(--etc-bd); }
+
+/* =========================================================
+   2. RESET & LATAR
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(640px 420px at 10% 0%, var(--bg-glow-1), transparent 70%),
+    radial-gradient(560px 380px at 95% 8%, var(--bg-glow-2), transparent 70%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.app {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .glass { -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+}
+
+.ico {
+  width: 21px; height: 21px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2.25;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--accent)); flex: none; }
+
+/* =========================================================
+   3. TOPBAR
+   ========================================================= */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  position: sticky;
+  top: max(10px, env(safe-area-inset-top));
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  text-decoration: none;
+  color: var(--text-primary);
+  border-radius: 14px;
+}
+.brand .logo {
+  width: 42px; height: 42px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--bg-panel-solid);
+  border: 1.5px solid var(--border-panel);
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease;
+}
+.brand .logo svg { width: 26px; height: 26px; display: block; }
+.brand:hover .logo { transform: rotate(-4deg) scale(1.04); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.015em; }
+.brand-sub { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+.search-wrap .ico-search {
+  position: absolute; left: 14px;
+  width: 18px; height: 18px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 42px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-panel);
+  background: var(--bg-sunken);
+  color: var(--text-primary);
+  font: 700 14.5px var(--font-ui);
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.search-input:focus {
+  border-color: var(--accent);
+  background: var(--bg-panel-solid);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.search-input::placeholder { color: var(--text-muted); font-weight: 600; }
+.search-kbd {
+  position: absolute; right: 12px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-panel);
+  background: var(--bg-panel-solid);
+  color: var(--text-muted);
+  font: 800 11px/1.3 var(--font-num);
+  pointer-events: none;
+}
+
+.btn {
+  min-width: 44px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-panel);
+  background: var(--bg-panel-solid);
+  color: var(--text-primary);
+  font: 800 15px/1 var(--font-ui);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform .12s ease, border-color .2s ease, color .2s ease;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:active { transform: scale(.95); }
+.btn-icon { width: 44px; padding: 0; }
+.btn-menu { display: none; }
+
+/* =========================================================
+   4. LAYOUT: SIDEBAR + KONTEN
+   ========================================================= */
+.workspace {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 284px minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.sidebar {
+  position: sticky;
+  top: 88px;
+  max-height: calc(100dvh - 108px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px 14px;
+  gap: 10px;
+}
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 6px 10px;
+  border-bottom: 1px solid var(--border-panel);
+}
+.sidebar-title { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 800; }
+.sidebar-title .ico { color: var(--accent); width: 19px; height: 19px; }
+.count-badge {
+  min-width: 28px; height: 25px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 800 12.5px/25px var(--font-num);
+  text-align: center;
+}
+.sidebar-nav {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+.sidebar-nav::-webkit-scrollbar { width: 5px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--border-panel); border-radius: 999px; }
+
+.nav-group { display: flex; flex-direction: column; gap: 2px; }
+.nav-group-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 11px 6px;
+  font-size: 12px; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--c);
+}
+.nav-group-title { flex: 1 1 auto; }
+.nav-group-count {
+  font: 800 11.5px/20px var(--font-num);
+  min-width: 22px; height: 20px; padding: 0 6px;
+  border-radius: 999px; text-align: center;
+  background: var(--c-soft); color: var(--c);
+  letter-spacing: 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid transparent;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .14s ease;
+}
+.nav-ico { width: 17px; height: 17px; color: var(--c); }
+.nav-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-go { width: 15px; height: 15px; opacity: 0; color: var(--c); transition: opacity .16s ease, transform .16s ease; }
+.nav-item:hover {
+  background: var(--c-soft);
+  color: var(--text-primary);
+  border-color: var(--c-bd);
+  transform: translateX(2px);
+}
+.nav-item:hover .nav-go { opacity: 1; transform: translateX(2px); }
+
+.content { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+/* =========================================================
+   5. HERO
+   ========================================================= */
+.welcome {
+  padding: 28px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  position: relative;
+  overflow: hidden;
+  background: var(--hero-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow);
+}
+.welcome::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.35;
+  mask-image: linear-gradient(to left, rgba(0,0,0,0.8), transparent 65%);
+  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.8), transparent 65%);
+  pointer-events: none;
+}
+.welcome-body { flex: 1 1 auto; max-width: 610px; position: relative; z-index: 1; }
+.welcome-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.welcome-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px; font-weight: 800;
+}
+.welcome-badge .ico { width: 15px; height: 15px; }
+.welcome-stat {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-panel);
+  color: var(--text-secondary);
+  font-size: 12.5px; font-weight: 700;
+}
+.welcome-stat strong { color: var(--accent); font-family: var(--font-num); }
+.welcome h1 {
+  margin: 0 0 8px;
+  font-size: clamp(23px, 2.7vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+.welcome p { margin: 0; color: var(--text-secondary); font-size: 15.5px; font-weight: 600; line-height: 1.58; }
+
+.welcome-art {
+  flex: 0 0 246px;
+  width: 246px; height: 168px;
+  position: relative; z-index: 1;
+  display: grid; place-items: center;
+}
+.welcome-art svg {
+  width: 100%; height: 100%; display: block;
+  filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.12));
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+@keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* =========================================================
+   6. FILTER CLOUD-TAG
+   ========================================================= */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+.filter-label {
+  font-size: 13px; font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip:not([data-cat]) { --c: var(--accent); --c-soft: var(--accent-soft); --c-bd: var(--border-strong); }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 42px;
+  padding: 0 8px 0 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--c-bd);
+  background: var(--bg-panel-solid);
+  color: var(--text-primary);
+  font: 800 14.5px/1 var(--font-ui);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .12s ease;
+}
+.chip .ico { width: 17px; height: 17px; color: var(--c); transition: color .18s ease; }
+.chip-count {
+  min-width: 26px; height: 26px; padding: 0 7px;
+  border-radius: 999px;
+  display: inline-grid; place-items: center;
+  background: var(--c-soft); color: var(--c);
+  font: 800 12.5px/1 var(--font-num);
+  transition: background-color .18s ease, color .18s ease;
+}
+.chip:hover { border-color: var(--c); background: var(--c-soft); }
+.chip:active { transform: scale(.96); }
+.chip.is-active {
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--on-accent);
+}
+.chip.is-active .ico { color: var(--on-accent); }
+.chip.is-active .chip-count { background: rgba(255, 255, 255, 0.24); color: var(--on-accent); }
+[data-theme="dark"] .chip.is-active .chip-count { background: rgba(0, 0, 0, 0.18); }
+.chip.is-empty:not(.is-active) { opacity: .55; }
+
+/* =========================================================
+   7. GRID KARTU (warna mengikuti mapel)
+   ========================================================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  gap: var(--gap);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--text-primary);
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--bg-panel-solid);
+  border: 1.5px solid var(--border-panel);
+  box-shadow: var(--shadow);
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .2s ease;
+  animation: cardIn .36s ease backwards;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+@keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.card:hover { transform: translateY(-5px); border-color: var(--c); box-shadow: var(--shadow-hover); }
+.card:active { transform: translateY(-2px) scale(.99); }
+.card:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
+
+.thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid var(--c-bd);
+  background:
+    radial-gradient(circle at 18% 20%, var(--thumb-shine), transparent 55%),
+    var(--c-soft);
+  color: var(--c);
+  display: grid; place-items: center;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .32s cubic-bezier(.22, 1, .36, 1); }
+.card:hover .thumb img { transform: scale(1.05); }
+.thumb-art { width: 74%; height: 74%; max-width: 150px; transition: transform .25s ease; }
+.card:hover .thumb-art { transform: scale(1.06) rotate(-1.5deg); }
+.tag {
+  position: absolute; left: 9px; top: 9px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--c-bd);
+  color: var(--c);
+  font-size: 12px; font-weight: 800;
+  box-shadow: var(--shadow-sm);
+}
+.tag .dot { width: 7px; height: 7px; }
+
+.card-body {
+  padding: 13px 6px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.card-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.32; letter-spacing: -0.01em; }
+.card-arrow {
+  width: 34px; height: 34px;
+  border-radius: 11px;
+  display: grid; place-items: center;
+  background: var(--c-soft);
+  color: var(--c);
+  flex: none;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+.card-arrow .ico { width: 17px; height: 17px; }
+.card:hover .card-arrow { background: var(--c); color: var(--on-accent); transform: translateX(3px); }
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 44px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.empty .ico { width: 44px; height: 44px; color: var(--accent); margin-bottom: 10px; opacity: 0.8; }
+.empty h2 { margin: 0 0 6px; font-size: 19px; color: var(--text-primary); }
+.empty p { margin: 0 0 14px; font-size: 15px; }
+
+.backdrop {
+  position: fixed; inset: 0;
+  background: rgba(2, 6, 23, 0.45);
+  backdrop-filter: blur(3px);
+  z-index: 40;
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s ease;
+}
+.backdrop.open { opacity: 1; pointer-events: auto; }
+
+/* =========================================================
+   8. RESPONSIF & AKSESIBILITAS
+   ========================================================= */
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr; }
+  .btn-menu { display: inline-flex; }
+  .sidebar {
+    position: fixed;
+    top: 12px; left: 12px; bottom: 12px;
+    width: min(310px, calc(100vw - 24px));
+    max-height: none;
+    z-index: 50;
+    transform: translateX(-115%);
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+    background: var(--bg-panel-solid);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+@media (max-width: 720px) {
+  .welcome { flex-direction: column-reverse; align-items: flex-start; padding: 20px; gap: 16px; }
+  .welcome-art { width: 175px; height: 120px; flex-basis: auto; }
+}
+@media (max-width: 600px) {
+  .app { padding: 10px 12px 24px; }
+  .search-wrap { order: 3; max-width: none; flex-basis: 100%; }
+  .search-kbd { display: none; }
+  .filter-label { display: none; }
+  .welcome-art { display: none; }
+  .chip { min-height: 38px; font-size: 13.5px; padding: 0 6px 0 11px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .card { padding: 8px; }
+  .card-title { font-size: 14.5px; }
+  .card-body { padding: 10px 4px 4px; }
+  .card-arrow { width: 28px; height: 28px; border-radius: 9px; }
+  .tag { font-size: 11px; padding: 3px 8px 3px 6px; left: 6px; top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Ikon & ilustrasi SVG -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+
+    <!-- Ikon kecil per mapel -->
+    <symbol id="c-mat" viewBox="0 0 24 24"><path d="M7 4v6M4 7h6M14 7h6M4.8 15.8l4.4 4.4M9.2 15.8l-4.4 4.4M14 16h6M14 20h6"/></symbol>
+    <symbol id="c-ipa" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.2 9A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="c-bhs" viewBox="0 0 24 24"><path d="M3 5.5C5.5 4.5 9 4.5 12 6.5c3-2 6.5-2 9-1v13c-2.5-1-6-1-9 1-3-2-6.5-2-9-1z"/><path d="M12 6.5v13"/></symbol>
+    <symbol id="c-kka" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></symbol>
+    <symbol id="c-etc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></symbol>
+
+    <!-- Ilustrasi thumbnail per mapel (warna dari currentColor = --c) -->
+    <symbol id="t-mat" viewBox="0 0 120 75">
+      <rect x="10" y="10" width="60" height="55" rx="8" fill="var(--bg-panel-solid)" stroke="currentColor" stroke-width="2.5" stroke-opacity=".55"/>
+      <path d="M25 10v55M40 10v55M55 10v55M10 23.75h60M10 37.5h60M10 51.25h60" stroke="currentColor" stroke-width="1.2" stroke-opacity=".22"/>
+      <rect x="10" y="37.5" width="30" height="27.5" fill="currentColor" fill-opacity=".28"/>
+      <rect x="25" y="23.75" width="15" height="13.75" fill="currentColor" fill-opacity=".5"/>
+      <circle cx="93" cy="30" r="17" fill="var(--bg-panel-solid)" stroke="currentColor" stroke-width="2.5" stroke-opacity=".55"/>
+      <path d="M93 30V13a17 17 0 0 1 17 17z" fill="currentColor" fill-opacity=".55"/>
+      <path d="M86 58h14M93 51v14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="t-ipa" viewBox="0 0 120 75">
+      <path d="M40 8h22M44 8v18L27 56a6 6 0 0 0 5.3 9h37.4a6 6 0 0 0 5.3-9L58 26V8" fill="var(--bg-panel-solid)" stroke="currentColor" stroke-width="2.5" stroke-opacity=".6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M33.5 46h35l6.5 10a6 6 0 0 1-5.3 9H32.3a6 6 0 0 1-5.3-9z" fill="currentColor" fill-opacity=".4"/>
+      <circle cx="45" cy="54" r="3" fill="var(--bg-panel-solid)" fill-opacity=".85"/>
+      <circle cx="55" cy="49" r="2" fill="var(--bg-panel-solid)" fill-opacity=".85"/>
+      <circle cx="58" cy="35" r="2.5" fill="currentColor" fill-opacity=".45"/>
+      <circle cx="63" cy="24" r="3.2" fill="currentColor" fill-opacity=".3"/>
+      <path d="M84 60c0-20 12-31 28-31 0 18-10 31-28 31z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.5" stroke-opacity=".6" stroke-linejoin="round"/>
+      <path d="M84 60c6-9 12-15 20-22" stroke="currentColor" stroke-width="2.5" stroke-opacity=".6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="t-bhs" viewBox="0 0 120 75">
+      <path d="M12 16c10-4 22-4 32 3 10-7 22-7 32-3v46c-10-4-22-4-32 3-10-7-22-7-32-3z" fill="var(--bg-panel-solid)" stroke="currentColor" stroke-width="2.5" stroke-opacity=".55" stroke-linejoin="round"/>
+      <path d="M44 19v46" stroke="currentColor" stroke-width="2" stroke-opacity=".4"/>
+      <path d="M19 28h18M19 36h14M19 44h18M51 28h18M51 36h18M51 44h11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-opacity=".45"/>
+      <path d="M84 12h26a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H98l-8 8v-8h-6a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="currentColor" fill-opacity=".32" stroke="currentColor" stroke-width="2.5" stroke-opacity=".6" stroke-linejoin="round"/>
+      <path d="M88 31l4.5-12 4.5 12M89.6 27h5.8M108 23.5v7.5M101 27.3a3.5 3.6 0 1 0 7 0a3.5 3.6 0 1 0-7 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="t-kka" viewBox="0 0 120 75">
+      <rect x="10" y="9" width="34" height="18" rx="6" fill="currentColor" fill-opacity=".45"/>
+      <path d="M27 27v9" stroke="currentColor" stroke-width="2.5" stroke-opacity=".6"/>
+      <path d="M27 36l14 9-14 9-14-9z" fill="var(--bg-panel-solid)" stroke="currentColor" stroke-width="2.5" stroke-opacity=".6" stroke-linejoin="round"/>
+      <path d="M27 54v4M41 45h12" stroke="currentColor" stroke-width="2.5" stroke-opacity=".6"/>
+      <rect x="12" y="58" width="30" height="11" rx="5.5" fill="currentColor" fill-opacity=".25"/>
+      <rect x="53" y="38" width="24" height="14" rx="5" fill="currentColor" fill-opacity=".25"/>
+      <rect x="66" y="9" width="46" height="34" rx="7" fill="var(--bg-panel-solid)" stroke="currentColor" stroke-width="2.5" stroke-opacity=".55"/>
+      <path d="M80 19l-6 7 6 7M98 19l6 7-6 7M91 17l-4 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <rect x="84" y="52" width="10" height="10" rx="2.5" fill="currentColor" fill-opacity=".5"/>
+      <rect x="98" y="52" width="10" height="10" rx="2.5" fill="currentColor" fill-opacity=".3"/>
+    </symbol>
+    <symbol id="t-etc" viewBox="0 0 120 75">
+      <rect x="20" y="10" width="80" height="55" rx="10" fill="var(--bg-panel-solid)" stroke="currentColor" stroke-width="2.5" stroke-opacity=".55"/>
+      <path d="M20 24h80" stroke="currentColor" stroke-width="2" stroke-opacity=".3"/>
+      <rect x="32" y="33" width="24" height="22" rx="5" fill="currentColor" fill-opacity=".25"/>
+      <path d="M64 38h24M64 48h16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-opacity=".45"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar glass">
+    <button type="button" class="btn btn-icon btn-menu" id="btnMenu" aria-label="Buka daftar aplikasi" title="Daftar Aplikasi">
+      <svg class="ico"><use href="#i-menu"/></svg>
+    </button>
+
+    <a class="brand" href="./">
+      <span class="logo" aria-hidden="true">
+        <!-- Logo: empat kotak warna mapel -->
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2.5" fill="var(--mat)"/><rect x="13" y="2.5" width="8.5" height="8.5" rx="2.5" fill="var(--ipa)"/><rect x="2.5" y="13" width="8.5" height="8.5" rx="2.5" fill="var(--bhs)"/><rect x="13" y="13" width="8.5" height="8.5" rx="2.5" fill="var(--kka)"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">Simulasi Interaktif</span>
+        <span class="brand-sub">Koleksi Media Belajar</span>
+      </span>
+    </a>
+
+    <div class="search-wrap">
+      <svg class="ico ico-search" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="searchInput" class="search-input" placeholder="Cari aplikasi..." aria-label="Cari aplikasi" autocomplete="off">
+      <span class="search-kbd" aria-hidden="true">/</span>
+    </div>
+
+    <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap">
+      <svg class="ico"><use href="#i-moon"/></svg>
+    </button>
+  </header>
+
+  <div class="workspace">
+
+    <!-- SIDEBAR (dikelompokkan per mapel) -->
+    <aside class="sidebar glass" id="sidebar" aria-label="Daftar Aplikasi">
+      <div class="sidebar-head">
+        <div class="sidebar-title">
+          <svg class="ico"><use href="#i-list"/></svg>
+          <span>Daftar Aplikasi</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="count-badge" id="countBadge">18</span>
+          <button type="button" class="btn btn-icon btn-menu" id="btnCloseMenu" aria-label="Tutup menu" style="min-width:34px;min-height:34px;width:34px;">
+            <svg class="ico" style="width:18px;height:18px;"><use href="#i-x"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-group" data-cat="mat">
+          <div class="nav-group-head">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="nav-group-title">Matematika</span>
+            <span class="nav-group-count" data-count-for="mat">11</span>
+          </div>
+          <a class="nav-item" href="MAT-Keliling_Luas.html" data-cat="mat" data-title="matematika mat keliling luas" title="Keliling Luas">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Keliling Luas</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Koordinat_Kartesius.html" data-cat="mat" data-title="matematika mat koordinat kartesius" title="Koordinat Kartesius">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Koordinat Kartesius</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-KPK-dan-FPB.html" data-cat="mat" data-title="matematika mat kpk dan fpb" title="KPK dan FPB">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">KPK dan FPB</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Operasi%20Hitung%20%28Lompat_Katak%29.html" data-cat="mat" data-title="matematika mat operasi hitung (lompat katak)" title="Operasi Hitung (Lompat Katak)">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Operasi Hitung (Lompat Katak)</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Operasi%20Pembagian.html" data-cat="mat" data-title="matematika mat operasi pembagian" title="Operasi Pembagian">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Operasi Pembagian</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Pecahan%28Penjumlahan%29.html" data-cat="mat" data-title="matematika mat pecahan (penjumlahan)" title="Pecahan (Penjumlahan)">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Pecahan (Penjumlahan)</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Pecahan%20%28Perkalian%29.html" data-cat="mat" data-title="matematika mat pecahan (perkalian)" title="Pecahan (Perkalian)">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Pecahan (Perkalian)</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Penjumlahan%28Keping_Muatan%29.html" data-cat="mat" data-title="matematika mat penjumlahan (keping muatan)" title="Penjumlahan (Keping Muatan)">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Penjumlahan (Keping Muatan)</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Perkalian.html" data-cat="mat" data-title="matematika mat perkalian" title="Perkalian">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Perkalian</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Simetri_%28Lipat_Putar%29.html" data-cat="mat" data-title="matematika mat simetri (lipat putar)" title="Simetri (Lipat Putar)">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Simetri (Lipat Putar)</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="MAT-Timbangan_Aljabar.html" data-cat="mat" data-title="matematika mat timbangan aljabar" title="Timbangan Aljabar">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-mat"/></svg>
+            <span class="nav-label">Timbangan Aljabar</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+        <div class="nav-group" data-cat="ipa">
+          <div class="nav-group-head">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="nav-group-title">IPA</span>
+            <span class="nav-group-count" data-count-for="ipa">4</span>
+          </div>
+          <a class="nav-item" href="IPA-Cahaya_Bayangan.html" data-cat="ipa" data-title="ipa ipa cahaya bayangan" title="Cahaya Bayangan">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-ipa"/></svg>
+            <span class="nav-label">Cahaya Bayangan</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="IPA-Perjalanan%20Makanan.html" data-cat="ipa" data-title="ipa ipa perjalanan makanan" title="Perjalanan Makanan">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-ipa"/></svg>
+            <span class="nav-label">Perjalanan Makanan</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="IPA-Rangkaian_Listrik.html" data-cat="ipa" data-title="ipa ipa rangkaian listrik" title="Rangkaian Listrik">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-ipa"/></svg>
+            <span class="nav-label">Rangkaian Listrik</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="IPA-Rantai_Makanan.html" data-cat="ipa" data-title="ipa ipa rantai makanan" title="Rantai Makanan">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-ipa"/></svg>
+            <span class="nav-label">Rantai Makanan</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+        <div class="nav-group" data-cat="bhs">
+          <div class="nav-group-head">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="nav-group-title">Bahasa</span>
+            <span class="nav-group-count" data-count-for="bhs">2</span>
+          </div>
+          <a class="nav-item" href="BHS-Bengkel_Kalimat.html" data-cat="bhs" data-title="bahasa bhs bengkel kalimat" title="Bengkel Kalimat">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-bhs"/></svg>
+            <span class="nav-label">Bengkel Kalimat</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="nav-item" href="BHS-Detektif_Imbuhan.html" data-cat="bhs" data-title="bahasa bhs detektif imbuhan" title="Detektif Imbuhan">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-bhs"/></svg>
+            <span class="nav-label">Detektif Imbuhan</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+        <div class="nav-group" data-cat="kka">
+          <div class="nav-group-head">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="nav-group-title">KKA</span>
+            <span class="nav-group-count" data-count-for="kka">1</span>
+          </div>
+          <a class="nav-item" href="KKA-Berpikir_Komputasional.html" data-cat="kka" data-title="kka kka berpikir komputasional" title="Berpikir Komputasional">
+            <svg class="ico nav-ico" aria-hidden="true"><use href="#c-kka"/></svg>
+            <span class="nav-label">Berpikir Komputasional</span>
+            <svg class="ico nav-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <section class="welcome">
+        <div class="welcome-body">
+          <div class="welcome-top">
+            <span class="welcome-badge">
+              <svg class="ico"><use href="#i-spark"/></svg>
+              <span>Selamat Datang</span>
+            </span>
+            <span class="welcome-stat"><strong>18</strong> Aplikasi · <strong>4</strong> Mata Pelajaran</span>
+          </div>
+          <h1>Belajar Lebih Seru Lewat Simulasi Interaktif</h1>
+          <p>Pilih mata pelajaran lewat tombol di bawah, lalu klik salah satu aplikasi untuk mulai bereksplorasi, mencoba langsung, dan berlatih sesuai kecepatanmu.</p>
+        </div>
+
+        <div class="welcome-art" aria-hidden="true">
+          <svg viewBox="0 0 260 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="132" cy="96" rx="102" ry="66" fill="var(--accent-soft)"/>
+            <rect x="64" y="20" width="144" height="96" rx="16" fill="var(--mat-soft)" stroke="var(--mat-bd)" stroke-width="2" transform="rotate(4 136 68)"/>
+            <rect x="34" y="34" width="166" height="112" rx="18" fill="var(--bg-panel-solid)" stroke="var(--accent)" stroke-width="3.5"/>
+            <path d="M35.75 52C35.75 43.025 43.025 35.75 52 35.75H182C190.975 35.75 198.25 43.025 198.25 52V60H35.75V52Z" fill="var(--accent-soft)"/>
+            <circle cx="53" cy="48" r="4" fill="var(--mat)"/>
+            <circle cx="67" cy="48" r="4" fill="var(--ipa)"/>
+            <circle cx="81" cy="48" r="4" fill="var(--bhs)"/>
+            <circle cx="95" cy="48" r="4" fill="var(--kka)"/>
+            <rect x="52" y="74" width="58" height="54" rx="8" fill="var(--mat-soft)" stroke="var(--mat)" stroke-width="2.5"/>
+            <rect x="52" y="74" width="58" height="27" rx="8" fill="var(--bhs-soft)"/>
+            <rect x="52" y="74" width="29" height="27" rx="6" fill="var(--ipa)" fill-opacity=".85"/>
+            <rect x="124" y="76" width="58" height="10" rx="5" fill="var(--accent)" fill-opacity=".85"/>
+            <rect x="124" y="94" width="44" height="8" rx="4" fill="var(--text-muted)" fill-opacity=".32"/>
+            <rect x="124" y="114" width="58" height="8" rx="4" fill="var(--kka-soft)"/>
+            <rect x="124" y="114" width="36" height="8" rx="4" fill="var(--kka)"/>
+            <circle cx="160" cy="118" r="7" fill="var(--bg-panel-solid)" stroke="var(--kka)" stroke-width="3"/>
+            <path d="M218 24l3.6 8.4 8.4 3.6-8.4 3.6-3.6 8.4-3.6-8.4-8.4-3.6 8.4-3.6z" fill="var(--bhs)"/>
+            <circle cx="22" cy="126" r="7.5" fill="var(--ipa)"/>
+            <circle cx="224" cy="134" r="6" fill="var(--mat)"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- FILTER: tombol cloud-tag per mapel -->
+      <div class="filter-bar" role="toolbar" aria-label="Filter mata pelajaran">
+        <span class="filter-label" id="filterLabel">Mapel</span>
+        <div class="chips" id="chips" aria-labelledby="filterLabel">
+        <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">
+          <svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>
+          <span>Semua</span><span class="chip-count" data-count-for="all">18</span>
+        </button>
+        <button type="button" class="chip" data-filter="mat" data-cat="mat" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#c-mat"/></svg>
+          <span>Matematika</span><span class="chip-count" data-count-for="mat">11</span>
+        </button>
+        <button type="button" class="chip" data-filter="ipa" data-cat="ipa" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#c-ipa"/></svg>
+          <span>IPA</span><span class="chip-count" data-count-for="ipa">4</span>
+        </button>
+        <button type="button" class="chip" data-filter="bhs" data-cat="bhs" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#c-bhs"/></svg>
+          <span>Bahasa</span><span class="chip-count" data-count-for="bhs">2</span>
+        </button>
+        <button type="button" class="chip" data-filter="kka" data-cat="kka" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#c-kka"/></svg>
+          <span>KKA</span><span class="chip-count" data-count-for="kka">1</span>
+        </button>
+        </div>
+      </div>
+
+      <section class="grid" id="cardGrid" aria-label="Koleksi Aplikasi" aria-live="polite">
+        <a class="card" style="--i: 0" href="MAT-Keliling_Luas.html" data-cat="mat" data-title="matematika mat keliling luas">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Keliling Luas</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 1" href="MAT-Koordinat_Kartesius.html" data-cat="mat" data-title="matematika mat koordinat kartesius">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Koordinat Kartesius</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 2" href="MAT-KPK-dan-FPB.html" data-cat="mat" data-title="matematika mat kpk dan fpb">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">KPK dan FPB</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 3" href="MAT-Operasi%20Hitung%20%28Lompat_Katak%29.html" data-cat="mat" data-title="matematika mat operasi hitung (lompat katak)">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Operasi Hitung (Lompat Katak)</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 4" href="MAT-Operasi%20Pembagian.html" data-cat="mat" data-title="matematika mat operasi pembagian">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Operasi Pembagian</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 5" href="MAT-Pecahan%28Penjumlahan%29.html" data-cat="mat" data-title="matematika mat pecahan (penjumlahan)">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Pecahan (Penjumlahan)</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 6" href="MAT-Pecahan%20%28Perkalian%29.html" data-cat="mat" data-title="matematika mat pecahan (perkalian)">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Pecahan (Perkalian)</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 7" href="MAT-Penjumlahan%28Keping_Muatan%29.html" data-cat="mat" data-title="matematika mat penjumlahan (keping muatan)">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Penjumlahan (Keping Muatan)</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 8" href="MAT-Perkalian.html" data-cat="mat" data-title="matematika mat perkalian">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Perkalian</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 9" href="MAT-Simetri_%28Lipat_Putar%29.html" data-cat="mat" data-title="matematika mat simetri (lipat putar)">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Simetri (Lipat Putar)</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 10" href="MAT-Timbangan_Aljabar.html" data-cat="mat" data-title="matematika mat timbangan aljabar">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-mat"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Matematika</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Timbangan Aljabar</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 11" href="IPA-Cahaya_Bayangan.html" data-cat="ipa" data-title="ipa ipa cahaya bayangan">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-ipa"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>IPA</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Cahaya Bayangan</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 12" href="IPA-Perjalanan%20Makanan.html" data-cat="ipa" data-title="ipa ipa perjalanan makanan">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-ipa"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>IPA</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Perjalanan Makanan</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 13" href="IPA-Rangkaian_Listrik.html" data-cat="ipa" data-title="ipa ipa rangkaian listrik">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-ipa"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>IPA</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Rangkaian Listrik</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 14" href="IPA-Rantai_Makanan.html" data-cat="ipa" data-title="ipa ipa rantai makanan">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-ipa"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>IPA</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Rantai Makanan</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 15" href="BHS-Bengkel_Kalimat.html" data-cat="bhs" data-title="bahasa bhs bengkel kalimat">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-bhs"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Bahasa</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Bengkel Kalimat</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 16" href="BHS-Detektif_Imbuhan.html" data-cat="bhs" data-title="bahasa bhs detektif imbuhan">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-bhs"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>Bahasa</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Detektif Imbuhan</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card" style="--i: 17" href="KKA-Berpikir_Komputasional.html" data-cat="kka" data-title="kka kka berpikir komputasional">
+          <div class="thumb">
+            <svg class="thumb-art" viewBox="0 0 120 75" aria-hidden="true"><use href="#t-kka"/></svg>
+            <span class="tag"><span class="dot" aria-hidden="true"></span>KKA</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Berpikir Komputasional</h2>
+            <span class="card-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <div class="empty glass" id="noResult" hidden>
+          <svg class="ico"><use href="#i-search"/></svg>
+          <h2>Aplikasi tidak ditemukan</h2>
+          <p>Coba kata kunci lain atau tampilkan semua mata pelajaran.</p>
+          <button type="button" class="btn" id="btnReset">Tampilkan semua</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+'use strict';
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  var btnTheme = $('btnTheme');
+  var searchInput = $('searchInput');
+  var cards = all('#cardGrid .card');
+  var navItems = all('#sidebarNav .nav-item');
+  var navGroups = all('#sidebarNav .nav-group');
+  var chips = all('#chips .chip');
+  var noResult = $('noResult');
+  var countBadge = $('countBadge');
+
+  /* ---------- Tema (sinkron dengan simulasi lain) ---------- */
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('stemsim-theme', t); } catch (e) {}
+    var dark = t === 'dark';
+    btnTheme.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    btnTheme.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+    btnTheme.title = dark ? 'Mode terang' : 'Mode gelap';
+  }
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  btnTheme.addEventListener('click', function () {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- Filter mapel + pencarian ---------- */
+  var activeCat = 'all';
+  var validCats = chips.map(function (c) { return c.getAttribute('data-filter'); });
+
+  function textMatch(el, q) {
+    return !q || (el.getAttribute('data-title') || '').indexOf(q) !== -1;
+  }
+
+  function render() {
+    var q = searchInput.value.trim().toLowerCase();
+    var perCat = { all: 0 };
+    var visible = 0;
+
+    cards.forEach(function (card) {
+      var cat = card.getAttribute('data-cat');
+      var t = textMatch(card, q);
+      if (t) { perCat.all++; perCat[cat] = (perCat[cat] || 0) + 1; }
+      var show = t && (activeCat === 'all' || cat === activeCat);
+      card.hidden = !show;
+      if (show) visible++;
+    });
+
+    navItems.forEach(function (item) {
+      var cat = item.getAttribute('data-cat');
+      item.hidden = !(textMatch(item, q) && (activeCat === 'all' || cat === activeCat));
+    });
+    navGroups.forEach(function (g) {
+      g.hidden = !g.querySelector('.nav-item:not([hidden])');
+    });
+
+    /* Angka di tombol mengikuti hasil pencarian */
+    all('[data-count-for]').forEach(function (el) {
+      el.textContent = String(perCat[el.getAttribute('data-count-for')] || 0);
+    });
+    chips.forEach(function (chip) {
+      var f = chip.getAttribute('data-filter');
+      var on = f === activeCat;
+      chip.classList.toggle('is-active', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      chip.classList.toggle('is-empty', !(perCat[f] > 0));
+    });
+
+    countBadge.textContent = String(visible);
+    noResult.hidden = visible > 0;
+  }
+
+  function setCat(cat, updateHash) {
+    activeCat = validCats.indexOf(cat) !== -1 ? cat : 'all';
+    if (updateHash) {
+      var h = activeCat === 'all' ? location.pathname + location.search : '#' + activeCat;
+      try { history.replaceState(null, '', h); } catch (e) {}
+    }
+    render();
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () { setCat(chip.getAttribute('data-filter'), true); });
+  });
+  searchInput.addEventListener('input', render);
+  $('btnReset').addEventListener('click', function () {
+    searchInput.value = '';
+    setCat('all', true);
+  });
+
+  /* Filter awal dari tautan, mis. index.html#mat */
+  function catFromHash() { return (location.hash || '').replace('#', '').toLowerCase(); }
+  setCat(catFromHash(), false);
+  window.addEventListener('hashchange', function () { setCat(catFromHash(), false); });
+
+  /* Pintasan "/" fokus ke kolom cari, Esc mengosongkan */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== searchInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      searchInput.focus();
+    } else if (e.key === 'Escape') {
+      if (document.activeElement === searchInput) {
+        searchInput.value = '';
+        render();
+        searchInput.blur();
+      }
+      toggleMenu(false);
+    }
+  });
+
+  /* ---------- Drawer sidebar di layar kecil ---------- */
+  var sidebar = $('sidebar');
+  var backdrop = $('backdrop');
+  function toggleMenu(open) {
+    sidebar.classList.toggle('open', open);
+    backdrop.classList.toggle('open', open);
+  }
+  $('btnMenu').addEventListener('click', function () { toggleMenu(true); });
+  $('btnCloseMenu').addEventListener('click', function () { toggleMenu(false); });
+  backdrop.addEventListener('click', function () { toggleMenu(false); });
+})();
+</script>
+</body>
+</html>
