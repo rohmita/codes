@@ -16,7 +16,13 @@ $SITE_TITLE = 'Beranda';
 $SITE_SUB   = 'Aplikasi Interaktif';
 $EXCLUDE    = ['index.html', 'index.htm'];   // file HTML yang tidak ditampilkan
 
-// ---------- Pindai file ----------
+// Jangan disimpan di cache peramban/proxy: daftar selalu dibaca ulang
+// setiap kali halaman dibuka, jadi file HTML baru langsung muncul.
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+clearstatcache();
+
+// ---------- Pindai file (dibaca ulang setiap permintaan) ----------
 $dir  = __DIR__;
 $apps = [];
 
@@ -70,11 +76,6 @@ function initials($name) {
 /** Warna placeholder tetap per nama (biru, oranye, ungu, hijau, merah muda). */
 function tone($name) { return abs(crc32($name)) % 5; }
 
-$BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-function tgl($ts) {
-    global $BULAN;
-    return $ts ? date('j', $ts) . ' ' . $BULAN[(int)date('n', $ts) - 1] . ' ' . date('Y', $ts) : '';
-}
 ?>
 <!DOCTYPE html>
 <html lang="id" data-theme="light">
@@ -330,10 +331,6 @@ body {
 .ph .guide { stroke: var(--cv-guide); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linecap: round; fill: none; }
 .ph .knob { fill: var(--cv-bg); stroke: var(--cv-guide); stroke-width: 4; }
 .ph .ini { font: 800 30px var(--font-ui); fill: #fff; paint-order: stroke; stroke-width: 4; }
-.ph-tag {
-  position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px;
-  font-size: 13px; color: var(--text-secondary); background: var(--bg-panel); border: 1px solid var(--border-panel);
-}
 <?php for ($i = 0; $i < 5; $i++): ?>
 .tone-<?= $i ?> .shape { fill: var(--t<?= $i ?>); stroke: var(--t<?= $i ?>e); }
 .tone-<?= $i ?> .ini { stroke: var(--t<?= $i ?>e); }
@@ -342,7 +339,6 @@ body {
 
 .card-body { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; }
 .card-name { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
-.card-meta { display: block; margin-top: 4px; font-size: 13px; color: var(--text-secondary); font-weight: 700; }
 .open {
   flex: none; width: 48px; height: 48px; border-radius: 999px;
   display: grid; place-items: center; background: var(--go); color: var(--on-go);
@@ -389,8 +385,7 @@ mark { background: rgba(217, 119, 6, .28); color: inherit; border-radius: 4px; p
   .card-name { font-size: 16px; }
   .card-body { padding: 10px; }
   .open { width: 40px; height: 40px; }
-  .ph-tag { display: none; }
-  .bar .seg { margin-left: 0; }
+    .bar .seg { margin-left: 0; }
 }
 @media (max-width: 420px) {
   .seg button .lbl { display: none; }
@@ -508,13 +503,11 @@ mark { background: rgba(217, 119, 6, .28); color: inherit; border-radius: 4px; p
                     <circle class="knob" cx="24" cy="60" r="8"/><circle class="knob" cx="176" cy="60" r="8"/>
                     <text class="ini" x="100" y="71" text-anchor="middle"><?= e(initials($a['name'])) ?></text>
                   </svg>
-                  <span class="ph-tag">Belum ada gambar</span>
                 </div>
               <?php endif; ?>
             </div>
             <div class="card-body">
-              <h2 class="card-name"><span data-label><?= e($a['name']) ?></span>
-                <span class="card-meta"><?= e(tgl($a['mtime'])) ?></span></h2>
+              <h2 class="card-name"><span data-label><?= e($a['name']) ?></span></h2>
               <span class="open" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg></span>
             </div>
           </a>
