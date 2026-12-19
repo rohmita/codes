@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bengkel Kalimat: Mesin S-P-O-K</title>
+<meta name="claude:search" content="Media interaktif Bahasa Indonesia untuk murid SD tentang struktur kalimat efektif: Subjek, Predikat, Objek, Keterangan (S-P-O-K). Murid menyeret kartu kata ke empat slot magnet berwarna. Kalimat yang logis diperagakan dengan adegan mini (misalnya adik makan pisang di teras), sedangkan kalimat terbalik atau tidak masuk akal seperti pisang makan adik memunculkan tanda lucu Ada yang aneh. Ada penjelasan konsep bertahap, latihan bebas, dan misi berbintang.">
+<script>
+/* Pasang tema sebelum halaman dilukis agar tidak berkedip. Kunci dipakai bersama semua simulasi. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('stemsim-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light';
+})();
+</script>
+<style>
+/* =========================================================
+   1. TOKEN DESAIN & TEMA (satu-satunya sumber warna, juga untuk kanvas)
+   ========================================================= */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 20px;
+  --gap: 12px;
+  --tap: 48px;
+}
+[data-theme="light"] {
+  --bg-app: #eef2fb;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --border-panel: rgba(15, 23, 42, 0.12);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #4338ca;
+  --accent-soft: #e0e7ff;
+  --on-accent: #ffffff;
+  --go: #15803d;
+  --on-go: #ffffff;
+  --track: #cbd5e1;
+  --star: #d97706;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+  --c-s: #1d4ed8;
+  --c-p: #be123c;
+  --c-o: #15803d;
+  --c-k: #7e22ce;
+  /* warna kanvas */
+  --cv-bg: #f4f6fc;
+  --cv-grid: rgba(67, 56, 202, 0.06);
+  --cv-text: #0f172a;
+  --cv-text-soft: #475569;
+  --cv-tray: rgba(99, 102, 241, 0.07);
+  --cv-tray-edge: rgba(99, 102, 241, 0.28);
+  --cv-s: #2563eb;
+  --cv-p: #e11d48;
+  --cv-o: #16a34a;
+  --cv-k: #9333ea;
+  --cv-s-soft: #dbeafe;
+  --cv-p-soft: #ffe4e6;
+  --cv-o-soft: #dcfce7;
+  --cv-k-soft: #f3e8ff;
+  --cv-on-slot: #ffffff;
+  --cv-card: #ffffff;
+  --cv-card-edge: #cbd5e1;
+  --cv-card-text: #0f172a;
+  --cv-card-sub: #64748b;
+  --cv-card-shadow: rgba(15, 23, 42, 0.18);
+  --cv-ghost: rgba(100, 116, 139, 0.35);
+  --cv-focus: #f59e0b;
+  --cv-guide: #a5b4fc;
+  --cv-frame: #c7d2fe;
+  --cv-sky: #bae6fd;
+  --cv-sky2: #e0f2fe;
+  --cv-night: #1e1b4b;
+  --cv-night2: #312e81;
+  --cv-starlight: #fef9c3;
+  --cv-sun: #fbbf24;
+  --cv-moon: #fef3c7;
+  --cv-grass: #86efac;
+  --cv-grass2: #4ade80;
+  --cv-ground: #e7e5e4;
+  --cv-wall: #fde7c7;
+  --cv-wall2: #f5d0a0;
+  --cv-tile: #e0f2fe;
+  --cv-tile-edge: #93c5fd;
+  --cv-wood: #b45309;
+  --cv-wood2: #92400e;
+  --cv-leaf: #22c55e;
+  --cv-flower: #f472b6;
+  --cv-skin: #f2c29b;
+  --cv-skin2: #c68642;
+  --cv-hair: #3f2a1d;
+  --cv-shirt1: #f97316;
+  --cv-shirt2: #ec4899;
+  --cv-shirt3: #0ea5e9;
+  --cv-pants: #334155;
+  --cv-fur: #fb923c;
+  --cv-bird: #38bdf8;
+  --cv-beak: #f59e0b;
+  --cv-yellow: #facc15;
+  --cv-white: #ffffff;
+  --cv-brown: #a16207;
+  --cv-red: #ef4444;
+  --cv-blue: #3b82f6;
+  --cv-ink: #1e293b;
+  --cv-sign: #fbbf24;
+  --cv-sign-edge: #92400e;
+  --cv-sign-text: #451a03;
+  --cv-ok: #16a34a;
+  --cv-bad: #dc2626;
+}
+[data-theme="dark"] {
+  --bg-app: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --border-panel: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent: #a5b4fc;
+  --accent-soft: rgba(165, 180, 252, 0.16);
+  --on-accent: #0b0f2a;
+  --go: #22c55e;
+  --on-go: #052e14;
+  --track: #334155;
+  --star: #fbbf24;
+  --ok: #4ade80;
+  --bad: #f87171;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --c-s: #93c5fd;
+  --c-p: #fda4af;
+  --c-o: #86efac;
+  --c-k: #d8b4fe;
+  --cv-bg: #0b1020;
+  --cv-grid: rgba(165, 180, 252, 0.06);
+  --cv-text: #f8fafc;
+  --cv-text-soft: #cbd5e1;
+  --cv-tray: rgba(165, 180, 252, 0.07);
+  --cv-tray-edge: rgba(165, 180, 252, 0.28);
+  --cv-s: #3b82f6;
+  --cv-p: #f43f5e;
+  --cv-o: #22c55e;
+  --cv-k: #a855f7;
+  --cv-s-soft: #172554;
+  --cv-p-soft: #4c0519;
+  --cv-o-soft: #052e16;
+  --cv-k-soft: #3b0764;
+  --cv-on-slot: #ffffff;
+  --cv-card: #f8fafc;
+  --cv-card-edge: #94a3b8;
+  --cv-card-text: #0f172a;
+  --cv-card-sub: #475569;
+  --cv-card-shadow: rgba(0, 0, 0, 0.5);
+  --cv-ghost: rgba(148, 163, 184, 0.35);
+  --cv-focus: #fbbf24;
+  --cv-guide: #a5b4fc;
+  --cv-frame: #334155;
+  --cv-sky: #7dd3fc;
+  --cv-sky2: #bae6fd;
+  --cv-night: #1e1b4b;
+  --cv-night2: #312e81;
+  --cv-starlight: #fef9c3;
+  --cv-sun: #fbbf24;
+  --cv-moon: #fef3c7;
+  --cv-grass: #4ade80;
+  --cv-grass2: #22c55e;
+  --cv-ground: #d6d3d1;
+  --cv-wall: #f5d9b0;
+  --cv-wall2: #e8bf86;
+  --cv-tile: #bae6fd;
+  --cv-tile-edge: #60a5fa;
+  --cv-wood: #b45309;
+  --cv-wood2: #92400e;
+  --cv-leaf: #16a34a;
+  --cv-flower: #f472b6;
+  --cv-skin: #f2c29b;
+  --cv-skin2: #c68642;
+  --cv-hair: #3f2a1d;
+  --cv-shirt1: #f97316;
+  --cv-shirt2: #ec4899;
+  --cv-shirt3: #0ea5e9;
+  --cv-pants: #334155;
+  --cv-fur: #fb923c;
+  --cv-bird: #38bdf8;
+  --cv-beak: #f59e0b;
+  --cv-yellow: #facc15;
+  --cv-white: #ffffff;
+  --cv-brown: #a16207;
+  --cv-red: #ef4444;
+  --cv-blue: #3b82f6;
+  --cv-ink: #1e293b;
+  --cv-sign: #fbbf24;
+  --cv-sign-edge: #92400e;
+  --cv-sign-text: #451a03;
+  --cv-ok: #4ade80;
+  --cv-bad: #f87171;
+}
+/* Tombol pilihan & label warna S-P-O-K di teks */
+.choice { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.choice .btn { min-height: 52px; padding: 6px 8px; font-size: 16px; }
+.ks { font-weight: 900; }
+.ks.s { color: var(--c-s); } .ks.p { color: var(--c-p); } .ks.o { color: var(--c-o); } .ks.k { color: var(--c-k); }
+.legend { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 16px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend .tag { min-width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: 900; color: var(--on-accent); }
+.tag.s { background: var(--c-s); } .tag.p { background: var(--c-p); } .tag.o { background: var(--c-o); } .tag.k { background: var(--c-k); }
+.legend small { color: var(--text-secondary); font-size: 14px; }
+/* =========================================================
+   2. TATA LETAK: pas satu layar, aman bila layar sempit
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  width: 100%;
+  height: 100vh; height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--gap);
+}
+.stage {
+  position: relative;
+  min-height: 320px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cv-bg);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow);
+}
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+@media (max-width: 820px) {
+  .main { flex: none; grid-template-columns: 1fr; }
+  .stage { min-height: 0; aspect-ratio: 1180 / 780; max-height: 70vh; max-height: 70dvh; }
+  .panel { overflow: visible; }
+  .dock { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (min-width: 821px) and (max-height: 560px) {
+  .main { flex: none; }
+  .stage { min-height: 380px; }
+}
+
+/* =========================================================
+   3. KOMPONEN
+   ========================================================= */
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+}
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn {
+  position: relative;
+  min-width: var(--tap); min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: 800 17px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible, .seg button:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-go {
+  min-height: 64px; min-width: 170px; padding: 0 30px;
+  border-radius: 999px; border-color: transparent;
+  background: var(--go); color: var(--on-go);
+  font-size: 22px;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .35);
+}
+.btn-go .ico { width: 28px; height: 28px; }
+.btn-go:hover { border-color: transparent; filter: brightness(1.06); }
+
+/* Header */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px; }
+.title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 22px; font-weight: 800; padding-left: 6px; }
+.title .logo { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--star); color: #1f1300; }
+.tools-right { display: flex; gap: 8px; margin-left: auto; }
+
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); }
+.seg button {
+  min-height: 48px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-secondary); font: 800 18px var(--font-ui); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* Ajakan lembut ke tombol yang dibutuhkan misi */
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); } 50% { box-shadow: 0 0 0 5px var(--star); } }
+
+@media (max-width: 640px) {
+  .topbar .seg { order: 3; width: 100%; justify-content: center; }
+  .seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .title { font-size: 19px; }
+}
+@media (max-width: 420px) { .btn .lbl-hide { display: none; } }
+@media (max-width: 520px) {
+  .dock .lbl-dock { display: none; }
+  .dock .btn:not(.btn-go) { width: 56px; min-height: 56px; padding: 0; }
+  .btn-go { min-width: 128px; padding: 0 22px; }
+}
+
+/* Telemetri di atas kanvas (satu baris, kiri atas) */
+.hud { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 16px; border: 2px solid var(--border-panel); }
+.chip .ico { width: 26px; height: 26px; color: var(--accent); }
+.chip.done { border-color: var(--ok); }
+.chip.done .ico { color: var(--ok); }
+.chip.bad { border-color: var(--bad); }
+.chip.bad .ico { color: var(--bad); }
+.num { font: 800 24px var(--font-num); font-variant-numeric: tabular-nums; min-width: 2.4ch; text-align: right; }
+.unit { font-size: 16px; color: var(--text-secondary); }
+@media (max-width: 820px) {
+  .hud { top: 6px; left: 6px; }
+  .chip { padding: 3px 10px; gap: 6px; }
+  .chip .ico { width: 22px; height: 22px; }
+  .num { font-size: 20px; }
+  .unit { font-size: 14px; }
+}
+
+/* Petunjuk & spanduk hasil: di bawah kanvas (bawah kanvas kosong) */
+.hint, .banner {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-size: 18px;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+  max-width: calc(100% - 24px); text-align: center;
+}
+.hint { white-space: nowrap; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.banner { border: 3px solid var(--accent); font-size: 20px; font-weight: 800; }
+.banner .ico { width: 28px; height: 28px; color: var(--accent); }
+.banner.ok { border-color: var(--ok); } .banner.ok .ico { color: var(--ok); }
+.banner.bad { border-color: var(--bad); } .banner.bad .ico { color: var(--bad); }
+.banner.show { animation: pop .35s ease; }
+@media (max-width: 520px) { .hint, .banner { font-size: 15px; padding: 7px 12px; bottom: 6px; } .hint { white-space: normal; } }
+
+/* Panel kanan */
+.card { padding: 14px 16px; display: grid; gap: 12px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.card-title .ico { color: var(--accent); }
+.mission-text { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 800; }
+.stars { margin-left: auto; display: flex; gap: 2px; color: var(--track); }
+.stars .ico { width: 20px; height: 20px; stroke: none; fill: currentColor; color: inherit; }
+.stars .on { color: var(--star); }
+@keyframes pop { 40% { transform: translateX(-50%) scale(1.06); } }
+.mission.win { animation: popc .5s ease; }
+@keyframes popc { 40% { transform: scale(1.04); } }
+
+/* Kartu konsep */
+.step-no { margin-left: auto; font: 800 16px var(--font-num); color: var(--text-secondary); }
+.concept-text { margin: 0; font-size: 18px; line-height: 1.55; font-weight: 700; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--track); }
+.dots i.on { background: var(--accent); }
+
+.pick-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.pick-grid .btn { min-height: 48px; padding: 0; font: 800 19px var(--font-num); }
+.badge {
+  position: absolute; top: -8px; right: -6px; min-width: 22px; height: 22px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 999px; background: var(--accent); color: var(--on-accent);
+  font: 800 15px/1 var(--font-num); box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.badge .ico { width: 13px; height: 13px; stroke-width: 3.5; }
+.badge.done { background: var(--ok); color: var(--bg-app); }
+
+.toolbox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.toolbox .btn { flex-direction: column; min-height: 76px; padding: 8px 4px; font-size: 15px; gap: 6px; }
+.toolbox .btn .ico { width: 28px; height: 28px; }
+
+/* Dock bawah */
+.dock { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* Bengkel Kalimat: kanvas tegak di layar HP, spanduk di bawah adegan (baki kartu tetap terlihat) */
+@media (max-width: 640px) { .stage { aspect-ratio: 640 / 1040; max-height: none; } }
+.hint, .banner { bottom: auto; top: 10px; left: auto; right: 10px; transform: none; max-width: calc(100% - 240px); }
+.hint { animation: bobr 1.6s ease-in-out infinite; }
+@keyframes bobr { 50% { transform: translateY(-4px); } }
+.banner.show { animation: popr .35s ease; }
+@keyframes popr { 40% { transform: scale(1.05); } }
+@media (max-width: 520px) {
+  .hud { display: none; }
+  .hint, .banner { top: 6px; left: 6px; right: 6px; max-width: none; justify-content: center; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Ikon SVG sebaris: tampil sama di semua perangkat, tanpa unduhan -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><rect x="2.5" y="13" width="8" height="8" rx="1.5"/><rect x="13.5" y="13" width="8" height="8" rx="1.5"/><rect x="8" y="3" width="8" height="8" rx="1.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M15 4l5 5-9.5 9.5H6L3.5 16a1.5 1.5 0 0 1 0-2.1z"/><path d="M10 9l5 5M11 20h9"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+    <symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><path d="M3 13h18a9 9 0 0 1-18 0z"/><path d="M8 9c0-2 2-2 2-4M13 9c0-2 2-2 2-4"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></symbol>
+    <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- HEADER: judul | modul | tema, suara, ulang -->
+  <header class="topbar glass">
+    <a class="btn btn-icon" id="btnHome" href="#" aria-label="Beranda" title="Beranda" hidden><svg class="ico"><use href="#i-home"/></svg></a>
+    <div class="title"><span class="logo" aria-hidden="true"><svg class="ico"><use href="#i-blocks"/></svg></span><span>Bengkel Kalimat</span></div>
+
+    <div class="seg" role="group" aria-label="Pilih kegiatan" id="segMod">
+      <button type="button" data-mod="konsep" aria-pressed="true"><svg class="ico"><use href="#i-book"/></svg>Konsep</button>
+      <button type="button" data-mod="latihan" aria-pressed="false"><svg class="ico"><use href="#i-pencil"/></svg>Latihan</button>
+      <button type="button" data-mod="misi" aria-pressed="false"><svg class="ico"><use href="#i-flag"/></svg>Misi</button>
+    </div>
+
+    <div class="tools-right">
+      <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Mode gelap" title="Mode gelap"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button type="button" class="btn btn-icon" id="btnSound" aria-label="Matikan suara" title="Suara" aria-pressed="false"><svg class="ico"><use href="#i-sound"/></svg></button>
+      <button type="button" class="btn" id="btnReset" title="Ulang semua"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-hide">Ulang</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage">
+      <canvas id="sim" role="img" aria-label="Mesin kalimat: adegan, empat slot S P O K, dan kartu kata"></canvas>
+      <div class="hud" aria-live="off">
+        <div class="chip glass" id="chipB"><svg class="ico"><use id="hudBI" href="#i-help"/></svg><span class="unit" id="hudBU">kalimat</span><span class="num" id="hudB">–</span></div>
+      </div>
+      <div class="banner glass" id="banner" role="status" hidden><svg class="ico"><use href="#i-check"/></svg><span id="bannerText"></span></div>
+      <div class="hint glass" id="hint"><svg class="ico"><use href="#i-hand"/></svg><span id="hintText">Tekan Lanjut</span></div>
+    </section>
+
+    <aside class="panel">
+      <section class="card glass" data-mod="konsep">
+        <div class="card-title"><svg class="ico"><use href="#i-book"/></svg><span id="conceptTitle">Konsep</span><span class="step-no" id="stepNo">1/9</span></div>
+        <p class="concept-text" id="conceptText">…</p>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </section>
+
+      <section class="card glass mission" id="missionCard" aria-live="polite" data-mod="konsep misi">
+        <div class="card-title"><svg class="ico"><use href="#i-flag"/></svg><span id="missionTitle">Misi</span><span class="stars" id="stars" aria-label="Bintang"></span></div>
+        <p class="mission-text" id="missionText">…</p>
+        <div class="pick-grid" id="missionGrid" role="group" aria-label="Pilih misi" data-mod="misi" style="grid-template-columns:repeat(4,1fr)"></div>
+      </section>
+
+      <section class="card glass" data-mod="latihan">
+        <div class="card-title"><svg class="ico"><use href="#i-list"/></svg>Set kata</div>
+        <div class="choice" role="group" aria-label="Pilih set kata">
+          <button type="button" class="btn" data-set="makan" aria-pressed="true"><svg class="ico"><use href="#i-food"/></svg>Makan &amp; minum</button>
+          <button type="button" class="btn" data-set="main" aria-pressed="false"><svg class="ico"><use href="#i-ball"/></svg>Bermain</button>
+          <button type="button" class="btn" data-set="rumah" aria-pressed="false"><svg class="ico"><use href="#i-house"/></svg>Di rumah</button>
+          <button type="button" class="btn" data-set="acak" aria-pressed="false"><svg class="ico"><use href="#i-dice"/></svg>Acak</button>
+        </div>
+      </section>
+
+      <section class="card glass" data-mod="latihan misi">
+        <div class="card-title"><svg class="ico"><use href="#i-blocks"/></svg>Peta kalimat</div>
+        <ul class="legend">
+          <li><span class="tag s">S</span><span>Subjek <small>siapa pelakunya?</small></span></li>
+          <li><span class="tag p">P</span><span>Predikat <small>melakukan apa?</small></span></li>
+          <li><span class="tag o">O</span><span>Objek <small>apa yang dikenai?</small></span></li>
+          <li><span class="tag k">K</span><span>Keterangan <small>di mana, kapan, bagaimana?</small></span></li>
+        </ul>
+      </section>
+
+      <section class="card glass" data-mod="latihan misi">
+        <div class="card-title"><svg class="ico"><use href="#i-tools"/></svg>Alat</div>
+        <div class="toolbox">
+          <button type="button" class="btn" data-tool="tanya" aria-pressed="true"><svg class="ico"><use href="#i-help"/></svg>Tanya</button>
+          <button type="button" class="btn" data-tool="jenis" aria-pressed="false"><svg class="ico"><use href="#i-tag"/></svg>Jenis kata</button>
+          <button type="button" class="btn" data-tool="baca" aria-pressed="false"><svg class="ico"><use href="#i-speak"/></svg>Bacakan</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- DOCK: kiri | aksi utama | kanan (label berganti per mode) -->
+  <footer class="dock glass">
+    <button type="button" class="btn" id="btnLeft" aria-label="Kembali" title="Kembali"><svg class="ico"><use href="#i-back"/></svg><span class="lbl-dock">Kembali</span></button>
+    <button type="button" class="btn btn-go" id="btnGo"><svg class="ico"><use href="#i-next"/></svg><span>Lanjut</span></button>
+    <button type="button" class="btn" id="btnRight" aria-label="Putar lagi" title="Putar lagi"><svg class="ico"><use href="#i-reset"/></svg><span class="lbl-dock">Putar lagi</span></button>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   KONFIGURASI
+   Atas: panggung adegan. Tengah: 4 slot magnet S-P-O-K. Bawah: baki kartu kata.
+   Dua tata letak kanvas: lebar (laptop/tablet) dan tegak (HP).
+   ========================================================= */
+const CONFIG = {
+  homeUrl: null,                 // isi mis. 'index.html' bila bagian dari koleksi
+  maxDpr: 2,
+  CARD_FONT: 26, CARD_H: 54, CARD_PAD: 18, CARD_GAP: 12, ROW_H: 68,
+  LAYOUTS: {
+    wide: { VW: 1200, VH: 780, SAFE: { cx: 600, w: 1180 }, SC: { x: 60, y: 72, w: 1080, h: 286 }, senY: 386,
+      slots: [[52, 412], [330, 412], [608, 412], [886, 412]], SW: 262, SH: 112, tray: { x: 40, y: 538, w: 1120, h: 234 } },
+    narrow: { VW: 640, VH: 1040, SAFE: { cx: 320, w: 632 }, SC: { x: 14, y: 80, w: 612, h: 256 }, senY: 362,
+      slots: [[17, 386], [327, 386], [17, 506], [327, 506]], SW: 296, SH: 110, tray: { x: 14, y: 630, w: 612, h: 400 } },
+  },
+};
+const DEFAULTS = { mod: 'konsep', set: 'makan', tools: { tanya: true, jenis: false, baca: false } };
+
+/* =========================================================
+   DATA BAHASA: jenis kata + sifat (tag). Masuk akal/tidaknya kalimat DIHITUNG dari sini.
+   ========================================================= */
+const SLOTS = [
+  { k: 'S', name: 'Subjek', q: 'Siapa?', type: 'N', col: 'cv-s', soft: 'cv-s-soft' },
+  { k: 'P', name: 'Predikat', q: 'Melakukan apa?', type: 'V', col: 'cv-p', soft: 'cv-p-soft' },
+  { k: 'O', name: 'Objek', q: 'Apa?', type: 'N', col: 'cv-o', soft: 'cv-o-soft' },
+  { k: 'K', name: 'Keterangan', q: 'Di mana? Kapan?', type: 'K', col: 'cv-k', soft: 'cv-k-soft' },
+];
+const TYPE_NAME = { N: 'kata benda', V: 'kata kerja', K: 'keterangan' };
+const TYPE_SHORT = { N: 'benda', V: 'kerja', K: 'keterangan' };
+const KIND_Q = { tempat: 'Di mana?', waktu: 'Kapan?', cara: 'Bagaimana?' };
+const WORDS = {
+  adik: { type: 'N', tags: ['hidup', 'orang', 'suara'], look: 0 },
+  ibu: { type: 'N', tags: ['hidup', 'orang', 'suara'], look: 1 },
+  ayah: { type: 'N', tags: ['hidup', 'orang', 'suara'], look: 2 },
+  kucing: { type: 'N', tags: ['hidup', 'hewan'] },
+  burung: { type: 'N', tags: ['hidup', 'hewan', 'terbang', 'suara'] },
+  pisang: { type: 'N', tags: ['makanan'] },
+  nasi: { type: 'N', tags: ['makanan'] },
+  kue: { type: 'N', tags: ['makanan'] },
+  susu: { type: 'N', tags: ['minuman'] },
+  teh: { type: 'N', tags: ['minuman'] },
+  buku: { type: 'N', tags: ['bacaan'] },
+  koran: { type: 'N', tags: ['bacaan'] },
+  bola: { type: 'N', tags: ['tendang'] },
+  'layang-layang': { type: 'N', tags: ['terbangkan', 'terbang'] },
+  makan: { type: 'V', subj: 'hidup', obj: 'makanan', objNeed: 'opt', pas: 'dimakan' },
+  minum: { type: 'V', subj: 'hidup', obj: 'minuman', objNeed: 'opt', pas: 'diminum' },
+  membaca: { type: 'V', subj: 'orang', obj: 'bacaan', objNeed: 'opt', pas: 'dibaca' },
+  menendang: { type: 'V', subj: 'orang', obj: 'tendang', objNeed: 'req', pas: 'ditendang' },
+  menerbangkan: { type: 'V', subj: 'orang', obj: 'terbangkan', objNeed: 'req', pas: 'diterbangkan' },
+  tidur: { type: 'V', subj: 'hidup', objNeed: 'none' },
+  terbang: { type: 'V', subj: 'terbang', objNeed: 'none' },
+  bernyanyi: { type: 'V', subj: 'suara', objNeed: 'none' },
+  'di teras': { type: 'K', kind: 'tempat', bg: 'teras' },
+  'di dapur': { type: 'K', kind: 'tempat', bg: 'dapur', notVerb: ['menendang', 'menerbangkan'] },
+  'di taman': { type: 'K', kind: 'tempat', bg: 'taman' },
+  'pagi hari': { type: 'K', kind: 'waktu', bg: 'pagi' },
+  'malam hari': { type: 'K', kind: 'waktu', bg: 'malam' },
+  'dengan lahap': { type: 'K', kind: 'cara', onlyVerb: ['makan', 'minum'] },
+  'dengan riang': { type: 'K', kind: 'cara', needSubj: 'hidup' },
+};
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+const W = (w) => WORDS[w];
+
+/* Nilai kalimat: kosong | belum (part) | aneh | ok. slot = slot yang bermasalah. */
+function evalWords(ws, noSwap) {
+  const [s, p, o, k] = ws;
+  if (!ws.some(Boolean)) return { st: 'empty', slot: -1, msg: 'Seret kartu kata ke slot' };
+  for (let i = 0; i < 4; i++) {
+    if (ws[i] && W(ws[i]).type !== SLOTS[i].type) {
+      const t = W(ws[i]).type, home = t === 'N' ? 'Subjek atau Objek' : SLOTS.find((x) => x.type === t).name;
+      return { st: 'aneh', slot: i, type: true, msg: `"${ws[i]}" itu ${TYPE_NAME[t]}. Tempatnya di ${home}, bukan di ${SLOTS[i].name}` };
+    }
+  }
+  if (!s) return { st: 'part', slot: 0, msg: 'Siapa pelakunya? Isi slot Subjek' };
+  if (!p) return { st: 'part', slot: 1, msg: `${cap(s)} melakukan apa? Isi slot Predikat` };
+  const v = W(p), sw = W(s);
+  const swapHint = () => (!noSwap && o && evalWords([o, p, s, k], true).st === 'ok' ? ' Coba tukar S dan O!' : '');
+  if (!sw.tags.includes(v.subj)) return { st: 'aneh', slot: 0, msg: `${cap(s)} tidak bisa ${p}!` + swapHint() };
+  if (o) {
+    if (v.objNeed === 'none') return { st: 'aneh', slot: 2, msg: `"${p}" tidak butuh objek. Kosongkan slot O` };
+    if (!W(o).tags.includes(v.obj)) return { st: 'aneh', slot: 2, msg: `${cap(o)} tidak bisa ${v.pas}!` + swapHint() };
+  } else if (v.objNeed === 'req') return { st: 'part', slot: 2, msg: `${cap(p)} apa? Isi slot Objek` };
+  if (k) {
+    const kw = W(k);
+    if (kw.onlyVerb && !kw.onlyVerb.includes(p)) return { st: 'aneh', slot: 3, msg: `${cap(p)} ${k}? Kurang cocok. "${k}" untuk makan atau minum` };
+    if (kw.needSubj && !sw.tags.includes(kw.needSubj)) return { st: 'aneh', slot: 3, msg: `${cap(s)} tidak bisa merasa riang!` };
+    if (kw.notVerb && kw.notVerb.includes(p)) return { st: 'aneh', slot: 3, msg: `${cap(p)} ${o ? o + ' ' : ''}${k}? Bahaya, dapurnya sempit!` };
+  }
+  return { st: 'ok', slot: -1, msg: 'Kalimat lengkap dan masuk akal!' };
+}
+function sentenceOf(ws) {
+  const parts = ws.filter(Boolean);
+  if (!parts.length) return '';
+  return cap(parts.join(' ')) + '.';
+}
+
+/* Semua kalimat yang masuk akal (dihitung sekali) → set acak selalu punya jawaban */
+const LIST = { N: [], V: [], K: [] };
+Object.keys(WORDS).forEach((w) => LIST[W(w).type].push(w));
+const ALL_OK = [];
+for (const s of LIST.N) for (const p of LIST.V) for (const o of [null, ...LIST.N]) for (const k of [null, ...LIST.K]) {
+  if (evalWords([s, p, o, k]).st === 'ok') ALL_OK.push([s, p, o, k]);
+}
+function countOk(cards, needObj) {
+  const has = new Set(cards);
+  return ALL_OK.filter((ws) => ws.every((w) => !w || has.has(w)) && (!needObj || ws[2])).length;
+}
+
+const SETS = {
+  makan: ['adik', 'ibu', 'kucing', 'makan', 'minum', 'pisang', 'nasi', 'susu', 'di dapur', 'di teras', 'pagi hari', 'dengan lahap'],
+  main: ['adik', 'ayah', 'burung', 'menendang', 'menerbangkan', 'terbang', 'bola', 'layang-layang', 'di taman', 'di dapur', 'dengan riang', 'pagi hari'],
+  rumah: ['ibu', 'ayah', 'kucing', 'membaca', 'tidur', 'minum', 'buku', 'koran', 'teh', 'di teras', 'malam hari', 'bernyanyi'],
+};
+const SET_ORDER = ['makan', 'main', 'rumah', 'acak'];
+const SET_NAME = { makan: 'Makan & minum', main: 'Bermain', rumah: 'Di rumah', acak: 'Acak' };
+
+/* =========================================================
+   KONSEP: langkah demi langkah, kartu terbang sendiri ke slot
+   ========================================================= */
+const ks = (c, t) => `<b class="ks ${c}">${t}</b>`;
+const C1 = ['adik', 'makan', 'pisang', 'di teras'];
+const STEPS = [
+  { title: 'Mesin S-P-O-K', cards: C1, slots: [null, null, null, null],
+    text: () => `Kalimat disusun dari <b>balok kata</b>. Mesin ini punya 4 slot magnet: ${ks('s', 'S')}, ${ks('p', 'P')}, ${ks('o', 'O')}, ${ks('k', 'K')}. Setiap slot menjawab satu pertanyaan.` },
+  { title: 'S = Subjek', cards: C1, slots: ['adik', null, null, null],
+    text: () => `${ks('s', 'Subjek')} menjawab <b>Siapa?</b> Dialah pelaku kalimat: ${ks('s', 'adik')}. Tapi "Adik." saja belum lengkap. Adik sedang apa?` },
+  { title: 'P = Predikat', cards: C1, slots: ['adik', 'makan', null, null],
+    text: () => `${ks('p', 'Predikat')} menjawab <b>Melakukan apa?</b> ${ks('s', 'Adik')} ${ks('p', 'makan')}. Sudah jadi kalimat! ${ks('s', 'S')} + ${ks('p', 'P')} adalah inti kalimat.` },
+  { title: 'O = Objek', cards: C1, slots: ['adik', 'makan', 'pisang', null],
+    text: () => `${ks('o', 'Objek')} menjawab <b>Apa?</b> Benda yang dikenai pekerjaan. ${ks('s', 'Adik')} ${ks('p', 'makan')} ${ks('o', 'pisang')}.` },
+  { title: 'K = Keterangan', cards: C1, slots: ['adik', 'makan', 'pisang', 'di teras'],
+    text: () => `${ks('k', 'Keterangan')} menjawab <b>Di mana? Kapan? Bagaimana?</b> ${ks('s', 'Adik')} ${ks('p', 'makan')} ${ks('o', 'pisang')} ${ks('k', 'di teras')}. Lihat adegannya!` },
+  { title: 'Urutan itu penting!', cards: C1, slots: ['pisang', 'makan', 'adik', 'di teras'],
+    text: () => `Katanya sama, tetapi ${ks('s', 'S')} dan ${ks('o', 'O')} tertukar: "${ks('s', 'Pisang')} ${ks('p', 'makan')} ${ks('o', 'adik')}". <b>Ada yang aneh!</b> Subjek harus bisa melakukan predikatnya.` },
+  { title: 'Tanpa objek', cards: ['kucing', 'tidur', 'di teras'], slots: ['kucing', 'tidur', null, 'di teras'],
+    text: () => `${ks('s', 'Kucing')} ${ks('p', 'tidur')} ${ks('k', 'di teras')}. Tidur tidak butuh objek, jadi slot ${ks('o', 'O')} boleh kosong. ${ks('s', 'S')} dan ${ks('p', 'P')} wajib ada.` },
+  { title: 'Salah slot', cards: ['makan', 'adik', 'nasi'], slots: ['makan', 'adik', 'nasi', null],
+    text: () => `Setiap slot punya jenis kata. ${ks('s', 'S')} dan ${ks('o', 'O')}: <b>kata benda</b> (orang, hewan, benda). ${ks('p', 'P')}: <b>kata kerja</b>. ${ks('k', 'K')}: di…, pagi hari, dengan…. "Makan" bukan subjek!` },
+  { title: 'Ingat urutan tanya', cards: ['ibu', 'minum', 'teh', 'pagi hari'], slots: ['ibu', 'minum', 'teh', 'pagi hari'],
+    text: () => `<b>Siapa?</b> → <b>Melakukan apa?</b> → <b>Apa?</b> → <b>Kapan/di mana?</b> ${ks('s', 'Ibu')} ${ks('p', 'minum')} ${ks('o', 'teh')} ${ks('k', 'pagi hari')}. Awali dengan huruf kapital, akhiri dengan titik. Ayo latihan!` },
+];
+
+/* =========================================================
+   MISI (berjenjang). check() → {ok, msg}. Contoh jawaban divalidasi saat memuat.
+   ========================================================= */
+const same = (a, b) => a.every((w, i) => (w || null) === (b[i] || null));
+const MISSIONS = [
+  { id: 1, done: () => S.solved.has(1), text: 'Susun kalimat: "Adik makan pisang."',
+    cards: ['pisang', 'tidur', 'adik', 'buku', 'makan'], pre: [null, null, null, null], sol: ['adik', 'makan', 'pisang', null],
+    hint: 'Siapa yang makan? Adik. Taruh "adik" di S',
+    check(ws, ev) {
+      if (ev.st !== 'ok') return { ok: false, msg: ev.msg };
+      if (!same(ws, this.sol)) return { ok: false, msg: 'Kalimatnya benar, tetapi bukan "Adik makan pisang."' };
+      return { ok: true, msg: 'Hebat! Adik (S) makan (P) pisang (O).' };
+    } },
+  { id: 2, done: () => S.solved.has(2), text: 'Tambahkan keterangan TEMPAT (di mana?) ke kalimat ini.',
+    cards: ['adik', 'makan', 'pisang', 'malam hari', 'di teras', 'dengan lahap', 'di dapur'], pre: ['adik', 'makan', 'pisang', null], sol: ['adik', 'makan', 'pisang', 'di teras'],
+    hint: 'Keterangan tempat diawali kata "di"',
+    check(ws, ev) {
+      if (!ws[3]) return { ok: false, msg: 'Slot K masih kosong. Di mana adik makan?' };
+      if (ev.st !== 'ok') return { ok: false, msg: ev.msg };
+      const kd = W(ws[3]).kind;
+      if (kd !== 'tempat') return { ok: false, msg: `"${ws[3]}" menjawab ${KIND_Q[kd]}, bukan Di mana?` };
+      if (!same(ws.slice(0, 3), this.pre.slice(0, 3))) return { ok: false, msg: 'Biarkan "Adik makan pisang" tetap di tempatnya' };
+      return { ok: true, msg: `Betul! "${ws[3]}" menjawab Di mana?` };
+    } },
+  { id: 3, done: () => S.solved.has(3), text: 'Kalimat ini aneh: "Pisang makan adik." Perbaiki susunannya!',
+    cards: ['pisang', 'makan', 'adik', 'di teras'], pre: ['pisang', 'makan', 'adik', null], sol: ['adik', 'makan', 'pisang', null],
+    hint: 'Siapa yang bisa makan? Tukar kartu S dan O',
+    check(ws, ev) {
+      if (ev.st !== 'ok') return { ok: false, msg: ev.msg };
+      if (ws[0] !== 'adik' || ws[1] !== 'makan' || ws[2] !== 'pisang') return { ok: false, msg: 'Pakai lagi kartu adik, makan, dan pisang' };
+      return { ok: true, msg: 'Nah, sekarang masuk akal: Adik makan pisang!' };
+    } },
+  { id: 4, done: () => S.solved.has(4), text: 'Buat kalimat TANPA objek, tetapi ada keterangan tempat.',
+    cards: ['kucing', 'bola', 'tidur', 'burung', 'menendang', 'terbang', 'di taman', 'di teras'], pre: [null, null, null, null], sol: ['kucing', 'tidur', null, 'di teras'],
+    hint: 'Pilih kata kerja yang tidak butuh objek, misalnya tidur',
+    check(ws, ev) {
+      if (ev.st !== 'ok') return { ok: false, msg: ev.msg };
+      if (ws[2]) return { ok: false, msg: 'Slot O harus kosong. Pilih kata kerja tanpa objek' };
+      if (!ws[3] || W(ws[3]).kind !== 'tempat') return { ok: false, msg: 'Tambahkan keterangan tempat di slot K' };
+      return { ok: true, msg: `Pas! ${sentenceOf(ws)} Tanpa objek pun lengkap.` };
+    } },
+  { id: 5, done: () => S.solved.has(5), text: 'Buat kalimat LENGKAP S-P-O-K dengan keterangan WAKTU (kapan?).',
+    cards: ['ibu', 'susu', 'membaca', 'ayah', 'minum', 'koran', 'di dapur', 'pagi hari', 'malam hari'], pre: [null, null, null, null], sol: ['ayah', 'membaca', 'koran', 'malam hari'],
+    hint: 'Kapan? Pagi hari atau malam hari',
+    check(ws, ev) {
+      if (ev.st !== 'ok') return { ok: false, msg: ev.msg };
+      const miss = SLOTS.filter((_, i) => !ws[i]).map((x) => x.k);
+      if (miss.length) return { ok: false, msg: `Belum lengkap: slot ${miss.join(', ')} kosong` };
+      if (W(ws[3]).kind !== 'waktu') return { ok: false, msg: `"${ws[3]}" menjawab Di mana?, bukan Kapan?` };
+      return { ok: true, msg: `Lengkap S-P-O-K! ${sentenceOf(ws)}` };
+    } },
+  { id: 6, done: () => S.solved.has(6), text: 'Buat 3 kalimat BERBEDA yang masuk akal dan punya objek. Ganti kartu setiap kali!',
+    cards: ['adik', 'ayah', 'kucing', 'makan', 'menendang', 'membaca', 'nasi', 'bola', 'buku', 'di taman'], pre: [null, null, null, null], track: true,
+    hint: 'Contoh: ayah membaca buku. Lalu ganti objek dan kata kerjanya',
+    check() {
+      const n = S.made.size;
+      if (n < 3) return { ok: false, msg: `Baru ${n} kalimat. Buat ${3 - n} lagi yang berbeda` };
+      return { ok: true, msg: '3 kalimat berbeda, semuanya masuk akal!' };
+    } },
+  { id: 7, done: () => S.solved.has(7), text: 'Kartu-kartu tertukar tempat! Perbaiki agar jadi kalimat yang benar.',
+    cards: ['di taman', 'burung', 'bernyanyi', 'kucing'], pre: ['di taman', 'burung', null, 'bernyanyi'], sol: ['burung', 'bernyanyi', null, 'di taman'],
+    hint: 'Burung = kata benda (S). Bernyanyi = kata kerja (P). Di taman = K',
+    check(ws, ev) {
+      if (ev.st !== 'ok') return { ok: false, msg: ev.msg };
+      if (ws[0] !== 'burung' || ws[1] !== 'bernyanyi' || ws[3] !== 'di taman') return { ok: false, msg: 'Pakai kartu burung, bernyanyi, dan di taman' };
+      return { ok: true, msg: 'Rapi! Burung bernyanyi di taman.' };
+    } },
+];
+(function validate() {    // data salah → gagal keras saat dimuat, bukan diam-diam
+  const all = new Set(Object.keys(WORDS));
+  const chk = (ws, where) => ws.forEach((w) => { if (w && !all.has(w)) throw new Error(`Kata tak dikenal "${w}" di ${where}`); });
+  Object.entries(WORDS).forEach(([w, d]) => {
+    if (d.type === 'V' && d.obj && !Object.values(WORDS).some((x) => x.tags && x.tags.includes(d.obj))) throw new Error('Tag objek tanpa kata: ' + w);
+  });
+  Object.entries(SETS).forEach(([k, c]) => { chk(c, 'set ' + k); if (countOk(c) < 3) throw new Error('Set terlalu sedikit kalimat: ' + k); });
+  STEPS.forEach((st, i) => { chk(st.cards, 'langkah ' + i); st.slots.forEach((w) => { if (w && !st.cards.includes(w)) throw new Error('Kartu langkah hilang ' + i); }); });
+  MISSIONS.forEach((m) => {
+    chk(m.cards, 'misi ' + m.id); chk(m.pre, 'misi ' + m.id);
+    m.pre.forEach((w) => { if (w && !m.cards.includes(w)) throw new Error('Kartu isian awal hilang, misi ' + m.id); });
+    if (m.track) { if (countOk(m.cards, true) < 3) throw new Error('Misi ' + m.id + ' tidak punya 3 kalimat'); return; }
+    m.sol.forEach((w) => { if (w && !m.cards.includes(w)) throw new Error('Kartu jawaban hilang, misi ' + m.id); });
+    if (!m.check(m.sol, evalWords(m.sol)).ok) throw new Error('Contoh jawaban misi ' + m.id + ' tidak lolos');
+    if (m.check(m.pre, evalWords(m.pre)).ok) throw new Error('Misi ' + m.id + ' sudah selesai sejak awal');
+  });
+  if (evalWords(['pisang', 'makan', 'adik', null]).st !== 'aneh') throw new Error('"Pisang makan adik" harus aneh');
+})();
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  mod: DEFAULTS.mod, step: 0, mi: 0, set: DEFAULTS.set,
+  cards: [], slots: [-1, -1, -1, -1], sel: -1,
+  ev: { st: 'empty', slot: -1, msg: '' }, evKey: '', animT: 0, signT: 0,
+  drag: null, hover: -1, shake: { slot: -1, t: 0 },
+  solved: new Set(), checkedOk: false, made: new Set(),
+  saved: null, acak: null,
+  tools: { ...DEFAULTS.tools },
+  flags: { played: false }, stepToken: 0,
+  missionIdx: 0, confetti: [], time: 0,
+  hints: { konsep: true, latihan: true, misi: true },
+};
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L = CONFIG.LAYOUTS.wide;
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('stemsim-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('stemsim-' + k, v); } catch (e) {} },
+};
+function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+function setHTML(el, html) { if (el.innerHTML !== html) el.innerHTML = html; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* =========================================================
+   SUARA (Web Audio, prosedural) + baca kalimat (opsional)
+   ========================================================= */
+const Sound = {
+  ctx: null, on: store.get('sound', 'on') !== 'off',
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12) {
+    if (!this.on || !this.ctx) return; const c = this.ensure(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  click() { this.tone(700, 0.05, 'triangle', 0.06); },
+  tick() { this.tone(1150, 0.03, 'triangle', 0.035); },
+  snap() { this.tone(330, 0.05, 'square', 0.05); setTimeout(() => this.tone(990, 0.06, 'triangle', 0.06), 40); },
+  ding() { this.tone(880, 0.12, 'sine', 0.12); setTimeout(() => this.tone(1320, 0.18, 'sine', 0.11), 90); },
+  boing() { this.tone(300, 0.1, 'sine', 0.1); setTimeout(() => this.tone(180, 0.1, 'sine', 0.1), 90); setTimeout(() => this.tone(420, 0.14, 'sine', 0.08), 190); },
+  buzz() { this.tone(220, 0.12, 'triangle', 0.1); setTimeout(() => this.tone(165, 0.2, 'triangle', 0.1), 110); },
+  win() { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.12), k * 110)); },
+};
+function speak(text) {
+  if (!S.tools.baca || !Sound.on || !text) return;
+  try {
+    const sy = window.speechSynthesis; if (!sy || typeof SpeechSynthesisUtterance === 'undefined') return;
+    sy.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'id-ID'; u.rate = 0.9; sy.speak(u);
+  } catch (e) {}
+}
+
+/* =========================================================
+   TEMA → warna kanvas dibaca dari CSS variable
+   ========================================================= */
+const PAL = {};
+const PAL_KEYS = ['cv-bg', 'cv-grid', 'cv-text', 'cv-text-soft', 'cv-tray', 'cv-tray-edge', 'cv-s', 'cv-p', 'cv-o', 'cv-k',
+  'cv-s-soft', 'cv-p-soft', 'cv-o-soft', 'cv-k-soft', 'cv-on-slot', 'cv-card', 'cv-card-edge', 'cv-card-text', 'cv-card-sub', 'cv-card-shadow',
+  'cv-ghost', 'cv-focus', 'cv-frame', 'cv-sky', 'cv-sky2', 'cv-night', 'cv-night2', 'cv-starlight', 'cv-sun', 'cv-moon', 'cv-grass', 'cv-grass2',
+  'cv-ground', 'cv-wall', 'cv-wall2', 'cv-tile', 'cv-tile-edge', 'cv-wood', 'cv-wood2', 'cv-leaf', 'cv-flower', 'cv-skin', 'cv-skin2', 'cv-hair',
+  'cv-shirt1', 'cv-shirt2', 'cv-shirt3', 'cv-pants', 'cv-fur', 'cv-bird', 'cv-beak', 'cv-yellow', 'cv-white', 'cv-brown', 'cv-red', 'cv-blue',
+  'cv-ink', 'cv-sign', 'cv-sign-edge', 'cv-sign-text', 'cv-ok', 'cv-bad'];
+let FONT = 'sans-serif';
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach((k) => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+  FONT = getComputedStyle(document.body).fontFamily;
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  readPalette();
+  const dark = t === 'dark', b = $('btnTheme');
+  b.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  b.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+  b.title = dark ? 'Mode terang' : 'Mode gelap';
+}
+
+/* =========================================================
+   KANVAS: ukuran, DPR, koordinat virtual, tata letak lebar/tegak
+   ========================================================= */
+const stage = $('stage'), canvas = $('sim'), ctx = canvas.getContext('2d');
+const view = { w: 1, h: 1, dpr: 1, scale: 1, ox: 0, oy: 0 };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
+  view.dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  const nextL = view.w / view.h < 0.95 ? CONFIG.LAYOUTS.narrow : CONFIG.LAYOUTS.wide;
+  const changed = nextL !== L; L = nextL;
+  view.scale = Math.min(view.w / L.SAFE.w, view.h / L.VH);
+  view.ox = view.w / 2 - L.SAFE.cx * view.scale;
+  view.oy = (view.h - L.VH * view.scale) / 2;
+  layoutCards(changed);
+}
+function bounds() {
+  return { x0: -view.ox / view.scale, x1: (view.w - view.ox) / view.scale, y0: -view.oy / view.scale, y1: (view.h - view.oy) / view.scale };
+}
+function toV(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left - view.ox) / view.scale, (e.clientY - r.top - view.oy) / view.scale];
+}
+
+/* =========================================================
+   KARTU & SLOT
+   ========================================================= */
+let trayLabel = true;
+function cardFont() { return `800 ${CONFIG.CARD_FONT}px ${FONT}`; }
+function layoutCards(snap) {
+  ctx.save(); ctx.font = cardFont();
+  S.cards.forEach((c) => { c.wd = Math.max(96, Math.ceil(ctx.measureText(c.w).width) + CONFIG.CARD_PAD * 2); });
+  ctx.restore();
+  const T = L.tray, x0 = T.x + 18, maxW = T.w - 36, rows = [[]];
+  let rowW = 0;
+  S.cards.forEach((c) => {
+    const need = (rows[rows.length - 1].length ? CONFIG.CARD_GAP : 0) + c.wd;
+    if (rowW + need > maxW && rows[rows.length - 1].length) { rows.push([]); rowW = 0; }
+    rowW += (rows[rows.length - 1].length ? CONFIG.CARD_GAP : 0) + c.wd; rows[rows.length - 1].push(c);
+  });
+  // baris kartu muat di baki: bila terlalu banyak baris, label disembunyikan dan jarak baris dirapatkan
+  const H = CONFIG.CARD_H, fits = 44 + H + (rows.length - 1) * CONFIG.ROW_H <= T.h - 8;
+  trayLabel = fits;
+  const top = fits ? 44 : 10, rowH = fits ? CONFIG.ROW_H : Math.max(H + 4, (T.h - 18 - H) / Math.max(1, rows.length - 1));
+  rows.forEach((row, ri) => {
+    const tw = row.reduce((a, c) => a + c.wd, 0) + CONFIG.CARD_GAP * (row.length - 1);
+    let x = x0 + (maxW - tw) / 2;
+    row.forEach((c) => { c.hx = x + c.wd / 2; c.hy = T.y + top + H / 2 + ri * rowH; x += c.wd + CONFIG.CARD_GAP; });
+  });
+  retarget(snap);
+}
+function slotRect(j) { const [x, y] = L.slots[j]; return { x, y, w: L.SW, h: L.SH }; }
+function slotCenter(j) { const r = slotRect(j); return [r.x + r.w / 2, r.y + 34 + (r.h - 34) / 2]; }
+function cardSlot(i) { return S.slots.indexOf(i); }
+function retarget(snap) {
+  S.cards.forEach((c, i) => {
+    const j = cardSlot(i);
+    [c.tx, c.ty] = j >= 0 ? slotCenter(j) : [c.hx, c.hy];
+    if (snap) { c.x = c.tx; c.y = c.ty; }
+  });
+}
+function slotWords() { return S.slots.map((i) => (i >= 0 ? S.cards[i].w : null)); }
+function loadCards(words, pre) {
+  S.cards = words.map((w) => ({ w, x: 0, y: 0, tx: 0, ty: 0, hx: 0, hy: 0, wd: 100, pop: 0 }));
+  S.slots = [-1, -1, -1, -1]; S.sel = -1; S.drag = null; S.hover = -1;
+  layoutCards(true);
+  (pre || []).forEach((w, j) => { if (w) S.slots[j] = S.cards.findIndex((c) => c.w === w); });
+  retarget(true);
+  S.evKey = '#'; afterChange(true);
+}
+function setSlots(words) {       // dipakai Konsep: kartu terbang ke slot sasaran
+  S.slots = words.map((w) => (w ? S.cards.findIndex((c) => c.w === w) : -1));
+  S.slots.forEach((i) => { if (i >= 0) S.cards[i].pop = 1; });
+  retarget(false); afterChange();
+}
+function place(i, j) {
+  const from = cardSlot(i);
+  if (from === j) { retarget(false); return; }
+  if (from >= 0) S.slots[from] = -1;
+  if (j >= 0) {
+    const other = S.slots[j];
+    S.slots[j] = i;
+    if (other >= 0 && from >= 0) S.slots[from] = other;   // tukar tempat
+    S.cards[i].pop = 1; Sound.snap();
+  } else Sound.click();
+  S.sel = -1; retarget(false); afterChange();
+}
+function clearSlots() {
+  if (!S.slots.some((i) => i >= 0)) return;
+  S.slots = [-1, -1, -1, -1]; S.sel = -1; Sound.click(); retarget(false); afterChange();
+}
+
+/* Setelah susunan berubah: nilai ulang kalimat, mulai animasi, beri umpan balik */
+function afterChange(quiet) {
+  const ws = slotWords(), key = ws.map((w) => w || '-').join('|');
+  if (key === S.evKey) return;
+  S.evKey = key; S.ev = evalWords(ws); S.animT = 0; S.signT = 0;
+  S.checkedOk = false;
+  if (S.ev.st === 'aneh') S.shake = { slot: S.ev.slot, t: 0.5 };
+  if (quiet) { if (S.ev.st !== 'aneh') hideBanner(); else showBanner('bad', S.ev.msg); updateGoBtn(); return; }
+  const m = MISSIONS[S.mi];
+  if (S.ev.st === 'ok') {
+    let msg = S.ev.msg;
+    if (S.mod === 'misi' && m.track && ws[2]) {
+      const sen = sentenceOf(ws), fresh = !S.made.has(sen); S.made.add(sen);
+      msg = fresh ? `Kalimat ke-${S.made.size}!${S.made.size < 3 ? ' Ganti kartunya untuk kalimat baru' : ' Tekan Cek'}` : 'Kalimat ini sudah dibuat. Buat yang lain!';
+    }
+    if (S.mod === 'latihan') { S.flags.played = true; renderNudges(); }
+    Sound.ding(); showBanner('ok', msg, 3000); speak(sentenceOf(ws));
+  } else if (S.ev.st === 'aneh') { Sound.boing(); showBanner('bad', S.ev.msg); }
+  else if (S.ev.st === 'part') showBanner('info', S.ev.msg, 3000);
+  else hideBanner();
+  updateGoBtn();
+}
+
+/* =========================================================
+   MISI
+   ========================================================= */
+function loadMission(i) {
+  const m = MISSIONS[i];
+  S.mi = i; S.made = new Set(); S.checkedOk = false;
+  loadCards(m.cards, m.pre);
+  setPressed('#missionGrid button', 'mi', i);
+  updatePanels(); renderMission();
+  if (S.ev.st !== 'aneh') hideBanner();
+}
+function checkMission() {
+  const m = MISSIONS[S.mi], ws = slotWords(), r = m.check(ws, evalWords(ws));
+  if (!r.ok) { S.checkedOk = false; showBanner('bad', r.msg); Sound.buzz(); updateGoBtn(); return; }
+  S.checkedOk = true;
+  const fresh = !S.solved.has(m.id);
+  S.solved.add(m.id); S.missionIdx = S.solved.size;
+  showBanner('ok', r.msg);
+  if (fresh) {
+    setTimeout(() => Sound.win(), 350); burstConfetti();
+    const card = $('missionCard'); card.classList.remove('win'); void card.offsetWidth; card.classList.add('win');
+  } else Sound.ding();
+  renderMission(); renderBadges(); updateGoBtn();
+}
+function hintMission() {
+  const m = MISSIONS[S.mi], ws = slotWords(), ev = evalWords(ws);
+  if (ev.st === 'aneh' || ev.st === 'part') { S.shake = { slot: ev.slot, t: 0.5 }; showBanner('info', ev.msg); }
+  else showBanner('info', m.hint);
+}
+function renderMission() {
+  const m = MISSIONS[S.mi], all = S.solved.size >= MISSIONS.length;
+  setText($('missionTitle'), S.mod === 'misi' ? `Misi ${m.id}` : 'Misi');
+  const st = $('stars');
+  st.innerHTML = MISSIONS.map((mm) => `<svg class="ico ${mm.done() ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+  st.setAttribute('aria-label', `${S.solved.size} dari ${MISSIONS.length} bintang`);
+  setText($('missionText'), S.mod !== 'misi'
+    ? (all ? 'Hebat! Semua misi selesai.' : `${S.solved.size} dari ${MISSIONS.length} misi selesai. Selesaikan Konsep, lalu Latihan.`)
+    : m.text + (m.done() ? ' ✓' : ''));
+  renderNudges();
+}
+function renderNudges() {
+  const want = S.mod === 'konsep' && S.step === STEPS.length - 1 ? 'latihan'
+    : (S.mod === 'latihan' && S.flags.played && S.solved.size < MISSIONS.length ? 'misi' : null);
+  document.querySelectorAll('#segMod button').forEach((b) => b.classList.toggle('nudge', b.dataset.mod === want));
+}
+function firstUnsolved(from) {
+  for (let k = 1; k <= MISSIONS.length; k++) { const j = (from + k) % MISSIONS.length; if (!MISSIONS[j].done()) return j; }
+  return (from + 1) % MISSIONS.length;
+}
+
+/* =========================================================
+   KONFETI
+   ========================================================= */
+function burstConfetti() {
+  if (reduceMotion) return;
+  const cols = ['#f97316', '#0ea5e9', '#22c55e', '#eab308', '#ec4899'];
+  for (let i = 0; i < 70; i++) {
+    S.confetti.push({ x: view.w / 2, y: view.h * 0.3, vx: (Math.random() - 0.5) * 520, vy: -Math.random() * 420 - 120,
+      r: 4 + Math.random() * 4, c: cols[i % cols.length], life: 1.6 + Math.random() * 0.6, a: Math.random() * 6 });
+  }
+}
+function updateConfetti(dt) {
+  for (const p of S.confetti) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a += dt * 8; }
+  S.confetti = S.confetti.filter((p) => p.life > 0 && p.y < view.h + 20);
+}
+
+/* =========================================================
+   RENDER: alat gambar dasar
+   ========================================================= */
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const fsz = (k, px, min) => Math.max(k, min * px);
+function circ(x, y, r, fill, stroke, lw) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.lineWidth = lw || 3; ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+function txt(t, x, y, color, size, weight = 800, align = 'center', outline) {
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (outline) { ctx.lineWidth = size * 0.22; ctx.strokeStyle = outline; ctx.strokeText(t, x, y); }
+  ctx.fillStyle = color; ctx.fillText(t, x, y);
+}
+
+/* ---------- Latar adegan dari keterangan (K) ---------- */
+function drawBg(bg, hw, top, bot) {
+  const P = PAL;
+  const fillR = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  if (bg === 'malam') {
+    fillR(P['cv-night'], -hw, top, hw * 2, -top); fillR(P['cv-night2'], -hw, 0, hw * 2, bot);
+    for (let i = 0; i < 26; i++) { const x = -hw + ((i * 137) % (hw * 2)), y = top + 14 + ((i * 53) % (-top - 70)); circ(x, y, 1.8 + (i % 3), P['cv-starlight']); }
+    circ(250, -190, 30, P['cv-moon']); circ(264, -198, 26, P['cv-night']);
+    return;
+  }
+  if (bg === 'teras') {
+    fillR(P['cv-wall'], -hw, top, hw * 2, -top); fillR(P['cv-wall2'], -hw, 0, hw * 2, bot);
+    ctx.strokeStyle = P['cv-wood2']; ctx.lineWidth = 2;
+    for (let x = -hw; x < hw; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 30, bot); ctx.stroke(); }
+    rr(150, -210, 140, 110, 6); ctx.fillStyle = P['cv-sky']; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = P['cv-wood']; ctx.stroke();
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(220, -210); ctx.lineTo(220, -100); ctx.moveTo(150, -155); ctx.lineTo(290, -155); ctx.stroke();
+    fillR(P['cv-wood'], -320, top, 30, -top); fillR(P['cv-wood2'], -326, -16, 42, 16);
+    return;
+  }
+  if (bg === 'dapur') {
+    fillR(P['cv-tile'], -hw, top, hw * 2, -top);
+    ctx.strokeStyle = P['cv-tile-edge']; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let x = -hw; x < hw; x += 40) { ctx.moveTo(x, top); ctx.lineTo(x, 0); }
+    for (let y = 0; y > top; y -= 40) { ctx.moveTo(-hw, y); ctx.lineTo(hw, y); }
+    ctx.stroke();
+    fillR(P['cv-ground'], -hw, 0, hw * 2, bot);
+    fillR(P['cv-wood'], 200, -96, hw, 96); fillR(P['cv-wood2'], 192, -104, hw, 12);
+    rr(240, -150, 70, 46, 10); ctx.fillStyle = P['cv-ink']; ctx.fill();
+    fillR(P['cv-wood2'], -hw, -200, 260, 10); circ(-hw + 60, -222, 18, P['cv-red']); circ(-hw + 120, -220, 16, P['cv-yellow']);
+    return;
+  }
+  // luar ruangan: taman / pagi / polos
+  fillR(bg === 'taman' || bg === 'pagi' ? P['cv-sky'] : P['cv-sky2'], -hw, top, hw * 2, -top);
+  fillR(bg === 'taman' || bg === 'pagi' ? P['cv-grass'] : P['cv-ground'], -hw, 0, hw * 2, bot);
+  if (bg === 'pagi') {
+    const sx = 250, sy = -180;
+    ctx.strokeStyle = P['cv-sun']; ctx.lineWidth = 5;
+    for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + S.time * 0.3; ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * 40, sy + Math.sin(a) * 40); ctx.lineTo(sx + Math.cos(a) * 54, sy + Math.sin(a) * 54); ctx.stroke(); }
+    circ(sx, sy, 32, P['cv-sun']);
+    [[-240, -200], [-80, -215]].forEach(([x, y]) => { circ(x, y, 18, P['cv-white']); circ(x + 22, y - 6, 22, P['cv-white']); circ(x + 46, y, 16, P['cv-white']); });
+  }
+  if (bg === 'taman') {
+    ctx.fillStyle = P['cv-wood']; ctx.fillRect(-300, -120, 22, 120);
+    circ(-289, -150, 52, P['cv-leaf']); circ(-330, -120, 34, P['cv-leaf']); circ(-250, -118, 36, P['cv-leaf']);
+    for (let x = -hw + 30; x < hw; x += 90) { ctx.strokeStyle = P['cv-grass2']; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, -18); ctx.stroke(); circ(x, -22, 7, P['cv-flower']); circ(x, -22, 3, P['cv-yellow']); }
+  }
+}
+
+/* ---------- Tokoh ---------- */
+function drawPerson(look, x, y0, sc, o = {}) {       // kaki di (x, y0)
+  const P = PAL, shirt = P[['cv-shirt1', 'cv-shirt2', 'cv-shirt3'][look]];
+  ctx.save(); ctx.translate(x, y0 - (o.bob || 0)); ctx.scale(sc, sc);
+  if (o.lie) { ctx.translate(80, -32); ctx.rotate(-Math.PI / 2); }
+  if (o.wob) ctx.rotate(o.wob);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 4;
+  ctx.fillStyle = P['cv-pants'];
+  rr(-21, -62, 17, 62, 7); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.translate(12, -60); ctx.rotate(-(o.kick || 0)); rr(-8, -2, 17, 62, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = shirt; rr(-30, -124, 60, 70, 20); ctx.fill(); ctx.stroke();
+  const arm = (sx, sy, hx, hy) => {
+    ctx.lineWidth = 16; ctx.strokeStyle = P['cv-ink']; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.lineWidth = 10; ctx.strokeStyle = shirt; ctx.stroke();
+    circ(hx, hy, 8, P['cv-skin'], P['cv-ink'], 3);
+  };
+  const hl = o.handL || [-40, -66], hr = o.handR || [40, -66];
+  arm(-24, -112, hl[0], hl[1]); arm(24, -112, hr[0], hr[1]);
+  ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 4;
+  circ(0, -152, 29, P['cv-skin'], P['cv-ink'], 4);
+  ctx.fillStyle = P['cv-hair'];
+  if (look === 1) { ctx.beginPath(); ctx.arc(0, -156, 31, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(31, -126); ctx.lineTo(24, -128); ctx.lineTo(24, -156); ctx.lineTo(-24, -156); ctx.lineTo(-24, -128); ctx.lineTo(-31, -126); ctx.closePath(); ctx.fill(); circ(0, -188, 12, P['cv-hair']); }
+  else { ctx.beginPath(); ctx.arc(0, -156, 30, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill(); if (look === 0) { ctx.beginPath(); ctx.moveTo(-4, -184); ctx.quadraticCurveTo(6, -200, 14, -186); ctx.lineWidth = 4; ctx.strokeStyle = P['cv-hair']; ctx.stroke(); } }
+  if (o.eyes === 'closed') {
+    ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 3;
+    [-11, 11].forEach((ex) => { ctx.beginPath(); ctx.arc(ex, -152, 5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); });
+  } else { circ(-11, -153, 4, P['cv-ink']); circ(11, -153, 4, P['cv-ink']); }
+  if (look === 2) { ctx.strokeStyle = P['cv-hair']; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-10, -137); ctx.quadraticCurveTo(0, -142, 10, -137); ctx.stroke(); }
+  if (o.mouth > 0) { ctx.fillStyle = P['cv-ink']; ctx.beginPath(); ctx.ellipse(0, -134, 7, 2 + o.mouth * 7, 0, 0, Math.PI * 2); ctx.fill(); }
+  else { ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -142, 9, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); }
+  ctx.restore();
+}
+function drawCat(x, y0, sc, o = {}) {
+  const P = PAL;
+  ctx.save(); ctx.translate(x, y0 - (o.bob || 0)); ctx.scale(sc, sc); if (o.wob) ctx.rotate(o.wob);
+  ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-40, -24); ctx.quadraticCurveTo(-78, -40, -62, -84); ctx.lineWidth = 12; ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = P['cv-fur']; ctx.stroke();
+  ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 4;
+  ctx.fillStyle = P['cv-fur']; ctx.beginPath(); ctx.ellipse(0, o.curl ? -22 : -34, 46, o.curl ? 22 : 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  const hx = (o.curl ? 30 : 36) + (o.headDx || 0), hy = (o.curl ? -30 : -72) + (o.headDy || 0);
+  ctx.beginPath(); ctx.moveTo(hx - 22, hy - 12); ctx.lineTo(hx - 18, hy - 40); ctx.lineTo(hx - 2, hy - 22); ctx.moveTo(hx + 22, hy - 12); ctx.lineTo(hx + 18, hy - 40); ctx.lineTo(hx + 2, hy - 22); ctx.fill(); ctx.stroke();
+  circ(hx, hy, 26, P['cv-fur'], P['cv-ink'], 4);
+  if (o.eyes === 'closed') { ctx.lineWidth = 3; [-9, 9].forEach((ex) => { ctx.beginPath(); ctx.arc(hx + ex, hy - 4, 5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); }); }
+  else { circ(hx - 9, hy - 5, 4, P['cv-ink']); circ(hx + 9, hy - 5, 4, P['cv-ink']); }
+  circ(hx, hy + 5, 3, P['cv-ink']);
+  ctx.lineWidth = 2; ctx.beginPath(); [-1, 1].forEach((d) => { ctx.moveTo(hx + d * 8, hy + 8); ctx.lineTo(hx + d * 30, hy + 4); ctx.moveTo(hx + d * 8, hy + 10); ctx.lineTo(hx + d * 30, hy + 14); }); ctx.stroke();
+  if (o.mouth > 0) { ctx.fillStyle = P['cv-ink']; ctx.beginPath(); ctx.ellipse(hx, hy + 14, 5, 1 + o.mouth * 5, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+function drawBird(x, y, sc, o = {}) {             // y = tengah badan
+  const P = PAL;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); if (o.wob) ctx.rotate(o.wob);
+  ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (!o.fly) { ctx.beginPath(); ctx.moveTo(-6, 22); ctx.lineTo(-8, 38); ctx.moveTo(8, 22); ctx.lineTo(10, 38); ctx.stroke(); }
+  ctx.fillStyle = P['cv-bird']; ctx.beginPath(); ctx.moveTo(-26, -4); ctx.lineTo(-46, -12); ctx.lineTo(-42, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  circ(0, 0, 26, P['cv-bird'], P['cv-ink'], 4);
+  ctx.fillStyle = P['cv-white']; ctx.beginPath(); ctx.ellipse(6, 10, 14, 11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(-4, 0); ctx.rotate(-(o.flap || 0)); ctx.fillStyle = P['cv-bird'];
+  ctx.beginPath(); ctx.ellipse(-10, -4, 22, 11, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+  if (o.eyes === 'closed') { ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(12, -8, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); }
+  else circ(12, -9, 4, P['cv-ink']);
+  ctx.fillStyle = P['cv-beak']; ctx.beginPath();
+  const mo = (o.mouth || 0) * 6;
+  ctx.moveTo(24, -6); ctx.lineTo(40, -2 - mo / 2); ctx.lineTo(24, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (mo) { ctx.beginPath(); ctx.moveTo(24, 2); ctx.lineTo(38, 6 + mo / 2); ctx.lineTo(24, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+
+/* ---------- Benda (pusat di x, y; s = skala) ---------- */
+function drawThing(w, x, y, s, o = {}) {
+  const P = PAL;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); if (o.rot) ctx.rotate(o.rot);
+  ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const left = o.left == null ? 1 : o.left;     // sisa makanan (gigitan)
+  if (w === 'pisang') {
+    ctx.save(); ctx.beginPath(); ctx.rect(-40, -40, 80 * left, 80); ctx.clip();
+    ctx.beginPath(); ctx.arc(0, -26, 36, 0.18 * Math.PI, 0.82 * Math.PI); ctx.arc(0, -40, 34, 0.78 * Math.PI, 0.22 * Math.PI, true); ctx.closePath();
+    ctx.fillStyle = P['cv-yellow']; ctx.fill(); ctx.stroke(); ctx.restore();
+    circ(30, 0, 3.5, P['cv-brown']);
+    ctx.strokeStyle = P['cv-brown']; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-30, -2); ctx.lineTo(-38, -10); ctx.stroke();
+  } else if (w === 'nasi' || w === 'kue') {
+    if (w === 'nasi') {
+      ctx.fillStyle = P['cv-white']; ctx.beginPath(); ctx.ellipse(0, -4, 30, 8 + 18 * left, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = P['cv-blue']; ctx.beginPath(); ctx.moveTo(-36, -4); ctx.lineTo(36, -4); ctx.quadraticCurveTo(32, 26, 0, 26); ctx.quadraticCurveTo(-32, 26, -36, -4); ctx.fill(); ctx.stroke();
+    } else {
+      const wd = 60 * Math.max(0.3, left);
+      ctx.fillStyle = P['cv-brown']; ctx.fillRect(-30, -12, wd, 30); ctx.strokeRect(-30, -12, wd, 30);
+      ctx.fillStyle = P['cv-white']; ctx.fillRect(-30, -22, wd, 12); ctx.strokeRect(-30, -22, wd, 12);
+      if (left > 0.6) circ(0, -28, 7, P['cv-red'], P['cv-ink'], 3);
+    }
+  } else if (w === 'susu' || w === 'teh') {
+    ctx.fillStyle = w === 'susu' ? P['cv-white'] : P['cv-brown'];
+    const lv = 34 * left;
+    ctx.beginPath(); ctx.moveTo(-19, 26 - lv); ctx.lineTo(19, 26 - lv); ctx.lineTo(16, 26); ctx.lineTo(-16, 26); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-22, -16); ctx.lineTo(-16, 26); ctx.lineTo(16, 26); ctx.lineTo(22, -16); ctx.stroke();
+  } else if (w === 'buku' || w === 'koran') {
+    if (o.open) {
+      const fl = o.flip || 0;
+      ctx.fillStyle = w === 'buku' ? P['cv-blue'] : P['cv-white'];
+      rr(-44, -28, 88, 56, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = P['cv-white']; rr(-40, -24, 38, 48, 3); ctx.fill(); rr(2, -24, 38, 48, 3); ctx.fill();
+      ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = 0; k < 4; k++) { ctx.moveTo(-34, -14 + k * 10); ctx.lineTo(-8, -14 + k * 10); ctx.moveTo(8, -14 + k * 10); ctx.lineTo(34, -14 + k * 10); }
+      ctx.stroke();
+      ctx.save(); ctx.scale(Math.cos(fl * Math.PI), 1); ctx.fillStyle = P['cv-white']; rr(0, -24, 38, 48, 3); ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    } else {
+      ctx.fillStyle = w === 'buku' ? P['cv-blue'] : P['cv-white'];
+      rr(-26, -32, 52, 64, 5); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 2; ctx.beginPath();
+      if (w === 'koran') for (let k = 0; k < 5; k++) { ctx.moveTo(-18, -20 + k * 10); ctx.lineTo(18, -20 + k * 10); }
+      else { ctx.moveTo(-18, -32); ctx.lineTo(-18, 32); }
+      ctx.stroke();
+    }
+  } else if (w === 'bola') {
+    ctx.rotate(o.spin || 0);
+    circ(0, 0, 24, P['cv-white'], P['cv-ink'], 3.5);
+    ctx.fillStyle = P['cv-ink']; ctx.beginPath();
+    for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * 9, Math.sin(a) * 9); }
+    ctx.closePath(); ctx.fill();
+  } else if (w === 'layang-layang') {
+    ctx.fillStyle = P['cv-red']; ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(28, 0); ctx.lineTo(0, 44); ctx.lineTo(-28, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = P['cv-yellow']; ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(28, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 44); ctx.quadraticCurveTo(14 + Math.sin(S.time * 4) * 8, 70, -6, 96); ctx.stroke();
+  }
+  ctx.restore();
+}
+function googly(x, y, s) {
+  const P = PAL, lx = Math.sin(S.time * 7) * 3 * s;
+  [-1, 1].forEach((d) => { circ(x + d * 12 * s, y, 10 * s, P['cv-white'], P['cv-ink'], 2.5); circ(x + d * 12 * s + lx, y + 2 * s, 4.5 * s, P['cv-ink']); });
+  ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y + 18 * s, 7 * s, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+}
+const isActor = (w) => w && W(w).type === 'N' && W(w).tags.includes('hidup');
+/* Gambar kata benda apa pun di tanah (x, kaki di y0). Benda tak hidup bisa diberi mata lucu. */
+function drawWordAt(w, x, y0, o = {}) {
+  const d = W(w);
+  if (d.look != null) drawPerson(d.look, x, y0, w === 'adik' ? 0.8 : 1, o);
+  else if (w === 'kucing') drawCat(x, y0, 1, o);
+  else if (w === 'burung') drawBird(x, o.fly ? y0 : y0 - 40, 1, o);
+  else {
+    const s = o.big ? 1.8 : 1.1, cy = y0 - 40 * s;
+    drawThing(w, x, cy, s, { rot: o.wob || 0 });
+    if (o.eyes) googly(x, cy - 6 * s, s * 0.9);
+  }
+}
+const HAND_MOUTH = (sc) => [18, -138];
+
+/* ---------- Adegan: kalimat masuk akal diperagakan ---------- */
+function sceneOk(ws, t, hw, top) {
+  const [s, p, o, k] = ws, P = PAL;
+  const lahap = k === 'dengan lahap', riang = k === 'dengan riang';
+  const sp = lahap ? 1.9 : 1, bob = riang ? Math.abs(Math.sin(t * 6)) * 12 : 0;
+  const person = W(s).look != null, sc = s === 'adik' ? 0.8 : 1;
+  const pop = (word, x, y, col) => { const ph = (t * sp) % 1.2; txt(word, x, y - ph * 40, col, 30, 900, 'center', P['cv-white']); };
+  const ax = o ? -90 : 0;
+  if (riang) for (let q = 0; q < 3; q++) { const a = t * 2 + q * 2.1; txt('✦', ax + Math.cos(a) * 90, -120 + Math.sin(a) * 50, P['cv-sun'], 26, 900, 'center'); }
+  if (p === 'makan' || p === 'minum') {
+    const food = o || (p === 'makan' ? 'nasi' : 'susu');
+    const cyc = (t * sp) % 2.6, left = 1 - Math.min(3, Math.floor(cyc / 0.6)) * 0.25, chew = Math.abs(Math.sin(t * sp * 9));
+    if (person) {
+      const [hx, hy] = HAND_MOUTH(sc);
+      drawPerson(W(s).look, ax, 0, sc, { handR: [hx + 8, hy + 10], mouth: chew * 0.7, bob });
+      const fx = ax + (hx + 20) * sc, fy = (hy + 4) * sc - bob;
+      drawThing(food, fx, fy, 0.95 * sc, { left: p === 'makan' ? left : 1, rot: p === 'minum' ? -0.5 - Math.sin(t * 2) * 0.2 : 0 });
+      pop(p === 'makan' ? (lahap ? 'nyam nyam!' : 'nyam!') : 'glek!', ax + 90, -190, P['cv-p']);
+    } else {
+      const fx = ax + 95, dip = Math.max(0, Math.sin(t * sp * 5)) * 16;
+      drawThing(food, fx, -26, 0.8, { left: p === 'makan' ? left : 1 });
+      if (s === 'kucing') drawCat(ax, 0, 1, { headDx: 16, headDy: dip + 18, mouth: chew * 0.6, bob });
+      else drawBird(ax + 20, -40 + dip * 0.6, 1, { wob: 0.25 + dip * 0.02, mouth: chew * 0.5 });
+      pop(p === 'makan' ? 'nyam!' : 'slurp!', ax + 60, -150, P['cv-p']);
+    }
+  } else if (p === 'membaca') {
+    drawPerson(W(s).look, ax, 0, sc, { handL: [-6, -96], handR: [40, -96], bob });
+    drawThing(o || 'buku', ax + 17 * sc, -96 * sc - bob, 0.9 * sc, { open: true, flip: (t * 0.5) % 1 });
+  } else if (p === 'menendang') {
+    const cyc = (t % 2.4) / 2.4, kick = cyc < 0.15 ? Math.sin(cyc / 0.15 * Math.PI) * 1.1 : 0;
+    const bx0 = -150 + 44 * sc;
+    drawPerson(W(s).look, -150, 0, sc, { kick, mouth: kick > 0.3 ? 0.5 : 0, bob });
+    const f = clamp((cyc - 0.1) / 0.7, 0, 1), bx = bx0 + f * 360, by = -24 - Math.sin(f * Math.PI) * 150;
+    drawThing(o, bx, by, 1, { spin: f * 12 });
+    if (f > 0.95) pop('gol!', 230, -120, P['cv-o']);
+  } else if (p === 'menerbangkan') {
+    const kx = 160 + Math.sin(t * 1.3) * 26, ky = -200 + Math.cos(t * 1.7) * 12;
+    const hand = [34, -150];
+    drawPerson(W(s).look, -180, 0, sc, { handR: hand, bob });
+    ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-180 + hand[0] * sc, hand[1] * sc - bob); ctx.quadraticCurveTo(0, -60, kx, ky + 40); ctx.stroke();
+    drawThing(o, kx, ky, 0.9, { rot: Math.sin(t * 2) * 0.15 });
+  } else if (p === 'tidur') {
+    if (person) { ctx.fillStyle = P['cv-blue']; rr(ax - 130, -14, 210, 16, 6); ctx.fill(); drawPerson(W(s).look, ax + 20, 0, sc, { lie: true, eyes: 'closed' }); }
+    else if (s === 'kucing') drawCat(ax, 0, 1, { curl: true, eyes: 'closed' });
+    else drawBird(ax, -40, 1, { eyes: 'closed' });
+    for (let q = 0; q < 3; q++) { const ph = ((t * 0.6 + q / 3) % 1); txt('Z', ax + 40 + ph * 70, -90 - ph * 110, P['cv-s'], 22 + ph * 22, 900, 'center', P['cv-white']); }
+  } else if (p === 'terbang') {
+    if (s === 'burung') {
+      const fx = Math.sin(t * 0.8) * 160, fy = -150 + Math.sin(t * 3) * 16;
+      drawBird(fx, fy, 1.1, { fly: true, flap: Math.sin(t * 16) * 0.7 });
+    } else {
+      const kx = Math.sin(t * 1.1) * 60, ky = -170 + Math.cos(t * 1.6) * 14;
+      ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.quadraticCurveTo(-200, -40, kx, ky + 40); ctx.stroke();
+      drawThing(s, kx, ky, 1, { rot: Math.sin(t * 2) * 0.2 });
+    }
+  } else if (p === 'bernyanyi') {
+    const mo = 0.4 + Math.abs(Math.sin(t * 5)) * 0.6;
+    if (person) drawPerson(W(s).look, ax, 0, sc, { mouth: mo, handL: [-44, -108], handR: [44, -108], bob: bob + Math.abs(Math.sin(t * 3)) * 6 });
+    else if (s === 'burung') drawBird(ax, -60, 1.2, { mouth: mo, flap: Math.sin(t * 4) * 0.3 });
+    const mx = person ? ax + 20 : ax + 50, my = person ? -150 * sc : -70;
+    for (let q = 0; q < 3; q++) { const ph = ((t * 0.5 + q / 3) % 1); txt(q % 2 ? '♫' : '♪', mx + 30 + ph * 90, my - ph * 90, P['cv-k'], 30, 900, 'center', P['cv-white']); }
+  }
+}
+
+/* ---------- Adegan: ada yang aneh (diperagakan apa adanya, lalu papan lucu) ---------- */
+function sceneAneh(ws, t, top) {
+  const [s, , o] = ws, P = PAL, wob = Math.sin(t * 9) * 0.12;
+  const nouns = ws.map((w, i) => (w && W(w).type === 'N' ? [w, i] : null)).filter(Boolean);
+  if (s && W(s).type === 'N' && o && W(o).type === 'N') {
+    drawWordAt(s, -110, 0, { wob, eyes: true, big: true, mouth: Math.abs(Math.sin(t * 8)) * 0.6 });
+    drawWordAt(o, 130, 0, { wob: -wob * 0.6, eyes: !isActor(o) });
+    if (isActor(o)) txt('?!', 160, -178, P['cv-bad'], 34, 900, 'center', P['cv-white']);
+  } else if (nouns.length) {
+    nouns.slice(0, 2).forEach(([w], n) => drawWordAt(w, nouns.length > 1 ? (n ? 130 : -110) : 0, 0, { wob: n ? -wob : wob, eyes: !isActor(w), big: !isActor(w) }));
+  }
+  for (let q = 0; q < 4; q++) { const a = t * 1.5 + q * 1.6; txt('?', Math.cos(a) * 250, -110 + Math.sin(a * 1.3) * 40, P['cv-bad'], 34, 900, 'center', P['cv-white']); }
+  // papan "Ada yang aneh!" memantul masuk
+  const k = reduceMotion ? 1 : clamp(S.signT * 3, 0, 1), spring = k < 1 ? k + Math.sin(k * Math.PI) * 0.25 : 1;
+  ctx.save(); ctx.translate(0, top + 70); ctx.scale(spring, spring); ctx.rotate(-0.07 + Math.sin(t * 2.4) * 0.03);
+  ctx.strokeStyle = P['cv-sign-edge']; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(-70, 34); ctx.lineTo(-70, 80); ctx.moveTo(70, 34); ctx.lineTo(70, 80); ctx.stroke();
+  rr(-150, -36, 300, 72, 14); ctx.fillStyle = P['cv-sign']; ctx.fill(); ctx.stroke();
+  txt('Ada yang aneh!', 0, 2, P['cv-sign-text'], 34, 900);
+  ctx.restore();
+}
+
+/* ---------- Adegan: belum lengkap ---------- */
+function scenePart(ws, t) {
+  const [s, p, o] = ws, P = PAL;
+  if (s && isActor(s)) {
+    drawWordAt(s, o ? -90 : 0, 0, { bob: Math.abs(Math.sin(t * 2)) * 3 });
+    const bx = (o ? -90 : 0) + 90, by = -200;
+    circ(bx - 30, by + 40, 6, P['cv-white'], P['cv-ink'], 2); circ(bx - 18, by + 22, 9, P['cv-white'], P['cv-ink'], 2);
+    rr(bx - 10, by - 30, 110, 54, 26); ctx.fillStyle = P['cv-white']; ctx.fill(); ctx.strokeStyle = P['cv-ink']; ctx.lineWidth = 2.5; ctx.stroke();
+    txt(p ? `${p} apa?` : '…?', bx + 45, by - 3, P['cv-ink'], p ? 22 : 30, 900);
+  } else if (s) drawWordAt(s, o ? -90 : 0, 0, {});
+  else {
+    txt('?', 0, -110, P['cv-s'], 120, 900, 'center', P['cv-white']);
+    txt('Siapa?', 0, -20, P['cv-s'], 30, 900, 'center', P['cv-white']);
+  }
+  if (o) drawWordAt(o, 120, 0, {});
+}
+function drawScene(px) {
+  const R = L.SC, ws = slotWords(), ev = S.ev, t = S.animT;
+  ctx.save();
+  rr(R.x, R.y, R.w, R.h, 22); ctx.clip();
+  const u = Math.min(R.w / 640, R.h / 280), gy = R.y + R.h * 0.8;
+  ctx.translate(R.x + R.w / 2, gy); ctx.scale(u, u);
+  const hw = R.w / 2 / u + 2, top = -(gy - R.y) / u - 2, bot = (R.y + R.h - gy) / u + 2;
+  const k = ws[3] && W(ws[3]).type === 'K' ? W(ws[3]).bg : null;
+  drawBg(ev.st === 'ok' || ev.st === 'part' ? k : (ev.st === 'aneh' ? k : null), hw, top, bot);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (ev.st === 'ok') sceneOk(ws, t, hw, top);
+  else if (ev.st === 'aneh') sceneAneh(ws, t, top);
+  else if (ev.st === 'part') scenePart(ws, t);
+  else txt('Mesin menunggu kartu…', 0, -110, PAL['cv-text-soft'], 30, 800, 'center');
+  ctx.restore();
+  rr(R.x, R.y, R.w, R.h, 22); ctx.strokeStyle = ev.st === 'ok' ? PAL['cv-ok'] : ev.st === 'aneh' ? PAL['cv-bad'] : PAL['cv-frame'];
+  ctx.lineWidth = 4; ctx.stroke();
+}
+
+/* ---------- Kalimat berwarna di bawah adegan ---------- */
+function drawSentence(px) {
+  const ws = slotWords(), parts = [];
+  ws.forEach((w, i) => { if (w) parts.push([parts.length ? w : cap(w), PAL[SLOTS[i].col]]); });
+  const size = fsz(L === CONFIG.LAYOUTS.wide ? 32 : 30, px, 17);
+  ctx.font = `900 ${size}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const cx = L.SC.x + L.SC.w / 2, y = L.senY;
+  if (!parts.length) { txt('Kalimat akan muncul di sini', cx, y, PAL['cv-text-soft'], size * 0.8, 800); return; }
+  const end = S.ev.st === 'ok' ? '.' : S.ev.st === 'aneh' ? ' ?' : ' …';
+  const sp = ctx.measureText(' ').width;
+  const total = parts.reduce((a, [w]) => a + ctx.measureText(w).width, 0) + sp * (parts.length - 1) + ctx.measureText(end).width;
+  let x = cx - total / 2;
+  parts.forEach(([w, col], n) => { ctx.fillStyle = col; ctx.fillText(w, x, y); x += ctx.measureText(w).width + (n < parts.length - 1 ? sp : 0); });
+  ctx.fillStyle = S.ev.st === 'aneh' ? PAL['cv-bad'] : PAL['cv-text']; ctx.fillText(end, x, y);
+}
+
+/* ---------- Slot magnet ---------- */
+function drawSlots(px) {
+  const P = PAL, problem = (S.ev.st === 'aneh' || S.ev.st === 'part') ? S.ev.slot : -1;
+  SLOTS.forEach((sl, j) => {
+    let { x, y, w, h } = slotRect(j);
+    if (S.shake.slot === j && S.shake.t > 0) x += Math.sin(S.shake.t * 60) * 8 * S.shake.t;
+    const col = P[sl.col], inviting = (S.hover === j) || (S.sel >= 0 && S.slots[j] < 0) || (S.drag && S.drag.moved && S.slots[j] < 0);
+    rr(x, y, w, h, 18); ctx.fillStyle = P[sl.soft]; ctx.fill();
+    ctx.lineWidth = S.hover === j ? 7 : 4; ctx.strokeStyle = col; ctx.stroke();
+    ctx.save(); rr(x, y, w, h, 18); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(x, y, w, 34); ctx.restore();
+    circ(x + 16, y + 17, 6, P['cv-on-slot']); circ(x + w - 16, y + 17, 6, P['cv-on-slot']);
+    txt(`${sl.k} · ${sl.name}`, x + w / 2, y + 18, P['cv-on-slot'], fsz(20, px, 13), 900);
+    if (S.slots[j] < 0) {
+      ctx.save(); ctx.setLineDash([8, 7]); ctx.lineWidth = 2.5; ctx.strokeStyle = inviting ? col : P['cv-ghost'];
+      rr(x + 14, y + 44, w - 28, h - 54, 12); ctx.stroke(); ctx.restore();
+      if (S.tools.tanya || S.mod === 'konsep') txt(sl.q, x + w / 2, y + 34 + (h - 34) / 2, col, fsz(21, px, 13), 900);
+    }
+    if (problem === j) {
+      ctx.save(); ctx.globalAlpha = 0.55 + Math.sin(S.time * 6) * 0.35; rr(x - 5, y - 5, w + 10, h + 10, 22);
+      ctx.lineWidth = 4; ctx.strokeStyle = S.ev.st === 'aneh' ? P['cv-bad'] : P['cv-focus']; ctx.setLineDash([10, 8]); ctx.stroke(); ctx.restore();
+    }
+  });
+}
+
+/* ---------- Baki & kartu kata ---------- */
+function drawTray(px) {
+  const P = PAL, T = L.tray;
+  rr(T.x, T.y, T.w, T.h, 20); ctx.fillStyle = P['cv-tray']; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = P['cv-tray-edge']; ctx.stroke();
+  if (trayLabel) txt(S.mod === 'konsep' ? 'Kartu kata' : 'Kartu kata: seret ke slot, atau ketuk kartu lalu ketuk slot', T.x + 20, T.y + 22, P['cv-text-soft'], fsz(17, px, 12), 800, 'left');
+  S.cards.forEach((c, i) => {
+    if (cardSlot(i) < 0 && !(S.drag && S.drag.i === i)) return;
+    ctx.save(); ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = P['cv-ghost'];
+    rr(c.hx - c.wd / 2, c.hy - CONFIG.CARD_H / 2, c.wd, CONFIG.CARD_H, 14); ctx.stroke(); ctx.restore();
+  });
+}
+function drawCard(c, i, px) {
+  const P = PAL, H = CONFIG.CARD_H, sel = S.sel === i, drag = S.drag && S.drag.i === i && S.drag.moved;
+  const sc = 1 + c.pop * 0.12 + (drag ? 0.06 : 0) + (sel ? 0.04 : 0);
+  ctx.save(); ctx.translate(c.x, c.y - (sel ? 6 : 0)); ctx.scale(sc, sc);
+  rr(-c.wd / 2, -H / 2 + (drag ? 8 : 4), c.wd, H, 14); ctx.fillStyle = P['cv-card-shadow']; ctx.fill();
+  rr(-c.wd / 2, -H / 2, c.wd, H, 14); ctx.fillStyle = P['cv-card']; ctx.fill();
+  const j = cardSlot(i);
+  ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? P['cv-focus'] : j >= 0 ? P[SLOTS[j].col] : P['cv-card-edge']; ctx.stroke();
+  const jenis = S.tools.jenis && S.mod !== 'konsep';
+  ctx.font = `800 ${CONFIG.CARD_FONT}px ${FONT}`;
+  txt(c.w, 0, jenis ? -7 : 1, P['cv-card-text'], CONFIG.CARD_FONT, 800);
+  if (jenis) txt(TYPE_SHORT[W(c.w).type], 0, 17, P['cv-card-sub'], fsz(14, px, 11), 800);
+  ctx.restore();
+}
+function render() {
+  const { dpr, scale } = view, px = 1 / scale;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = PAL['cv-bg']; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.ox, dpr * view.oy);
+  const B = bounds(), G = 40;
+  ctx.strokeStyle = PAL['cv-grid']; ctx.lineWidth = px; ctx.beginPath();
+  for (let x = Math.floor(B.x0 / G) * G; x < B.x1; x += G) { ctx.moveTo(x, B.y0); ctx.lineTo(x, B.y1); }
+  for (let y = Math.floor(B.y0 / G) * G; y < B.y1; y += G) { ctx.moveTo(B.x0, y); ctx.lineTo(B.x1, y); }
+  ctx.stroke();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  drawScene(px); drawSentence(px); drawSlots(px); drawTray(px);
+  const order = S.cards.map((c, i) => i).filter((i) => !(S.drag && S.drag.i === i));
+  order.sort((a, b) => (a === S.sel) - (b === S.sel));
+  order.forEach((i) => drawCard(S.cards[i], i, px));
+  if (S.drag) drawCard(S.cards[S.drag.i], S.drag.i, px);
+  if (S.confetti.length) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of S.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const ui = { goKey: '' };
+function updateHud() {
+  const ws = slotWords(), m = MISSIONS[S.mi], st = S.ev.st;
+  let bi = '#i-help', bu = 'kalimat', bv = '–', done = false, bad = false;
+  if (S.mod === 'misi' && m.track) { bi = '#i-list'; bu = 'kalimat'; bv = `${Math.min(3, S.made.size)}/3`; done = S.made.size >= 3; }
+  else if (st === 'ok') { bi = '#i-check'; bv = 'lengkap'; done = true; }
+  else if (st === 'aneh') { bi = '#i-x'; bv = 'aneh!'; bad = true; }
+  else if (st === 'part') bv = 'belum';
+  $('hudBI').setAttribute('href', bi); setText($('hudBU'), bu); setText($('hudB'), bv);
+  $('chipB').classList.toggle('done', done); $('chipB').classList.toggle('bad', bad);
+}
+function updateDock() {
+  let Lb, Rb;
+  if (S.mod === 'konsep') { Lb = ['#i-back', 'Kembali']; Rb = ['#i-reset', 'Putar lagi']; }
+  else if (S.mod === 'latihan') { Lb = ['#i-eraser', 'Kosongkan']; Rb = ['#i-shuffle', 'Set lain']; }
+  else { Lb = ['#i-eraser', 'Kosongkan']; Rb = ['#i-bulb', 'Petunjuk']; }
+  [['btnLeft', Lb], ['btnRight', Rb]].forEach(([id, [ico, lbl]]) => {
+    const b = $(id); b.querySelector('use').setAttribute('href', ico); setText(b.querySelector('span'), lbl);
+    b.setAttribute('aria-label', lbl); b.title = lbl;
+  });
+  $('btnLeft').disabled = S.mod === 'konsep' && S.step === 0;
+}
+function updateGoBtn() {
+  const key = S.mod === 'konsep' ? (S.step === STEPS.length - 1 ? 'try' : 'next')
+    : S.mod === 'latihan' ? 'run' : (S.checkedOk ? 'nextm' : 'check');
+  if (key === ui.goKey) return;
+  ui.goKey = key;
+  const map = { next: ['#i-next', 'Lanjut'], try: ['#i-pencil', 'Ayo latihan!'], run: ['#i-play', 'Jalankan'],
+    check: ['#i-check', 'Cek'], nextm: ['#i-next', 'Berikut'] };
+  const b = $('btnGo');
+  b.querySelector('use').setAttribute('href', map[key][0]);
+  b.querySelector('span').textContent = map[key][1];
+}
+let bannerTimer = 0;
+function showBanner(kind, text, ms) {
+  const el = $('banner');
+  el.className = 'banner glass ' + kind;
+  el.querySelector('use').setAttribute('href', kind === 'ok' ? '#i-check' : kind === 'bad' ? '#i-x' : '#i-bulb');
+  $('bannerText').textContent = text;
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  hideHint();
+  clearTimeout(bannerTimer);
+  if (ms) bannerTimer = setTimeout(hideBanner, ms);
+}
+function hideBanner() { clearTimeout(bannerTimer); $('banner').hidden = true; }
+function hideHint() { S.hints[S.mod] = false; $('hint').hidden = true; }
+function showHintFor(mod) {
+  if (!S.hints[mod]) { $('hint').hidden = true; return; }
+  $('hintText').textContent = mod === 'konsep' ? 'Baca, lalu tekan Lanjut' : mod === 'latihan' ? 'Seret kartu kata ke slot' : 'Susun kalimat, lalu tekan Cek';
+  $('hint').hidden = false;
+}
+function setPressed(sel, attr, val) {
+  document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+}
+function updatePanels() {
+  document.querySelectorAll('.panel [data-mod]').forEach((el) => { el.hidden = !el.dataset.mod.split(' ').includes(S.mod); });
+}
+function buildMissionGrid() {
+  const g = $('missionGrid');
+  g.innerHTML = MISSIONS.map((m, i) => `<button type="button" class="btn" data-mi="${i}" aria-label="Misi ${m.id}" aria-pressed="false">${m.id}<span class="badge" hidden></span></button>`).join('');
+  g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); hideHint(); loadMission(Number(b.dataset.mi)); }));
+}
+function renderBadges() {
+  document.querySelectorAll('#missionGrid button').forEach((b) => {
+    const done = MISSIONS[Number(b.dataset.mi)].done(), el = b.querySelector('.badge');
+    el.hidden = !done; el.classList.toggle('done', done);
+    el.innerHTML = done ? '<svg class="ico"><use href="#i-check"/></svg>' : '';
+  });
+}
+function renderConcept() {
+  const st = STEPS[S.step];
+  setText($('conceptTitle'), st.title);
+  setText($('stepNo'), `${S.step + 1}/${STEPS.length}`);
+  setHTML($('conceptText'), st.text());
+  $('dots').innerHTML = STEPS.map((_, i) => `<i class="${i <= S.step ? 'on' : ''}"></i>`).join('');
+}
+
+/* =========================================================
+   KONTROL
+   ========================================================= */
+function setStep(i, replay) {
+  S.step = clamp(i, 0, STEPS.length - 1);
+  hideBanner(); playStep(replay);
+  renderConcept(); updateDock(); renderNudges(); updateGoBtn();
+}
+function playStep(replay) {
+  const st = STEPS[S.step], tok = ++S.stepToken;
+  const sameSet = S.cards.length === st.cards.length && S.cards.every((c, i) => c.w === st.cards[i]);
+  if (sameSet && !replay) { setSlots(st.slots); return; }
+  loadCards(st.cards, null);
+  setTimeout(() => { if (tok === S.stepToken && S.mod === 'konsep') setSlots(st.slots); }, reduceMotion ? 0 : 450);
+}
+function saveLatihan() { if (S.mod === 'latihan') S.saved = { cards: S.cards.map((c) => c.w), slots: slotWords() }; }
+function loadSet(name) {
+  S.set = name;
+  let words = SETS[name];
+  if (name === 'acak') {
+    const base = ALL_OK.filter((ws) => ws[2] && ws[3])[Math.floor(Math.random() * ALL_OK.filter((ws) => ws[2] && ws[3]).length)];
+    const pool = shuffle(Object.keys(WORDS).filter((w) => !base.includes(w)));
+    const pick = base.slice();
+    const want = { N: 5, V: 3, K: 3 }; pick.forEach((w) => { want[W(w).type]--; });
+    pool.forEach((w) => { if (want[W(w).type] > 0) { want[W(w).type]--; pick.push(w); } });
+    words = shuffle(pick);
+  }
+  setPressed('[data-set]', 'set', name);
+  loadCards(words, null);
+}
+function setMod(m) {
+  saveLatihan();
+  S.mod = m; S.drag = null; S.checkedOk = false; S.stepToken++; hideBanner();
+  setPressed('#segMod button', 'mod', m);
+  if (m === 'konsep') setStep(S.step, true);
+  else if (m === 'latihan') {
+    if (S.saved) { loadCards(S.saved.cards, S.saved.slots); setPressed('[data-set]', 'set', S.set); }
+    else loadSet(S.set);
+  } else loadMission(S.mi);
+  updatePanels(); renderMission(); updateDock(); showHintFor(m); renderNudges(); updateGoBtn();
+}
+function setTool(name, on) {
+  S.tools[name] = on;
+  document.querySelector(`[data-tool="${name}"]`).setAttribute('aria-pressed', String(on));
+  if (name === 'baca' && !on) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+}
+function goAction() {
+  Sound.ensure(); Sound.click(); hideHint();
+  if (S.mod === 'konsep') {
+    if (S.step < STEPS.length - 1) setStep(S.step + 1);
+    else setMod('latihan');
+  } else if (S.mod === 'latihan') {
+    S.animT = 0; S.signT = 0;
+    const ws = slotWords(), ev = evalWords(ws);
+    if (ev.st === 'empty') showBanner('info', 'Seret kartu kata ke slot dulu', 2500);
+    else { showBanner(ev.st === 'ok' ? 'ok' : ev.st === 'aneh' ? 'bad' : 'info', ev.st === 'ok' ? sentenceOf(ws) : ev.msg, 3000); speak(sentenceOf(ws)); }
+  } else {
+    if (S.checkedOk) loadMission(firstUnsolved(S.mi));
+    else checkMission();
+  }
+}
+function sideAction(dir) {
+  Sound.ensure(); hideHint();
+  if (S.mod === 'konsep') { Sound.click(); if (dir < 0) setStep(S.step - 1); else setStep(S.step, true); return; }
+  if (dir < 0) { clearSlots(); return; }
+  if (S.mod === 'latihan') { Sound.click(); loadSet(SET_ORDER[(SET_ORDER.indexOf(S.set) + 1) % SET_ORDER.length]); showBanner('info', `Set kata: ${SET_NAME[S.set]}`, 1800); }
+  else { Sound.click(); hintMission(); }
+}
+function resetAll() {
+  Sound.click();
+  S.drag = null; S.confetti = []; S.checkedOk = false; S.saved = null;
+  Object.keys(DEFAULTS.tools).forEach((k) => setTool(k, DEFAULTS.tools[k]));
+  hideBanner();
+  if (S.mod === 'konsep') setStep(0, true);
+  else if (S.mod === 'latihan') loadSet(DEFAULTS.set);
+  else loadMission(S.mi);
+  updatePanels(); renderMission();
+  // progres misi (bintang) sengaja dipertahankan
+}
+
+/* =========================================================
+   INTERAKSI KANVAS (Pointer Events: mouse + sentuh)
+   Seret kartu ke slot (slot terisi → bertukar). Atau ketuk kartu, lalu ketuk slot.
+   Ketuk kartu di slot → kembali ke baki.
+   ========================================================= */
+function cardAt(p) {
+  const H = CONFIG.CARD_H, order = S.cards.map((c, i) => i).reverse();
+  if (S.sel >= 0) { order.splice(order.indexOf(S.sel), 1); order.unshift(S.sel); }
+  return order.find((i) => { const c = S.cards[i]; return Math.abs(p[0] - c.x) <= c.wd / 2 + 4 && Math.abs(p[1] - c.y) <= H / 2 + 6; }) ?? -1;
+}
+function slotAt(p) {
+  for (let j = 0; j < 4; j++) { const r = slotRect(j); if (p[0] >= r.x - 12 && p[0] <= r.x + r.w + 12 && p[1] >= r.y - 12 && p[1] <= r.y + r.h + 12) return j; }
+  return -1;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  Sound.ensure();
+  if (S.drag || S.mod === 'konsep') return;
+  const p = toV(e), i = cardAt(p);
+  hideHint();
+  if (i < 0) {
+    const j = slotAt(p);
+    if (j >= 0 && S.sel >= 0) place(S.sel, j);
+    else if (S.sel >= 0) { S.sel = -1; }
+    return;
+  }
+  const c = S.cards[i];
+  S.drag = { id: e.pointerId, i, off: [p[0] - c.x, p[1] - c.y], p0: p, moved: false };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!S.drag || e.pointerId !== S.drag.id) {
+    if (!S.drag && S.mod !== 'konsep') { const p = toV(e); canvas.style.cursor = cardAt(p) >= 0 ? 'grab' : 'default'; }
+    return;
+  }
+  const p = toV(e), D = S.drag, c = S.cards[D.i];
+  if (!D.moved && Math.hypot(p[0] - D.p0[0], p[1] - D.p0[1]) > 8) { D.moved = true; S.sel = -1; }
+  if (!D.moved) return;
+  c.x = c.tx = p[0] - D.off[0]; c.y = c.ty = p[1] - D.off[1];
+  const h = slotAt(p); if (h !== S.hover) { S.hover = h; if (h >= 0) Sound.tick(); }
+});
+function endDrag(e) {
+  if (!S.drag || e.pointerId !== S.drag.id) return;
+  const D = S.drag, p = toV(e);
+  S.drag = null; S.hover = -1; canvas.style.cursor = 'grab';
+  if (e.type === 'pointercancel') { retarget(false); return; }
+  if (!D.moved) {                                     // ketuk
+    if (cardSlot(D.i) >= 0) place(D.i, -1);
+    else { S.sel = S.sel === D.i ? -1 : D.i; Sound.click(); }
+    return;
+  }
+  const j = slotAt(p);
+  if (j >= 0) place(D.i, j);
+  else if (cardSlot(D.i) >= 0) place(D.i, -1);
+  else retarget(false);
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* =========================================================
+   PASANG EVENT
+   ========================================================= */
+function bind() {
+  if (CONFIG.homeUrl) { const h = $('btnHome'); h.href = CONFIG.homeUrl; h.hidden = false; }
+  $('btnGo').addEventListener('click', goAction);
+  $('btnLeft').addEventListener('click', () => sideAction(-1));
+  $('btnRight').addEventListener('click', () => sideAction(1));
+  $('btnReset').addEventListener('click', resetAll);
+  $('btnTheme').addEventListener('click', () => { Sound.ensure(); Sound.click(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('btnSound').addEventListener('click', () => { Sound.ensure(); Sound.on = !Sound.on; store.set('sound', Sound.on ? 'on' : 'off'); updateSoundBtn(); Sound.click(); });
+  document.querySelectorAll('#segMod button').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); if (S.mod !== b.dataset.mod) setMod(b.dataset.mod); }));
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); setTool(b.dataset.tool, !S.tools[b.dataset.tool]); if (b.dataset.tool === 'baca' && S.tools.baca && S.ev.st === 'ok') speak(sentenceOf(slotWords())); }));
+  document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => { Sound.ensure(); Sound.click(); hideHint(); loadSet(b.dataset.set); }));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea')) return;
+    if (e.code === 'Space' && !e.target.closest('button, a')) { e.preventDefault(); goAction(); return; }
+    if (S.mod === 'konsep') {
+      if (e.code === 'ArrowRight') { e.preventDefault(); goAction(); }
+      else if (e.code === 'ArrowLeft' && S.step > 0) { e.preventDefault(); setStep(S.step - 1); }
+      return;
+    }
+    const free = S.cards.map((c, i) => i).filter((i) => cardSlot(i) < 0);
+    if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && free.length) {
+      e.preventDefault(); hideHint();
+      const k = free.indexOf(S.sel), d = e.code === 'ArrowLeft' ? -1 : 1;
+      S.sel = free[k < 0 ? (d > 0 ? 0 : free.length - 1) : (k + d + free.length) % free.length]; Sound.tick();
+    } else if (/^Digit[1-4]$/.test(e.code)) {
+      const j = Number(e.code.slice(5)) - 1;
+      if (S.sel >= 0) place(S.sel, j); else if (S.slots[j] >= 0) place(S.slots[j], -1);
+    } else if (e.code === 'Backspace' || e.code === 'Delete') { e.preventDefault(); clearSlots(); }
+  });
+  document.addEventListener('visibilitychange', () => { lastTs = 0; });
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+}
+function updateSoundBtn() {
+  const b = $('btnSound');
+  b.querySelector('use').setAttribute('href', Sound.on ? '#i-sound' : '#i-mute');
+  b.setAttribute('aria-label', Sound.on ? 'Matikan suara' : 'Nyalakan suara');
+  b.setAttribute('aria-pressed', String(!Sound.on));
+}
+
+/* =========================================================
+   LOOP UTAMA
+   ========================================================= */
+let lastTs = 0;
+function frame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts;
+  S.time += dt; S.animT += reduceMotion ? dt * 0.4 : dt; S.signT += dt;
+  if (S.shake.t > 0) S.shake.t = Math.max(0, S.shake.t - dt);
+  const ease = reduceMotion ? 1 : Math.min(1, dt * 12);
+  S.cards.forEach((c, i) => {
+    if (S.drag && S.drag.i === i && S.drag.moved) return;
+    c.x += (c.tx - c.x) * ease; c.y += (c.ty - c.y) * ease;
+    if (c.pop > 0) c.pop = Math.max(0, c.pop - dt * 3);
+  });
+  updateConfetti(dt);
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* MULAI */
+applyTheme(document.documentElement.dataset.theme);
+updateSoundBtn();
+buildMissionGrid();
+bind();
+resize();
+setMod(DEFAULTS.mod);
+renderBadges();
+renderMission();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
