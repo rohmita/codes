@@ -34,12 +34,16 @@ import math
 import unicodedata
 
 __all__ = [
-    "Canvas", "Node", "Edge", "Grid", "PALETTE", "SERIES", "FONT", "INK", "MUTED", "LINE", "BG",
+    "Canvas", "Node", "Edge", "Grid", "PALETTE", "SERIES", "FONT", "SYMBOL_FONT", "symbol_fallback", "INK", "MUTED", "LINE", "BG",
     "text_width", "wrap", "tree", "mindmap", "fishbone", "cycle", "timeline", "pyramid",
 ]
 
 # --------------------------------------------------------------------------- gaya
-FONT = "Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+# Gaya buku teks sekolah: serif Cambria. Caladea = metrik identik Cambria (Linux/ChromeOS).
+FONT = "Cambria, Caladea, Georgia, 'Times New Roman', serif"
+# Font cadangan untuk simbol (panah, ⇒, ≤, ∞, …) yang tidak ada di semua font serif.
+SYMBOL_FONT = "'Cambria Math', 'Segoe UI Symbol', 'DejaVu Sans', Arial, sans-serif"
+SYMBOLS = "→←↔⇒⇐⇔↑↓≤≥≠≈∞∑∫√∆∂∈∉⊂⊃∩∪"
 INK = "#1F2937"      # teks utama (kontras 14:1 di putih)
 MUTED = "#4B5563"    # teks sekunder (7.5:1)
 LINE = "#64748B"     # konektor default (4.7:1)
@@ -85,8 +89,8 @@ for _chars, _w in [
 
 
 def text_width(s, size=16, weight=400):
-    """Perkiraan lebar teks (px) untuk font sans-serif umum. Sengaja sedikit
-    melebihkan (aman untuk Inter/Segoe/Arial) agar teks tidak keluar kotak."""
+    """Perkiraan lebar teks (px). Sengaja melebihkan: ±15 % lebih lebar dari Cambria/Caladea
+    dan masih aman untuk Georgia/Arial, agar teks tidak keluar kotak."""
     total = 0
     for ch in str(s):
         w = _CW.get(ch)
@@ -301,6 +305,7 @@ class Canvas:
         self._bboxes = []
         self.viewbox = (0, 0, width, height)
         self._heading = None
+        self._caption = None
         self._content_top = None
         self.nodes = {}
         self._animated = False
@@ -362,6 +367,12 @@ class Canvas:
     def heading(self, title, subtitle=None, size=30, align="center"):
         """Judul diagram; diletakkan di atas isi saat save (pakai c.fit() agar ada ruang)."""
         self._heading = (title, subtitle, size, align)
+
+    def caption(self, text, number=None, size=18):
+        """Keterangan gambar ala buku teks, di BAWAH gambar, rata tengah:
+        **Gambar 1.2** Teks singkat. Isi teks: frasa pendek (≤ ±8 kata), bukan penjelasan.
+        number=None -> hanya teks; number="1.2" -> diawali "Gambar 1.2" tebal."""
+        self._caption = (text, number, size)
 
     # ---- node
     def node(self, cx, cy, text="", shape="round", color="blue", style="soft", size=18, weight=None,
@@ -692,6 +703,14 @@ class Canvas:
             cxm = (x0 + x1) / 2
             if x1 - x0 < need:
                 x0, x1 = cxm - need / 2, cxm + need / 2
+        self._content_bottom = y1
+        if self._caption:
+            text, num, csize = self._caption
+            y1 += csize * 2.2
+            need = text_width(("Gambar " + num + "  " if num else "") + text, csize, 400)
+            cxm = (x0 + x1) / 2
+            if x1 - x0 < need:
+                x0, x1 = cxm - need / 2, cxm + need / 2
         x0, y0, x1, y1 = x0 - margin, y0 - margin, x1 + margin, y1 + margin
         w, h = x1 - x0, y1 - y0
         if min_width and w < min_width:
@@ -733,6 +752,17 @@ class Canvas:
                     f'fill="{MUTED}" text-anchor="{anchor}">{esc(sub)}</text>')
         return f'<g id="heading">{out}</g>'
 
+    def _caption_svg(self):
+        if not self._caption:
+            return ""
+        text, num, size = self._caption
+        vx, vy, vw, vh = self.viewbox
+        bottom = getattr(self, "_content_bottom", None)
+        y = (bottom + size * 1.8) if bottom is not None else (vy + vh - 40)
+        lab = f'<tspan font-weight="700">Gambar {esc(num)}</tspan>  ' if num else ""
+        return (f'<g id="caption"><text x="{_f(vx + vw / 2)}" y="{_f(y)}" font-size="{size}" fill="{INK}" '
+                f'text-anchor="middle" xml:space="preserve">{lab}{esc(text)}</text></g>')
+
     def to_string(self):
         vx, vy, vw, vh = self.viewbox
         lab = "svg-title" + (" svg-desc" if self.desc else "")
@@ -754,16 +784,35 @@ class Canvas:
         h = self._heading_svg()
         if h:
             out.append(h)
+        cap = self._caption_svg()
+        if cap:
+            out.append(cap)
         for name in ("back", "edges", "nodes", "front"):
             if self.layers[name]:
                 out.append(f'<g id="layer-{name}">' + "\n".join(self.layers[name]) + "</g>")
         out.append("</svg>")
-        return "\n".join(out)
+        return symbol_fallback("\n".join(out))
 
     def save(self, path):
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(self.to_string())
         return path
+
+
+def symbol_fallback(svg):
+    """Bungkus simbol (panah, ⇒, ≤, ∞ …) di dalam teks dengan <tspan> berfont simbol,
+    karena font cadangan serif (Caladea/Georgia) tidak memiliki semuanya.
+    <title>, <desc>, <style> dan atribut tidak disentuh. Aman dipanggil berulang."""
+    import re as _re
+    ts = f'<tspan font-family="{esc(SYMBOL_FONT)}">'
+    keep = _re.compile(r"(<(title|desc|style)\b.*?</\2>|<tspan font-family=\"[^\"]*Cambria Math[^>]*>.*?</tspan>|<[^>]+>)", _re.S)
+    out, pos = [], 0
+    for m in keep.finditer(svg):
+        out.append(_re.sub(f"([{SYMBOLS}]+)", lambda k: ts + k.group(1) + "</tspan>", svg[pos:m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(_re.sub(f"([{SYMBOLS}]+)", lambda k: ts + k.group(1) + "</tspan>", svg[pos:]))
+    return "".join(out)
 
 
 # --------------------------------------------------------------------------- util jalur

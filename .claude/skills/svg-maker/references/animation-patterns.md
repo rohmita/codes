@@ -206,7 +206,7 @@ Suhu/energi: `animate attributeName="fill" values="#3A72DB;#DE5846;#3A72DB"`. Pe
 
 ## 12. Keterangan tahap yang berganti
 
-Teks penjelasan di satu tempat yang berganti mengikuti tahap. Agar versi statis tidak menampilkan semua teks bertumpuk:
+Teks penjelasan di satu tempat yang berganti mengikuti tahap. **Gaya buku teks: pakai label pendek (1–4 kata atau notasi), bukan kalimat — kalimat seperti contoh di bawah hanya bila pengguna meminta penjelasan.** Agar versi statis tidak menampilkan semua teks bertumpuk:
 
 - Keterangan tahap diberi `opacity="0"` (tersembunyi di statis); CSS keyframe menampilkannya pada jendela waktunya (animasi CSS mengalahkan atribut).
 - Satu keterangan **ringkasan** tampil di statis, dan di-animasi hanya tampil di bagian akhir putaran.

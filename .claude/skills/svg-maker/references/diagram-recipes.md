@@ -43,7 +43,7 @@ tree(c, {"text": "Kepala Sekolah", "sub": "Dra. Siti Aminah", "children": [
     {"text": "Wakasek Kesiswaan", "children": ["Pembina OSIS", "Guru BK"]},
     {"text": "Kepala TU", "children": ["Bendahara"]},
 ]}, max_width=170)
-c.heading("Struktur Organisasi Sekolah")
+c.caption("Struktur organisasi sekolah")
 c.fit(aspect=16/9); c.save("organisasi.svg")
 ```
 
@@ -91,7 +91,7 @@ c.edge(s, i); c.edge(i, d)
 c.edge(d, p, label="Ya"); c.edge(d, r, label="Tidak")
 c.edge(r, i, route="ortho", from_side="top", to_side="right", label="tes ulang")
 c.edge(p, e)
-c.heading("Alur Tindak Lanjut Asesmen")
+c.caption("Alur tindak lanjut asesmen")
 c.fit(aspect=4/3); c.save("flowchart.svg")
 ```
 
@@ -204,7 +204,7 @@ fishbone(c, "Siswa sering terlambat", {
     "Sekolah": ["Gerbang ditutup tanpa pembinaan", "Jam masuk terlalu pagi"],
     "Lingkungan": ["Kemacetan di jalan utama", "Angkutan umum terbatas"],
 })
-c.heading("Mengapa Siswa Sering Terlambat?")
+c.caption("Penyebab siswa terlambat")
 c.fit(aspect=16/9); c.save("fishbone.svg")
 ```
 
@@ -230,7 +230,7 @@ c.fit(aspect=16/9); c.save("siklus.svg")
 c = Canvas(title="Timeline")
 timeline(c, [("1908", "Budi Utomo berdiri"), ("1928", "Sumpah Pemuda"),
              ("1945", "Proklamasi Kemerdekaan"), ("1998", "Reformasi")], x0=0, x1=1000)
-c.heading("Tonggak Sejarah"); c.fit(aspect=16/9); c.save("timeline.svg")
+c.caption("Tonggak sejarah"); c.fit(aspect=16/9); c.save("timeline.svg")
 ```
 
 **Vertikal** (lebih dari 8 peristiwa atau keterangan panjang, cocok untuk modul potret):
@@ -323,7 +323,7 @@ c = Canvas(title="Piramida energi")
 pyramid(c, [{"text": "Konsumen III", "sub": "10 kkal"}, {"text": "Konsumen II", "sub": "100 kkal"},
             {"text": "Konsumen I", "sub": "1.000 kkal"}, {"text": "Produsen", "sub": "10.000 kkal"}],
         base_width=700, height=420)
-c.heading("Piramida Energi"); c.fit(aspect=16/9); c.save("piramida.svg")
+c.caption("Piramida energi"); c.fit(aspect=16/9); c.save("piramida.svg")
 ```
 
 ## 15. Pengatur grafis kelas
@@ -369,7 +369,7 @@ a = math.radians(-50)                                         # titik pada satu 
 for name, r_mid in [("Kerak", 254), ("Mantel", 195), ("Inti luar", 105), ("Inti dalam", 35)]:
     px, py = r_mid * math.cos(a), r_mid * math.sin(a)
     c.callout(px, py, 330, py, name, size=20, weight=600)     # garis mendatar sejajar: tidak saling silang
-c.heading("Lapisan Bumi")
+c.caption("Lapisan bumi")
 c.fit(aspect=16/9); c.save("lapisan-bumi.svg")
 ```
 

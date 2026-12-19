@@ -12,7 +12,7 @@ Isi folder:
 - `scripts/svgtool.py` — pemeriksa (`check`: lint + cek geometri teks di browser + pratinjau PNG + lembar frame animasi) dan pengekspor (`export`: PNG/MP4/GIF).
 - `references/diagram-recipes.md` — anatomi dan aturan tata letak tiap jenis diagram + contoh kode. **Baca bagian jenis yang sedang dibuat.**
 - `references/animation-patterns.md` — pola animasi teruji (CSS & SMIL) dan pemetaan konsep sains → pola. **Baca sebelum membuat animasi.**
-- `assets/examples/` — contoh jadi beserta skrip pembangkitnya: `fishbone-minat-baca` (statis, svgkit), `siklus-air` (ilustrasi sains beranimasi, Mode C: latar tulis tangan + partikel SMIL + keterangan berganti), `flowchart-asesmen-diagnostik` (flowchart muncul bertahap). Buka bila butuh acuan mutu atau pola kode.
+- `assets/examples/` — contoh jadi beserta skrip pembangkitnya: `fishbone-minat-baca` (statis, svgkit), `siklus-air` (ilustrasi sains beranimasi, Mode C: latar tulis tangan + partikel SMIL + keterangan berganti), `flowchart-asesmen-diagnostik` (flowchart muncul bertahap). Buka bila butuh acuan pola kode. Catatan: contoh-contoh ini dibuat sebelum gaya buku teks (font sans, judul di dalam gambar, keterangan panjang); ikuti **gaya default** di §3, bukan tampilan contoh.
 
 ## Alur kerja
 
@@ -60,9 +60,22 @@ Sebelum membangun, baca bagian jenis tersebut di `references/diagram-recipes.md`
 
 ## 3. Rencana tata letak dan gaya
 
+### Gaya default: gambar buku teks resmi sekolah
+
+Kecuali pengguna meminta gaya lain, setiap gambar dibuat seperti **ilustrasi di buku teks resmi sekolah** (buku siswa/buku guru): bersih, datar, tenang, dan bisa dicetak.
+
+- **Font serif Cambria** untuk semua teks: `Cambria, Caladea, Georgia, 'Times New Roman', serif` (sudah default di svgkit sebagai `FONT`). Caladea punya metrik identik dengan Cambria, jadi tata letak tetap sama di perangkat tanpa Cambria. Simbol (→ ⇒ ≤ ∞ …) otomatis dibungkus font simbol oleh svgkit (`symbol_fallback`); di Mode B panggil `symbol_fallback(svg)` sebelum menyimpan.
+- **Tanpa judul besar di dalam gambar.** Gambar buku teks diberi **keterangan di bawah gambar**, rata tengah: `c.caption("Garis singgung sebagai limit garis sekan", number="3.2")` → **Gambar 3.2** Garis singgung sebagai limit garis sekan. Pakai `number` hanya bila pengguna memberi nomor atau jelas untuk modul/buku; selain itu cukup teks. Jangan pakai `c.heading()` kecuali diminta (mis. poster atau slide judul).
+- **Teks singkat.** Keterangan gambar = frasa pendek (≤ ±8 kata), bukan kalimat penjelasan. Label = 1–4 kata atau notasi (`P(1, 1)`, `h`, `Δy`, `f′(1) = 2`). **Tanpa paragraf, subjudul penjelasan, atau narasi tahap** di dalam gambar — penjelasan ada di teks buku, bukan di gambar. Tambahkan penjelasan lengkap hanya bila pengguna memintanya.
+- **Bobot huruf normal.** Label 400–600; tebal (700) hanya untuk nomor gambar, nama bagian utama, atau hasil akhir. Hindari huruf 800/hitam.
+- **Notasi matematika ala buku:** variabel miring (`<tspan font-style="italic">x</tspan>`), angka dan nama fungsi tegak (`sin`, `log`, `f′`), desimal dengan koma (0,5), operator berspasi (`2 + h`).
+- **Garis & warna:** garis tepi dan sumbu gelap (#374151–#1F2937) 1,5–2 px; isian warna lembut (`tint`) dari `PALETTE`, maksimal 3–4 warna bermakna; tanpa bayangan, gradien mencolok, kartu kaca, atau sudut sangat membulat (rx ≤ 8). Latar putih polos.
+- **Kotak rumus/hasil** boleh dipakai, sederhana: isian tint + garis tipis, tanpa ikon dekoratif.
+
+
 **Urutan baca.** Tetapkan satu arah utama (kiri→kanan atau atas→bawah; mindmap & siklus searah jarum jam dari atas/kanan atas). Elemen yang dibaca berurutan harus sejajar pada garis yang sama.
 
-**Tipografi** (pada kanvas lebar 1280): judul 28–36 tebal; label utama 18–22; label sekunder 14–16; tidak ada teks < 14 (proyektor di kelas memperkecil segalanya). Font sistem dengan fallback: `Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` — jangan memuat font dari internet. Teks horizontal; teks miring/vertikal hanya untuk label sumbu.
+**Tipografi** (pada kanvas lebar 1280): keterangan gambar 18–20; label utama 18–22; label sekunder 15–16; tidak ada teks < 14 (proyektor di kelas memperkecil segalanya). Font: Cambria dengan fallback (lihat gaya default di atas) — jangan memuat font dari internet. Teks horizontal; teks miring/vertikal hanya untuk label sumbu.
 
 **Warna.** Pakai palet di svgkit (`PALETTE`, 8 warna; kombinasi tint/base/solid/ink sudah lolos uji kontras). Warna harus *bermakna* — satu warna per kategori/cabang/tahap, konsisten di seluruh gambar — dan tidak pernah menjadi satu-satunya pembeda (selalu ada label). Latar putih; teks gelap di atas isian lembut, teks putih hanya di atas isian `solid`.
 
@@ -92,7 +105,7 @@ lanj  = c.node(*g(0, 3), "Lanjut materi", color="teal")
 c.edge(start, tes); c.edge(tes, cek)
 c.edge(cek, lanj, label="Ya"); c.edge(cek, rem, label="Tidak")
 c.edge(rem, tes, route="ortho", from_side="top", to_side="right")   # loop balik
-c.heading("Alur Asesmen Diagnostik", "Awal semester")
+c.caption("Alur asesmen diagnostik")              # keterangan singkat di bawah gambar
 c.fit(aspect=16/9)                               # viewBox pas isi, rasio slide
 c.save("alur-asesmen.svg")
 ```
@@ -105,7 +118,7 @@ Ringkasan API (detail di docstring: `python3 -c "import svgkit; help(svgkit)"`):
 - `c.add(svg_mentah, layer, bbox)`, `c.add_def(...)`, `c.add_css(...)` untuk menyisipkan ilustrasi tulis tangan.
 - Layout: `tree`, `mindmap`, `fishbone`, `cycle`, `timeline`, `pyramid` (semuanya menerima `c` sebagai argumen pertama), `Grid`.
 - Animasi: `c.reveal(steps, step=0.8, hold=3)` muncul bertahap pada satu timeline berulang; `c.flow(edges)` garis "mengalir".
-- Akhiri dengan `c.heading(...)` (opsional), `c.fit(aspect=16/9)`, `c.save(path)`.
+- Akhiri dengan `c.caption(teks, number=None)` (keterangan buku teks di bawah gambar), `c.fit(aspect=16/9)`, `c.save(path)`. `c.heading(...)` hanya bila judul di dalam gambar diminta.
 - `c.measure(...)`, `text_width(...)`, `wrap(...)` untuk merencanakan jarak sebelum menempatkan.
 
 Untuk node dengan teks panjang, kecilkan `max_width` agar terbungkus menjadi 2–3 baris seimbang, bukan memperlebar kanvas. Tempatkan node dengan `Grid` agar sejajar sempurna; jangan menebak koordinat satu per satu.
@@ -116,7 +129,7 @@ Untuk ilustrasi (sel, siklus air, rangkaian listrik, tata surya) tulis SVG langs
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
-     role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Roboto, Arial, sans-serif">
+     role="img" aria-labelledby="t d" font-family="Cambria, Caladea, Georgia, 'Times New Roman', serif">
   <title id="t">Siklus air</title>
   <desc id="d">Air menguap dari laut, mengembun menjadi awan, turun sebagai hujan, dan mengalir kembali ke laut.</desc>
   <defs><!-- gradien, marker panah, path jalur gerak, <style> animasi --></defs>
@@ -125,6 +138,7 @@ Untuk ilustrasi (sel, siklus air, rangkaian listrik, tata surya) tulis SVG langs
   <g id="objek">…</g>      <!-- matahari, awan, gunung -->
   <g id="proses">…</g>     <!-- panah proses, partikel -->
   <g id="label">…</g>      <!-- teks selalu paling atas -->
+  <text x="640" y="700" text-anchor="middle" font-size="18"><tspan font-weight="700">Gambar 1.1</tspan>  Siklus air</text>  <!-- keterangan -->
 </svg>
 ```
 
@@ -148,6 +162,7 @@ Baca `references/animation-patterns.md` dulu. Prinsip yang paling sering menentu
 - **Keadaan dasar = gambar lengkap.** PowerPoint, Word, Canva, dan pratinjau statis mengabaikan animasi dan menampilkan keadaan dasar. Jadi sembunyikan sesuatu hanya *selama* animasi (keyframe CSS dengan `both`), jangan dengan atribut `opacity="0"` — kecuali partikel dekoratif yang memang tak punya posisi statis yang masuk akal.
 - **Sorot, jangan sembunyikan** bila gambar juga akan dicetak/dipakai statis: label tetap terlihat, animasi menyorot tahap aktif + partikel bergerak.
 - CSS `@keyframes` untuk opacity/transform; SMIL `animateMotion` untuk gerak sepanjang jalur, `animateTransform` untuk rotasi di titik tertentu, `animate` untuk atribut (`d`, `r`, warna).
+- **Narasi singkat atau tanpa narasi.** Keterangan tahap yang berganti (pola §12) hanya berupa label pendek (mis. "h = 0,5"), atau tidak ada sama sekali; kalimat penjelasan per tahap hanya bila diminta.
 - Selalu sertakan `@media (prefers-reduced-motion: reduce)` (svgkit menambahkannya otomatis).
 - Tempo: transisi 0,4–0,8 dtk; tiap tahap 1–2 dtk; tahan keadaan akhir 2–3 dtk sebelum mengulang.
 
@@ -162,7 +177,7 @@ Laporan berisi GALAT (XML rusak, teks keluar kanvas), PERINGATAN (teks bertumpuk
 - Semua teks terbaca dan tidak terpotong; tidak ada garis yang melintasi teks.
 - Panah menunjuk arah yang benar; urutan tahap benar; fakta benar.
 - Penjajaran rapi, jarak seimbang, tidak ada ruang kosong janggal atau bagian berdesakan.
-- Warna konsisten dengan maknanya; judul jelas.
+- Warna konsisten dengan maknanya; keterangan gambar singkat dan tepat; tidak ada kalimat penjelasan panjang di dalam gambar (kecuali diminta).
 - Animasi (dari lembar frame): urutannya masuk akal, tidak ada elemen "melompat" ke pojok (0,0), keadaan akhir lengkap.
 
 Perbaiki, jalankan ulang, lihat lagi. Biasanya 1–3 putaran. Pemeriksa geometri bekerja pada keadaan statis, jadi tumpang tindih yang hanya terjadi di tengah animasi harus dilihat dari lembar frame.
