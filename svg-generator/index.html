@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG Generator</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --ink:#1d2433; --muted:#6b7385; --line:#e3e6ec;
+    --accent:#4f46e5; --accent-ink:#fff; --err:#c0392b; --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12151c; --card:#1b1f29; --ink:#e8ebf2; --muted:#98a0b3; --line:#2b3140; --accent:#818cf8; --accent-ink:#0d0f14; --err:#ff7b6b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 40px}
+  header h1{margin:0;font-size:1.6rem;letter-spacing:-.01em}
+  header p{margin:4px 0 22px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  label{font-weight:600;font-size:.92rem;display:block;margin-bottom:8px}
+  textarea{width:100%;min-height:130px;resize:vertical;padding:12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 11px;font-size:.82rem;cursor:pointer}
+  .chip:hover{color:var(--ink);border-color:var(--accent)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+  button.primary{flex:1;min-width:140px;padding:11px 16px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+  button.primary:disabled{opacity:.6;cursor:wait}
+  .hint{color:var(--muted);font-size:.8rem;margin-top:8px}
+  .viewer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+  .viewer-head h2{font-size:1rem;margin:0}
+  .tools{display:flex;gap:6px}
+  .tools button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer}
+  .tools button:disabled{opacity:.4;cursor:not-allowed}
+  .stage{position:relative;aspect-ratio:1/1;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;
+    background-color:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%),linear-gradient(-45deg,#eee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eee 75%),linear-gradient(-45deg,transparent 75%,#eee 75%);
+    background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+  .stage svg{width:100%;height:100%;display:block}
+  .empty{color:#8a91a3;text-align:center;padding:20px;font-size:.95rem}
+  .loading{position:absolute;inset:0;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(255,255,255,.85);color:#333;font-weight:600}
+  .loading.on{display:flex}
+  .spinner{width:46px;height:46px;border-radius:50%;border:4px solid #d9dcf5;border-top-color:#4f46e5;animation:spin .8s linear infinite}
+  .btn-spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;display:none}
+  button.primary:disabled .btn-spin{display:inline-block}
+  .dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+  .elapsed{font-weight:400;font-size:.85rem;color:#666}
+  .error{color:var(--err);font-size:.9rem;margin-top:10px;display:none;white-space:pre-wrap}
+  details{margin-top:12px}
+  summary{cursor:pointer;color:var(--muted);font-size:.88rem}
+  pre{margin:8px 0 0;max-height:240px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.78rem;white-space:pre-wrap;word-break:break-all}
+  .history{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+  .history button{flex:0 0 64px;height:64px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px;cursor:pointer}
+  .history button svg{width:100%;height:100%}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>✏️ SVG Generator</h1>
+    <p>Tulis gambar yang kamu inginkan, lalu AI akan membuatkannya dalam format SVG.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <label for="prompt">Deskripsi gambar</label>
+      <textarea id="prompt" placeholder="Contoh: kucing oranye tidur di atas bantal biru, gaya flat"></textarea>
+      <div class="chips" id="chips">
+        <button class="chip">Rumah kecil dengan matahari terbit</button>
+        <button class="chip">Logo kopi minimalis</button>
+        <button class="chip">Roket meluncur ke luar angkasa</button>
+        <button class="chip">Diagram siklus air</button>
+        <button class="chip">Bunga matahari di pot</button>
+      </div>
+      <div class="row">
+        <select id="style" aria-label="Gaya gambar">
+          <option value="flat">Gaya: Flat</option>
+          <option value="line">Gaya: Line art</option>
+          <option value="cartoon">Gaya: Kartun</option>
+          <option value="minimal">Gaya: Minimalis</option>
+          <option value="icon">Gaya: Ikon</option>
+        </select>
+        <button class="primary" id="go"><span class="btn-spin"></span><span id="goLabel">Buat SVG</span></button>
+      </div>
+      <div class="hint">Tekan <b>Ctrl + Enter</b> untuk membuat.</div>
+      <div class="error" id="error"></div>
+    </section>
+
+    <section class="card">
+      <div class="viewer-head">
+        <h2>Hasil</h2>
+        <div class="tools">
+          <button id="copy" disabled>Salin kode</button>
+          <button id="dl" disabled>Unduh .svg</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="empty" id="empty">Gambar akan tampil di sini.</div>
+        <div id="out" style="width:100%;height:100%;display:none"></div>
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <div><span class="dots">Sedang menggambar</span></div>
+          <div class="elapsed" id="elapsed">0 detik</div>
+        </div>
+      </div>
+      <details>
+        <summary>Lihat kode SVG</summary>
+        <pre id="code">—</pre>
+      </details>
+      <div class="history" id="history"></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://taraka.id/apigate/index.php';
+const STYLE_TEXT = {
+  flat: 'gaya ilustrasi flat dengan warna cerah dan bentuk sederhana',
+  line: 'gaya line art: garis kontur tegas, tanpa isian atau isian minim',
+  cartoon: 'gaya kartun lucu dengan outline gelap dan warna ceria',
+  minimal: 'gaya minimalis, sedikit elemen, palet 2-3 warna',
+  icon: 'gaya ikon aplikasi, simetris, rapi, mudah dikenali di ukuran kecil'
+};
+const SYSTEM = `Kamu adalah ilustrator SVG ahli. Balas HANYA dengan satu kode SVG yang valid, tanpa penjelasan, tanpa markdown, tanpa code fence.
+Aturan:
+- Mulai dengan <svg dan akhiri dengan </svg>.
+- Wajib xmlns="http://www.w3.org/2000/svg" dan viewBox="0 0 512 512".
+- Jangan gunakan <script>, event handler, gambar eksternal, atau font eksternal.
+- Gambar harus lengkap, proporsional, berwarna menarik, dan sesuai permintaan.
+- Boleh memakai <defs>, gradient, dan <g> untuk merapikan.`;
+
+const $ = id => document.getElementById(id);
+const els = { prompt:$('prompt'), style:$('style'), go:$('go'), goLabel:$('goLabel'), err:$('error'),
+  out:$('out'), empty:$('empty'), loading:$('loading'), elapsed:$('elapsed'), code:$('code'),
+  copy:$('copy'), dl:$('dl'), history:$('history'), toast:$('toast') };
+let current = '', timer = null, busy = false;
+
+function toast(msg){ els.toast.textContent = msg; els.toast.classList.add('on'); setTimeout(()=>els.toast.classList.remove('on'), 1600); }
+
+// Ambil teks dari respons (bisa string JSON "...", objek JSON, atau teks biasa)
+function readText(raw){
+  try{
+    const j = JSON.parse(raw);
+    if (typeof j === 'string') return j;
+    if (j && typeof j === 'object'){
+      for (const k of ['response','result','text','answer','output','content','data','message']){
+        if (typeof j[k] === 'string') return j[k];
+      }
+      if (j.error) throw new Error(typeof j.error === 'string' ? j.error : JSON.stringify(j.error));
+    }
+  }catch(e){ if (e.message && !(e instanceof SyntaxError)) throw e; }
+  return raw;
+}
+
+// Ekstrak <svg>...</svg> lalu bersihkan elemen/atribut berbahaya
+function extractSvg(text){
+  const m = text.match(/<svg[\s\S]*?<\/svg>/i);
+  if (!m) throw new Error('Respons AI tidak berisi kode SVG. Coba ulangi atau ubah deskripsi.');
+  const doc = new DOMParser().parseFromString(m[0], 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (doc.querySelector('parsererror') || svg.nodeName.toLowerCase() !== 'svg')
+    throw new Error('Kode SVG dari AI tidak valid. Silakan coba lagi.');
+  doc.querySelectorAll('script, foreignObject, iframe, object, embed').forEach(n => n.remove());
+  doc.querySelectorAll('*').forEach(n => {
+    [...n.attributes].forEach(a => {
+      const name = a.name.toLowerCase(), val = a.value.trim().toLowerCase();
+      if (name.startsWith('on')) n.removeAttribute(a.name);
+      else if ((name === 'href' || name === 'xlink:href') && !val.startsWith('#') && !val.startsWith('data:image/')) n.removeAttribute(a.name);
+    });
+  });
+  if (!svg.getAttribute('xmlns')) svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  if (!svg.getAttribute('viewBox')){
+    const w = parseFloat(svg.getAttribute('width')) || 512, h = parseFloat(svg.getAttribute('height')) || 512;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  }
+  svg.removeAttribute('width'); svg.removeAttribute('height');
+  return new XMLSerializer().serializeToString(svg);
+}
+
+function setLoading(on){
+  busy = on;
+  els.go.disabled = on;
+  els.goLabel.textContent = on ? 'Membuat...' : 'Buat SVG';
+  els.loading.classList.toggle('on', on);
+  clearInterval(timer);
+  if (on){
+    const t0 = Date.now(); els.elapsed.textContent = '0 detik';
+    timer = setInterval(()=> els.elapsed.textContent = Math.floor((Date.now()-t0)/1000) + ' detik', 500);
+  }
+}
+
+function show(svg){
+  current = svg;
+  els.out.innerHTML = svg; els.out.style.display = 'block'; els.empty.style.display = 'none';
+  els.code.textContent = svg;
+  els.copy.disabled = els.dl.disabled = false;
+}
+
+function addHistory(svg, prompt){
+  const b = document.createElement('button');
+  b.title = prompt; b.innerHTML = svg;
+  b.onclick = () => { show(svg); els.prompt.value = prompt; };
+  els.history.prepend(b);
+  while (els.history.children.length > 10) els.history.lastChild.remove();
+}
+
+async function generate(){
+  const p = els.prompt.value.trim();
+  if (!p){ els.prompt.focus(); toast('Tulis deskripsi gambar dulu'); return; }
+  if (busy) return;
+  els.err.style.display = 'none';
+  setLoading(true);
+  const ctrl = new AbortController();
+  const killer = setTimeout(()=>ctrl.abort(), 120000);
+  try{
+    const res = await fetch(API, {
+      method:'POST', headers:{'Content-Type':'application/json'}, signal: ctrl.signal,
+      body: JSON.stringify({ prompt: `Buat gambar SVG: ${p}. Gunakan ${STYLE_TEXT[els.style.value]}.`, system: SYSTEM })
+    });
+    const raw = await res.text();
+    if (!res.ok) throw new Error(`Server menolak permintaan (HTTP ${res.status}).`);
+    const svg = extractSvg(readText(raw));
+    show(svg); addHistory(svg, p);
+  }catch(e){
+    els.err.textContent = '⚠️ ' + (e.name === 'AbortError' ? 'Waktu habis (lebih dari 2 menit). Coba lagi.'
+      : e instanceof TypeError ? 'Gagal terhubung ke server. Periksa koneksi internet.' : e.message);
+    els.err.style.display = 'block';
+  }finally{
+    clearTimeout(killer);
+    setLoading(false);
+  }
+}
+
+els.go.onclick = generate;
+els.prompt.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) generate(); });
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { els.prompt.value = c.textContent; els.prompt.focus(); });
+els.copy.onclick = async () => {
+  try{ await navigator.clipboard.writeText(current); toast('Kode SVG disalin'); }
+  catch{ toast('Gagal menyalin'); }
+};
+els.dl.onclick = () => {
+  const name = (els.prompt.value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'gambar') + '.svg';
+  const url = URL.createObjectURL(new Blob([current], {type:'image/svg+xml'}));
+  const a = Object.assign(document.createElement('a'), {href:url, download:name});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+};
+</script>
+</body>
+</html>
