@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tantangan: temukan puncak</title>
+<style>
+  html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}
+  html,body{width:100%;height:100%;}
+  #ggb-element{margin:0 auto;}
+  #ggb-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:15px/1.4 system-ui,sans-serif;color:#667;pointer-events:none}
+  #ggb-loading.err{color:#b00020;pointer-events:auto;padding:1em;text-align:center}
+  .ggb-wrap{position:relative;width:100%;height:100%}
+</style>
+<script src="https://www.geogebra.org/apps/deployggb.js"></script>
+</head>
+<body>
+<div class="ggb-wrap"><div id="ggb-element"></div><div id="ggb-loading">Memuat GeoGebra…</div></div>
+<script>
+(function () {
+  "use strict";
+  var RESPONSIVE = true;
+  var BRIDGE = true;
+  var ALLOWED = ["*"];
+  var WATCH = ["P"];
+  var WIN = [-3.0, 7.0, -5.0, 8.0], WIN_MODE = "fit";
+  var params = {
+    "appName": "classic",
+    "width": 800,
+    "height": 500,
+    "showToolBar": false,
+    "showMenuBar": false,
+    "showAlgebraInput": false,
+    "showResetIcon": false,
+    "showZoomButtons": false,
+    "showFullscreenButton": false,
+    "allowStyleBar": false,
+    "enableRightClick": false,
+    "enableLabelDrags": false,
+    "enableShiftDragZoom": true,
+    "enableUndoRedo": true,
+    "enableFileFeatures": false,
+    "showToolBarHelp": false,
+    "showStartTooltip": false,
+    "showSuggestionButtons": false,
+    "errorDialogsActive": false,
+    "showAnimationButton": true,
+    "showKeyboardOnFocus": false,
+    "preventFocus": true,
+    "capturingThreshold": 5,
+    "borderColor": "#ffffff",
+    "borderRadius": 0,
+    "language": "id",
+    "useBrowserForJS": false,
+    "playButton": false,
+    "id": "ggbApplet",
+    "disableAutoScale": true,
+    "perspective": "G"
+  };
+  var loading = document.getElementById("ggb-loading");
+  var api = null;
+
+  function viewport() {
+    return { w: Math.max(200, window.innerWidth), h: Math.max(150, window.innerHeight) };
+  }
+  if (RESPONSIVE) { var v = viewport(); params.width = v.w; params.height = v.h; }
+
+  function post(msg) {
+    if (BRIDGE && window.parent !== window) {
+      msg.source = "ggb-applet";
+      window.parent.postMessage(msg, ALLOWED.indexOf("*") >= 0 ? "*" : ALLOWED[0]);
+    }
+  }
+
+  // Pasang jendela koordinat. "fit": area WIN selalu terlihat penuh dengan skala x = y.
+  function fitWindow() {
+    if (!api || !WIN || WIN.length !== 4) return;
+    var x0 = WIN[0], x1 = WIN[1], y0 = WIN[2], y1 = WIN[3];
+    if (WIN_MODE === "fit") {
+      var v = RESPONSIVE ? viewport() : { w: params.width, h: params.height };
+      var s = Math.max((x1 - x0) / v.w, (y1 - y0) / v.h);
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - s * v.w / 2; x1 = cx + s * v.w / 2; y0 = cy - s * v.h / 2; y1 = cy + s * v.h / 2;
+    }
+    api.setCoordSystem(x0, x1, y0, y1);
+  }
+
+  params.appletOnLoad = function (ggb) {
+    api = ggb;
+    window.ggbApi = ggb;
+    loading.style.display = "none";
+    try {
+      api.setRepaintingActive(false);
+      const CMDS = ["f(x)=x^2-4x+1", "P=Point(f)", "SetCoords(P,-1,6)", "SetCaption(P,\"Geser aku\")", "SetLabelMode(P,3)", "ShowLabel(P,true)"];
+      var SCRIPT = /^\s*(Set|Show|Hide|Start|Stop|Zoom|Pan|Center|Delete|Rename|Execute|UpdateConstruction|Repeat|Play|Run|Turtle|Read|Select|Fit|Pause|Copy|Parse|Slow)[A-Za-z]*\s*\(/;
+      CMDS.forEach(function (c) { if (!api.evalCommand(c) && !SCRIPT.test(c)) console.warn('[ggb] perintah gagal:', c); });
+      fitWindow();
+      api.setColor("f", 21, 101, 192);
+      api.setColor("P", 239, 108, 0);
+      api.setFixed("f", true, false);
+      api.setRepaintingActive(true);
+    } catch (e) { console.error("[ggb] onLoad:", e); }
+    if (BRIDGE && WATCH.length) {
+      WATCH.forEach(function (n) {
+        api.registerObjectUpdateListener(n, function () {
+          var m = { type: "update", name: n, objType: api.getObjectType(n),
+            value: api.getValue(n), text: api.getValueString(n) };
+          if (m.objType === "point" || m.objType === "vector") { m.x = api.getXcoord(n); m.y = api.getYcoord(n); }
+          post(m);
+        });
+      });
+    }
+    post({ type: "ready" });
+  };
+
+  if (typeof GGBApplet === "undefined") {
+    loading.className = "err";
+    loading.textContent = "GeoGebra tidak dapat dimuat. Periksa koneksi internet atau lokasi deployggb.js.";
+    return;
+  }
+  var applet = new GGBApplet(params, true);
+  
+  window.addEventListener("load", function () { applet.inject("ggb-element"); });
+
+  if (RESPONSIVE) {
+    var t = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (api) { var v = viewport(); api.setSize(v.w, v.h); if (WIN_MODE === "fit") fitWindow(); }
+      }, 120);
+    });
+  }
+
+  // ---- Jembatan postMessage: halaman induk dapat mengendalikan applet ----
+  // parent: iframe.contentWindow.postMessage({ggb:"evalCommand", args:["A=(1,2)"], id:1}, "*")
+  var SAFE = ["evalCommand", "evalCommandGetLabels", "setValue", "getValue", "getValueString",
+    "setCoords", "getXcoord", "getYcoord", "setVisible", "setColor", "setFixed", "setTextValue",
+    "setCoordSystem", "setGridVisible", "setAxesVisible", "setPerspective", "showToolBar",
+    "showAlgebraInput", "showMenuBar", "setMode", "reset", "undo", "redo", "exists",
+    "getAllObjectNames", "deleteObject", "startAnimation", "stopAnimation", "setAnimating",
+    "getBase64", "getPNGBase64", "setLabelVisible", "setTrace", "setCaption", "setLineThickness",
+    "isAnimationRunning", "getObjectType", "getColor", "getVisible", "setUndoPoint", "refreshViews"];
+  if (BRIDGE) {
+    window.addEventListener("message", function (ev) {
+      if (ALLOWED.indexOf("*") < 0 && ALLOWED.indexOf(ev.origin) < 0) return;
+      var d = ev.data;
+      if (!d || typeof d !== "object" || typeof d.ggb !== "string") return;
+      var reply = { type: "result", id: d.id, method: d.ggb };
+      if (!api) { reply.error = "belum siap"; }
+      else if (SAFE.indexOf(d.ggb) < 0) { reply.error = "metode tidak diizinkan"; }
+      else {
+        try { reply.result = api[d.ggb].apply(api, d.args || []); }
+        catch (e) { reply.error = String(e); }
+      }
+      if (ev.source) {
+        reply.source = "ggb-applet";
+        ev.source.postMessage(reply, ev.origin === "null" ? "*" : ev.origin);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
