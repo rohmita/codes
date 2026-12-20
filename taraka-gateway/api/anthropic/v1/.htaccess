@@ -1,0 +1,17 @@
+# Arahkan semua request di /api/anthropic/v1/* ke index.php
+# (contoh: /api/anthropic/v1/messages, /api/anthropic/v1/models)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Teruskan header Authorization ke PHP (penting untuk PHP-FPM/CGI)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Matikan kompresi agar streaming (SSE) tidak tertahan
+<IfModule mod_env.c>
+    SetEnv no-gzip 1
+</IfModule>
