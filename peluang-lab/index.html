@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lab Peluang</title>
+<meta name="claude:search" content="Lab virtual peluang SMP: pabrik ruang sampel dan simulasi percobaan dalam satu layar. Pilih koin, dadu, spinner, atau kantong kelereng; klik titik sampel di tabel silang, diagram pohon, atau gambar untuk membentuk kejadian dan melihat peluang teoretis n(A)/n(S). Lempar 1 sampai 1.000 kali dan lihat frekuensi relatif mendekati garis peluang teoretis, hitung frekuensi harapan, amati hukum bilangan besar, dan temukan alat yang berat sebelah. Tampilan meja lab malam berwarna biru tua.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1730'/%3E%3Crect x='12' y='14' width='26' height='26' rx='6' fill='%23eef3fb'/%3E%3Ccircle cx='19' cy='21' r='3' fill='%230b1730'/%3E%3Ccircle cx='31' cy='33' r='3' fill='%230b1730'/%3E%3Ccircle cx='25' cy='27' r='3' fill='%23f472b6'/%3E%3Ccircle cx='44' cy='44' r='12' fill='%23fbbf24'/%3E%3Ccircle cx='44' cy='44' r='8' fill='none' stroke='%23b45309' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning lab, same family as TitrasiLab and StatLab
+   IDEA a night probability bench: on the left the sample-space "factory" (cross table, tree, wheel, bag) where events are clicked together; on the right the same apparatus thrown for real, bars climbing toward dashed theory lines
+   COLOUR night navy ground, near-white ink; pink = event A / theory, sky = empirical, amber = guess and expected frequency, gold = coins, outcome colours for spinner and marbles
+   TYPE Plus Jakarta Sans for UI, JetBrains Mono for readouts */
+:root{color-scheme:dark;--bg:#080e1b;--panel:rgba(13,22,40,.92);--panel2:#16223a;--line:rgba(148,163,184,.18);--line2:rgba(148,163,184,.32);--ink:#eef3fb;--mute:#9aabc3;--blue:#38bdf8;--violet:#a78bfa;--pink:#f472b6;--rose:#fb7185;--green:#34d399;--amber:#f5a524}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(1000px 640px at 40% 30%,#13203d,transparent 70%);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+sub,sup{line-height:0}
+.app{max-width:1500px;margin:0 auto;display:grid;gap:12px;padding-block:12px 28px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.logo{gap:9px;padding:6px 14px 6px 6px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#f472b6,#7c5cff);display:grid;place-items:center}
+.logo span{color:#f472b6}
+.seg button{border:0;background:none;border-radius:12px;padding:8px 13px;font-weight:700;font-size:14px;color:#cbd5e1;min-height:40px;white-space:nowrap}
+.seg button:hover{background:rgba(148,163,184,.1)}
+.seg button.on{background:var(--c,var(--blue));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--c,var(--blue)) 45%,transparent)}
+#tool{--c:#e0457f}#view{--c:#7c5cff}#rate{--c:#2a8ee0}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;display:grid;place-items:center;color:#cbd5e1}
+.ib:hover{border-color:var(--line2);background:rgba(148,163,184,.1)}
+.ib.on{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 50%,transparent)}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;height:clamp(500px,calc(100svh - 220px),740px)}
+.pane{display:grid;grid-template-rows:auto minmax(0,1fr) auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0a1224;background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);background-size:40px 40px}
+.cvbox{position:relative;min-height:0}
+.cvbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.ro{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-end;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(10,18,36,.75)}
+.ro small{display:block;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.ro b{font-size:19px;white-space:nowrap}
+.ro em{font-style:normal;font-size:13px;color:var(--mute);margin-left:4px;font-family:"JetBrains Mono",monospace}
+.ro .big b{font-size:28px;line-height:1.05}
+.ro .tag{margin-left:auto;align-self:center}
+.play{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px;border-top:1px solid var(--line);background:rgba(10,18,36,.8)}
+.btn{min-height:44px;padding:0 14px;border-radius:13px;border:1px solid var(--line2);background:var(--panel2);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:#64748b}
+.btn.drop{background:#be185d;border-color:#db2777}
+.btn.drop:hover{background:#db2777}
+.btn.auto.on{background:#2a8ee0;border-color:#38bdf8}
+.play .sep{width:1px;height:30px;background:var(--line)}
+#rate{background:rgba(7,13,26,.6);border:1px solid var(--line);border-radius:14px;padding:3px;display:flex}
+#rate button{padding:6px 11px;min-height:38px;font-size:13px}
+.ev{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ev button{min-height:36px;padding:0 11px;border-radius:11px;border:1px solid var(--line2);background:var(--panel2);font-weight:700;font-size:13px;white-space:nowrap}
+.ev button:hover{border-color:var(--pink)}
+.ev button.on{background:#9d174d;border-color:#f472b6;color:#fff}
+.ev button.ghost{background:none;color:var(--mute)}
+.toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-8px);max-width:min(92%,460px);padding:9px 14px;border-radius:12px;background:#1e293b;border:1px solid var(--line2);font-size:13.5px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;z-index:3}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.pk{background:#831843;border-color:#f472b6}
+/* sample space */
+.space{overflow:auto;padding:14px;display:grid;place-items:center;align-content:start}
+.space .cap{width:100%;font-size:13px;color:var(--mute);margin:0 0 8px;text-align:center}
+.space .cap b{color:var(--ink)}
+table.x{border-collapse:separate;border-spacing:4px;width:100%;max-width:560px;table-layout:fixed}
+table.x th{font-size:12.5px;color:var(--mute);font-weight:700;padding:2px;height:34px}
+table.x th button{width:100%;min-height:34px;border-radius:9px;border:1px dashed var(--line2);background:none;font-weight:800;font-size:14px;color:#cbd5e1}
+table.x th button:hover{border-color:var(--pink);color:#fff}
+table.x th.corner{font-size:11px;line-height:1.2;text-align:left}
+.cell{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line2);background:#111c33;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;position:relative;padding:2px;color:#dbe7f7;transition:background .12s,transform .12s}
+.cell:hover{border-color:#f9a8d4}
+.cell small{position:absolute;right:4px;bottom:1px;font-size:10px;color:var(--mute);font-weight:600}
+.cell.on{background:#be185d;border-color:#f9a8d4;color:#fff}
+.cell.on small{color:#fde7f3}
+.cell.co{background:repeating-linear-gradient(135deg,#111c33 0 6px,#1a2742 6px 12px)}
+.cell.hit{box-shadow:0 0 0 3px #38bdf8}
+.big .cell{min-height:58px;font-size:17px}
+.list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+.list .cell{width:auto;min-width:58px;min-height:52px;padding:4px 12px;font-size:16px}
+.setline{font-family:"JetBrains Mono",monospace;font-size:13px;color:#cbd5e1;margin:12px 0 0;text-align:center;overflow-wrap:anywhere;max-width:560px}
+.setline i{font-style:normal;color:#f9a8d4}
+svg.tree text{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;fill:#dbe7f7}
+svg.tree .lf{cursor:pointer}
+svg.tree .lf rect{fill:#111c33;stroke:rgba(148,163,184,.32)}
+svg.tree .lf:hover rect{stroke:#f9a8d4}
+svg.tree .lf.on rect{fill:#be185d;stroke:#f9a8d4}
+svg.tree .pr{font-size:11px;fill:#f5a524;font-weight:700}
+svg.pic .pt{cursor:pointer}
+svg.pic .pt:hover{filter:brightness(1.15)}
+/* ctrl */
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:12px 24px;align-items:center;padding:14px 20px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.sl.off{opacity:.4;pointer-events:none}
+.slh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+.slh span{font-weight:700;font-size:14px}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);font-weight:800;line-height:1;padding:0}
+.stp output{min-width:46px;text-align:center;font-size:13.5px;color:var(--c);white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.comp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.comp div{display:grid;gap:4px;justify-items:center;padding:6px;border-radius:12px;border:1px solid var(--line);background:rgba(7,13,26,.5)}
+.comp span{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.comp span i{width:12px;height:12px;border-radius:50%;background:var(--d)}
+.comp .stp output{min-width:22px;color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--p,50%),#273449 var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--p,50%),#273449 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#0a1224;border:4px solid var(--c);margin-top:-7px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#0a1224;border:4px solid var(--c)}
+.tg{display:grid;grid-template-columns:auto auto;gap:6px 22px;border-left:1px solid var(--line);padding-left:22px}
+.tg label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:30px}
+.tg label.off{opacity:.4}
+.tg input{position:absolute;opacity:0}
+.sw{width:38px;height:22px;border-radius:99px;background:#334155;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg input:checked+.sw{background:#2a8ee0}
+.tg input:checked+.sw::after{transform:translateX(16px)}
+.tg input:focus-visible+.sw{outline:2px solid var(--blue);outline-offset:2px}
+/* learn */
+.learn{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:16px 18px}
+.card h2{margin:0 0 4px;font-size:19px;letter-spacing:-.01em;line-height:1.3}
+.card .kick{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 2px}
+.card p{margin:6px 0;color:#d5deeb}
+.fx{margin:10px 0;padding:10px 12px;border-radius:12px;background:#050a14;border:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.8;color:#dbe7f7;overflow-wrap:anywhere}
+.fx i{font-style:normal;color:#f9a8d4}.fx .a{color:var(--amber)}.fx .s{color:var(--blue)}.fx .g{color:var(--green)}
+.scl{display:grid;gap:6px;margin-top:8px}
+.srow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:13px}
+.srow span{color:var(--mute);font-weight:600}
+.srow b{text-align:right;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.strk{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#1b2740,#334155)}
+.strk::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(203,213,225,.35)}
+.strk i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:var(--d);border:3px solid #0a1224;box-shadow:0 0 0 2px var(--d);transition:left .25s}
+.stk{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);line-height:1.2}
+.stk span:nth-child(2){text-align:center}.stk span:last-child{text-align:right}
+.bars{display:grid;gap:7px;margin-top:10px}
+.br{display:grid;grid-template-columns:9em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:13px}
+.br span:first-child{color:var(--mute);font-weight:600}
+.br .tr{height:14px;border-radius:99px;background:#1b2740;overflow:hidden}
+.br .tr i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.br b{text-align:right;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.myrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.myrow input{flex:1 1 120px;min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:#050a14}
+.chipn{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chipn button{min-height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:700;font-size:13px;font-family:"JetBrains Mono",monospace}
+.chipn button.on{background:#b45309;border-color:#f5a524;color:#fff}
+.small{min-height:36px;padding:0 12px;font-size:13px;border-radius:11px}
+.fb{margin-top:8px;font-size:13.5px;font-weight:600}
+.cvc{position:relative;height:230px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:#0a1224}
+.cvc canvas{position:absolute;inset:0;width:100%;height:100%}
+.ms{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.ms li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;font-size:14px;color:#d5deeb}
+.ms li i{width:24px;height:24px;border-radius:50%;border:2px solid #475569;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:transparent}
+.ms li.ok i{background:var(--green);border-color:var(--green);color:#052e1a}
+.ms li.ok span{color:var(--mute)}
+.prog{height:8px;border-radius:99px;background:#1b2740;overflow:hidden;margin:10px 0 2px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#7c5cff);transition:width .3s}
+.myst{margin:10px 0 4px;padding:12px;border-radius:14px;border:1px dashed #f472b6;background:rgba(236,72,153,.08)}
+.myst p{margin:0 0 8px;font-size:14px}
+.tbl{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+table.h{width:100%;border-collapse:collapse;font-size:13px}
+table.h th,table.h td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.h th{position:sticky;top:0;background:#16223a;color:var(--mute);font-weight:700}
+table.h td{font-family:"JetBrains Mono",monospace}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.stats b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+dialog{max-width:min(700px,calc(100vw - 28px));max-height:calc(100svh - 40px);border:1px solid var(--line2);border-radius:18px;background:#0e182b;color:var(--ink);padding:22px}
+dialog::backdrop{background:rgba(2,6,14,.72)}
+dialog h2{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+dialog h3{margin:16px 0 4px;font-size:16px}
+dialog ul{padding-left:20px;margin:6px 0 10px}
+dialog li{margin-bottom:6px;color:#cbd5e1}
+dialog li b{color:var(--ink)}
+.close{min-height:44px;border:1px solid var(--line2);background:var(--panel2);border-radius:12px;padding:0 18px;font-weight:700}
+@media(max-width:1200px){.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.tg{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px;grid-template-columns:repeat(3,auto);justify-content:start}}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);height:auto}.spacep .space{max-height:min(70svh,560px);min-height:300px}.simp .cvbox{height:min(66svh,520px);min-height:420px}.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.bar{display:grid;grid-template-columns:minmax(0,1fr) auto}.bar .grp{display:contents}.logo{justify-self:start}.icons{grid-column:2;grid-row:1}#tool{grid-column:1/-1;overflow-x:auto}.seg button{flex:1 0 auto;padding:7px 10px;font-size:13px}.ctrl{grid-template-columns:minmax(0,1fr);padding:14px}.tg{grid-template-columns:1fr 1fr;gap:8px 14px}.tg label{font-size:13px;white-space:normal}.ro{gap:4px 14px;padding:8px 12px}.ro b{font-size:16px}.ro .big b{font-size:22px}.btn{padding:0 11px;font-size:13px}.br{grid-template-columns:7em minmax(0,1fr) 4.4em}.comp{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{font-size:11.5px;min-height:38px}.cell small{display:none}}
+@media(max-width:420px){#rate button{padding:6px 8px}.play{gap:6px}}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after,.toast,.br .tr i,.prog i,.strk i,.cell{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="grp">
+      <div class="pill logo"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="12" height="12" rx="3" fill="#fff"/><circle cx="6.5" cy="6.5" r="1.4" fill="#7c5cff"/><circle cx="11.5" cy="11.5" r="1.4" fill="#7c5cff"/><circle cx="17" cy="17" r="5" fill="#fde7f3"/></svg></i><b>Peluang<span>Lab</span></b></div>
+      <div class="pill seg" id="tool" role="group" aria-label="Alat percobaan"><button data-v="coin1">1 koin</button><button data-v="coin2">2 koin</button><button data-v="die1">1 dadu</button><button data-v="die2" class="on">2 dadu</button><button data-v="spin">Spinner</button><button data-v="bag">Kelereng</button></div>
+    </div>
+    <div class="grp">
+      <div class="pill icons">
+        <button class="ib" id="resetB" title="Hapus hasil percobaan (R)" aria-label="Hapus hasil percobaan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+        <button class="ib" id="snd" title="Bunyi" aria-label="Bunyi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6"/></svg></button>
+        <button class="ib" id="helpB" title="Panduan dan konsep" aria-label="Panduan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="pane spacep" aria-label="Mode 1: ruang sampel dan peluang teoretis">
+      <div class="ro">
+        <div><small>n(S)</small><b class="mono" id="rNS">36</b></div>
+        <div><small>n(A)</small><b class="mono" id="rNA" style="color:var(--pink)">0</b></div>
+        <div class="big"><small>P(A) teoretis</small><b class="mono" id="rPA" style="color:var(--pink)">0</b><em id="rPA2"></em></div>
+        <div><small>P(Aᶜ) = 1 − P(A)</small><b class="mono" id="rPC" style="color:#cbd5e1">1</b></div>
+        <div class="pill seg tag" id="view" role="group" aria-label="Tampilan ruang sampel" style="padding:3px"></div>
+      </div>
+      <div class="space" id="space"></div>
+      <div class="play"><div class="ev" id="ev" role="group" aria-label="Kejadian siap pakai"></div></div>
+    </section>
+
+    <section class="pane simp" aria-label="Mode 2: simulasi percobaan">
+      <div class="ro">
+        <div><small>Percobaan</small><b class="mono" id="rN">0</b></div>
+        <div><small>f(A)</small><b class="mono" id="rFA" style="color:var(--blue)">0</b></div>
+        <div class="big"><small>P empiris = f(A)/N</small><b class="mono" id="rPE" style="color:var(--blue)">–</b></div>
+        <div><small>P teoretis</small><b class="mono" id="rPT" style="color:var(--pink)">–</b></div>
+        <div><small>Selisih</small><b class="mono" id="rD" style="color:var(--amber)">–</b></div>
+      </div>
+      <div class="cvbox" id="simBox"><canvas id="sim" aria-label="Alat percobaan dan grafik batang frekuensi relatif dibandingkan peluang teoretis"></canvas><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+      <div class="play">
+        <button class="btn drop" id="b1" title="Spasi">Lempar 1×</button>
+        <button class="btn" data-k="10">10×</button>
+        <button class="btn" data-k="100">100×</button>
+        <button class="btn" data-k="1000">1.000×</button>
+        <span class="sep"></span>
+        <button class="btn auto" id="bAuto" title="A">▶ Otomatis</button>
+        <div class="seg" id="rate" role="group" aria-label="Kecepatan otomatis"><button data-v="3">Pelan</button><button data-v="15" class="on">Sedang</button><button data-v="120">Cepat</button></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="ctrl" id="ctrl" aria-label="Pengaturan">
+    <div class="sl" id="slGuess" style="--c:#f5a524">
+      <div class="slh"><span>Tebak dulu P(A)</span><div class="stp"><button data-g="-1" aria-label="Kurangi tebakan">−</button><output class="mono" id="oGuess">50%</output><button data-g="1" aria-label="Tambah tebakan">+</button></div></div>
+      <input type="range" id="rGuess" min="0" max="1" step="0.01" value="0.5" aria-label="Tebakan peluang kejadian A">
+      <div class="hint"><button class="btn small" id="bLock" style="min-height:34px;font-size:13px">Kunci tebakan</button><span id="gFb">Tebak sebelum melihat jawabannya.</span></div>
+    </div>
+    <div class="sl" id="slComp" style="--c:#a78bfa">
+      <div class="slh"><span id="compT">Komposisi</span><span class="hint" id="compH"></span></div>
+      <div class="comp" id="comp"></div>
+    </div>
+    <div class="tg">
+      <label><span>Garis teoretis</span><input type="checkbox" id="t-theory"><span class="sw"></span></label>
+      <label><span>Nilai di batang</span><input type="checkbox" id="t-vals"><span class="sw"></span></label>
+      <label><span>Animasi lemparan</span><input type="checkbox" id="t-anim"><span class="sw"></span></label>
+      <label><span>Tunjukkan komplemen</span><input type="checkbox" id="t-comp"><span class="sw"></span></label>
+      <label><span>Sembunyikan jawaban</span><input type="checkbox" id="t-hide"><span class="sw"></span></label>
+      <label id="lMyst"><span>Alat misteri</span><input type="checkbox" id="t-myst"><span class="sw"></span></label>
+    </div>
+  </section>
+
+  <section class="learn">
+    <article class="card" id="concept" aria-live="polite"></article>
+    <article class="card">
+      <p class="kick">Kalkulator frekuensi harapan</p>
+      <h2 id="fhQ"></h2>
+      <div class="chipn" id="fhN" role="group" aria-label="Banyak percobaan" style="margin-top:8px"></div>
+      <div class="myrow"><input id="fhAns" inputmode="decimal" placeholder="Jawabanmu, mis. 100" aria-label="Jawaban frekuensi harapan"><button class="btn drop" id="fhChk">Periksa</button><button class="btn" id="fhRun">Uji dengan simulasi</button></div>
+      <div class="fb" id="fhFb"></div>
+      <div class="fx" id="fhFx"></div>
+      <div id="fhBars"></div>
+      <div class="tbl"><table class="h"><thead><tr><th>n</th><th>Harapan</th><th>Hasil nyata</th><th>Selisih</th><th>Selisih relatif</th></tr></thead><tbody id="fhHist"></tbody></table></div>
+    </article>
+    <article class="card">
+      <p class="kick">Hukum bilangan besar</p>
+      <h2 id="lawT">Makin banyak percobaan, peluang empiris makin dekat ke teoretis</h2>
+      <div class="cvc" id="convBox"><canvas id="conv" aria-label="Grafik peluang empiris kejadian A terhadap banyak percobaan"></canvas></div>
+      <div class="stats" id="stats"></div>
+      <p style="font-size:13.5px;color:var(--mute)">Garis putus-putus merah muda adalah peluang teoretis. Sumbu mendatar memakai skala 1, 10, 100, 1.000 supaya awal yang naik-turun dan akhir yang tenang sama-sama terlihat.</p>
+    </article>
+    <article class="card">
+      <p class="kick">Misi praktikum</p>
+      <h2>Jembatani kertas dan percobaan</h2>
+      <div class="prog"><i id="prog"></i></div>
+      <div class="myst" id="mystBox" hidden><p><b>Alat misteri aktif.</b> Satu sisi dibuat lebih berat, jadi lebih sering keluar. Peluang teoretis tetap menganggap alatnya adil. Lempar sebanyak mungkin, lalu tebak sisi mana yang berat.</p><div class="chipn" id="mystBtns"></div><div class="fb" id="mystFb"></div></div>
+      <ul class="ms" id="ms"></ul>
+    </article>
+  </section>
+</div>
+
+<dialog id="help">
+  <h2>Panduan PeluangLab</h2>
+  <p style="color:var(--mute);margin:0">Kiri: menghitung peluang di kertas (teoretis). Kanan: melakukan percobaannya (empiris). Keduanya memakai kejadian A yang sama.</p>
+  <h3>Cara memakai</h3>
+  <ul>
+    <li>Pilih alat di atas. Di panel kiri, <b>klik titik sampel</b> (sel tabel, ujung cabang pohon, juring spinner, atau kelereng) untuk memasukkannya ke kejadian A. Klik judul baris atau kolom tabel untuk memilih satu baris atau kolom sekaligus.</li>
+    <li>Tombol kejadian di bawah tabel langsung membentuk kejadian umum, misalnya "Jumlah 7" atau "Genap".</li>
+    <li>Di panel kanan, lempar 1×, 10×, 100×, atau 1.000×. Batang biru adalah frekuensi relatif, garis putus-putus adalah peluang teoretis.</li>
+    <li>Pintasan: <b>Spasi</b> = lempar 1×, <b>A</b> = otomatis, <b>R</b> = hapus hasil.</li>
+  </ul>
+  <h3>Konsep kunci</h3>
+  <ul>
+    <li><b>Ruang sampel (S)</b>: himpunan semua hasil yang mungkin. Tiap anggotanya disebut <b>titik sampel</b>. <b>Kejadian (A)</b> adalah himpunan bagian dari S.</li>
+    <li><b>Peluang teoretis</b>: P(A) = n(A) / n(S), asalkan setiap titik sampel <b>sama mungkin</b> muncul. Itu sebabnya spinner dibagi menjadi bagian-bagian sama besar: spinner merah-biru-kuning belum tentu 1/3 masing-masing.</li>
+    <li><b>Kisaran peluang</b>: 0 ≤ P(A) ≤ 1. P = 0 berarti mustahil, P = 1 berarti pasti terjadi.</li>
+    <li><b>Komplemen</b>: Aᶜ adalah "bukan A". P(Aᶜ) = 1 − P(A).</li>
+    <li><b>Peluang empiris (frekuensi relatif)</b> = f(A) / N, yaitu berapa kali A muncul dibagi banyak percobaan.</li>
+    <li><b>Frekuensi harapan</b>: Fh(A) = P(A) × n. Ini perkiraan, bukan janji: hasil nyata biasanya sedikit berbeda.</li>
+    <li><b>Hukum bilangan besar</b>: makin banyak percobaan, peluang empiris makin dekat ke peluang teoretis.</li>
+    <li><b>Koin tidak punya ingatan</b>: setelah 5 kali Gambar berturut-turut, peluang Gambar berikutnya tetap ½. Lihat "rentetan terpanjang" di kartu hukum bilangan besar: rentetan panjang ternyata wajar.</li>
+    <li><b>Diagram pohon</b>: peluang di ujung cabang = hasil kali peluang di sepanjang cabangnya, misalnya ½ × ½ = ¼.</li>
+  </ul>
+  <form method="dialog" style="text-align:right"><button class="close">Mengerti</button></form>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const f=(x,d=3)=>x==null||!isFinite(x)?'–':Number(x).toLocaleString('id-ID',{maximumFractionDigits:d});
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const frac=(a,b)=>{if(!b)return'–';if(a===0)return'0';if(a===b)return'1';const g=gcd(a,b);return g>1?`${a}/${b} = ${a/g}/${b/g}`:`${a}/${b}`};
+const fracS=(a,b)=>{if(!b)return'–';if(a===0)return'0';if(a===b)return'1';const g=gcd(a,b);return `${a/g}/${b/g}`};
+const pct=x=>f(x*100,1)+'%';
+const COLS={M:['Merah','#ef4444'],B:['Biru','#3b82f6'],K:['Kuning','#facc15'],H:['Hijau','#22c55e']};
+const PRIME=new Set([2,3,5,7,11]);
+
+/* ---------- state ---------- */
+const DEF={tool:'die2',view:{coin1:'list',coin2:'table',die1:'list',die2:'table',spin:'pic',bag:'pic'},rate:15,sound:false,comp:{spin:{M:2,B:2,K:1,H:0},bag:{M:5,B:3,K:2,H:0}},
+  t:{theory:true,vals:false,anim:true,comp:false,hide:false,myst:false},guess:.5,fhN:600};
+let st=JSON.parse(JSON.stringify(DEF));
+let T,A=new Set(),aName='Jumlah 7',seq=[],cnt=[],N=0,fA=0,conv=[],streak={cur:0,max:0,curA:0,maxA:0},last=[],disp={},auto=false,autoAcc=0,anim=null,spinAng=0;
+let done={},locked=false,fhHist=[],fhChecked=false,myst={heavy:-1,solved:false},usedPresets=new Set();
+
+/* ---------- tools ---------- */
+const NM={A:'Angka',G:'Gambar'};
+function build(){
+  const t=st.tool;let O=[],cats=[],stages,table=null,verb,noun,ev=[];
+  if(t==='coin1'){O=['A','G'].map(a=>({id:a,lab:a,long:NM[a],cat:a,f:[a]}));cats=[{k:'A',lab:'Angka',col:'#fbbf24'},{k:'G',lab:'Gambar',col:'#d97706'}];stages=[['A','G']];
+    noun='sebuah koin';verb='dilempar';ev=[['Muncul Angka',o=>o.id==='A'],['Muncul Gambar',o=>o.id==='G']]}
+  else if(t==='coin2'){for(const a of'AG')for(const b of'AG')O.push({id:a+b,lab:a+b,long:NM[a]+'–'+NM[b],cat:(a+b).split('G').length-1,f:[a,b]});
+    cats=[{k:0,lab:'2 Angka',col:'#fbbf24'},{k:1,lab:'1 A, 1 G',col:'#f59e0b'},{k:2,lab:'2 Gambar',col:'#d97706'}];stages=[['A','G'],['A','G']];
+    table={rows:['A','G'],cols:['A','G'],rh:'Koin 1',ch:'Koin 2',id:(r,c)=>r+c};noun='dua koin';verb='dilempar bersamaan';
+    ev=[['Tepat 1 Gambar',o=>o.cat===1],['Minimal 1 Gambar',o=>o.cat>=1],['Kedua sisi sama',o=>o.f[0]===o.f[1]],['2 Angka',o=>o.cat===0]]}
+  else if(t==='die1'){for(let a=1;a<=6;a++)O.push({id:''+a,lab:''+a,long:'mata '+a,cat:a,f:[a]});cats=O.map(o=>({k:o.cat,lab:o.lab,col:'#38bdf8'}));stages=[[1,2,3,4,5,6]];
+    noun='sebuah dadu';verb='dilempar';ev=[['Mata genap',o=>o.cat%2===0],['Mata prima',o=>PRIME.has(o.cat)],['Lebih dari 4',o=>o.cat>4],['Kelipatan 3',o=>o.cat%3===0]]}
+  else if(t==='die2'){for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)O.push({id:a+'-'+b,lab:a+','+b,long:`(${a}, ${b})`,cat:a+b,f:[a,b]});
+    cats=[];for(let s=2;s<=12;s++)cats.push({k:s,lab:''+s,col:'#38bdf8'});stages=[[1,2,3,4,5,6],[1,2,3,4,5,6]];
+    table={rows:[1,2,3,4,5,6],cols:[1,2,3,4,5,6],rh:'Dadu 1',ch:'Dadu 2',id:(r,c)=>r+'-'+c};noun='dua dadu';verb='dilempar bersamaan';
+    ev=[['Jumlah 7',o=>o.cat===7],['Mata kembar',o=>o.f[0]===o.f[1]],['Jumlah ≥ 10',o=>o.cat>=10],['Ada mata 6',o=>o.f.includes(6)],['Jumlah prima',o=>PRIME.has(o.cat)]]}
+  else{const c=st.comp[t];for(const k in COLS)for(let i=1;i<=c[k];i++)O.push({id:k+i,lab:k+i,long:COLS[k][0]+' '+i,cat:k,f:[k]});
+    cats=Object.keys(COLS).filter(k=>c[k]>0).map(k=>({k,lab:COLS[k][0],col:COLS[k][1]}));stages=[O.map(o=>o.lab)];
+    noun=t==='spin'?'spinner':'satu kelereng';verb=t==='spin'?'diputar':'diambil (lalu dikembalikan)';
+    ev=cats.map(x=>[x.lab,o=>o.cat===x.k]);if(cats.length>1)ev.push(['Bukan '+cats[0].lab.toLowerCase(),o=>o.cat!==cats[0].k])}
+  const idx=new Map(O.map((o,i)=>[o.id,i]));
+  const catN={};O.forEach(o=>catN[o.cat]=(catN[o.cat]||0)+1);
+  T={t,O,cats,stages,table,verb,noun,ev,idx,catN};
+}
+const inA=i=>A.has(T.O[i].id);
+const PA=()=>A.size/T.O.length;
+const hidden=()=>st.t.hide&&!locked;
+const mystOK=()=>st.tool==='coin1'||st.tool==='die1';
+
+/* ---------- simulation ---------- */
+function resetSim(quiet){seq=[];cnt=T.O.map(()=>0);N=0;fA=0;conv=[];streak={cur:0,max:0,curA:0,maxA:0};last=[];anim=null;disp={};if(!quiet)toast('Hasil percobaan dihapus')}
+function weights(){if(!(st.t.myst&&mystOK())||myst.heavy<0)return null;return T.O.map((o,i)=>i===myst.heavy?(st.tool==='coin1'?7:3):(st.tool==='coin1'?3:1))}
+function pickOne(w){if(!w)return Math.random()*T.O.length|0;const s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return w.length-1}
+let prevOut=-1;
+function apply(o){seq.push(o);cnt[o]++;N++;const a=inA(o);if(a)fA++;
+  streak.cur=o===prevOut?streak.cur+1:1;streak.max=Math.max(streak.max,streak.cur);prevOut=o;
+  streak.curA=a?streak.curA+1:0;streak.maxA=Math.max(streak.maxA,streak.curA);
+  if(N<=60||N%Math.ceil(N/90)===0)conv.push([N,fA/N]);
+  last.push(o);if(last.length>18)last.shift()}
+function recompute(){fA=0;conv=[];streak.curA=0;streak.maxA=0;let n=0;for(const o of seq){n++;const a=inA(o);if(a)fA++;streak.curA=a?streak.curA+1:0;streak.maxA=Math.max(streak.maxA,streak.curA);if(n<=60||n%Math.ceil(n/90)===0)conv.push([n,fA/n])}}
+const CAP=200000;
+function run(k,fromAuto){
+  if(anim&&anim.pend)finishAnim();
+  if(N+k>CAP){toast('Batas 200.000 percobaan. Tekan ulang untuk mulai lagi.');setAuto(false);return}
+  const w=weights();
+  if(k===1&&st.t.anim&&!fromAuto){const o=pickOne(w);startAnim([o],true);return}
+  for(let i=0;i<k;i++)apply(pickOne(w));
+  if(st.t.anim&&k<=10&&!fromAuto)startAnim([seq[seq.length-1]],false,.35);
+  blip(k);afterRun();
+}
+function startAnim(res,pend,dur){anim={t:0,dur:dur||(st.tool==='spin'?1.3:st.tool==='bag'?.8:.75),res,pend};
+  if(st.tool==='spin'){const n=T.O.length,seg=2*Math.PI/n,p=res[0],jit=(Math.random()-.5)*seg*.7,target=-(p+.5)*seg+jit;
+    const cur=((spinAng%(2*Math.PI))+2*Math.PI)%(2*Math.PI),tg=((target%(2*Math.PI))+2*Math.PI)%(2*Math.PI);anim.a0=spinAng;anim.a1=spinAng+2*Math.PI*(pend?3:1)+((tg-cur+2*Math.PI)%(2*Math.PI))}
+  if(pend)blip(0)}
+function finishAnim(){if(!anim)return;if(anim.pend){apply(anim.res[0]);blip(1,inA(anim.res[0]));afterRun()}if(anim.a1!=null)spinAng=anim.a1;anim=null}
+function afterRun(){uiDirty=convDirty=true;checkMissions()}
+function setAuto(on){auto=on;autoAcc=0;const b=$('#bAuto');b.classList.toggle('on',on);b.textContent=on?'❚❚ Berhenti':'▶ Otomatis'}
+
+/* ---------- sound + toast ---------- */
+let ac;function blip(k,good){if(!st.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  const fr=k===0?260:good?880:k>10?520:660;o.type=k===0?'triangle':'sine';o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*(k===0?1.6:.7),t+.09);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)}catch(e){}}
+let tT;function toast(t,pk){const el=$('#toast');el.textContent=t;el.classList.toggle('pk',!!pk);el.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),pk?4200:2600)}
+
+/* ---------- event A ---------- */
+function setA(ids,name){A=new Set(ids);aName=name;locked=false;fhChecked=false;$('#fhAns').value='';$('#fhFb').textContent='';recompute();spaceDirty=uiDirty=convDirty=true;checkMissions()}
+function toggleIds(ids){const all=ids.every(id=>A.has(id));ids.forEach(id=>all?A.delete(id):A.add(id));aName='pilihanmu';locked=false;fhChecked=false;recompute();spaceDirty=uiDirty=convDirty=true;checkMissions()}
+const setTxt=()=>A.size?'{'+T.O.filter(o=>A.has(o.id)).map(o=>st.tool==='die2'?o.long:o.lab).join(', ')+'}':'∅ (himpunan kosong)';
+
+/* ---------- Mode 1 rendering ---------- */
+let spaceDirty=true;
+function renderSpace(){
+  const v=st.view[st.tool],el=$('#space'),cmp=st.t.comp;let h='';
+  const cell=(o,extra='')=>{const on=A.has(o.id),hit=last.length&&T.O[last[last.length-1]].id===o.id;
+    return `<button class="cell${on?' on':cmp?' co':''}${hit?' hit':''}" data-id="${o.id}" aria-pressed="${on}" aria-label="${o.long}">${o.lab}${extra}</button>`};
+  if(v==='table'&&T.table){const tb=T.table;
+    h=`<p class="cap">Tabel silang: baris = <b>${tb.rh}</b>, kolom = <b>${tb.ch}</b>. ${st.tool==='die2'?'Angka kecil = jumlah mata.':''}</p><table class="x${st.tool==='coin2'?' big':''}"><thead><tr><th class="corner">${tb.rh} ↓<br>${tb.ch} →</th>${tb.cols.map(c=>`<th><button data-col="${c}" aria-label="Pilih kolom ${c}">${c}</button></th>`).join('')}</tr></thead><tbody>`+
+      tb.rows.map(r=>`<tr><th><button data-row="${r}" aria-label="Pilih baris ${r}">${r}</button></th>${tb.cols.map(c=>{const o=T.O[T.idx.get(tb.id(r,c))];return `<td>${cell(o,st.tool==='die2'?`<small>${o.cat}</small>`:'')}</td>`}).join('')}</tr>`).join('')+'</tbody></table>'}
+  else if(v==='tree')h=treeSVG();
+  else if(v==='pic')h=picSVG();
+  else h=`<p class="cap">Daftar semua titik sampel. Klik untuk memasukkan ke kejadian A.</p><div class="list">${T.O.map(o=>cell(o)).join('')}</div>`;
+  h+=`<p class="setline">S = {${st.tool==='die2'?'(1, 1), (1, 2), …, (6, 6)':T.O.map(o=>o.lab).join(', ')}}, n(S) = ${T.O.length}<br>A = <i>${setTxt()}</i>, n(A) = ${A.size}</p>`;
+  el.innerHTML=h;
+}
+function treeSVG(){
+  const S=T.stages,two=S.length===2,leaves=two?S[0].length*S[1].length:S[0].length,rowH=two&&leaves>12?24:32,W=two?440:330,H=leaves*rowH+20;
+  const x0=24,x1=two?150:190,x2=two?290:0,xl=two?330:220;let g='',y=10;
+  const p1=fracS(1,S[0].length),p2=two?fracS(1,S[1].length):'';
+  const leaf=(id,lab,yy,pr)=>{const on=A.has(id);return `<g class="lf${on?' on':''}" data-id="${id}" tabindex="0" role="button" aria-pressed="${on}"><rect x="${xl}" y="${yy-rowH/2+3}" width="${two?84:80}" height="${rowH-6}" rx="7"/><text x="${xl+8}" y="${yy+4.5}">${lab}</text>${pr?`<text class="pr" x="${xl+(two?88:84)}" y="${yy+4}">${pr}</text>`:''}</g>`};
+  g+=`<circle cx="${x0}" cy="${H/2}" r="5" fill="#f472b6"/>`;
+  if(!two){S[0].forEach((lab,i)=>{const yy=y+rowH*i+rowH/2,o=T.O[i];g+=`<path d="M${x0} ${H/2}L${xl-6} ${yy}" stroke="#475569" stroke-width="1.6" fill="none"/>`+(S[0].length<=8?`<text class="pr" x="${(x0+xl)/2}" y="${(H/2+yy)/2-4}">${p1}</text>`:'')+leaf(o.id,o.lab,yy,'')});
+    return `<p class="cap">Diagram pohon: setiap cabang berpeluang <b>${p1}</b>.</p><svg class="tree" viewBox="0 0 ${W+40} ${H}" width="100%" style="max-width:${W+40}px">${g}</svg>`}
+  const n2=S[1].length;
+  S[0].forEach((a,i)=>{const ym=y+rowH*n2*i+rowH*n2/2;g+=`<path d="M${x0} ${H/2}L${x1} ${ym}" stroke="#64748b" stroke-width="1.8" fill="none"/><rect x="${x1-2}" y="${ym-12}" width="30" height="24" rx="7" fill="#16223a" stroke="#475569"/><text x="${x1+13}" y="${ym+4.5}" text-anchor="middle">${a}</text>`;
+    if(S[0].length<=2)g+=`<text class="pr" x="${(x0+x1)/2}" y="${(H/2+ym)/2-5}">${p1}</text>`;
+    S[1].forEach((b,j)=>{const yy=y+rowH*(n2*i+j)+rowH/2,id=T.table.id(a,b),o=T.O[T.idx.get(id)];
+      g+=`<path d="M${x1+28} ${ym}L${xl-6} ${yy}" stroke="#475569" stroke-width="1.4" fill="none"/>`+(n2<=2?`<text class="pr" x="${(x1+xl)/2+10}" y="${(ym+yy)/2-4}">${p2}</text>`:'')+leaf(id,o.lab,yy,fracS(1,leaves))})});
+  return `<p class="cap">Diagram pohon: ${T.table.rh} lalu ${T.table.ch}. Peluang ujung = ${p1} × ${p2} = <b>${fracS(1,leaves)}</b>.</p><svg class="tree" viewBox="0 0 ${W+60} ${H}" width="100%" style="max-width:${W+60}px">${g}</svg>`;
+}
+function picSVG(){
+  const n=T.O.length;let g='';
+  if(st.tool==='spin'){const R=120,cx=150,cy=140,seg=2*Math.PI/n;
+    T.O.forEach((o,i)=>{const a0=-Math.PI/2+i*seg,a1=a0+seg,on=A.has(o.id),col=COLS[o.cat][1];
+      const p=(a)=>[cx+R*Math.cos(a),cy+R*Math.sin(a)],[xa,ya]=p(a0),[xb,yb]=p(a1),large=seg>Math.PI?1:0;
+      const d=n===1?`M${cx-R} ${cy}a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0`:`M${cx} ${cy}L${xa} ${ya}A${R} ${R} 0 ${large} 1 ${xb} ${yb}Z`;
+      const am=a0+seg/2,tx=cx+R*.66*Math.cos(am),ty=cy+R*.66*Math.sin(am);
+      g+=`<g class="pt" data-id="${o.id}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${o.long}"><path d="${d}" fill="${col}" fill-opacity="${on?1:st.t.comp?.25:.45}" stroke="${on?'#fff':'#0a1224'}" stroke-width="${on?4:2}"/><text x="${tx}" y="${ty+5}" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="14" fill="${o.cat==='K'?'#422006':'#fff'}">${o.lab}</text></g>`});
+    g+=`<circle cx="${cx}" cy="${cy}" r="10" fill="#0a1224" stroke="#cbd5e1" stroke-width="3"/><path d="M${cx} ${cy-R-4}l-11 -20h22z" fill="#eef3fb"/>`;
+    return `<p class="cap">Spinner dibagi <b>${n} juring sama besar</b>, jadi tiap juring sama mungkin. Klik juring untuk memasukkannya ke A.</p><svg class="pic" viewBox="0 0 300 280" width="100%" style="max-width:340px">${g}</svg>`}
+  const cols=Math.min(6,Math.ceil(Math.sqrt(n*1.4))),rows=Math.ceil(n/cols),r=17,W=cols*44+40,H=rows*44+70;
+  g+=`<path d="M20 30 Q${W/2} 8 ${W-20} 30 L${W-8} ${H-14} Q${W/2} ${H+6} 8 ${H-14} Z" fill="#3b2a1a" stroke="#8b6b45" stroke-width="3"/><path d="M${W/2-40} 26 q40 -22 80 0" stroke="#c4a27a" stroke-width="3" fill="none"/>`;
+  T.O.forEach((o,i)=>{const cx=40+(i%cols)*44+(Math.floor(i/cols)%2?11:0),cy=60+Math.floor(i/cols)*44,on=A.has(o.id),col=COLS[o.cat][1];
+    g+=`<g class="pt" data-id="${o.id}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${o.long}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="${on?1:st.t.comp?.3:.55}" stroke="${on?'#fff':'#0a1224'}" stroke-width="${on?4:2}"/><circle cx="${cx-6}" cy="${cy-6}" r="4" fill="#fff" opacity=".55"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="12" fill="${o.cat==='K'?'#422006':'#fff'}">${o.lab}</text></g>`});
+  return `<p class="cap">Kantong berisi <b>${n} kelereng</b>. Tiap kelereng sama mungkin terambil. Klik kelereng untuk memasukkannya ke A.</p><svg class="pic" viewBox="0 0 ${W} ${H+10}" width="100%" style="max-width:${Math.max(300,W*1.15)}px">${g}</svg>`;
+}
+function renderView(){const vs=st.tool==='coin2'||st.tool==='die2'?[['table','Tabel silang'],['tree','Pohon']]:st.tool==='spin'||st.tool==='bag'?[['pic','Gambar'],['list','Daftar'],['tree','Pohon']]:[['list','Daftar'],['tree','Pohon']];
+  if(!vs.some(x=>x[0]===st.view[st.tool]))st.view[st.tool]=vs[0][0];
+  $('#view').innerHTML=vs.map(([k,l])=>`<button data-v="${k}" class="${st.view[st.tool]===k?'on':''}">${l}</button>`).join('');
+  $('#ev').innerHTML=T.ev.map(([l],i)=>`<button data-e="${i}" class="${aName===l?'on':''}">${l}</button>`).join('')+`<button data-e="c" title="Ganti A dengan komplemennya">Aᶜ (bukan A)</button><button data-e="all" class="ghost">Pasti</button><button data-e="none" class="ghost">Kosongkan</button>`}
+
+/* ---------- canvases ---------- */
+function setupCv(cv,box){const c={cv,ctx:cv.getContext('2d'),W:300,H:300,dpr:1};
+  c.fit=()=>{const r=box.getBoundingClientRect();c.W=Math.max(260,r.width);c.H=Math.max(200,r.height);c.dpr=Math.min(2,devicePixelRatio||1);cv.width=c.W*c.dpr|0;cv.height=c.H*c.dpr|0};return c}
+const SC=setupCv($('#sim'),$('#simBox')),CV=setupCv($('#conv'),$('#convBox'));
+const roS=new ResizeObserver(()=>SC.fit());roS.observe($('#simBox'));
+const roV=new ResizeObserver(()=>{CV.fit();convDirty=true});roV.observe($('#convBox'));
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function die(ctx,x,y,s,face,rot,hl){ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);rr(ctx,-s/2,-s/2,s,s,s*.18);ctx.fillStyle='#f8fafc';ctx.fill();ctx.lineWidth=hl?4:2;ctx.strokeStyle=hl?'#f472b6':'#94a3b8';ctx.stroke();
+  ctx.fillStyle='#0f172a';for(const[px,py]of PIPS[face]){ctx.beginPath();ctx.arc(px*s*.27,py*s*.27,s*.085,0,Math.PI*2);ctx.fill()}ctx.restore()}
+function coin(ctx,x,y,R,face,sx,hl){ctx.save();ctx.translate(x,y);ctx.scale(Math.max(.06,sx),1);
+  const g=ctx.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R);g.addColorStop(0,'#fde68a');g.addColorStop(1,face==='A'?'#d97706':'#b45309');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();
+  ctx.lineWidth=hl?4:2;ctx.strokeStyle=hl?'#f472b6':'#78350f';ctx.stroke();ctx.beginPath();ctx.arc(0,0,R*.8,0,Math.PI*2);ctx.strokeStyle='rgba(120,53,15,.6)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#78350f';ctx.textAlign='center';ctx.textBaseline='middle';
+  if(face==='A'){ctx.font=`800 ${R*.62}px "JetBrains Mono",monospace`;ctx.fillText('500',0,-R*.05);ctx.font=`700 ${R*.22}px "Plus Jakarta Sans"`;ctx.fillText('ANGKA',0,R*.42)}
+  else{ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?R*.25:R*.58;ctx.lineTo(rr2*Math.cos(a),rr2*Math.sin(a)-R*.06)}ctx.closePath();ctx.fill();ctx.font=`700 ${R*.22}px "Plus Jakarta Sans"`;ctx.fillText('GAMBAR',0,R*.62)}
+  ctx.restore()}
+function wheel(ctx,cx,cy,R,ang,hlIdx){const n=T.O.length,seg=2*Math.PI/n;
+  T.O.forEach((o,i)=>{const a0=-Math.PI/2+ang+i*seg;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a0+seg);ctx.closePath();ctx.fillStyle=COLS[o.cat][1];ctx.globalAlpha=hlIdx<0||hlIdx===i?1:.55;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#0a1224';ctx.lineWidth=2;ctx.stroke();
+    if(A.has(o.id)){ctx.beginPath();ctx.arc(cx,cy,R+5,a0+.02,a0+seg-.02);ctx.strokeStyle='#f472b6';ctx.lineWidth=4;ctx.stroke()}});
+  ctx.beginPath();ctx.arc(cx,cy,7,0,Math.PI*2);ctx.fillStyle='#0a1224';ctx.fill();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy-R+10);ctx.lineTo(cx-10,cy-R-14);ctx.lineTo(cx+10,cy-R-14);ctx.closePath();ctx.fillStyle='#eef3fb';ctx.fill()}
+function marble(ctx,x,y,r,col,hl){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=hl?4:1.5;ctx.strokeStyle=hl?'#f472b6':'#0a1224';ctx.stroke();ctx.beginPath();ctx.arc(x-r*.35,y-r*.35,r*.25,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill()}
+const ease=t=>1-(1-t)**3;
+
+function drawSim(){
+  const c=SC,ctx=c.ctx,W=c.W,H=c.H;ctx.setTransform(c.dpr,0,0,c.dpr,0,0);ctx.clearRect(0,0,W,H);
+  const bandH=cl(H*.36,130,200),ax=Math.min(W*.3,200),ay=bandH/2+4;
+  // band background
+  ctx.fillStyle='rgba(7,13,26,.45)';ctx.fillRect(0,0,W,bandH);ctx.fillStyle='rgba(148,163,184,.16)';ctx.fillRect(0,bandH,W,1);
+  const lastO=anim?anim.res[0]:last.length?last[last.length-1]:-1,a=anim?cl(anim.t/anim.dur):1,rolling=anim&&a<1,isA=lastO>=0&&inA(lastO)&&!(anim&&anim.pend&&rolling);
+  const o=lastO>=0?T.O[lastO]:null,s=Math.min(bandH*.42,64);
+  if(st.tool==='coin1'||st.tool==='coin2'){const R=s*.62,k=st.tool==='coin2'?2:1;
+    for(let i=0;i<k;i++){const x=ax+(k===2?(i?1:-1)*R*1.25:0),face=o?o.f[i]:(i?'G':'A');const flip=rolling?Math.cos(a*Math.PI*7+i):1,fc=rolling?(Math.cos(a*Math.PI*7+i)>0?'A':'G'):face;coin(ctx,x,ay-(rolling?Math.sin(a*Math.PI)*bandH*.18:0),R,fc,Math.abs(flip),isA&&!rolling)}}
+  else if(st.tool==='die1'||st.tool==='die2'){const k=st.tool==='die2'?2:1;
+    for(let i=0;i<k;i++){const x=ax+(k===2?(i?1:-1)*s*.68:0),face=rolling?1+((Math.floor(a*14)+i*3)%6):o?o.f[i]:i?4:3;die(ctx,x,ay+(rolling?-Math.abs(Math.sin(a*Math.PI*3))*14:0),s,face,rolling?(1-a)*(i?-2.5:2.5)*Math.sin(a*9):0,isA&&!rolling)}}
+  else if(st.tool==='spin'){const ang=anim&&anim.a1!=null?anim.a0+(anim.a1-anim.a0)*ease(a):spinAng;wheel(ctx,ax,ay+6,Math.min(bandH*.4,70),ang,rolling||lastO<0?-1:lastO)}
+  else{const bw=Math.min(110,bandH*.7),bh=bandH*.48,bx=ax,by=ay+bandH*.12;
+    ctx.beginPath();ctx.moveTo(bx-bw/2,by-bh/2);ctx.quadraticCurveTo(bx,by-bh/2-12,bx+bw/2,by-bh/2);ctx.lineTo(bx+bw/2+8,by+bh/2);ctx.quadraticCurveTo(bx,by+bh/2+12,bx-bw/2-8,by+bh/2);ctx.closePath();ctx.fillStyle='#3b2a1a';ctx.fill();ctx.strokeStyle='#8b6b45';ctx.lineWidth=2.5;ctx.stroke();
+    T.O.slice(0,14).forEach((q,i)=>marble(ctx,bx-bw/2+14+(i%5)*(bw-20)/4.5,by-bh/2+16+Math.floor(i/5)*14,6,COLS[q.cat][1],false));
+    if(o){const yy=rolling?by-(by-ay+bandH*.28)*ease(a):ay-bandH*.28;marble(ctx,bx+(rolling?0:bw*.62),rolling?yy:ay-bandH*.05,15,COLS[o.cat][1],isA&&!rolling)}}
+  // result text + strip
+  const nar=W<560,tx=Math.min(ax*2+10,W*.5);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  if(o&&!(anim&&anim.pend&&rolling)){ctx.font='700 13px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#9aabc3';ctx.fillText('Hasil terakhir',tx,30);
+    ctx.font=`800 ${nar?15:20}px "JetBrains Mono",monospace`;ctx.fillStyle='#eef3fb';const lab=st.tool==='die2'?`${o.long}  Σ${o.cat}`:o.long;ctx.fillText(lab,tx,56);
+    ctx.font='800 13px "Plus Jakarta Sans",sans-serif';ctx.fillStyle=isA?'#f472b6':'#64748b';ctx.fillText(isA?(nar?'✓ A':'✓ termasuk kejadian A'):(nar?'✗ bukan A':'✗ bukan kejadian A'),tx,78)}
+  else if(!N&&!anim){ctx.font='700 14px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#9aabc3';ctx.fillText(nar?'Tekan Lempar':'Tekan Lempar untuk memulai',tx,52)}
+  if(last.length){ctx.font='700 11.5px "JetBrains Mono",monospace';let x=tx,y=bandH-30;const room=W-tx-10;
+    for(let i=last.length-1;i>=0;i--){const q=T.O[last[i]],t=st.tool==='die2'?String(q.cat):q.lab,w=ctx.measureText(t).width+12;if(x+w>tx+room)break;
+      rr(ctx,x,y,w,20,6);ctx.fillStyle=inA(last[i])?'#9d174d':'#1b2740';ctx.fill();ctx.fillStyle='#eef3fb';ctx.textAlign='center';ctx.fillText(t,x+w/2,y+14);ctx.textAlign='left';x+=w+4}
+    ctx.font='600 11px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#64748b';ctx.fillText('terbaru →',tx,y-6)}
+  // bars
+  const L=44,R=14,top=bandH+36,bot=H-44,h=bot-top,cats=T.cats,nb=cats.length+1,gap=10,sepW=18,bw=Math.max(8,(W-L-R-sepW-gap*(nb-1))/nb);
+  const theo=cats.map(k=>T.catN[k.k]/T.O.length),emp=cats.map(k=>N?T.O.reduce((s,q,i)=>s+(q.cat===k.k?cnt[i]:0),0)/N:0),pA=PA(),eA=N?fA/N:0;
+  const mx=Math.max(...theo,pA,...emp,eA,.05),ymax=Math.min(1,Math.ceil(mx*1.2*10)/10);
+  const Y=v=>bot-v/ymax*h;
+  ctx.font='600 11.5px "JetBrains Mono",monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  const yst=ymax<=.2?.05:ymax<=.5?.1:.2;for(let v=0;v<=ymax+1e-9;v+=yst){ctx.strokeStyle='rgba(148,163,184,.13)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();ctx.fillStyle='#9aabc3';ctx.fillText(f(v,2),L-6,Y(v))}
+  ctx.save();ctx.translate(12,top+h/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.font='600 11px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#64748b';ctx.fillText('frekuensi relatif',0,0);ctx.restore();
+  const bars=[...cats.map((k,i)=>({lab:k.lab,col:k.col,e:emp[i],t:theo[i],key:'c'+k.k})),{lab:'A',col:'#38bdf8',e:eA,t:pA,key:'A',isA:true}];
+  bars.forEach((b,i)=>{const x=L+i*(bw+gap)+(b.isA?sepW:0);disp[b.key]=disp[b.key]==null?b.e:disp[b.key];const v=disp[b.key];
+    rr(ctx,x,Y(v),bw,Math.max(0,bot-Y(v)),[Math.min(6,bw/3),Math.min(6,bw/3),0,0]);ctx.fillStyle=b.isA?'#38bdf8':st.tool==='spin'||st.tool==='bag'?b.col:'rgba(125,211,252,.75)';ctx.globalAlpha=N?1:.25;ctx.fill();ctx.globalAlpha=1;
+    if(b.isA){rr(ctx,x-3,top-6,bw+6,h+6,8);ctx.strokeStyle='rgba(244,114,182,.4)';ctx.lineWidth=1.5;ctx.stroke()}
+    if(st.t.theory&&!(b.isA&&hidden())){ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=b.isA?'#f472b6':'#f9a8d4';ctx.lineWidth=b.isA?3:2;ctx.beginPath();ctx.moveTo(x-4,Y(b.t));ctx.lineTo(x+bw+4,Y(b.t));ctx.stroke();ctx.restore()}
+    if(st.t.vals&&N){ctx.font='700 11px "JetBrains Mono",monospace';ctx.fillStyle='#eef3fb';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(f(b.e,2),x+bw/2,Y(v)-3)}
+    ctx.font=`700 ${bw<22?10.5:12}px "Plus Jakarta Sans",sans-serif`;ctx.fillStyle=b.isA?'#f472b6':'#cbd5e1';ctx.textAlign='center';ctx.textBaseline='top';
+    const lb=bw<44&&b.lab.length>3?b.lab.slice(0,3):b.lab;ctx.fillText(lb,x+bw/2,bot+6)});
+  ctx.font='600 11px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#64748b';ctx.textAlign='left';ctx.textBaseline='top';
+  ctx.fillText(st.tool==='die2'?'jumlah mata':st.tool==='coin2'?'banyak gambar':'hasil',L,bot+24);
+  ctx.textAlign='right';ctx.fillText('─ ─ peluang teoretis',W-R,top-26);
+}
+function stepDisp(dt){const k=1-Math.exp(-dt*10);const cats=T.cats;
+  cats.forEach(c=>{const key='c'+c.k,e=N?T.O.reduce((s,q,i)=>s+(q.cat===c.k?cnt[i]:0),0)/N:0;disp[key]=(disp[key]??e)+(e-(disp[key]??e))*k});
+  const eA=N?fA/N:0;disp.A=(disp.A??eA)+(eA-(disp.A??eA))*k}
+
+let convDirty=true;
+function drawConv(){
+  const c=CV,ctx=c.ctx,W=c.W,H=c.H;ctx.setTransform(c.dpr,0,0,c.dpr,0,0);ctx.clearRect(0,0,W,H);
+  const L=42,R=16,Tp=14,B=30,w=W-L-R,h=H-Tp-B,maxN=Math.max(10,N),lx=Math.log10(maxN);
+  const X=n=>L+Math.log10(Math.max(1,n))/lx*w,Y=v=>Tp+(1-v)*h;
+  ctx.font='600 11px "JetBrains Mono",monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of[0,.25,.5,.75,1]){ctx.strokeStyle='rgba(148,163,184,.13)';ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();ctx.fillStyle='#9aabc3';ctx.fillText(f(v,2),L-6,Y(v))}
+  ctx.textAlign='center';ctx.textBaseline='top';for(let p=0;p<=lx+1e-9;p++){const n=10**p;ctx.fillStyle='#9aabc3';ctx.fillText(f(n,0),X(n),Tp+h+6);ctx.strokeStyle='rgba(148,163,184,.1)';ctx.beginPath();ctx.moveTo(X(n),Tp);ctx.lineTo(X(n),Tp+h);ctx.stroke()}
+  const pA=PA();
+  if(!hidden()){ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle='#f472b6';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(L,Y(pA));ctx.lineTo(W-R,Y(pA));ctx.stroke();ctx.restore();
+    // ± band shrinking like 1/sqrt(n)
+    ctx.beginPath();for(let i=0;i<=60;i++){const n=10**(i/60*lx);ctx.lineTo(X(n),Y(cl(pA+1.96*Math.sqrt(pA*(1-pA)/n))))}for(let i=60;i>=0;i--){const n=10**(i/60*lx);ctx.lineTo(X(n),Y(cl(pA-1.96*Math.sqrt(pA*(1-pA)/n))))}ctx.closePath();ctx.fillStyle='rgba(244,114,182,.08)';ctx.fill()}
+  if(!conv.length){ctx.font='600 13px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#9aabc3';ctx.fillText('Belum ada percobaan',L+w/2,Tp+h/2-8);return}
+  ctx.strokeStyle='#38bdf8';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.beginPath();conv.forEach(([n,p],i)=>i?ctx.lineTo(X(n),Y(p)):ctx.moveTo(X(n),Y(p)));ctx.stroke();
+  const [ln,lp]=conv[conv.length-1];ctx.beginPath();ctx.arc(X(ln),Y(lp),4.5,0,Math.PI*2);ctx.fillStyle='#38bdf8';ctx.fill();
+  ctx.font='700 12px "Plus Jakarta Sans",sans-serif';ctx.textAlign=X(ln)>W-90?'right':'left';ctx.textBaseline='bottom';ctx.fillText('empiris '+f(lp,3),X(ln)+(X(ln)>W-90?-8:8),Y(lp)-6);
+}
+
+/* ---------- side panels ---------- */
+let uiDirty=true;
+function updUI(){
+  const nS=T.O.length,nA=A.size,pA=PA(),hid=hidden();
+  $('#rNS').textContent=nS;$('#rNA').textContent=nA;
+  $('#rPA').textContent=hid?'?':fracS(nA,nS);$('#rPA2').textContent=hid?'':(nA&&nA<nS?'≈ '+f(pA,3)+' = '+pct(pA):'');
+  $('#rPC').textContent=hid?'?':fracS(nS-nA,nS);
+  $('#rN').textContent=f(N,0);$('#rFA').textContent=f(fA,0);$('#rPE').textContent=N?f(fA/N,3):'–';
+  $('#rPT').textContent=hid?'?':f(pA,3);$('#rD').textContent=N&&!hid?f(Math.abs(fA/N-pA),3):'–';
+  concept();renderFH();renderStats();
+  $('#mystBox').hidden=!(st.t.myst&&mystOK());$('#lMyst').classList.toggle('off',!mystOK());
+  if(st.t.myst&&mystOK())$('#mystBtns').innerHTML=T.O.map((o,i)=>`<button data-m="${i}">${o.long}</button>`).join('');
+}
+function concept(){
+  const nS=T.O.length,nA=A.size,pA=PA(),hid=hidden(),el=$('#concept'),name=aName==='pilihanmu'?'kejadian pilihanmu':`"${aName}"`;
+  const word=pA===0?'mustahil':pA===1?'pasti terjadi':pA<.25?'kecil kemungkinannya':pA<.45?'cukup mungkin, tapi kurang dari separuh':pA<=.55?'sama besar dengan tidak terjadi':pA<.8?'lebih mungkin terjadi':'sangat mungkin terjadi';
+  let title,body;
+  if(!nA){title='Kejadian A masih kosong';body='Klik titik sampel di panel kiri, atau pilih tombol kejadian. Kejadian tanpa anggota adalah <b>kejadian mustahil</b>, peluangnya 0.'}
+  else if(hid){title=`Tebak dulu: berapa peluang ${name}?`;body='Jawaban disembunyikan. Hitung n(A) dan n(S) dari tabel atau pohon, geser penggeser <b>Tebak dulu</b>, lalu tekan <b>Kunci tebakan</b>.'}
+  else{title=`P(${aName==='pilihanmu'?'A':aName}) = ${fracS(nA,nS)}${nA&&nA<nS?' ≈ '+pct(pA):''}`;
+    body=`Ada <b>${nA}</b> titik sampel yang termasuk A dari <b>${nS}</b> titik sampel yang sama mungkin. Jadi ${name} ${word}. `+
+      (st.tool==='coin2'?'Perhatikan: "1 Angka 1 Gambar" punya dua titik sampel (AG dan GA), jadi lebih sering muncul daripada "2 Gambar".':st.tool==='die2'?'Jumlah 7 paling sering muncul karena punya titik sampel terbanyak, yaitu 6 pasangan.':st.tool==='spin'?'Juring dibuat sama besar supaya setiap titik sampel sama mungkin; warna dengan juring lebih banyak lebih sering muncul.':st.tool==='bag'?'Kelereng yang diambil dikembalikan lagi, jadi isi kantong tidak berubah dari satu pengambilan ke pengambilan berikutnya.':'')}
+  const fx=hid?`P(A) = n(A) / n(S) = ? / ${nS}`:`A = ${setTxt()}<br>P(A) = n(A) / n(S) = <i>${frac(nA,nS)}</i>${nA&&nA<nS?' ≈ '+f(pA,3):''}<br>P(Aᶜ) = 1 − P(A) = <span class="g">${fracS(nS-nA,nS)}</span>`+(N?`<br>Peluang empiris = f(A) / N = ${f(fA,0)} / ${f(N,0)} = <span class="s">${f(fA/N,3)}</span>`:'');
+  const rows=[];if(!hid)rows.push(['Teoretis',pA,'#f472b6']);if(st.t.comp&&!hid)rows.push(['Komplemen Aᶜ',1-pA,'#34d399']);if(locked||!st.t.hide)rows.push(['Tebakanmu',st.guess,'#f5a524']);if(N)rows.push(['Empiris',fA/N,'#38bdf8']);
+  const scale=`<div class="scl"><div class="srow"><span></span><div class="stk"><span>0<br>mustahil</span><span>½<br>sama besar</span><span>1<br>pasti</span></div><span></span></div>${rows.map(([l,v,c])=>`<div class="srow"><span>${l}</span><div class="strk"><i style="left:${v*100}%;--d:${c}"></i></div><b style="color:${c}">${f(v,2)}</b></div>`).join('')}</div>`;
+  el.innerHTML=`<p class="kick">Mode 1 · peluang teoretis</p><h2>${title}</h2><p>${body}</p><div class="fx">${fx}</div><p class="kick" style="margin-top:12px">Skala peluang</p>${scale}`;
+}
+const FHN=[60,120,300,600,1000];
+function renderFH(){
+  const pA=PA(),n=st.fhN,name=aName==='pilihanmu'?'kejadian A pilihanmu':`<b>${aName}</b>`,hid=hidden();
+  $('#fhQ').innerHTML=`Jika ${T.noun} ${T.verb} <span class="mono" style="color:var(--amber)">${f(n,0)}</span> kali, berapa kali ${name} diharapkan muncul?`;
+  $('#fhN').innerHTML='<span class="hint">n =</span>'+FHN.map(v=>`<button data-n="${v}" class="${v===n?'on':''}">${f(v,0)}</button>`).join('');
+  const fh=pA*n,show=fhChecked||fhHist.length&&fhHist[0].key===keyFH();
+  $('#fhFx').innerHTML=show&&!hid?`Fh(A) = P(A) × n = ${fracS(A.size,T.O.length)} × ${f(n,0)} = <span class="a">${f(fh,2)}</span> kali`:`Fh(A) = P(A) × n = ? × ${f(n,0)}`;
+  const r=fhHist[0];
+  $('#fhBars').innerHTML=r&&r.key===keyFH()?`<div class="bars"><div class="br"><span>Harapan</span><div class="tr"><i style="width:${r.fh/Math.max(r.fh,r.real,1)*100}%;background:#f5a524"></i></div><b>${f(r.fh,1)}</b></div><div class="br"><span>Hasil simulasi</span><div class="tr"><i style="width:${r.real/Math.max(r.fh,r.real,1)*100}%;background:#38bdf8"></i></div><b>${f(r.real,0)}</b></div></div><p style="font-size:13.5px;color:var(--mute)">Selisih ${f(Math.abs(r.real-r.fh),1)} kali dari ${f(r.n,0)} percobaan (${pct(Math.abs(r.real-r.fh)/r.n)} dari n). Frekuensi harapan adalah perkiraan, bukan janji.</p>`:'';
+  $('#fhHist').innerHTML=fhHist.length?fhHist.map(h=>`<tr><td>${f(h.n,0)}</td><td>${f(h.fh,1)}</td><td>${f(h.real,0)}</td><td>${f(Math.abs(h.real-h.fh),1)}</td><td>${pct(Math.abs(h.real-h.fh)/h.n)}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--mute);font-family:inherit">Tekan "Uji dengan simulasi" untuk mencatat hasil</td></tr>';
+}
+const keyFH=()=>st.tool+'|'+[...A].sort().join(',')+'|'+st.fhN;
+function renderStats(){
+  const pA=PA();
+  $('#stats').innerHTML=`<span>N = <b>${f(N,0)}</b></span><span>f(A) = <b>${f(fA,0)}</b></span><span>Rentetan A terpanjang: <b>${streak.maxA}</b></span><span>Hasil sama berturut-turut terpanjang: <b>${streak.max}</b></span>`;
+  $('#lawT').textContent=!N?'Makin banyak percobaan, peluang empiris makin dekat ke teoretis':N<30?'Percobaan masih sedikit: peluang empiris masih naik-turun':hidden()?'Garis biru mulai tenang di satu nilai. Itulah perkiraan peluangnya.':Math.abs(fA/N-pA)<.02?'Peluang empiris sudah sangat dekat dengan teoretis':'Terus tambah percobaan dan lihat garis biru mendekati garis merah muda';
+}
+
+/* ---------- missions ---------- */
+const MS=[
+  ['d16','Pada <b>2 dadu</b>, buat kejadian sendiri (klik sel) yang peluangnya tepat <b>1/6</b>, tetapi bukan "Jumlah 7".'],
+  ['zero','Buat kejadian <b>mustahil</b> (P = 0) dan kejadian <b>pasti</b> (P = 1).'],
+  ['big','Lakukan minimal <b>1.000 percobaan</b> sampai selisih empiris dan teoretis di bawah <b>0,02</b>.'],
+  ['coin','Pada <b>2 koin</b>, buktikan dengan minimal 100 lemparan bahwa "1 A, 1 G" lebih sering daripada "2 Gambar".'],
+  ['fh','Jawab soal <b>frekuensi harapan</b> dengan benar, lalu ujilah dengan simulasi.'],
+  ['spin','Atur spinner dengan minimal 3 warna sehingga <b>P(Merah) = 1/2</b>.'],
+  ['guess','Nyalakan <b>Sembunyikan jawaban</b>, lalu tebak P(A) dengan selisih paling banyak 0,05.'],
+  ['myst','Nyalakan <b>Alat misteri</b> (1 koin atau 1 dadu) dan temukan sisi yang berat sebelah.']];
+let zeroF={z:false,o:false};
+function checkMissions(){
+  const ok={},pA=PA();
+  if(st.tool==='die2'){const ids=[...A];ok.d16=A.size===6&&!(ids.every(id=>T.O[T.idx.get(id)].cat===7))}
+  if(A.size===0)zeroF.z=true;if(A.size===T.O.length)zeroF.o=true;ok.zero=zeroF.z&&zeroF.o;
+  ok.big=N>=1000&&A.size>0&&A.size<T.O.length&&Math.abs(fA/N-pA)<.02;
+  if(st.tool==='coin2'&&N>=100){const c1=cnt[T.idx.get('AG')]+cnt[T.idx.get('GA')],c2=cnt[T.idx.get('GG')];ok.coin=c1>c2}
+  if(st.tool==='spin'){const c=st.comp.spin,tot=c.M+c.B+c.K+c.H;ok.spin=Object.values(c).filter(x=>x>0).length>=3&&c.M*2===tot}
+  for(const[k,t]of MS)if(ok[k]&&!done[k])win(k);
+  renderMS();
+}
+function win(k){if(done[k])return;done[k]=true;const t=MS.find(m=>m[0]===k)[1];toast('Misi selesai: '+t.replace(/<[^>]+>/g,''),true);blip(1,true);renderMS()}
+function renderMS(){$('#ms').innerHTML=MS.map(([k,t])=>`<li class="${done[k]?'ok':''}"><i>✓</i><span>${t}</span></li>`).join('');$('#prog').style.width=(MS.filter(([k])=>done[k]).length/MS.length*100)+'%'}
+
+/* ---------- controls ---------- */
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)})}
+const setSeg=(id,v)=>$$(id+' button').forEach(x=>x.classList.toggle('on',x.dataset.v===String(v)));
+function defaultA(){const e=T.ev[0];return[T.O.filter(e[1]).map(o=>o.id),e[0]]}
+function changeTool(v,keepA){st.tool=v;build();if(!keepA){const[ids,n]=defaultA();A=new Set(ids);aName=n}locked=false;fhChecked=false;$('#fhFb').textContent='';$('#fhAns').value='';myst={heavy:-1,solved:false};$('#mystFb').textContent='';if(st.t.myst&&mystOK())newMyst();
+  resetSim(true);setAuto(false);renderView();syncComp();spaceDirty=uiDirty=convDirty=true;checkMissions()}
+seg('#tool',v=>{changeTool(v);toast({coin1:'1 koin: n(S) = 2',coin2:'2 koin: n(S) = 2 × 2 = 4',die1:'1 dadu: n(S) = 6',die2:'2 dadu: n(S) = 6 × 6 = 36',spin:'Spinner: atur warna di bagian Komposisi',bag:'Kantong kelereng: atur isinya di bagian Komposisi'}[v])});
+$('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view[st.tool]=b.dataset.v;renderView();spaceDirty=true});
+seg('#rate',v=>{st.rate=+v});
+$('#ev').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.e;
+  if(k==='c'){setA(T.O.filter(o=>!A.has(o.id)).map(o=>o.id),aName==='pilihanmu'?'pilihanmu':(aName.startsWith('Bukan ')?aName.slice(6):'Bukan '+aName.toLowerCase()));toast('Komplemen: P(Aᶜ) = 1 − P(A)')}
+  else if(k==='all'){setA(T.O.map(o=>o.id),'Kejadian pasti');toast('Kejadian pasti: P = 1')}
+  else if(k==='none'){setA([],'Kejadian mustahil');toast('Kejadian mustahil: P = 0')}
+  else{const[l,fn]=T.ev[+k];setA(T.O.filter(fn).map(o=>o.id),l)}
+  renderView()});
+$('#space').addEventListener('click',e=>{const t=e.target.closest('[data-id],[data-row],[data-col]');if(!t)return;
+  if(t.dataset.id)toggleIds([t.dataset.id]);
+  else if(t.dataset.row){const r=isNaN(+t.dataset.row)?t.dataset.row:+t.dataset.row;toggleIds(T.table.cols.map(c=>T.table.id(r,c)))}
+  else{const c=isNaN(+t.dataset.col)?t.dataset.col:+t.dataset.col;toggleIds(T.table.rows.map(r=>T.table.id(r,c)))}
+  renderView()});
+$('#space').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-id]')){e.preventDefault();toggleIds([e.target.dataset.id]);renderView()}});
+$('#b1').onclick=()=>run(1);
+$$('.play [data-k]').forEach(b=>b.onclick=()=>run(+b.dataset.k));
+$('#bAuto').onclick=()=>setAuto(!auto);
+$('#resetB').onclick=()=>{resetSim();setAuto(false);uiDirty=convDirty=spaceDirty=true};
+$('#snd').onclick=()=>{st.sound=!st.sound;$('#snd').classList.toggle('on',st.sound);if(st.sound)blip(1)};
+$('#helpB').onclick=()=>{try{$('#help').showModal()}catch(e){$('#help').setAttribute('open','')}};
+['theory','vals','anim','comp','hide','myst'].forEach(k=>$('#t-'+k).onchange=e=>{
+  if(k==='myst'&&!mystOK()){e.target.checked=false;toast('Alat misteri hanya untuk 1 koin atau 1 dadu');return}
+  st.t[k]=e.target.checked;
+  if(k==='hide'){locked=false;$('#gFb').textContent=st.t.hide?'Jawaban disembunyikan. Tebak, lalu kunci.':'Tebak sebelum melihat jawabannya.'}
+  if(k==='myst'){if(st.t.myst){newMyst();resetSim(true);toast('Satu sisi kini lebih berat. Selidiki dengan banyak lemparan!',true)}else{myst={heavy:-1,solved:false};resetSim(true)}$('#mystFb').textContent=''}
+  spaceDirty=uiDirty=convDirty=true});
+function newMyst(){myst={heavy:Math.random()*T.O.length|0,solved:false}}
+$('#mystBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.m,fb=$('#mystFb');
+  if(N<60){fb.style.color='var(--amber)';fb.textContent='Datanya masih terlalu sedikit. Lempar minimal 60 kali dulu.';return}
+  if(i===myst.heavy){fb.style.color='var(--green)';fb.textContent=`Tepat! ${T.O[i].long} dibuat lebih berat. Frekuensi relatifnya ${f(cnt[i]/N,3)}, jauh dari peluang teoretis ${fracS(1,T.O.length)} untuk alat yang adil.`;myst.solved=true;win('myst')}
+  else{fb.style.color='var(--rose)';fb.textContent=`Belum. Frekuensi relatif ${T.O[i].long} = ${f(cnt[i]/N,3)}. Bandingkan dengan garis teoretis, dan tambah percobaan.`}});
+// guess
+function syncGuess(){const r=$('#rGuess');r.value=st.guess;r.style.setProperty('--p',st.guess*100+'%');$('#oGuess').textContent=f(st.guess*100,0)+'%'}
+$('#rGuess').oninput=e=>{st.guess=+e.target.value;syncGuess();uiDirty=true};
+$('#slGuess').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;st.guess=cl(Math.round((st.guess+b.dataset.g*.01)*100)/100);syncGuess();uiDirty=true});
+$('#bLock').onclick=()=>{const pA=PA(),d=Math.abs(st.guess-pA),fb=$('#gFb');locked=true;
+  fb.innerHTML=`Tebakan ${f(st.guess,2)}, teoretis ${f(pA,3)} (${fracS(A.size,T.O.length)}). ${d<=.05?'<b style="color:var(--green)">Hebat, sangat dekat!</b>':d<=.15?'Lumayan dekat.':'Masih jauh. Coba hitung n(A) dan n(S) lagi.'}`;
+  if(d<=.05&&st.t.hide)win('guess');spaceDirty=uiDirty=convDirty=true};
+// composition
+function syncComp(){const on=st.tool==='spin'||st.tool==='bag';$('#slComp').classList.toggle('off',!on);
+  $('#compT').textContent=st.tool==='bag'?'Isi kantong kelereng':st.tool==='spin'?'Komposisi juring spinner':'Komposisi warna';
+  $('#compH').textContent=on?`n(S) = ${T.O.length}`:'Pilih Spinner atau Kelereng';
+  const c=on?st.comp[st.tool]:st.comp.spin;
+  $('#comp').innerHTML=Object.entries(COLS).map(([k,[n,col]])=>`<div><span><i style="--d:${col}"></i>${n}</span><div class="stp"><button data-c="${k}" data-d="-1" aria-label="Kurangi ${n}">−</button><output class="mono">${c[k]}</output><button data-c="${k}" data-d="1" aria-label="Tambah ${n}">+</button></div></div>`).join('')}
+$('#comp').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=st.comp[st.tool],k=b.dataset.c,nv=c[k]+ +b.dataset.d,tot=Object.values(c).reduce((a,x)=>a+x,0)+ +b.dataset.d;
+  if(nv<0||nv>8)return;if(tot<1){toast('Minimal harus ada 1 bagian');return}if(tot>(st.tool==='spin'?16:24)){toast('Sudah penuh');return}
+  const keepCols=new Set(T.O.filter(o=>A.has(o.id)).map(o=>o.cat));c[k]=nv;build();A=new Set(T.O.filter(o=>keepCols.has(o.cat)).map(o=>o.id));
+  resetSim(true);setAuto(false);renderView();syncComp();spaceDirty=uiDirty=convDirty=true;checkMissions()});
+// frequency expectation
+$('#fhN').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;st.fhN=+b.dataset.n;fhChecked=false;$('#fhFb').textContent='';uiDirty=true});
+$('#fhChk').onclick=()=>{const v=parseFloat($('#fhAns').value.replace(',','.')),fh=PA()*st.fhN,fb=$('#fhFb');
+  if(!isFinite(v)){fb.style.color='var(--amber)';fb.textContent='Ketik sebuah angka dulu.';return}
+  fhChecked=true;const ok=Math.abs(v-fh)<=Math.max(.5,fh*.01);
+  fb.style.color=ok?'var(--green)':'var(--rose)';fb.innerHTML=ok?`Benar! Fh = ${f(fh,2)}. Sekarang tekan <b>Uji dengan simulasi</b>.`:`Belum tepat. Kalikan peluangnya dengan banyak percobaan: ${hidden()?'P(A)':fracS(A.size,T.O.length)} × ${f(st.fhN,0)}.`;
+  if(ok)done._fhOK=true;uiDirty=true};
+$('#fhRun').onclick=()=>{if(!A.size){toast('Pilih kejadian A dulu');return}resetSim(true);setAuto(false);const w=weights();for(let i=0;i<st.fhN;i++)apply(pickOne(w));
+  const fh=PA()*st.fhN;fhHist.unshift({n:st.fhN,fh,real:fA,key:keyFH()});if(fhHist.length>8)fhHist.pop();fhChecked=true;
+  toast(`Harapan ${f(fh,1)} kali, hasil nyata ${f(fA,0)} kali`);if(done._fhOK)win('fh');blip(100);afterRun()};
+document.addEventListener('keydown',e=>{if(e.target.closest('input')||e.ctrlKey||e.metaKey||e.altKey||$('#help').open)return;
+  if(e.key===' '&&!e.target.closest('button,g')){e.preventDefault();run(1)}else if(e.key==='a'||e.key==='A')setAuto(!auto);else if(e.key==='r'||e.key==='R')$('#resetB').click()});
+
+/* ---------- loop ---------- */
+let lastT=performance.now(),uiT=0;
+function frame(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  try{
+    if(anim){anim.t+=dt;if(anim.t>=anim.dur)finishAnim()}
+    if(auto){autoAcc+=dt*st.rate;let k=Math.floor(autoAcc);if(k>0){autoAcc-=k;if(st.rate<=3&&st.t.anim){if(!anim)run(1);autoAcc=0}else run(k,true)}}
+    stepDisp(dt);drawSim();
+    if(spaceDirty){spaceDirty=false;renderSpace()}
+    uiT+=dt;if(uiDirty&&uiT>.1){uiT=0;uiDirty=false;updUI()}
+    if(convDirty){convDirty=false;drawConv()}
+  }catch(err){console.error(err)}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- boot (state survives page reloads) ---------- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({st,A:[...A],aName,seq:seq.length<=20000?seq:[],done,zeroF,fhHist,myst,locked}));
+function start(d){
+  SC.fit();CV.fit();
+  if(d&&d.st){st={...DEF,...d.st,t:{...DEF.t,...d.st.t},view:{...DEF.view,...d.st.view},comp:{...DEF.comp,...d.st.comp}};build();A=new Set(d.A||[]);aName=d.aName||'pilihanmu';done=d.done||{};zeroF=d.zeroF||zeroF;fhHist=d.fhHist||[];myst=d.myst||myst;locked=!!d.locked;
+    resetSim(true);(d.seq||[]).forEach(o=>{if(o<T.O.length)apply(o)})}
+  else{build();const[ids,n]=defaultA();A=new Set(ids);aName=n;resetSim(true);for(let i=0;i<60;i++)apply(pickOne(null));toast('Klik sel tabel untuk membentuk kejadian, lalu lempar 100× atau 1.000×')}
+  setSeg('#tool',st.tool);setSeg('#rate',st.rate);syncGuess();syncComp();renderView();
+  Object.keys(st.t).forEach(k=>$('#t-'+k).checked=st.t[k]);$('#snd').classList.toggle('on',st.sound);
+  renderMS();spaceDirty=uiDirty=convDirty=true;requestAnimationFrame(frame);
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+document.fonts?.ready.then(()=>{convDirty=true});
+}
+</script>
+</body>
+</html>
