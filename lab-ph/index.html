@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lab pH</title>
+<meta name="claude:search" content="Lab virtual pH dan kekuatan asam-basa: dua gelas berdampingan berisi asam kuat, asam lemah, atau basa yang bisa diencerkan 10 kali, diukur dengan pH meter, indikator universal, kertas lakmus, dan uji daya hantar listrik. Kaca pembesar memperlihatkan molekul yang terionisasi sebagian atau seluruhnya, dan grafik pH terhadap konsentrasi. Tampilan meja lab malam dengan misi dan tabel pengukuran.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ef4444'/%3E%3Cstop offset='.35' stop-color='%23facc15'/%3E%3Cstop offset='.6' stop-color='%2322c55e'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1730'/%3E%3Cpath d='M15 30h34v20a7 7 0 0 1-7 7H22a7 7 0 0 1-7-7z' fill='url(%23g)'/%3E%3Cpath d='M12 12h40M15 12v38a7 7 0 0 0 7 7h20a7 7 0 0 0 7-7V12' fill='none' stroke='%23eef3fb' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='32' y='27' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='15' fill='%23eef3fb'%3EpH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Same family as TitrasiLab: night lab bench, Plus Jakarta Sans + JetBrains Mono.
+   Gelas A = amber, gelas B = violet, H⁺ = rose, OH⁻ = sky. */
+:root{color-scheme:dark;--bg:#080e1b;--panel:rgba(13,22,40,.92);--panel2:#16223a;--line:rgba(148,163,184,.18);--line2:rgba(148,163,184,.32);--ink:#eef3fb;--mute:#9aabc3;--blue:#38bdf8;--violet:#7c5cff;--A:#f5a524;--B:#a78bfa;--rose:#fb7185;--green:#34d399}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(1000px 640px at 40% 30%,#13203d,transparent 70%);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+sub,sup{line-height:0}
+.app{max-width:1500px;margin:0 auto;display:grid;gap:12px;padding-block:12px 28px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.logo{gap:9px;padding:6px 14px 6px 6px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#ef4444,#facc15 40%,#22c55e 65%,#7c3aed);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.logo span{color:#facc15}
+.sub{font-size:13.5px;color:var(--mute);font-weight:600}
+.seg button{border:0;background:none;border-radius:12px;padding:8px 13px;font-weight:700;font-size:14px;color:#cbd5e1;min-height:40px;white-space:nowrap}
+.seg button:hover{background:rgba(148,163,184,.1)}
+.seg button.on{background:var(--c,var(--blue));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--c,var(--blue)) 45%,transparent)}
+#ymode{--c:#2a8ee0;background:rgba(7,13,26,.6);border:1px solid var(--line);border-radius:14px;padding:3px}
+#ymode button{padding:6px 11px;min-height:36px;font-size:13px}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;display:grid;place-items:center;color:#cbd5e1}
+.ib:hover{border-color:var(--line2);background:rgba(148,163,184,.1)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;height:clamp(480px,calc(100svh - 120px),760px)}
+.pane{display:grid;grid-template-rows:auto minmax(0,1fr) auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0a1224;background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);background-size:40px 40px}
+.cvbox{position:relative;min-height:0}
+.cvbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ro{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);background:rgba(10,18,36,.75)}
+.ro>div{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:2px 16px;align-items:end;padding:9px 14px}
+.ro>div+div{border-left:1px solid var(--line)}
+.ro small{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.ro b{font-size:17px;white-space:nowrap}
+.ro .ph b{font-size:28px;line-height:1.05}
+.ro .tag{grid-column:1/-1;justify-self:start;font-weight:800;font-size:13px;padding:2px 9px;border-radius:99px;color:#0a1224;margin-bottom:2px}
+.chd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(10,18,36,.75)}
+.chd h1{margin:0;font-size:18px;letter-spacing:-.01em}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:8px;border-top:1px solid var(--line);background:rgba(10,18,36,.8)}
+.chip{min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:none;font-weight:700;font-size:13px;color:#cbd5e1;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid #64748b}
+.chip.on{background:#1b3354;border-color:#38bdf8;color:#fff}
+.chip.on::before{background:#38bdf8;border-color:#38bdf8}
+.btn{min-height:44px;padding:0 14px;border-radius:13px;border:1px solid var(--line2);background:var(--panel2);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:#64748b}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:#2a8ee0;border-color:#38bdf8}
+.toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-8px);max-width:min(92%,440px);padding:9px 14px;border-radius:12px;background:#1e293b;border:1px solid var(--line2);font-size:13.5px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;z-index:2}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{background:#064e3b;border-color:#34d399}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gl{border:1px solid var(--line);border-left:4px solid var(--gc);border-radius:18px;background:var(--panel);padding:14px 16px;display:grid;gap:10px}
+.glh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.glh h2{margin:0;font-size:17px}
+.glh h2 span{color:var(--gc)}
+.glh small{color:var(--mute);font-weight:600;font-size:13px}
+.sps{display:flex;flex-wrap:wrap;gap:6px}
+.sps button{min-height:38px;padding:0 11px;border-radius:11px;border:1px solid var(--line);background:rgba(148,163,184,.06);font-weight:700;font-size:13.5px;color:#cbd5e1}
+.sps button.on{background:var(--gc);border-color:var(--gc);color:#0a1224}
+.sps em{font-style:normal;font-size:11px;font-weight:700;opacity:.75;margin-left:4px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.slh{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:-2px}
+.slh output{color:var(--gc);font-family:"JetBrains Mono",monospace}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;--c:var(--gc)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--p,50%),#273449 var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--p,50%),#273449 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#0a1224;border:4px solid var(--c);margin-top:-7px}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#0a1224;border:4px solid var(--c)}
+.learn{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:16px 18px}
+.card h2{margin:0 0 4px;font-size:19px;letter-spacing:-.01em;line-height:1.25}
+.kick{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 2px}
+.card p{margin:6px 0;color:#d5deeb}
+.fx{margin:8px 0;padding:10px 12px;border-radius:12px;background:#050a14;border:1px solid var(--line);border-left:3px solid var(--gc);font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.75;color:#dbe7f7;overflow-wrap:anywhere}
+.fx b{color:var(--gc)}
+.fx i{font-style:normal;color:#f9a8d4}
+.cmp{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-weight:600;font-size:14.5px}
+.scn{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ms{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.ms li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;font-size:14px;color:#d5deeb}
+.ms li i{width:24px;height:24px;border-radius:50%;border:2px solid #475569;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:transparent}
+.ms li.ok i{background:var(--green);border-color:var(--green);color:#052e1a}
+.ms li.ok span{color:var(--mute)}
+.tbl{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#16223a;color:var(--mute);font-weight:700}
+td{font-family:"JetBrains Mono",monospace}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.empty{padding:16px;text-align:center;color:var(--mute);font-size:13.5px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{min-height:36px;padding:0 12px;font-size:13px;border-radius:11px}
+dialog{max-width:min(680px,calc(100vw - 28px));max-height:calc(100svh - 40px);border:1px solid var(--line2);border-radius:18px;background:#0e182b;color:var(--ink);padding:22px}
+dialog::backdrop{background:rgba(2,6,14,.72)}
+dialog h2{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+dialog h3{margin:16px 0 4px;font-size:16px}
+dialog ul{padding-left:20px;margin:6px 0 10px}
+dialog li{margin-bottom:6px;color:#cbd5e1}
+dialog li b{color:var(--ink)}
+.close{min-height:44px;border:1px solid var(--line2);background:var(--panel2);border-radius:12px;padding:0 18px;font-weight:700}
+@media(max-width:1200px){.learn{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.learn .card:first-child{grid-column:1/-1}}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);height:auto}.lab .cvbox{height:min(70svh,560px);min-height:440px}.chartp .cvbox{height:min(50svh,380px);min-height:290px}}
+@media(max-width:700px){.lab .cvbox{height:auto;aspect-ratio:.92;min-height:400px}.cr{grid-template-columns:1fr 1fr}.cr>div{grid-column:1/-1}.ro>div{grid-template-columns:repeat(2,auto)}.ctrl{grid-template-columns:minmax(0,1fr)}.learn{grid-template-columns:minmax(0,1fr)}.ro>div{padding:8px 10px;gap:2px 10px}.ro b{font-size:14px}.ro .ph b{font-size:22px}.sub{display:none}.chip{padding:0 9px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="grp">
+      <div class="pill logo"><i>pH</i><b>Lab<span>pH</span></b></div>
+      <span class="sub">Skala pH, pengenceran &amp; kekuatan asam-basa</span>
+    </div>
+    <div class="pill">
+      <button class="ib" id="resetAll" title="Atur ulang" aria-label="Atur ulang"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+      <button class="ib" id="helpB" title="Panduan dan konsep" aria-label="Panduan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="pane lab" aria-label="Meja lab dua gelas">
+      <div class="ro" id="ro"></div>
+      <div class="cvbox" id="labBox"><canvas id="lab" aria-label="Dua gelas, alat ukur, dan perbesaran molekul"></canvas><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+      <div class="foot">
+        <button class="chip on" data-t="meter">pH meter</button>
+        <button class="chip on" data-t="uni">Indikator universal</button>
+        <button class="chip" data-t="lit">Kertas lakmus</button>
+        <button class="chip" data-t="cond">Uji daya hantar</button>
+        <button class="btn pri small" id="recB">Catat pengukuran</button>
+      </div>
+    </section>
+    <section class="pane chartp" aria-label="Grafik">
+      <div class="chd"><h1 id="chT">pH terhadap konsentrasi</h1><div class="seg" id="ymode" role="group" aria-label="Sumbu tegak"><button data-v="pH" class="on">pH</button><button data-v="a">α (% terion)</button></div></div>
+      <div class="cvbox" id="chBox"><canvas id="ch" aria-label="Grafik pH atau derajat ionisasi terhadap konsentrasi"></canvas></div>
+      <div class="foot" style="justify-content:flex-start;font-size:13px;color:var(--mute);padding:8px 14px">Makin ke kanan makin encer. Setiap satu kotak = diencerkan 10×.</div>
+    </section>
+  </main>
+
+  <section class="ctrl" id="ctrl"></section>
+
+  <section class="learn">
+    <article class="card" id="concept" aria-live="polite"></article>
+    <article class="card"><p class="kick">Misi praktikum</p><h2>Selidiki sendiri</h2><ul class="ms" id="ms"></ul></article>
+    <article class="card">
+      <div class="ch"><div><p class="kick">Catatan pengamatan</p><h2>Tabel pengukuran</h2></div><button class="btn small" id="copy">Salin data</button></div>
+      <div class="tbl"><table><thead><tr><th>Gelas</th><th>Zat</th><th>C (M)</th><th>pH</th><th>[H⁺] (M)</th><th>α</th><th>κ (mS/cm)</th></tr></thead><tbody id="tb"></tbody></table><div class="empty" id="emp">Tekan <b>Catat pengukuran</b> untuk mencatat kedua gelas.</div></div>
+    </article>
+  </section>
+</div>
+
+<dialog id="help">
+  <h2>Panduan Lab pH</h2>
+  <p style="color:var(--mute);margin:0">Dua gelas berdampingan supaya kamu bisa membandingkan larutan.</p>
+  <h3>Cara memakai</h3>
+  <ul>
+    <li>Pilih zat untuk <b>gelas A</b> dan <b>gelas B</b>, lalu atur konsentrasinya dengan slider.</li>
+    <li><b>Encerkan 10×</b>: ambil sebagian larutan dan tambahkan air sampai volumenya 10 kali lipat. Konsentrasi menjadi 1/10.</li>
+    <li>Nyalakan alat ukur di bawah meja: <b>pH meter</b> (angka), <b>indikator universal</b> (warna larutan), <b>kertas lakmus</b> (asam atau basa saja), dan <b>uji daya hantar</b> (lampu menyala sesuai banyaknya ion).</li>
+    <li>Kaca pembesar menunjukkan molekul zat terlarut. Jumlah partikel digambar dalam skala log: setiap pengenceran 10× menghilangkan 3 partikel.</li>
+    <li>Tekan <b>Catat pengukuran</b> untuk mengisi tabel, lalu salin datanya ke laporan.</li>
+  </ul>
+  <h3>Konsep kunci</h3>
+  <ul>
+    <li><b>pH = −log[H⁺].</b> Turun 1 satuan pH berarti [H⁺] naik 10 kali. pH 2 itu 100 kali lebih asam daripada pH 4.</li>
+    <li><b>Asam kuat</b> (HCl, HNO₃) terionisasi sempurna: [H⁺] = C. <b>Asam lemah</b> (HF, CH₃COOH, HCN) hanya terionisasi sebagian: [H⁺] ≈ √(Ka·C), dan derajat ionisasinya α ≈ √(Ka/C).</li>
+    <li><b>Kuat/lemah ≠ pekat/encer.</b> Kuat-lemah adalah seberapa banyak molekul terurai; pekat-encer adalah seberapa banyak zat dilarutkan.</li>
+    <li>Makin encer, asam lemah makin banyak terionisasi (α naik), tetapi [H⁺] tetap turun.</li>
+    <li>Pengenceran tanpa batas membuat pH mendekati 7, tidak pernah melewatinya, karena air sendiri menghasilkan H⁺ dan OH⁻ (Kw = 10⁻¹⁴).</li>
+    <li><b>Basa</b> bekerja sama dengan OH⁻: pOH = −log[OH⁻], pH = 14 − pOH.</li>
+  </ul>
+  <form method="dialog" style="text-align:right"><button class="close">Mengerti</button></form>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=(x,d)=>Number(x).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const TAU=Math.PI*2,KW=1e-14,LMIN=-8,LMAX=0;
+const SUPC={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SUPC[c]||c).join('');
+function sci(x,d=1){if(!(x>0))return '0';let e=Math.floor(Math.log10(x)),m=x/10**e;if(+m.toFixed(d)>=10){m/=10;e++}return e===0?fmt(m,d):`${fmt(m,d)} × 10${sup(e)}`}
+function fC(c){return c>=.001?Number(c.toPrecision(2)).toLocaleString('id-ID',{maximumFractionDigits:6}):sci(c,1)}
+
+/* ---------- species ---------- */
+const SP={
+  HCl:{n:'HCl',k:'a',K:Infinity,ion:'Cl⁻',lam:76.3,mol:'HCl',kind:'Asam kuat'},
+  HNO3:{n:'HNO₃',k:'a',K:Infinity,ion:'NO₃⁻',lam:71.4,mol:'HNO₃',kind:'Asam kuat'},
+  HF:{n:'HF',k:'a',K:6.8e-4,ion:'F⁻',lam:55.4,mol:'HF',kind:'Asam lemah'},
+  CH3COOH:{n:'CH₃COOH',k:'a',K:1.8e-5,ion:'A⁻',ionN:'CH₃COO⁻',lam:40.9,mol:'HA',kind:'Asam lemah'},
+  HCN:{n:'HCN',k:'a',K:4.9e-10,ion:'CN⁻',lam:78,mol:'HCN',kind:'Asam sangat lemah'},
+  NaOH:{n:'NaOH',k:'b',K:Infinity,ion:'Na⁺',lam:50.1,mol:'NaOH',kind:'Basa kuat'},
+  NH3:{n:'NH₃',k:'b',K:1.8e-5,ion:'NH₄⁺',lam:73.5,mol:'NH₃',kind:'Basa lemah'}};
+const KEYS=Object.keys(SP);
+function solve(key,C){
+  const s=SP[key];let lo=-15,hi=1.5;
+  for(let i=0;i<70;i++){const m=(lo+hi)/2,h=10**m,oh=KW/h;
+    const f=s.k==='a'?h-oh-(s.K===Infinity?C:C*s.K/(s.K+h)):h+(s.K===Infinity?C:C*s.K/(s.K+oh))-oh;
+    if(f>0)hi=m;else lo=m}
+  const h=10**((lo+hi)/2),oh=KW/h,alpha=s.K===Infinity?1:s.k==='a'?s.K/(s.K+h):s.K/(s.K+oh),ion=C*alpha;
+  return {pH:-Math.log10(h),h,oh,alpha,ion,kap:349.8*h+198.6*oh+s.lam*ion+(s.k==='a'?0:0)};
+}
+
+/* ---------- state ---------- */
+const DEF=()=>({A:{s:'HCl',lc:-1},B:{s:'CH3COOH',lc:-1},tools:{meter:true,uni:true,lit:false,cond:false},ym:'pH'});
+let st=DEF(),rows=[],done={},focus='A';
+const BK={A:{c:'#f5a524',P:[],fl:[],disp:7,pour:0,swap:1,water:[]},B:{c:'#a78bfa',P:[],fl:[],disp:7,pour:0,swap:1.4,water:[]}};
+const res=g=>solve(st[g].s,10**st[g].lc);
+
+/* ---------- controls ---------- */
+$('#ctrl').innerHTML=['A','B'].map(g=>`<div class="gl" style="--gc:${BK[g].c}">
+  <div class="glh"><h2>Gelas <span>${g}</span></h2><small id="k-${g}"></small></div>
+  <div class="sps" id="sp-${g}" role="group" aria-label="Zat gelas ${g}">${KEYS.map(k=>`<button data-k="${k}">${SP[k].n}<em>${SP[k].K===Infinity?'kuat':'lemah'}</em></button>`).join('')}</div>
+  <div class="cr"><div><div class="slh"><span>Konsentrasi</span><output id="o-${g}"></output></div><input type="range" id="r-${g}" min="${LMIN}" max="${LMAX}" step="0.05" aria-label="Konsentrasi gelas ${g} (log)"></div>
+  <button class="btn" id="d-${g}">Encerkan 10×</button><button class="btn" id="u-${g}" title="Ganti dengan larutan 10× lebih pekat">Pekatkan</button></div></div>`).join('');
+for(const g of['A','B']){
+  $('#sp-'+g).onclick=e=>{const b=e.target.closest('button');if(!b)return;st[g].s=b.dataset.k;focus=g;rebuild(g);changed()};
+  $('#r-'+g).oninput=e=>{st[g].lc=+e.target.value;focus=g;changed()};
+  $('#d-'+g).onclick=()=>{if(st[g].lc<=LMIN+1e-9){toast('Batas simulasi: 10⁻⁸ M');return}st[g].lc=Math.max(LMIN,+(st[g].lc-1).toFixed(2));BK[g].pour=1;focus=g;changed();toast(`Gelas ${g} diencerkan 10×: ${fC(10**st[g].lc)} M`)};
+  $('#u-'+g).onclick=()=>{st[g].lc=Math.min(LMAX,+(st[g].lc+1).toFixed(2));focus=g;changed()};
+}
+$$('.foot .chip').forEach(b=>b.onclick=()=>{const t=b.dataset.t;st.tools[t]=!st.tools[t];sync();checkM()});
+$('#ymode').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ym=b.dataset.v;sync()};
+$('#helpB').onclick=()=>{try{$('#help').showModal()}catch(e){$('#help').setAttribute('open','')}};
+$('#resetAll').onclick=()=>{st=DEF();focus='A';rebuild('A');rebuild('B');sync();toast('Kembali ke HCl dan CH₃COOH 0,1 M')};
+$('#recB').onclick=()=>{for(const g of['A','B']){const r=res(g);rows.push({g,s:st[g].s,c:10**st[g].lc,...r})}renderTbl();toast('Kedua gelas dicatat',true)};
+$('#copy').onclick=async()=>{const t='Gelas\tZat\tC (M)\tpH\t[H+] (M)\talpha (%)\tkappa (mS/cm)\n'+rows.map(r=>[r.g,SP[r.s].n,r.c.toExponential(2),fmt(r.pH,2),r.h.toExponential(2),fmt(r.alpha*100,2),fmt(r.kap,4)].join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t);$('#copy').textContent='Tersalin'}catch(e){$('#copy').textContent='Gagal menyalin'}setTimeout(()=>$('#copy').textContent='Salin data',1600)};
+
+let tT;function toast(t,ok){const el=$('#toast');el.textContent=t;el.classList.toggle('ok',!!ok);el.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),ok?3600:2200)}
+function changed(){sync();reconcile('A');reconcile('B');checkM()}
+function sync(){
+  for(const g of['A','B']){const s=st[g],sp=SP[s.s],r=$('#r-'+g);r.value=s.lc;r.style.setProperty('--p',((s.lc-LMIN)/(LMAX-LMIN)*100)+'%');
+    $('#o-'+g).textContent=fC(10**s.lc)+' M';$$('#sp-'+g+' button').forEach(b=>b.classList.toggle('on',b.dataset.k===s.s));
+    $('#k-'+g).textContent=sp.kind+(sp.K===Infinity?' · terion sempurna':` · ${sp.k==='a'?'Ka':'Kb'} = ${sci(sp.K,1)}`);
+    $('#d-'+g).disabled=s.lc<=LMIN+1e-9;$('#u-'+g).disabled=s.lc>=LMAX-1e-9}
+  $$('.foot .chip').forEach(b=>b.classList.toggle('on',!!st.tools[b.dataset.t]));
+  $$('#ymode button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.ym));
+  $('#chT').textContent=st.ym==='pH'?'pH terhadap konsentrasi':'Derajat ionisasi α terhadap konsentrasi';
+  $('#ro').innerHTML=['A','B'].map(g=>{const r=res(g),s=SP[st[g].s];return `<div><span class="tag" style="background:${BK[g].c}">${g} · ${s.n}</span>
+    <div class="ph"><small>pH</small><b class="mono">${st.tools.meter?fmt(r.pH,2):'?'}</b></div>
+    <div><small>[H⁺] (M)</small><b class="mono">${sci(r.h,1)}</b></div><div><small>α terion</small><b class="mono">${r.alpha>=.9995?'100%':fmt(r.alpha*100,r.alpha<.01?2:1)+'%'}</b></div></div>`}).join('');
+  concept();chartDirty=true;
+}
+
+/* ---------- missions ---------- */
+const MS=[
+  ['m1','Encerkan HCl 0,1 M sampai pH 3. Berapa kali kamu mengencerkannya?'],
+  ['m2','Encerkan asam sampai 10⁻⁸ M. Apakah pH-nya bisa melewati 7?'],
+  ['m3','Bandingkan HCl dan CH₃COOH 0,1 M dengan uji daya hantar. Mana yang lampunya lebih terang?'],
+  ['m4','Buat HCl dan CH₃COOH dengan pH yang sama (selisih ≤ 0,05). Berapa perbandingan konsentrasinya?'],
+  ['m5','Encerkan CH₃COOH sampai lebih dari separuh molekulnya terion (α > 50%).'],
+  ['m6','Buat larutan NH₃ dengan pH 11.']];
+function checkM(){
+  const ra=res('A'),rb=res('B'),both=[['A',ra],['B',rb]];let ch=[];const set=k=>{if(!done[k]){done[k]=true;ch.push(k)}};
+  const is=(g,k)=>st[g].s===k;
+  for(const[g,r]of both){if(is(g,'HCl')&&Math.abs(r.pH-3)<.03)set('m1');if(SP[st[g].s].k==='a'&&st[g].lc<=LMIN+.05)set('m2');
+    if(is(g,'CH3COOH')&&r.alpha>.5)set('m5');if(is(g,'NH3')&&Math.abs(r.pH-11)<.05)set('m6')}
+  const pair=(is('A','HCl')&&is('B','CH3COOH'))||(is('B','HCl')&&is('A','CH3COOH'));
+  if(pair&&st.tools.cond&&Math.abs(st.A.lc+1)<.03&&Math.abs(st.B.lc+1)<.03)set('m3');
+  if(pair&&Math.abs(ra.pH-rb.pH)<=.05)set('m4');
+  if(ch.length){renderMS();toast('Misi selesai: '+MS.find(m=>m[0]===ch[0])[1],true)}
+}
+function renderMS(){$('#ms').innerHTML=MS.map(([k,t])=>`<li class="${done[k]?'ok':''}"><i>✓</i><span>${t}</span></li>`).join('')}
+
+/* ---------- concept panel ---------- */
+const SCN=[
+  ['Kuat vs lemah, 0,1 M',{A:{s:'HCl',lc:-1},B:{s:'CH3COOH',lc:-1}},{cond:true}],
+  ['Asam vs basa',{A:{s:'HCl',lc:-2},B:{s:'NaOH',lc:-2}},{lit:true}],
+  ['Hampir air murni',{A:{s:'HCl',lc:-7},B:{s:'NaOH',lc:-7}},{}],
+  ['HF vs HCN',{A:{s:'HF',lc:-1},B:{s:'HCN',lc:-1}},{}]];
+function fx(g){
+  const s=SP[st[g].s],C=10**st[g].lc,r=res(g),a=s.k==='a',X=a?'H⁺':'OH⁻',K=a?'Ka':'Kb',x=a?r.h:r.oh;
+  let t;
+  if(s.K===Infinity)t=`${s.n} → ${a?'H⁺':s.ion} + ${a?s.ion:'OH⁻'} (sempurna)<br>[${X}] = C = ${sci(C,1)} M`;
+  else t=`${s.n}${a?'':' + H₂O'} ⇌ ${a?'H⁺ + '+(s.ionN||s.ion):s.ion+' + OH⁻'} (sebagian)<br>[${X}] ≈ √(${K}·C) = √(${sci(s.K,1)} × ${sci(C,1)}) ≈ ${sci(x,1)} M<br>α = ${fmt(r.alpha*100,r.alpha<.01?2:1)}% molekul terion`;
+  if(C<=1e-6)t+=`<br>C sangat kecil: ${X} dari air (10⁻⁷ M) ikut terhitung`;
+  t+=a?`<br>pH = −log[H⁺] = <i>${fmt(r.pH,2)}</i>`:`<br>pOH = ${fmt(14-r.pH,2)} → pH = 14 − pOH = <i>${fmt(r.pH,2)}</i>`;
+  return `<div class="fx" style="--gc:${BK[g].c}"><b>Gelas ${g}</b> · ${t}</div>`;
+}
+function concept(){
+  const ra=res('A'),rb=res('B'),sa=SP[st.A.s],sb=SP[st.B.s],dl=Math.abs(st.A.lc-st.B.lc),dp=ra.pH-rb.pH;
+  const acids=sa.k==='a'&&sb.k==='a',mixed=acids&&(sa.K===Infinity)!==(sb.K===Infinity);
+  let kick,title,body;
+  if(mixed&&dl<.05){const st_=sa.K===Infinity?'A':'B';kick='Kekuatan asam';title='Konsentrasi sama, pH berbeda';
+    body=`Kedua gelas berisi ${fC(10**st.A.lc)} M asam. Asam kuat melepas semua H⁺-nya, sedangkan asam lemah sebagian besar tetap berupa molekul utuh. Lihat kaca pembesar: di gelas ${st_} tidak ada molekul utuh tersisa. Karena ionnya lebih sedikit, asam lemah juga menghantarkan listrik lebih lemah.`}
+  else if(mixed&&Math.abs(dp)<=.06){kick='Kekuatan ≠ konsentrasi';title='pH sama, konsentrasi berbeda';
+    const ratio=10**Math.abs(st.A.lc-st.B.lc);body=`Untuk menghasilkan [H⁺] yang sama, asam lemah harus ${fmt(ratio,0)} kali lebih pekat daripada asam kuat. Jadi "asam lemah" bukan berarti "asam encer": kuat-lemah adalah soal seberapa banyak molekul terurai.`}
+  else if(10**st.A.lc<=1e-6||10**st.B.lc<=1e-6){kick='Pengenceran ekstrem';title='pH mendekati 7, tetapi tidak pernah melewatinya';
+    body='Air murni sendiri terionisasi: H₂O ⇌ H⁺ + OH⁻, dengan [H⁺] = [OH⁻] = 10⁻⁷ M. Jika asam diencerkan sampai konsentrasinya sekecil itu, H⁺ dari air ikut terhitung, sehingga pH berhenti di sekitar 7. Asam yang diencerkan tetap asam.'}
+  else if(sa.k!==sb.k){kick='Asam dan basa';title='Satu skala untuk asam dan basa';
+    body='Asam menaikkan [H⁺], basa menaikkan [OH⁻]. Di air keduanya selalu terikat: [H⁺]·[OH⁻] = 10⁻¹⁴. Karena itu pH asam di bawah 7, pH basa di atas 7, dan pH + pOH = 14.'}
+  else{const g=focus,s=SP[st[g].s],r=res(g);kick='Skala logaritma';title=s.K===Infinity?`${s.n} terurai sempurna`:`${s.n} hanya terurai sebagian`;
+    body=`pH adalah logaritma: setiap kali larutan diencerkan 10×, [${s.k==='a'?'H⁺':'OH⁻'}] ${s.K===Infinity?'turun tepat 10×, jadi pH bergeser tepat 1':'turun sekitar √10 ≈ 3,2× saja, jadi pH bergeser kira-kira ½, karena makin encer makin banyak molekul yang terion'}. ${s.K!==Infinity?`Sekarang α = ${fmt(r.alpha*100,r.alpha<.01?2:1)}%.`:''}`}
+  const big=dp<0?'A':'B',sm=big==='A'?'B':'A',f=10**Math.abs(dp);
+  const cmp=Math.abs(dp)<.005?'Kedua gelas sama asamnya: [H⁺] sama.':`Gelas ${big} memiliki [H⁺] <b>${f>=100?sci(f,1):fmt(f,f<10?1:0)} kali</b> lebih besar daripada gelas ${sm} (selisih pH ${fmt(Math.abs(dp),2)}).`;
+  $('#concept').innerHTML=`<p class="kick">${kick}</p><h2>${title}</h2><p>${body}</p>${fx('A')}${fx('B')}<div class="cmp">${cmp}</div>
+   <p class="kick" style="margin-top:12px">Coba skenario</p><div class="scn">${SCN.map((s,i)=>`<button class="btn small" data-i="${i}">${s[0]}</button>`).join('')}</div>`;
+}
+$('#concept').onclick=e=>{const b=e.target.closest('.scn button');if(!b)return;const[n,o,t]=SCN[b.dataset.i];st.A={...o.A};st.B={...o.B};Object.assign(st.tools,t);rebuild('A');rebuild('B');sync();toast('Skenario: '+n)};
+function renderTbl(){$('#emp').hidden=rows.length>0;$('#tb').innerHTML=rows.slice().reverse().map(r=>`<tr><td style="color:${BK[r.g].c};font-weight:700">${r.g}</td><td>${SP[r.s].n}</td><td>${fC(r.c)}</td><td>${fmt(r.pH,2)}</td><td>${sci(r.h,1)}</td><td>${r.alpha>=.9995?'100%':fmt(r.alpha*100,r.alpha<.01?2:1)+'%'}</td><td>${r.kap>=.01?fmt(r.kap,2):sci(r.kap,1)}</td></tr>`).join('')}
+
+/* ---------- molecules ---------- */
+function target(g){const s=SP[st[g].s],r=res(g),N=Math.max(1,Math.round(3*(st[g].lc+8)));let k=s.K===Infinity?N:Math.round(N*r.alpha);if(k===0&&r.alpha>=.005)k=1;return {N,k:Math.min(k,N)}}
+const rp=()=>{let x,y;do{x=Math.random()*2-1;y=Math.random()*2-1}while(x*x+y*y>.7);return [x,y]};
+const mk=(t,x,y)=>{const[a,b]=x==null?rp():[x,y];return {t,x:a,y:b,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,op:x==null?1:.2}};
+const live=(g,t)=>BK[g].P.filter(p=>p.t===t&&!p.die);
+function dis(g,m){const b=BK[g];m.dead=true;b.P.push(mk('X',m.x+.07,m.y),mk('Y',m.x-.07,m.y));b.fl.push({x:m.x,y:m.y,a:0})}
+function rec(g){const b=BK[g],x=live(g,'X')[Math.random()*live(g,'X').length|0];if(!x)return;let y=null,bd=9;for(const p of live(g,'Y')){const d=Math.hypot(p.x-x.x,p.y-x.y);if(d<bd){bd=d;y=p}}if(!y)return;x.dead=y.dead=true;b.P.push(mk('M',x.x,x.y));b.fl.push({x:x.x,y:x.y,a:0})}
+function rebuild(g){const b=BK[g],{N,k}=target(g);b.P=[];for(let i=0;i<N-k;i++)b.P.push(mk('M'));for(let i=0;i<k;i++)b.P.push(mk('X'),mk('Y'));b.disp=res(g).pH;water(g)}
+function water(g){const b=BK[g],need=10**st[g].lc<=1e-6;b.water=need?[mk('W1'),mk('W2')]:[]}
+function reconcile(g){
+  const b=BK[g],{N,k}=target(g),nm=N-k;let m=live(g,'M'),x=live(g,'X');
+  while(m.length>nm&&x.length<k){dis(g,m.pop());x.push(1)}
+  m=live(g,'M');x=live(g,'X');
+  while(x.length>k&&m.length<nm){rec(g);x=live(g,'X');m=live(g,'M')}
+  while(m.length>nm){m.pop().die=true}
+  while(x.length>k){const p=x.pop();p.die=true;const y=live(g,'Y')[0];if(y)y.die=true}
+  m=live(g,'M');x=live(g,'X');
+  for(let i=m.length;i<nm;i++)b.P.push(mk('M'));
+  for(let i=x.length;i<k;i++)b.P.push(mk('X'),mk('Y'));
+  b.P.forEach(p=>{if(p.op<1&&!p.die)p.op=Math.max(p.op,.2)});
+  if((10**st[g].lc<=1e-6)!==(b.water.length>0))water(g);
+}
+function stepP(g,dt){
+  const b=BK[g],{N,k}=target(g);
+  b.swap-=dt;if(b.swap<=0){b.swap=.9+Math.random()*.9;if(k>0&&k<N){rec(g);const m=live(g,'M');if(m.length)dis(g,m[Math.random()*m.length|0])}}
+  for(const p of [...b.P,...b.water]){
+    p.vx+=(Math.random()-.5)*1.4*dt;p.vy+=(Math.random()-.5)*1.4*dt;const sp=Math.hypot(p.vx,p.vy);if(sp>.32){p.vx*=.32/sp;p.vy*=.32/sp}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;const r=Math.hypot(p.x,p.y);if(r>.84){const nx=p.x/r,ny=p.y/r,d=p.vx*nx+p.vy*ny;if(d>0){p.vx-=2*d*nx;p.vy-=2*d*ny}p.x=nx*.84;p.y=ny*.84}
+    p.op=p.die?p.op-dt*2.2:Math.min(1,p.op+dt*3)}
+  b.P=b.P.filter(p=>!p.dead&&!(p.die&&p.op<=0));
+  b.fl.forEach(f=>f.a+=dt);b.fl=b.fl.filter(f=>f.a<.7);
+}
+
+/* ---------- colours ---------- */
+const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+const UNI=[[0,[220,38,38]],[3,[249,115,22]],[5,[250,204,21]],[7,[34,197,94]],[9,[20,184,166]],[11,[37,99,235]],[14,[124,58,237]]];
+function uni(p){p=cl(p,0,14);for(let i=1;i<UNI.length;i++)if(p<=UNI[i][0]){const[a,ca]=UNI[i-1],[b,cb]=UNI[i];return mix(ca,cb,(p-a)/(b-a))}return UNI[6][1]}
+const litmus=p=>mix([220,38,38],[37,99,235],cl((p-4.5)/3.8));
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+
+/* ---------- canvases ---------- */
+function setupCv(cv,box){const c={cv,ctx:cv.getContext('2d'),W:300,H:300,dpr:1};c.fit=()=>{const r=box.getBoundingClientRect();c.W=Math.max(260,r.width);c.H=Math.max(240,r.height);c.dpr=Math.min(2,devicePixelRatio||1);cv.width=c.W*c.dpr|0;cv.height=c.H*c.dpr|0};return c}
+const LB=setupCv($('#lab'),$('#labBox')),CH=setupCv($('#ch'),$('#chBox'));
+let chartDirty=true,hover=null;
+const roL=new ResizeObserver(()=>LB.fit());roL.observe($('#labBox'));
+const roC=new ResizeObserver(()=>{CH.fit();chartDirty=true});roC.observe($('#chBox'));
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+
+let tNow=0;
+function drawLab(){
+  const{ctx,W,H,dpr}=LB;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(148,163,184,.15)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(W/2,14);ctx.lineTo(W/2,H-14);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#1b2740';ctx.fillRect(0,H-16,W,16);
+  for(const g of['A','B'])drawCol(g,g==='A'?0:W/2,W/2);
+}
+const PS={H:['#fb7185','H⁺',1],OH:['#38bdf8','OH⁻',1.1]};
+function drawCol(g,x0,cw){
+  const{ctx,H}=LB,b=BK[g],s=SP[st[g].s],r=res(g),narrow=cw<300,cx=x0+cw/2,acid=s.k==='a';
+  const bh=Math.min(H*.3,cw*(narrow?.72:.6)),bw=Math.min(cw*.58,bh*1.05),bottom=H-16,top=bottom-bh;
+  const meterH=st.tools.meter||st.tools.cond?60:18,R=Math.max(40,Math.min(cw*.4,(top-meterH-72)/2)),mcy=30+R;
+  b.disp+=(r.pH-b.disp)*Math.min(1,(1/60)*6);
+  // header
+  ctx.textAlign='center';ctx.fillStyle=b.c;ctx.font=`800 ${narrow?12:13.5}px "Plus Jakarta Sans"`;ctx.fillText(`Gelas ${g} · ${s.n} ${fC(10**st[g].lc)} M`,cx,18);
+  // magnifier
+  ctx.save();ctx.beginPath();ctx.arc(cx,mcy,R,0,TAU);ctx.fillStyle='#07101f';ctx.fill();ctx.clip();
+  if(st.tools.uni){ctx.fillStyle=rgb(uni(b.disp),.18);ctx.fillRect(cx-R,mcy-R,R*2,R*2)}
+  const sz=R*.11;ctx.textAlign='center';ctx.textBaseline='middle';
+  const draw=(p)=>{const x=cx+p.x*R,y=mcy+p.y*R;ctx.globalAlpha=cl(p.op,0,1);let col,lab,k=1,ring=false;
+    if(p.t==='M'){col=acid?'#f5a524':'#818cf8';lab=s.mol;k=1.12}
+    else if(p.t==='X'){col=acid?'#34d399':'#c4b5fd';lab=s.ion;k=.95;ring=true}
+    else if(p.t==='Y'){[col,lab,k]=acid?PS.H:PS.OH}
+    else{[col,lab,k]=p.t==='W1'?PS.H:PS.OH;ctx.setLineDash([3,3]);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,sz*k,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col;ctx.font=`800 ${Math.max(9,sz*.8)}px "Plus Jakarta Sans"`;ctx.fillText(lab,x,y+.5);ctx.globalAlpha=1;return}
+    const rad=sz*k;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,TAU);ctx.fill();
+    if(p.t==='M'){ctx.fillStyle=acid?'#fb7185':'#e0e7ff';ctx.beginPath();ctx.arc(x+rad*.8,y-rad*.62,rad*.36,0,TAU);ctx.fill()}
+    if(ring){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.4;ctx.stroke()}
+    const len=lab.length;ctx.fillStyle=p.t==='M'||p.t==='X'?'#0b1220':'#fff';ctx.font=`800 ${Math.max(8,rad*(len>3?.62:.85))}px "Plus Jakarta Sans"`;ctx.fillText(lab,x,y+.5);ctx.globalAlpha=1};
+  for(const t of['X','M','Y'])for(const p of b.P)if(p.t===t)draw(p);
+  b.water.forEach(draw);
+  for(const f of b.fl){ctx.strokeStyle=`rgba(255,255,255,${.8*(1-f.a/.7)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx+f.x*R,mcy+f.y*R,sz*(1+f.a*3),0,TAU);ctx.stroke()}
+  ctx.restore();ctx.textBaseline='alphabetic';
+  ctx.strokeStyle=b.c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,mcy,R,0,TAU);ctx.stroke();
+  // caption under magnifier
+  const {N,k}=target(g);ctx.fillStyle='#cbd5e1';ctx.font=`600 ${narrow?11:12}px "Plus Jakarta Sans"`;ctx.textAlign='center';
+  ctx.fillText(s.K===Infinity?`semua ${s.n} terurai (α = 100%)`:`${k} dari ${N} terurai · α = ${fmt(r.alpha*100,r.alpha<.01?2:1)}%`,cx,mcy+R+17);
+  if(st[g].s==='CH3COOH'&&!narrow){ctx.fillStyle='#93a4bd';ctx.font='600 11px "Plus Jakarta Sans"';ctx.fillText('HA = CH₃COOH, A⁻ = CH₃COO⁻',cx,mcy+R+32)}
+  if(b.water.length){ctx.fillStyle='#93a4bd';ctx.font='600 11px "Plus Jakarta Sans"';ctx.fillText('garis putus = ion dari air',cx,mcy+R+(st[g].s==='CH3COOH'&&!narrow?46:32))}
+  // beaker liquid
+  const ly=top+bh*.3,col=st.tools.uni?rgb(uni(b.disp),.75):'rgba(186,230,253,.2)';
+  ctx.save();rr(ctx,cx-bw/2,top,bw,bh,[0,0,12,12]);ctx.clip();
+  ctx.beginPath();ctx.moveTo(cx-bw/2,bottom);for(let x=-bw/2;x<=bw/2;x+=4)ctx.lineTo(cx+x,ly+Math.sin(x*.08+tNow*2)*1.3+Math.sin(x*.2+tNow*9)*b.pour*3);ctx.lineTo(cx+bw/2,bottom);ctx.closePath();ctx.fillStyle=col;ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=2;for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(cx,ly+bh*(.25+i*.25),bw*.32,4,0,tNow*.8+i*2,tNow*.8+i*2+1.3);ctx.stroke()}
+  ctx.restore();
+  ctx.strokeStyle='rgba(226,232,240,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-bw/2-5,top);ctx.lineTo(cx-bw/2,top+4);ctx.lineTo(cx-bw/2,bottom-12);ctx.quadraticCurveTo(cx-bw/2,bottom,cx-bw/2+12,bottom);ctx.lineTo(cx+bw/2-12,bottom);ctx.quadraticCurveTo(cx+bw/2,bottom,cx+bw/2,bottom-12);ctx.lineTo(cx+bw/2,top);ctx.stroke();
+  ctx.strokeStyle='rgba(226,232,240,.5)';ctx.lineWidth=1;ctx.beginPath();for(let i=1;i<=4;i++){const yy=bottom-bh*.18*i;ctx.moveTo(cx-bw/2,yy);ctx.lineTo(cx-bw/2+(i%2?10:16),yy)}ctx.stroke();
+  // pour (dilution)
+  if(b.pour>0){ctx.fillStyle=`rgba(186,230,253,${.7*b.pour})`;ctx.fillRect(cx+bw*.18-2.5,top-meterH,5,ly-top+meterH);ctx.font='700 11px "Plus Jakarta Sans"';ctx.fillStyle=`rgba(186,230,253,${b.pour})`;ctx.textAlign='left';ctx.fillText('+ air',cx+bw*.18+7,top-6)}
+  // litmus
+  if(st.tools.lit){const lc=litmus(b.disp);[[cx+bw*.02,[220,38,38],'merah'],[cx+bw*.12,[37,99,235],'biru']].forEach(([lx,c0])=>{const sy=top-16,sl=ly-sy+bh*.22;ctx.fillStyle=rgb(c0);ctx.fillRect(lx-4,sy,8,ly-sy);ctx.fillStyle=rgb(lc);ctx.fillRect(lx-4,ly,8,sl-(ly-sy));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;ctx.strokeRect(lx-4,sy,8,sl)});
+    ctx.fillStyle='#cbd5e1';ctx.font=`700 ${narrow?10.5:11.5}px "Plus Jakarta Sans"`;ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;ctx.fillText(b.disp<4.5?'lakmus: asam':b.disp>8.3?'lakmus: basa':'lakmus: netral',cx,bottom-8);ctx.shadowBlur=0}
+  // conductivity
+  if(st.tools.cond){const bx=cx-bw*.3,by=top-meterH+22,br=narrow?11:13,lit=cl(Math.sqrt(r.kap/45));
+    ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx-5,by+br);ctx.lineTo(bx-5,ly+bh*.35);ctx.moveTo(bx+5,by+br);ctx.lineTo(bx+5,ly+bh*.35);ctx.stroke();
+    ctx.fillStyle='#64748b';ctx.fillRect(bx-8,ly+bh*.35,5,12);ctx.fillRect(bx+3,ly+bh*.35,5,12);
+    if(lit>.02){const gr=ctx.createRadialGradient(bx,by,1,bx,by,br*4.5);gr.addColorStop(0,`rgba(253,224,71,${.85*lit})`);gr.addColorStop(1,'rgba(253,224,71,0)');ctx.fillStyle=gr;ctx.fillRect(bx-br*5,by-br*5,br*10,br*10)}
+    ctx.fillStyle=lit>.02?`rgb(${200+55*lit|0},${190+40*lit|0},${90+60*lit|0})`:'#334155';ctx.beginPath();ctx.arc(bx,by,br,0,TAU);ctx.fill();ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#94a3b8';ctx.fillRect(bx-6,by+br-2,12,6);
+    ctx.fillStyle='#fde68a';ctx.font='700 10.5px "JetBrains Mono"';ctx.textAlign='right';ctx.fillText(`${r.kap>=.01?fmt(r.kap,r.kap<1?2:1):sci(r.kap,0)} mS/cm`,bx-br-4,by+4)}
+  // pH meter
+  if(st.tools.meter){const mw=Math.min(100,cw*.42),mh=38,mx=cx+bw*.5-mw,my=top-meterH+4,px=mx+mw*.75;
+    ctx.strokeStyle='#cbd5e1';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px,my+mh);ctx.lineTo(px,ly+bh*.45);ctx.stroke();ctx.fillStyle='#e2e8f0';rr(ctx,px-3.5,ly+bh*.35,7,bh*.14,3);ctx.fill();
+    ctx.fillStyle='#1e293b';rr(ctx,mx,my,mw,mh,8);ctx.fill();ctx.strokeStyle='#475569';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#0d2a1c';rr(ctx,mx+5,my+5,mw-10,mh-10,5);ctx.fill();
+    ctx.fillStyle='#86efac';ctx.textAlign='left';ctx.font='700 10px "JetBrains Mono"';ctx.fillText('pH',mx+10,my+mh/2+4);
+    ctx.textAlign='right';ctx.font=`700 ${narrow?16:18}px "JetBrains Mono"`;ctx.fillText(fmt(b.disp,2),mx+mw-10,my+mh/2+6)}
+}
+
+/* ---------- chart ---------- */
+function drawChart(){
+  const{ctx,W,H,dpr}=CH;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const L=W<480?50:58,R=18,T=18,B=46,pw=W-L-R,ph=H-T-B,isPH=st.ym==='pH',ymax=isPH?14:100;
+  const X=lc=>L+(LMAX-lc)/(LMAX-LMIN)*pw,Y=v=>T+(ymax-cl(v,0,ymax))/ymax*ph;
+  if(isPH)for(let i=0;i<140;i++){const p=i/10;ctx.fillStyle=rgb(uni(p+.05),.8);ctx.fillRect(L-11,Y(p+.1),7,ph/140+.6)}
+  ctx.strokeStyle='rgba(148,163,184,.13)';ctx.lineWidth=1;ctx.beginPath();
+  const ys=isPH?1:10;for(let v=0;v<=ymax;v+=ys){ctx.moveTo(L,Y(v)+.5);ctx.lineTo(L+pw,Y(v)+.5)}
+  for(let lc=LMIN;lc<=LMAX;lc++){ctx.moveTo(X(lc)+.5,T);ctx.lineTo(X(lc)+.5,T+ph)}ctx.stroke();
+  ctx.fillStyle='#93a4bd';ctx.font='600 11.5px "JetBrains Mono"';ctx.textAlign='right';
+  for(let v=0;v<=ymax;v+=isPH?2:20)ctx.fillText(isPH?v:v+'%',L-(isPH?15:6),Y(v)+4);
+  ctx.textAlign='center';ctx.font='600 11.5px "JetBrains Mono"';for(let lc=LMIN;lc<=LMAX;lc++){if(W<420&&lc%2)continue;ctx.fillText(lc===0?'1':'10'+sup(lc),X(lc),T+ph+16)}
+  ctx.font='700 12px "Plus Jakarta Sans"';ctx.fillStyle='#cbd5e1';ctx.fillText('Konsentrasi (M) →  makin encer',L+pw/2,H-6);
+  ctx.save();ctx.translate(13,T+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(isPH?'pH':'α (% molekul terion)',0,0);ctx.restore();
+  if(isPH){ctx.strokeStyle='rgba(148,163,184,.5)';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(L,Y(7));ctx.lineTo(L+pw,Y(7));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#93a4bd';ctx.font='600 11px "Plus Jakarta Sans"';ctx.textAlign='left';ctx.fillText('netral (pH 7)',L+6,Y(7)-5)}
+  const val=(g,lc)=>{const r=solve(st[g].s,10**lc);return isPH?r.pH:r.alpha*100};
+  for(const g of['A','B']){const c=BK[g].c;ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<=160;i++){const lc=LMIN+(LMAX-LMIN)*i/160,v=val(g,lc);i?ctx.lineTo(X(lc),Y(v)):ctx.moveTo(X(lc),Y(v))}ctx.stroke()}
+  if(st.A.s===st.B.s){ctx.fillStyle='#93a4bd';ctx.font='600 11.5px "Plus Jakarta Sans"';ctx.textAlign='right';ctx.fillText('kurva A dan B berimpit (zat sama)',L+pw-6,T+14)}
+  for(const g of['A','B']){const lc=st[g].lc,v=val(g,lc),x=X(lc),y=Y(v),c=BK[g].c;
+    ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,7,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#0a1224';ctx.font='800 10px "Plus Jakarta Sans"';ctx.textAlign='center';ctx.fillText(g,x,y+3.5);
+    const lab=`${SP[st[g].s].n}: ${isPH?'pH '+fmt(v,2):fmt(v,v<1?2:1)+'%'}`;ctx.font='700 12px "Plus Jakarta Sans"';const tw=ctx.measureText(lab).width;
+    let lx=cl(x+12,L+4,L+pw-tw-4),lyy=y+(g==='A'?-12:20);if(lyy<T+12)lyy=y+20;if(lyy>T+ph-4)lyy=y-12;ctx.fillStyle=c;ctx.textAlign='left';ctx.fillText(lab,lx,lyy)}
+  if(hover&&hover[0]>=L&&hover[0]<=L+pw){const lc=LMAX-(hover[0]-L)/pw*(LMAX-LMIN);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hover[0],T);ctx.lineTo(hover[0],T+ph);ctx.stroke();
+    const t=`C = ${fC(10**lc)} M · A ${fmt(val('A',lc),isPH?2:1)} · B ${fmt(val('B',lc),isPH?2:1)}`;ctx.font='700 12px "JetBrains Mono"';const tw=ctx.measureText(t).width+16,bx=cl(hover[0]-tw/2,L,L+pw-tw);
+    ctx.fillStyle='#1e293b';rr(ctx,bx,T+4,tw,24,8);ctx.fill();ctx.strokeStyle='rgba(148,163,184,.4)';ctx.stroke();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(t,bx+8,T+20)}
+}
+$('#ch').addEventListener('pointermove',e=>{const r=e.target.getBoundingClientRect();hover=[e.clientX-r.left,e.clientY-r.top];chartDirty=true});
+$('#ch').addEventListener('pointerleave',()=>{hover=null;chartDirty=true});
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;tNow+=dt;
+  try{for(const g of['A','B']){stepP(g,dt);BK[g].pour=Math.max(0,BK[g].pour-dt*1.2)}
+    drawLab();if(chartDirty){chartDirty=false;drawChart()}}catch(err){console.error(err)}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- boot ---------- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({st,rows,done}));
+function start(d){
+  LB.fit();CH.fit();
+  if(d&&d.st){st={...DEF(),...d.st,tools:{...DEF().tools,...d.st.tools}};rows=d.rows||[];done=d.done||{}}
+  rebuild('A');rebuild('B');sync();renderMS();renderTbl();requestAnimationFrame(frame);
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+document.fonts?.ready.then(()=>{chartDirty=true});
+}
+</script>
+</body>
+</html>
