@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab logika</title>
+<meta name="claude:search" content="Rangkaian sepuluh simulasi interaktif untuk belajar logika: proposisi, penghubung logika dengan saklar lampu, pembuat tabel kebenaran, gerbang logika dan teka-teki rangkaian, ekuivalensi dan hukum De Morgan, implikasi dan tugas kartu Wason, uji keabsahan argumen, kuantor di dunia bentuk, diagram Venn, serta teka-teki ksatria dan penipu. Pengguna mengetik ekspresi, menekan saklar, memilih gerbang, mengarsir wilayah, dan menjawab tantangan. Tampilan cerah dengan biru kobalt, kuning bunga matahari, dan oranye koral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#0f1330);--ink:light-dark(#14183a,#f3f1ff);--blue:light-dark(#2347d9,#8aa2ff);--cor:light-dark(#e8461f,#ff8566);--sun:light-dark(#ffc53d,#ffd25e);--card:light-dark(#ffffff,#1a1f45);--mute:light-dark(#5d6189,#a7abd3);--line:light-dark(#eadfc3,#2f3570);--head:light-dark(#2347d9,#1b2577);--tt:color-mix(in srgb,var(--blue) 15%,transparent);--ff:color-mix(in srgb,var(--cor) 15%,transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#fff;position:relative;overflow:hidden}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:center;position:relative}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.02;margin:0;font-weight:800;letter-spacing:-.02em}
+header p{margin:10px 0 0;max-width:54ch;font-size:18px;opacity:.92}
+.hp{display:grid;gap:12px}
+.hp b{font-size:30px}
+.bar{height:12px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .5s}
+.seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:99px;padding:4px;gap:4px;align-self:start;justify-self:start}
+.seg button{border:0;background:transparent;color:#fff;min-height:36px;padding:0 14px}
+.seg button.on{background:#fff;color:var(--head)}
+.deco{position:absolute;right:-30px;top:-40px;width:340px;opacity:.16;pointer-events:none}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5;scrollbar-width:thin}
+nav button{flex:none}
+nav button.dn::before{content:"✓ ";color:var(--blue);font-weight:800}
+nav button.on.dn::before{color:var(--sun)}
+button,select{font:600 16px/1 Outfit,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+:root:not([data-theme=light]) button.pri{color:light-dark(#fff,#0f1330)}
+button:disabled{opacity:.45;cursor:default}
+select{border-radius:12px;padding:0 10px}
+input[type=text]{font:500 18px/1.3 "JetBrains Mono",ui-monospace,monospace;min-height:48px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.f{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500}
+.kick{color:var(--cor);font-weight:800;margin:0;font-size:17px}
+h2{font-size:clamp(32px,4.6vw,48px);line-height:1.04;margin:4px 0 12px;font-weight:800;letter-spacing:-.02em}
+h3{font-size:21px;margin:0 0 10px;line-height:1.2}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px;align-items:end;margin-bottom:24px}
+@media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro p{margin:0;max-width:62ch}
+.key{background:var(--sun);color:#14183a;border-radius:22px;padding:18px 20px;font-size:18px;font-weight:600}
+.key b{font-weight:800}
+.stage{display:grid;gap:18px}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.4vw,24px);border:2px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+@media(max-width:760px){.g2{grid-template-columns:minmax(0,1fr)}}
+.muted{color:var(--mute)}
+.small{font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+th{font:700 15px "JetBrains Mono",ui-monospace,monospace;padding:8px 10px;white-space:nowrap;text-align:center;color:var(--mute)}
+th.last{color:var(--ink)}
+td{text-align:center;padding:7px 10px;border-radius:8px;font:700 16px "JetBrains Mono",ui-monospace,monospace;min-width:40px}
+td.t{background:var(--tt);color:var(--blue)}
+td.x{background:var(--ff);color:var(--cor)}
+td.v{background:transparent;color:var(--mute);font-weight:500}
+tr.cur td{outline:2px solid var(--ink);outline-offset:-1px}
+tr.hl td{box-shadow:inset 0 -3px 0 var(--sun)}
+tr.bad td{background:color-mix(in srgb,var(--cor) 30%,transparent)}
+td.big{font-size:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;border-radius:99px;padding:6px 14px;font-size:16px}
+.pill.t{background:var(--tt);color:var(--blue)}.pill.x{background:var(--ff);color:var(--cor)}.pill.s{background:var(--sun);color:#14183a}
+.ok{color:var(--blue);font-weight:700}.no{color:var(--cor);font-weight:700}
+.kb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kb button{min-width:48px;font:700 18px "JetBrains Mono",ui-monospace,monospace;border-radius:12px;padding:0 10px}
+.err{color:var(--cor);font-weight:600;min-height:1.4em;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:15px;min-height:40px}
+.sw{display:flex;gap:12px;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:14px;border-radius:20px;padding:12px 16px 12px 12px;min-height:64px;text-align:start;line-height:1.25;flex:1 1 240px}
+.tog .k{width:58px;height:34px;border-radius:99px;background:var(--ff);position:relative;flex:none;transition:background .2s}
+.tog .k::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:var(--cor);top:4px;left:4px;transition:left .2s,background .2s}
+.tog.y .k{background:var(--tt)}.tog.y .k::after{left:28px;background:var(--blue)}
+.tog small{display:block;color:var(--mute);font-weight:500}
+.op{display:grid;gap:8px;align-content:start}
+.op .sy{font:700 26px "JetBrains Mono",ui-monospace,monospace}
+.op .say{font-size:15px;color:var(--mute);min-height:2.6em}
+.op table{margin-top:2px}
+.op.on{border-color:var(--blue)}
+.lamps svg{width:100%;height:auto;display:block}
+.sort{display:grid;gap:8px}
+.sort .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bg)}
+.sort .it .why{grid-column:1/-1;font-size:15px}
+.sort .it button{min-height:40px;font-size:15px}
+.sort .it button.ok2{background:var(--blue);border-color:var(--blue);color:#fff}
+.sort .it button.no2{border-color:var(--cor);color:var(--cor)}
+.gate svg{width:100%;max-width:520px;height:auto;display:block}
+.circ svg{width:100%;height:auto;display:block}
+.wason{display:flex;gap:14px;flex-wrap:wrap}
+.wc{width:92px;height:128px;border-radius:16px;font:800 40px Outfit,sans-serif;display:grid;place-items:center;border:3px solid var(--line);background:var(--card);color:var(--ink);padding:0}
+.wc.sel{border-color:var(--blue);background:var(--tt)}
+.wc.fl{background:var(--sun);color:#14183a;border-color:var(--sun)}
+.wc small{display:block;font-size:13px;font-weight:600}
+.fm{display:grid;gap:6px}
+.fm .nm{font-weight:800}
+.fm .tag{font-size:14px}
+.world{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:420px}
+.obj{aspect-ratio:1;border-radius:18px;padding:0;background:var(--bg);border:3px solid transparent}
+.obj.sel{border-color:var(--ink)}
+.obj.mk{border-color:var(--cor);border-style:dashed}
+.obj.mk.w{border-color:var(--blue)}
+.obj svg{width:100%;height:100%;display:block}
+.stm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:start;border-radius:16px;padding:12px 14px;min-height:auto;line-height:1.3;width:100%}
+.stm .f{grid-column:2;font-size:14px;color:var(--mute)}
+.stm.cur{border-color:var(--blue);background:var(--tt)}
+#vn{width:100%;aspect-ratio:16/10;display:block;border-radius:16px;cursor:pointer;touch-action:manipulation}
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.pp{display:grid;gap:10px;align-content:start;text-align:center;justify-items:center}
+.av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:800 30px Outfit;color:#fff}
+.bub{background:var(--bg);border-radius:18px;padding:12px 14px;font-weight:600;position:relative;width:100%}
+.bub.q{color:var(--mute);font-weight:500;font-style:italic}
+.task{display:grid;gap:10px}
+.opts{display:grid;gap:8px}
+.opts button{border-radius:14px;text-align:start;padding:12px 14px;line-height:1.35;height:auto}
+.opts button.ok2{border-color:var(--blue);background:var(--tt)}
+.opts button.no2{border-color:var(--cor);background:var(--ff)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600}
+.chk i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;flex:none}
+.chk.d i{background:var(--blue);border-color:var(--blue);color:#fff}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.sumt{margin-top:6px}
+footer{background:var(--head);color:#fff}
+footer table td{background:rgba(255,255,255,.08);color:#fff;font-family:Outfit,sans-serif;font-weight:500;text-align:start}
+footer table td:first-child{font:700 20px "JetBrains Mono",monospace;text-align:center}
+footer th{color:rgba(255,255,255,.7);text-align:start;font-family:Outfit,sans-serif}
+footer h3{color:var(--sun)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#pr{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="10"><path d="M20 40H80A40 40 0 0 1 80 120H20Z"/><path d="M110 80Q150 80 180 120Q150 160 110 160Q125 120 110 80Z"/><circle cx="60" cy="160" r="22"/></g></svg>
+  <div class="wrap">
+    <div>
+      <h1>Lab logika</h1>
+      <p>Sepuluh simulasi berurutan, dari “apa itu proposisi” sampai teka-teki ksatria dan penipu. Tekan saklar, ketik rumus, pilih gerbang, dan selesaikan setiap tantangan.</p>
+    </div>
+    <div class="hp">
+      <div><b id="pn">0 dari 10</b> simulasi tuntas</div>
+      <div class="bar"><i id="pb"></i></div>
+      <div class="seg" role="group" aria-label="Penulisan nilai kebenaran"><button id="nB" class="on">B / S</button><button id="n1">1 / 0</button></div>
+    </div>
+  </div>
+</header>
+<nav id="tabs" aria-label="Daftar simulasi"></nav>
+<main class="band"><div class="wrap" id="mod">
+  <div class="intro"><div><p class="kick" id="kk"></p><h2 id="tt"></h2><p id="in"></p></div><div class="key" id="ky"></div></div>
+  <div class="stage" id="st"></div>
+  <div class="card task" id="tk" style="margin-top:18px"></div>
+  <div class="pn"><button id="pv">Sebelumnya</button><button id="nx" class="pri">Simulasi berikutnya</button></div>
+</div></main>
+<footer class="band"><div class="wrap">
+  <h3>Contekan simbol</h3>
+  <div class="scroll"><table><thead><tr><th>Simbol</th><th>Nama</th><th>Dibaca</th><th>Cara mengetik</th></tr></thead><tbody id="cs"></tbody></table></div>
+  <p class="small" style="opacity:.75;margin-top:16px">Kemajuan tersimpan di peramban ini saja. Kalimat contoh di setiap simulasi dibuat untuk latihan.</p>
+</div></footer>
+<span id="pr"></span>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let NT='BS';
+const fm=v=>NT==='BS'?(v?'B':'S'):(v?'1':'0');
+const cell=(v,x='')=>`<td class="${v?'t':'x'} ${x}">${fm(v)}</td>`;
+const pill=v=>`<span class="pill ${v?'t':'x'}">${v?'Benar':'Salah'}</span>`;
+
+/* ---------- mesin logika ---------- */
+const SY={and:'∧',or:'∨',xor:'⊕',imp:'→',iff:'↔'};
+function lex(s){
+  const T=[],W={dan:'and',and:'and',atau:'or',or:'or',tidak:'not',not:'not',xor:'xor'};
+  const M={'¬':'not','~':'not','!':'not','∧':'and','&':'and','^':'and','∨':'or','|':'or','⊕':'xor','→':'imp','⇒':'imp','↔':'iff','⇔':'iff','(':'(',')':')','1':{c:1},'0':{c:0}};
+  let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    const m3=s.slice(i,i+3),m2=s.slice(i,i+2);
+    if(m3==='<->'||m3==='<=>'){T.push('iff');i+=3;continue}
+    if(m2==='->'||m2==='=>'){T.push('imp');i+=2;continue}
+    const w=s.slice(i).match(/^[a-zA-Z]+/);
+    if(w){const x=w[0];if(W[x.toLowerCase()]){T.push(W[x.toLowerCase()]);i+=x.length;continue}
+      for(const ch of x){if('pqrst'.includes(ch))T.push({v:ch});else if(ch==='B'||ch==='T')T.push({c:1});else if(ch==='S'||ch==='F')T.push({c:0});else if(ch==='v')T.push('or');else throw Error(`Huruf “${ch}” tidak dikenal. Gunakan variabel p, q, r, s, atau t.`)}
+      i+=x.length;continue}
+    if(M[c]!==undefined){T.push(M[c]);i++;continue}
+    throw Error(`Simbol “${c}” tidak dikenal.`);
+  }
+  return T;
+}
+function parse(s){
+  const T=lex(s);let i=0;
+  const eat=t=>T[i]===t?(i++,true):false;
+  const iff=()=>{let a=imp();while(eat('iff'))a={t:'iff',a,b:imp()};return a};
+  const imp=()=>{const a=or();return eat('imp')?{t:'imp',a,b:imp()}:a};
+  const or=()=>{let a=and();for(;;){if(eat('or'))a={t:'or',a,b:and()};else if(eat('xor'))a={t:'xor',a,b:and()};else return a}};
+  const and=()=>{let a=un();while(eat('and'))a={t:'and',a,b:un()};return a};
+  const un=()=>{
+    if(eat('not'))return{t:'not',a:un()};
+    const x=T[i];
+    if(x==='('){i++;const e=iff();if(!eat(')'))throw Error('Kurung tutup “)” masih kurang.');return e}
+    if(x&&x.v){i++;return{t:'var',n:x.v}}
+    if(x&&x.c!==undefined){i++;return{t:'c',v:!!x.c}}
+    throw Error(x===undefined?'Ekspresi berhenti terlalu cepat: ada operator tanpa lawan.':'Ada operator di tempat yang salah.');
+  };
+  if(!T.length)throw Error('Tulis sebuah ekspresi dulu.');
+  const e=iff();
+  if(i<T.length)throw Error(T[i]===')'?'Ada kurung tutup berlebih.':'Ada dua bagian yang tidak disambung operator.');
+  return e;
+}
+const ev=(n,e)=>{switch(n.t){case'var':return e[n.n];case'c':return n.v;case'not':return!ev(n.a,e);case'and':return ev(n.a,e)&&ev(n.b,e);case'or':return ev(n.a,e)||ev(n.b,e);case'xor':return ev(n.a,e)!==ev(n.b,e);case'imp':return!ev(n.a,e)||ev(n.b,e);case'iff':return ev(n.a,e)===ev(n.b,e)}};
+const wr=n=>SY[n.t]?'('+str(n)+')':str(n);
+const str=n=>n.t==='var'?n.n:n.t==='c'?(n.v?'B':'S'):n.t==='not'?'¬'+wr(n.a):wr(n.a)+' '+SY[n.t]+' '+wr(n.b);
+const varsOf=(n,s=new Set())=>{if(n.t==='var')s.add(n.n);if(n.a)varsOf(n.a,s);if(n.b)varsOf(n.b,s);return s};
+const subs=(n,L=[])=>{if(n.a)subs(n.a,L);if(n.b)subs(n.b,L);if(n.t!=='var'&&n.t!=='c'&&!L.some(x=>str(x)===str(n)))L.push(n);return L};
+const sortV=s=>[...s].sort();
+const rowsOf=vs=>Array.from({length:2**vs.length},(_,i)=>Object.fromEntries(vs.map((v,j)=>[v,!((i>>(vs.length-1-j))&1)])));
+function tt(vs,cols,rc=()=>''){
+  const R=rowsOf(vs);
+  return `<div class="scroll"><table><thead><tr>${vs.map(v=>`<th>${v}</th>`).join('')}${cols.map((c,i)=>`<th class="${c.last?'last':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${R.map((e,ri)=>{const vals=cols.map(c=>c.f(e));return `<tr class="${rc(e,vals,ri)}">${vs.map(v=>`<td class="v">${fm(e[v])}</td>`).join('')}${vals.map(v=>cell(v)).join('')}</tr>`}).join('')}</tbody></table></div>`;
+}
+const KB=['¬','∧','∨','⊕','→','↔','(',')','p','q','r'];
+const kbd=id=>`<div class="kb" data-for="${id}">${KB.map(k=>`<button type="button" aria-label="Sisipkan ${k}">${k}</button>`).join('')}<button type="button" data-x="del" aria-label="Hapus satu karakter">⌫</button></div>`;
+function bindKbd(root,onChange){
+  root.querySelectorAll('.kb').forEach(kb=>kb.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const inp=$(kb.dataset.for);const s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;
+    if(b.dataset.x==='del'){const a=s===en?Math.max(0,s-1):s;inp.value=inp.value.slice(0,a)+inp.value.slice(en);inp.setSelectionRange(a,a)}
+    else{const k=b.textContent,ins=/[a-z()]/.test(k)?k:` ${k} `;inp.value=inp.value.slice(0,s)+ins+inp.value.slice(en);const p=s+ins.length;inp.setSelectionRange(p,p)}
+    inp.focus();onChange();
+  });
+}
+
+/* ---------- komponen pemilah ---------- */
+function sorter(el,items,labs,S,onAll){
+  S.ans=S.ans||{};
+  const draw=()=>{
+    const ok=items.filter((it,i)=>S.ans[i]===it.a).length;
+    el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Pilah satu per satu</h3><span class="pill s">${ok} dari ${items.length} tepat</span></div><div class="sort">${items.map((it,i)=>{const a=S.ans[i];return `<div class="it"><div>${esc(it.s)}</div><div class="row">${labs.map((l,k)=>`<button data-i="${i}" data-k="${k}" class="${a===k?(k===it.a?'ok2':'no2'):''}">${l}</button>`).join('')}</div>${a===undefined?'':a===it.a?`<div class="why ok">Tepat. <span class="muted">${it.why}</span></div>`:`<div class="why no">Belum tepat, coba pilihan lainnya.</div>`}</div>`}).join('')}</div>`;
+    if(ok===items.length)onAll();
+  };
+  el.onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.ans[b.dataset.i]=+b.dataset.k;draw()};
+  draw();
+}
+
+/* ---------- SVG gerbang ---------- */
+const GF={AND:(a,b)=>a&&b,OR:(a,b)=>a||b,NOT:a=>!a,NAND:(a,b)=>!(a&&b),NOR:(a,b)=>!(a||b),XOR:(a,b)=>a!==b,XNOR:(a,b)=>a===b};
+const GN={AND:'Hidup hanya jika kedua masukan hidup (∧).',OR:'Hidup jika minimal satu masukan hidup (∨).',NOT:'Membalik masukan (¬).',NAND:'Kebalikan AND: mati hanya jika keduanya hidup.',NOR:'Kebalikan OR: hidup hanya jika keduanya mati.',XOR:'Hidup jika tepat satu masukan hidup (⊕).',XNOR:'Hidup jika kedua masukan sama (↔).'};
+const gEnd=t=>t==='NOT'?48:/^N|XN/.test(t)?58:50;
+function gSvg(t,x,y,on){
+  const base=/AND/.test(t)?'M0 0H30A20 20 0 0 1 30 40H0Z':t==='NOT'?'M0 2L40 20L0 38Z':'M0 0Q30 0 50 20Q30 40 0 40Q12 20 0 0Z';
+  const bub=t==='NOT'?'<circle cx="44" cy="20" r="4"/>':/^N|XN/.test(t)?'<circle cx="54" cy="20" r="4"/>':'';
+  const xr=/XOR|XNOR/.test(t)?'<path d="M-8 0Q4 20 -8 40" fill="none"/>':'';
+  return `<g transform="translate(${x},${y})" stroke="var(--ink)" stroke-width="3" fill="${on?'var(--sun)':'var(--card)'}"><path d="${base}"/>${bub}${xr}</g>`;
+}
+const wire=(pts,on)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${on?'var(--blue)':'var(--line)'}" stroke-width="${on?5:4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const lamp=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="16" fill="${on?'var(--sun)':'var(--card)'}" stroke="var(--ink)" stroke-width="3"/>${on?`<g stroke="var(--sun)" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${x+Math.cos(r)*22}" y1="${y+Math.sin(r)*22}" x2="${x+Math.cos(r)*29}" y2="${y+Math.sin(r)*29}"/>`}).join('')}</g>`:''}`;
+
+/* ---------- data ---------- */
+const PROPS=[
+ {s:'Jakarta adalah ibu kota Indonesia.',a:0,why:'Kalimat berita yang bisa dicek kebenarannya.'},
+ {s:'Tolong tutup pintunya!',a:1,why:'Perintah tidak benar atau salah.'},
+ {s:'Apakah kamu sudah makan?',a:1,why:'Pertanyaan tidak punya nilai kebenaran.'},
+ {s:'2 + 3 = 7',a:0,why:'Proposisi yang bernilai salah tetap proposisi.'},
+ {s:'x + 2 = 5',a:1,why:'Kalimat terbuka: nilainya bergantung pada x.'},
+ {s:'Semua bilangan prima adalah bilangan ganjil.',a:0,why:'Proposisi bernilai salah, karena 2 prima dan genap.'},
+ {s:'Lagu ini sangat indah.',a:1,why:'Pendapat pribadi, tidak ada nilai benar yang pasti.'},
+ {s:'17 adalah bilangan prima.',a:0,why:'Bisa dicek: 17 hanya habis dibagi 1 dan 17.'}];
+const OPS=[
+ {s:'¬p',n:'Negasi',f:p=>!p,un:1,r:'Membalik nilai p.',say:'“Hari ini tidak hujan.”'},
+ {s:'p ∧ q',n:'Konjungsi',f:(p,q)=>p&&q,r:'Benar hanya jika keduanya benar.',say:'“Hari ini hujan dan aku membawa payung.”'},
+ {s:'p ∨ q',n:'Disjungsi',f:(p,q)=>p||q,r:'Benar jika minimal satu benar.',say:'“Hari ini hujan atau aku membawa payung.”'},
+ {s:'p ⊕ q',n:'Disjungsi eksklusif',f:(p,q)=>p!==q,r:'Benar jika tepat satu yang benar.',say:'“Hujan atau bawa payung, tapi tidak keduanya.”'},
+ {s:'p → q',n:'Implikasi',f:(p,q)=>!p||q,r:'Salah hanya jika p benar dan q salah.',say:'“Jika hari ini hujan, maka aku membawa payung.”'},
+ {s:'p ↔ q',n:'Biimplikasi',f:(p,q)=>p===q,r:'Benar jika nilai keduanya sama.',say:'“Hari ini hujan jika dan hanya jika aku membawa payung.”'}];
+const LAWS=[['De Morgan 1','¬(p ∧ q)','¬p ∨ ¬q'],['De Morgan 2','¬(p ∨ q)','¬p ∧ ¬q'],['Implikasi','p → q','¬p ∨ q'],['Kontraposisi','p → q','¬q → ¬p'],['Konvers (jebakan)','p → q','q → p'],['Negasi implikasi','¬(p → q)','p ∧ ¬q'],['Distributif','p ∧ (q ∨ r)','(p ∧ q) ∨ (p ∧ r)'],['Absorpsi','p ∨ (p ∧ q)','p'],['Biimplikasi','p ↔ q','(p → q) ∧ (q → p)'],['Eksportasi','(p ∧ q) → r','p → (q → r)'],['Negasi ganda','¬¬p','p']];
+const CONDS=[
+ {p:'hari hujan',q:'jalan basah',pn:'hari tidak hujan',qn:'jalan tidak basah'},
+ {p:'kamu tinggal di Bandung',q:'kamu tinggal di Jawa Barat',pn:'kamu tidak tinggal di Bandung',qn:'kamu tidak tinggal di Jawa Barat'},
+ {p:'n habis dibagi 4',q:'n bilangan genap',pn:'n tidak habis dibagi 4',qn:'n bukan bilangan genap'}];
+const FORMS=[
+ {n:'Modus ponens',ok:1,P:['p → q','p'],C:'q',ex:'Jika hujan, jalan basah. Hujan. Jadi, jalan basah.'},
+ {n:'Modus tollens',ok:1,P:['p → q','¬q'],C:'¬p',ex:'Jika hujan, jalan basah. Jalan tidak basah. Jadi, tidak hujan.'},
+ {n:'Silogisme',ok:1,P:['p → q','q → r'],C:'p → r',ex:'Jika belajar, lulus. Jika lulus, senang. Jadi, jika belajar, senang.'},
+ {n:'Silogisme disjungtif',ok:1,P:['p ∨ q','¬p'],C:'q',ex:'Rina ke pasar atau ke sekolah. Rina tidak ke pasar. Jadi, Rina ke sekolah.'},
+ {n:'Menegaskan konsekuen',ok:0,P:['p → q','q'],C:'p',ex:'Jika hujan, jalan basah. Jalan basah. Jadi, hujan.'},
+ {n:'Menyangkal anteseden',ok:0,P:['p → q','¬p'],C:'¬q',ex:'Jika hujan, jalan basah. Tidak hujan. Jadi, jalan tidak basah.'}];
+const ARGS=[
+ {s:'Jika Dodi lapar, ia makan. Dodi lapar. Jadi, Dodi makan.',a:0,why:'Modus ponens.'},
+ {s:'Jika lampu menyala, listrik ada. Listrik ada. Jadi, lampu menyala.',a:1,why:'Menegaskan konsekuen: listrik bisa ada walau lampu dimatikan.'},
+ {s:'Jika kucing lapar, ia mengeong. Kucing tidak mengeong. Jadi, kucing tidak lapar.',a:0,why:'Modus tollens.'},
+ {s:'Jika kamu orang Bali, kamu orang Indonesia. Kamu bukan orang Bali. Jadi, kamu bukan orang Indonesia.',a:1,why:'Menyangkal anteseden: orang Jawa juga orang Indonesia.'},
+ {s:'Sinta membawa pena atau pensil. Sinta tidak membawa pena. Jadi, Sinta membawa pensil.',a:0,why:'Silogisme disjungtif.'},
+ {s:'Sinta membawa pena atau pensil. Sinta membawa pena. Jadi, Sinta tidak membawa pensil.',a:1,why:'“Atau” inklusif: bisa saja ia membawa keduanya.'},
+ {s:'Jika berlatih, kamu mahir. Jika mahir, kamu menang. Jadi, jika berlatih, kamu menang.',a:0,why:'Silogisme hipotetis.'}];
+const LEVELS=[
+ {d:'Lampu menyala jika A dan B sama-sama hidup, atau jika C hidup.',f:(a,b,c)=>(a&&b)||c},
+ {d:'Lampu menyala jika C hidup dan tepat satu dari A atau B yang hidup.',f:(a,b,c)=>(a!==b)&&c},
+ {d:'Lampu mati hanya jika C hidup dan minimal satu dari A atau B hidup.',f:(a,b,c)=>!((a||b)&&c)},
+ {d:'Lampu menyala hanya jika ketiga saklar mati.',f:(a,b,c)=>!a&&!b&&!c}];
+const VL=[
+ {n:2,e:'A ∩ B',l:'p ∧ q',f:(a,b)=>a&&b},
+ {n:2,e:'A ∪ B',l:'p ∨ q',f:(a,b)=>a||b},
+ {n:2,e:'A − B',l:'p ∧ ¬q',f:(a,b)=>a&&!b},
+ {n:2,e:'(A ∪ B)′',l:'¬(p ∨ q)',f:(a,b)=>!(a||b)},
+ {n:2,e:'A △ B',l:'p ⊕ q',f:(a,b)=>a!==b},
+ {n:3,e:'A ∩ (B ∪ C)',l:'p ∧ (q ∨ r)',f:(a,b,c)=>a&&(b||c)},
+ {n:3,e:'(A ∩ B) − C',l:'(p ∧ q) ∧ ¬r',f:(a,b,c)=>a&&b&&!c},
+ {n:3,e:'A′ ∩ B′ ∩ C′',l:'¬p ∧ ¬q ∧ ¬r',f:(a,b,c)=>!a&&!b&&!c},
+ {n:3,e:'(A ∩ B) ∪ (B ∩ C) ∪ (A ∩ C)',l:'minimal dua benar',f:(a,b,c)=>a+b+c>=2}];
+const KK=[
+ {pp:['Ani','Budi'],say:{Ani:['“Kami berdua penipu.”',a=>!a.Ani&&!a.Budi]}},
+ {pp:['Ani','Budi'],say:{Ani:['“Setidaknya satu dari kami penipu.”',a=>!a.Ani||!a.Budi]}},
+ {pp:['Ani','Budi'],say:{Ani:['“Budi penipu.”',a=>!a.Budi],Budi:['“Ani dan aku sejenis.”',a=>a.Ani===a.Budi]}},
+ {pp:['Ani','Budi'],say:{Ani:['“Jika aku ksatria, maka Budi juga ksatria.”',a=>!a.Ani||a.Budi]}},
+ {pp:['Ani','Budi','Citra'],say:{Ani:['“Budi penipu.”',a=>!a.Budi],Budi:['“Citra penipu.”',a=>!a.Citra],Citra:['“Ani dan Budi sama-sama penipu.”',a=>!a.Ani&&!a.Budi]}},
+ {pp:['Ani','Budi','Citra'],say:{Ani:['“Tepat satu dari kami bertiga ksatria.”',a=>a.Ani+a.Budi+a.Citra===1],Budi:['“Ani berbohong.”',a=>!a.Ani],Citra:['“Budi dan aku berbeda jenis.”',a=>a.Budi!==a.Citra]}}];
+const AVC={Ani:'#e8461f',Budi:'#2347d9',Citra:'#c98a00'};
+const SHAPES={L:'lingkaran',T:'segitiga',P:'persegi'},COLS={m:'merah',b:'biru',k:'kuning'},CV={m:'#e8461f',b:'#2347d9',k:'#ffc53d'};
+const shapeSvg=o=>`<svg viewBox="0 0 100 100" aria-hidden="true">${o.s==='L'?`<circle cx="50" cy="50" r="30"`:o.s==='T'?`<path d="M50 18L84 80H16Z"`:`<rect x="22" y="22" width="56" height="56" rx="6"`} fill="${CV[o.c]}" stroke="rgba(0,0,0,.25)" stroke-width="3"/></svg>`;
+const STMS=[
+ {t:'Semua lingkaran berwarna biru.',f:'∀x (Lingkaran(x) → Biru(x))',all:1,p:o=>o.s==='L'&&o.c!=='b'},
+ {t:'Ada segitiga merah.',f:'∃x (Segitiga(x) ∧ Merah(x))',p:o=>o.s==='T'&&o.c==='m'},
+ {t:'Tidak ada persegi kuning.',f:'¬∃x (Persegi(x) ∧ Kuning(x))',all:1,p:o=>o.s==='P'&&o.c==='k'},
+ {t:'Setiap benda merah adalah segitiga.',f:'∀x (Merah(x) → Segitiga(x))',all:1,p:o=>o.c==='m'&&o.s!=='T'},
+ {t:'Ada lingkaran.',f:'∃x Lingkaran(x)',p:o=>o.s==='L'},
+ {t:'Tidak semua benda berwarna biru.',f:'¬∀x Biru(x)',p:o=>o.c!=='b'}];
+const stmVal=(s,W)=>{const m=W.map((o,i)=>s.p(o)?i:-1).filter(i=>i>=0);return{v:s.all?!m.length:m.length>0,m}};
+
+/* ---------- modul ---------- */
+const M=[
+{id:'proposisi',k:'Dasar',t:'Proposisi',
+ in:'Logika bekerja dengan proposisi: kalimat yang bisa dinilai benar atau salah, tapi tidak keduanya. Perintah, pertanyaan, pendapat, dan kalimat yang masih memuat variabel bebas bukan proposisi.',
+ key:'Proposisi adalah kalimat berita yang nilainya pasti: <b>benar</b> atau <b>salah</b>. Proposisi yang salah tetap proposisi.',
+ tasks:[{id:'sort',c:1,l:'Pilah kedelapan kalimat dengan tepat'},
+  {id:'mc',q:'Kalimat “x + 2 = 5” belum bisa dinilai benar atau salah sebelum x diketahui. Kalimat seperti ini disebut…',o:['Tautologi','Kalimat terbuka','Kontradiksi','Proposisi majemuk'],a:1,e:'Kalimat terbuka menjadi proposisi setelah variabelnya diganti nilai: untuk x = 3 kalimat itu benar, untuk x = 4 salah.',h:'Nilainya bergantung pada sesuatu yang masih “terbuka”.'}],
+ render(el,S,api){el.innerHTML='<div class="card" id="s1"></div>';sorter($('s1'),PROPS,['Proposisi','Bukan'],S,()=>api.done('sort'))}},
+
+{id:'penghubung',k:'Dasar',t:'Penghubung logika',
+ in:'Proposisi sederhana bisa dirangkai menjadi proposisi majemuk dengan enam penghubung. Tekan kedua saklar dan lihat bagaimana setiap penghubung bereaksi, lengkap dengan baris tabel kebenarannya.',
+ key:'Implikasi <b>p → q</b> hanya salah dalam satu keadaan: p benar tetapi q salah. Janji yang tidak diuji tidak bisa dilanggar.',
+ tasks:[{id:'a',q:'Kapan p → q bernilai salah?',o:['p salah dan q benar','p benar dan q salah','p dan q sama-sama salah','p dan q sama-sama benar'],a:1,e:'Implikasi hanya dilanggar saat syaratnya terpenuhi (p benar) tetapi akibatnya tidak terjadi (q salah).',h:'Coba atur kedua saklar dan amati kartu implikasi.'},
+  {id:'b',q:'Ayah berjanji: “Jika kamu juara kelas, kamu dapat sepeda.” Kamu tidak juara kelas, tetapi tetap dapat sepeda. Apakah janji ayah dilanggar?',o:['Ya, karena syaratnya tidak terpenuhi','Tidak, implikasinya tetap benar','Tidak bisa ditentukan','Ya, karena q benar'],a:1,e:'Saat p salah, implikasi selalu benar, apa pun nilai q. Ayah tidak pernah berjanji “hanya jika”.',h:'Di sini p salah dan q benar. Lihat baris itu di kartu implikasi.'},
+  {id:'c',q:'Dua saklar dipasang seri dengan lampu. Penghubung apa yang mewakili rangkaian ini?',o:['Disjungsi (∨)','Konjungsi (∧)','Implikasi (→)','Negasi (¬)'],a:1,e:'Pada rangkaian seri, arus hanya mengalir bila kedua saklar tertutup: persis seperti “dan”.',h:'Lihat gambar rangkaian seri: kapan lampunya menyala?'}],
+ render(el,S,api){
+  S.p??=true;S.q??=false;
+  const loop=(kind,on)=>{
+   const c=on?'var(--blue)':'var(--line)',sw=(x,y,cl)=>`<line x1="${x}" y1="${y}" x2="${x+36}" y2="${y}" stroke="var(--card)" stroke-width="8"/><circle cx="${x}" cy="${y}" r="4" fill="var(--ink)"/><circle cx="${x+36}" cy="${y}" r="4" fill="var(--ink)"/><line x1="${x}" y1="${y}" x2="${cl?x+36:x+30}" y2="${cl?y:y-18}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`;
+   const bat=`<line x1="140" y1="85" x2="160" y2="85" stroke="var(--card)" stroke-width="8"/><line x1="143" y1="73" x2="143" y2="97" stroke="var(--ink)" stroke-width="4"/><line x1="157" y1="78" x2="157" y2="92" stroke="var(--ink)" stroke-width="4"/>`;
+   const lab=(x,y,t)=>`<text x="${x}" y="${y}" font-size="15" font-weight="700" fill="var(--ink)" font-family="Outfit">${t}</text>`;
+   if(kind==='seri')return `<svg viewBox="0 0 300 110" role="img" aria-label="Rangkaian seri, lampu ${on?'menyala':'mati'}"><rect x="10" y="25" width="280" height="60" rx="6" fill="none" stroke="${c}" stroke-width="5"/>${sw(60,25,S.p)}${sw(140,25,S.q)}${bat}${lab(70,12,'p')}${lab(150,12,'q')}${lamp(232,25,on)}</svg>`;
+   return `<svg viewBox="0 0 300 110" role="img" aria-label="Rangkaian paralel, lampu ${on?'menyala':'mati'}"><rect x="10" y="25" width="280" height="60" rx="6" fill="none" stroke="${c}" stroke-width="5"/><path d="M40 25V55H190V25" fill="none" stroke="${c}" stroke-width="5"/>${sw(80,25,S.p)}${sw(80,55,S.q)}${bat}${lab(90,12,'p')}${lab(128,52,'q')}${lamp(240,25,on)}</svg>`;
+  };
+  const tog=(k,t)=>`<button class="tog ${S[k]?'y':''}" data-k="${k}" aria-pressed="${S[k]}"><span class="k"></span><span><b>${k} = ${S[k]?'Benar':'Salah'}</b><small>${t}</small></span></button>`;
+  const rows=[[1,1],[1,0],[0,1],[0,0]];
+  el.innerHTML=`<div class="card"><div class="sw">${tog('p','“Hari ini hujan.”')}${tog('q','“Aku membawa payung.”')}</div></div>
+  <div class="g2 lamps"><div class="card"><h3>Seri = konjungsi</h3>${loop('seri',S.p&&S.q)}</div><div class="card"><h3>Paralel = disjungsi</h3>${loop('par',S.p||S.q)}</div></div>
+  <div class="g3">${OPS.map(o=>{const v=o.un?o.f(S.p):o.f(S.p,S.q);const R=o.un?[[1],[0]]:rows;return `<div class="card op"><div class="row" style="justify-content:space-between"><span class="sy">${o.s}</span>${pill(v)}</div><b>${o.n}</b><div class="say">${o.say}</div><table><tbody>${R.map(r=>{const cur=o.un?!!r[0]===S.p:(!!r[0]===S.p&&!!r[1]===S.q);return `<tr class="${cur?'cur':''}">${r.map(x=>`<td class="v">${fm(!!x)}</td>`).join('')}${cell(o.un?o.f(!!r[0]):o.f(!!r[0],!!r[1]))}</tr>`}).join('')}</tbody></table><div class="small muted">${o.r}</div></div>`}).join('')}</div>`;
+  el.onclick=e=>{const b=e.target.closest('.tog');if(b){S[b.dataset.k]=!S[b.dataset.k];this.render(el,S,api)}};
+ }},
+
+{id:'tabel',k:'Alat',t:'Tabel kebenaran',
+ in:'Ketik ekspresi apa pun, dan tabelnya tersusun otomatis langkah demi langkah: setiap sub-ekspresi mendapat kolomnya sendiri. Dengan n variabel ada 2ⁿ baris.',
+ key:'Selalu benar = <b>tautologi</b>. Selalu salah = <b>kontradiksi</b>. Kadang benar, kadang salah = <b>kontingensi</b>.',
+ tasks:[{id:'fill',c:1,l:'Isi sendiri kolom akhir tabel (p ∨ q) → ¬p'},
+  {id:'mc',q:'Ekspresi dengan 3 variabel (p, q, r) punya berapa baris tabel kebenaran?',o:['3','6','8','9'],a:2,e:'Setiap variabel punya 2 kemungkinan, jadi 2 × 2 × 2 = 2³ = 8 baris.',h:'Ketik ekspresi dengan p, q, dan r, lalu hitung barisnya.'},
+  {id:'mc2',q:'Manakah yang merupakan tautologi?',o:['p ∧ ¬p','p → q','(p ∧ (p → q)) → q','p ⊕ q'],a:2,e:'Ini modus ponens dalam satu rumus: di setiap baris hasilnya benar. Coba ketik untuk membuktikannya.',h:'Ketik setiap pilihan di kotak, lalu lihat lencananya.'}],
+ render(el,S,api){
+  S.x??='(p → q) ∧ ¬q → ¬p';S.fill??=[null,null,null,null];
+  const PRE=['p ∨ ¬p','p ∧ ¬p','¬(p ∨ q)','(p → q) ∧ ¬q → ¬p','(p ∧ q) → r','p ⊕ q ↔ ¬(p ↔ q)'];
+  const FX=parse('(p ∨ q) → ¬p'),FR=rowsOf(['p','q']);
+  el.innerHTML=`<div class="card"><label for="tx"><h3>Ekspresi</h3></label><input type="text" id="tx" value="${esc(S.x)}" autocomplete="off" spellcheck="false">${kbd('tx')}<div class="err" id="te"></div><div class="chips" style="margin-top:6px">${PRE.map(p=>`<button data-p="${esc(p)}" class="f">${esc(p)}</button>`).join('')}</div><p class="small muted" style="margin:10px 0 0">Bisa juga diketik: ~ atau ! untuk ¬, &amp; atau ^ untuk ∧, | atau v untuk ∨, -&gt; untuk →, &lt;-&gt; untuk ↔, serta kata dan, atau, tidak.</p></div>
+  <div class="card" id="to"></div>
+  <div class="card"><h3>Tantanganmu: isi kolom terakhir</h3><p class="muted" style="margin-top:0">Ketuk sel kosong untuk mengisi. Hitung dulu p ∨ q dan ¬p di kepala.</p><div id="fl"></div><div class="row" style="margin-top:10px"><button class="pri" id="fc">Periksa</button><span id="fm"></span></div></div>`;
+  const out=()=>{
+   S.x=$('tx').value;let n;
+   try{n=parse(S.x);$('te').textContent=''}catch(er){$('te').textContent=er.message;return}
+   const vs=sortV(varsOf(n)),sb=subs(n),cols=sb.map((s,i)=>({h:str(s),f:e=>ev(s,e),last:i===sb.length-1}));
+   const R=rowsOf(vs),vals=R.map(e=>ev(n,e)),nt=vals.filter(Boolean).length;
+   const kind=nt===vals.length?['s','Tautologi']:nt===0?['x','Kontradiksi']:['t','Kontingensi'];
+   $('to').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0" class="f">${esc(str(n))}</h3><span class="pill ${kind[0]}">${kind[1]} · benar di ${nt} dari ${vals.length} baris</span></div>${cols.length?tt(vs,cols):'<p class="muted">Ekspresi ini hanya satu variabel.</p>'}`;
+  };
+  const fl=(chk)=>{
+   $('fl').innerHTML=`<div class="scroll"><table><thead><tr><th>p</th><th>q</th><th class="last">(p ∨ q) → ¬p</th></tr></thead><tbody>${FR.map((e,i)=>{const v=S.fill[i],right=ev(FX,e);return `<tr><td class="v">${fm(e.p)}</td><td class="v">${fm(e.q)}</td><td class="${v===null?'v':v?'t':'x'}" style="cursor:pointer;${chk&&v!==null&&v!==right?'outline:3px solid var(--cor)':''}" data-i="${i}" role="button" tabindex="0" aria-label="Baris ${i+1}">${v===null?'?':fm(v)}</td></tr>`}).join('')}</tbody></table></div>`;
+  };
+  $('tx').oninput=out;bindKbd(el,out);
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('tx').value=b.dataset.p;out()});
+  $('fl').onclick=$('fl').onkeydown=e=>{const c=e.target.closest('[data-i]');if(!c||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault?.();const i=+c.dataset.i;S.fill[i]=S.fill[i]===null?true:S.fill[i]?false:null;fl(false);$('fm').textContent=''};
+  $('fc').onclick=()=>{const bad=FR.filter((e,i)=>S.fill[i]!==ev(FX,e)).length;fl(true);if(!bad){$('fm').innerHTML='<span class="ok">Semua tepat!</span>';api.done('fill')}else $('fm').innerHTML=`<span class="no">${bad} sel belum tepat.</span>`};
+  out();fl(false);
+ }},
+
+{id:'gerbang',k:'Penerapan',t:'Gerbang logika',
+ in:'Komputer menghitung dengan gerbang logika: penghubung logika yang dibuat dari transistor. Nilai benar menjadi listrik hidup (1), salah menjadi mati (0). Coba setiap gerbang, lalu rakit rangkaian dua gerbang agar lampunya menyala persis sesuai permintaan.',
+ key:'AND = <b>∧</b>, OR = <b>∨</b>, NOT = <b>¬</b>, XOR = <b>⊕</b>. Huruf N di depan berarti hasilnya dibalik.',
+ tasks:[{id:'lv',c:1,l:'Selesaikan keempat teka-teki rangkaian'},
+  {id:'mc',q:'Penjumlah setengah (half adder) menjumlahkan dua bit: 1 + 1 = 10 dalam biner. Gerbang apa yang menghasilkan bit simpanan (carry), yang hanya 1 saat kedua bit 1?',o:['OR','XOR','AND','NOT'],a:2,e:'Carry = A AND B. Bit jumlahnya sendiri = A XOR B. Dua gerbang ini adalah inti dari semua penjumlahan di dalam prosesor.',h:'Gerbang mana yang hidup hanya saat kedua masukan hidup?'}],
+ render(el,S,api){
+  S.g??='AND';S.a??=true;S.b??=false;S.lv??=0;S.s1??='OR';S.s2??='OR';S.A??=true;S.B??=true;S.C??=false;S.won??={};
+  const G2=['AND','OR','XOR','NAND','NOR','XNOR'];
+  const draw=()=>{
+   const t=S.g,o=t==='NOT'?GF.NOT(S.a):GF[t](S.a,S.b),e=gEnd(t);
+   const ex=`<svg viewBox="0 0 300 110" role="img" aria-label="Gerbang ${t}, keluaran ${o?1:0}">${t==='NOT'?wire([[30,55],[110,55]],S.a):wire([[30,40],[110,40]],S.a)+wire([[30,70],[110,70]],S.b)}${wire([[110+e,55],[230,55]],o)}${gSvg(t,110,35,o)}${lamp(248,55,o)}<text x="10" y="${t==='NOT'?60:45}" font-family="JetBrains Mono" font-weight="700" fill="var(--ink)">A</text>${t==='NOT'?'':'<text x="10" y="75" font-family="JetBrains Mono" font-weight="700" fill="var(--ink)">B</text>'}</svg>`;
+   const L=LEVELS[S.lv],rows=rowsOf(['A','B','C']);
+   const X=(a,b)=>GF[S.s1](a,b),Y=(a,b,c)=>GF[S.s2](X(a,b),c);
+   const match=rows.every(r=>Y(r.A,r.B,r.C)===L.f(r.A,r.B,r.C));
+   if(match){S.won[S.lv]=1;if(LEVELS.every((_,i)=>S.won[i]))api.done('lv')}
+   const x=X(S.A,S.B),y=GF[S.s2](x,S.C),e1=gEnd(S.s1),e2=gEnd(S.s2);
+   const tx=(x,y,t,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="var(--ink)">${t}</text>`;
+   const circ=`<svg viewBox="0 0 430 190" role="img" aria-label="Rangkaian dua gerbang">${wire([[30,40],[120,40],[120,50],[150,50]],S.A)}${wire([[30,80],[120,80],[120,70],[150,70]],S.B)}${wire([[150+e1,60],[250,60],[250,110],[280,110]],x)}${wire([[30,160],[250,160],[250,130],[280,130]],S.C)}${wire([[280+e2,120],[370,120]],y)}${gSvg(S.s1,150,40,x)}${gSvg(S.s2,280,100,y)}${lamp(390,120,y)}${tx(10,45,'A')}${tx(10,85,'B')}${tx(10,165,'C')}${tx(175,30,S.s1,'middle')}${tx(305,90,S.s2,'middle')}${tx(212,52,'X')}</svg>`;
+   el.innerHTML=`<div class="card"><h3>Jelajahi satu gerbang</h3><div class="chips">${Object.keys(GF).map(k=>`<button data-g="${k}" class="${k===t?'on':''}">${k}</button>`).join('')}</div>
+    <div class="g2" style="margin-top:12px;align-items:center"><div class="gate">${ex}<div class="row" style="margin-top:8px"><button class="tog ${S.a?'y':''}" data-in="a" style="flex:0 1 auto"><span class="k"></span><b>A = ${S.a?1:0}</b></button>${t==='NOT'?'':`<button class="tog ${S.b?'y':''}" data-in="b" style="flex:0 1 auto"><span class="k"></span><b>B = ${S.b?1:0}</b></button>`}</div></div>
+    <div><p style="margin-top:0"><b>${t}.</b> ${GN[t]}</p><table><thead><tr><th>A</th>${t==='NOT'?'':'<th>B</th>'}<th class="last">keluar</th></tr></thead><tbody>${(t==='NOT'?[[1],[0]]:[[1,1],[1,0],[0,1],[0,0]]).map(r=>`<tr class="${(t==='NOT'?!!r[0]===S.a:!!r[0]===S.a&&!!r[1]===S.b)?'cur':''}">${r.map(v=>`<td class="v">${fm(!!v)}</td>`).join('')}${cell(t==='NOT'?GF.NOT(!!r[0]):GF[t](!!r[0],!!r[1]))}</tr>`).join('')}</tbody></table></div></div></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Teka-teki rangkaian ${S.lv+1} dari ${LEVELS.length}</h3><div class="row">${LEVELS.map((_,i)=>`<button data-lv="${i}" class="${i===S.lv?'on':''}" aria-label="Teka-teki ${i+1}">${S.won[i]?'✓':i+1}</button>`).join('')}</div></div>
+    <p class="key" style="margin:12px 0">${L.d}</p>
+    <div class="g2" style="align-items:start"><div><div class="circ">${circ}</div>
+     <div class="row" style="margin-top:8px"><label>Gerbang 1 <select id="s1">${G2.map(g=>`<option ${g===S.s1?'selected':''}>${g}</option>`).join('')}</select></label><label>Gerbang 2 <select id="s2">${G2.map(g=>`<option ${g===S.s2?'selected':''}>${g}</option>`).join('')}</select></label></div>
+     <div class="row" style="margin-top:8px">${['A','B','C'].map(k=>`<button class="tog ${S[k]?'y':''}" data-in="${k}" style="flex:0 1 auto"><span class="k"></span><b>${k} = ${S[k]?1:0}</b></button>`).join('')}</div></div>
+     <div><div class="scroll"><table><thead><tr><th>A</th><th>B</th><th>C</th><th>X</th><th class="last">lampu</th><th>target</th><th></th></tr></thead><tbody>${rows.map(r=>{const yy=Y(r.A,r.B,r.C),tg=L.f(r.A,r.B,r.C);return `<tr class="${r.A===S.A&&r.B===S.B&&r.C===S.C?'cur':''}"><td class="v">${fm(r.A)}</td><td class="v">${fm(r.B)}</td><td class="v">${fm(r.C)}</td><td class="v">${fm(X(r.A,r.B))}</td>${cell(yy)}${cell(tg)}<td class="v">${yy===tg?'<span class="ok">✓</span>':'<span class="no">✗</span>'}</td></tr>`}).join('')}</tbody></table></div>
+     <p>${match?'<span class="pill s">Cocok di kedelapan baris!</span>':`<span class="muted">${rows.filter(r=>Y(r.A,r.B,r.C)!==L.f(r.A,r.B,r.C)).length} baris belum cocok. Ganti gerbangnya.</span>`}</p></div></div></div>`;
+   $('s1').onchange=e=>{S.s1=e.target.value;draw()};$('s2').onchange=e=>{S.s2=e.target.value;draw()};
+  };
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){S.g=b.dataset.g;draw()}else if(b.dataset.in){S[b.dataset.in]=!S[b.dataset.in];draw()}else if(b.dataset.lv){S.lv=+b.dataset.lv;draw()}};
+  draw();
+ }},
+
+{id:'ekuivalensi',k:'Aljabar logika',t:'Ekuivalensi & De Morgan',
+ in:'Dua ekspresi setara (≡) bila nilainya sama di setiap baris tabel kebenaran. Hukum-hukum logika adalah daftar pasangan yang setara, dipakai untuk menyederhanakan rumus dan rangkaian.',
+ key:'De Morgan: <b>¬(p ∧ q) ≡ ¬p ∨ ¬q</b>. Saat negasi masuk ke dalam kurung, ∧ berubah menjadi ∨ dan sebaliknya.',
+ tasks:[{id:'a',q:'Manakah yang setara dengan ¬(p ∧ q)?',o:['¬p ∧ ¬q','¬p ∨ ¬q','p ∨ q','¬p → ¬q'],a:1,e:'De Morgan pertama. “Tidak benar bahwa aku lapar dan haus” sama dengan “aku tidak lapar atau tidak haus”.',h:'Masukkan ¬(p ∧ q) di kiri dan setiap pilihan di kanan.'},
+  {id:'b',q:'p → q setara dengan…',o:['q → p','¬p → ¬q','¬q → ¬p','¬p ∧ q'],a:2,e:'Kontraposisi selalu setara dengan implikasi aslinya. Konvers (q → p) dan invers (¬p → ¬q) tidak.',h:'Pilih hukum Kontraposisi dan Konvers, lalu bandingkan.'},
+  {id:'c',q:'Negasi dari “Jika hujan, maka aku di rumah” adalah…',o:['Jika tidak hujan, aku tidak di rumah','Hujan dan aku tidak di rumah','Tidak hujan atau aku di rumah','Jika aku di rumah, maka hujan'],a:1,e:'¬(p → q) ≡ p ∧ ¬q. Untuk membantah sebuah implikasi, tunjukkan satu keadaan: syaratnya terjadi, tapi akibatnya tidak.',h:'Pilih hukum Negasi implikasi.'}],
+ render(el,S,api){
+  S.l??='¬(p ∧ q)';S.r??='¬p ∨ ¬q';
+  el.innerHTML=`<div class="card"><h3>Pilih hukum, atau tulis sendiri</h3><div class="chips">${LAWS.map((l,i)=>`<button data-l="${i}">${l[0]}</button>`).join('')}</div>
+   <div class="g2" style="margin-top:14px"><div><label for="el" class="muted small">Kiri</label><input type="text" id="el" value="${esc(S.l)}" autocomplete="off" spellcheck="false">${kbd('el')}</div><div><label for="er" class="muted small">Kanan</label><input type="text" id="er" value="${esc(S.r)}" autocomplete="off" spellcheck="false">${kbd('er')}</div></div><div class="err" id="ee"></div></div>
+   <div class="card" id="eo"></div>`;
+  const out=()=>{
+   S.l=$('el').value;S.r=$('er').value;let a,b;
+   try{a=parse(S.l);b=parse(S.r);$('ee').textContent=''}catch(er){$('ee').textContent=er.message;return}
+   const vs=sortV(new Set([...varsOf(a),...varsOf(b)])),R=rowsOf(vs),diff=R.map((e,i)=>ev(a,e)!==ev(b,e)?i+1:0).filter(Boolean);
+   $('eo').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0" class="f">${esc(str(a))} ${diff.length?'≢':'≡'} ${esc(str(b))}</h3>${diff.length?`<span class="pill x">Tidak setara · beda di baris ${diff.join(', ')}</span>`:'<span class="pill s">Setara di semua baris</span>'}</div>${tt(vs,[{h:str(a),f:e=>ev(a,e)},{h:str(b),f:e=>ev(b,e)}],(e,v)=>v[0]!==v[1]?'bad':'')}`;
+  };
+  $('el').oninput=$('er').oninput=out;bindKbd(el,out);
+  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=LAWS[b.dataset.l];$('el').value=l[1];$('er').value=l[2];out()});
+  out();
+ }},
+
+{id:'implikasi',k:'Penalaran',t:'Implikasi, konvers, invers, kontraposisi',
+ in:'Dari satu kalimat “jika p, maka q” lahir tiga saudara. Hanya satu yang selalu sama kuatnya dengan aslinya. Setelah itu, uji intuisimu dengan teka-teki kartu yang terkenal sulit, bahkan bagi orang dewasa.',
+ key:'<b>Kontraposisi</b> (¬q → ¬p) selalu setara dengan implikasinya. <b>Konvers</b> dan <b>invers</b> setara satu sama lain, tapi tidak dengan aslinya.',
+ tasks:[{id:'wason',c:1,l:'Pecahkan teka-teki empat kartu'},
+  {id:'mc',q:'Kontraposisi dari “Jika n habis dibagi 4, maka n genap” adalah…',o:['Jika n genap, maka n habis dibagi 4','Jika n tidak habis dibagi 4, maka n tidak genap','Jika n tidak genap, maka n tidak habis dibagi 4','n habis dibagi 4 dan n tidak genap'],a:2,e:'Tukar posisi dan negasikan keduanya. Kalimat ini benar, sama seperti aslinya. Konversnya salah: 6 genap tapi tidak habis dibagi 4.',h:'Pilih contoh “n habis dibagi 4” di atas dan baca kartu kontraposisi.'}],
+ render(el,S,api){
+  S.c??=0;S.sel??={};S.flip??=false;
+  const C=CONDS[S.c];
+  const F=[['Implikasi','p → q',`Jika ${C.p}, maka ${C.q}.`,(p,q)=>!p||q,'t'],['Konvers','q → p',`Jika ${C.q}, maka ${C.p}.`,(p,q)=>!q||p,'f'],['Invers','¬p → ¬q',`Jika ${C.pn}, maka ${C.qn}.`,(p,q)=>p||!q,'f'],['Kontraposisi','¬q → ¬p',`Jika ${C.qn}, maka ${C.pn}.`,(p,q)=>q||!p,'t']];
+  const CARDS=[['A','7'],['K','4'],['4','U'],['7','E']];
+  const good=S.sel[0]&&S.sel[3]&&!S.sel[1]&&!S.sel[2];
+  el.innerHTML=`<div class="card"><h3>Pilih kalimat</h3><div class="chips">${CONDS.map((c,i)=>`<button data-c="${i}" class="${i===S.c?'on':''}">Jika ${c.p}…</button>`).join('')}</div>
+   <div class="g3" style="margin-top:14px">${F.map(f=>`<div class="card op" style="background:${f[4]==='t'?'var(--tt)':'var(--ff)'};border-color:transparent"><b>${f[0]}</b><span class="f" style="font-size:20px">${f[1]}</span><div>${esc(f[2])}</div></div>`).join('')}</div>
+   <div style="margin-top:14px">${tt(['p','q'],F.map(f=>({h:f[1],f:e=>f[3](e.p,e.q)})))}</div>
+   <p class="muted small">Kartu biru selalu bernilai sama, begitu juga kartu oranye. Perhatikan baris kedua dan ketiga: di sanalah implikasi dan konversnya berpisah.</p></div>
+   <div class="card"><h3>Teka-teki empat kartu</h3><p style="margin-top:0">Setiap kartu punya huruf di satu sisi dan angka di sisi lain. Aturannya: <b>“Jika sebuah kartu bertuliskan huruf vokal, maka di baliknya ada angka genap.”</b> Kartu mana saja yang <b>wajib</b> dibalik untuk memeriksa apakah aturan itu dilanggar? Pilih seminimal mungkin.</p>
+   <div class="wason">${CARDS.map((c,i)=>`<button class="wc ${S.flip?'fl':S.sel[i]?'sel':''}" data-w="${i}" aria-pressed="${!!S.sel[i]}" ${S.flip?'disabled':''}>${S.flip?`<span>${c[1]}<small>dari ${c[0]}</small></span>`:c[0]}</button>`).join('')}</div>
+   <div class="row" style="margin-top:14px">${S.flip?'<button id="wr">Coba lagi</button>':'<button class="pri" id="wf">Balik kartu yang dipilih</button>'}</div>
+   <div id="wm" style="margin-top:10px">${S.flip?(good?'<p class="ok">Tepat: A dan 7. Kartu A bisa menyembunyikan angka ganjil (p benar, q salah). Kartu 7 bisa menyembunyikan vokal: itu kontraposisinya. Kartu K dan 4 tidak bisa melanggar aturan apa pun isinya.</p>':`<p class="no">Belum tepat. ${S.sel[2]?'Kartu 4 tidak perlu: aturan tidak berkata apa pun tentang apa yang ada di balik angka genap (itu konvers). ':''}${S.sel[1]?'Kartu K tidak perlu: aturan hanya bicara soal vokal. ':''}${!S.sel[3]?'Ingat kontraposisi: jika bukan genap, maka bukan vokal. ':''}${!S.sel[0]?'Kartu vokal jelas harus diperiksa. ':''}</p>`):''}</div></div>`;
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.c){S.c=+b.dataset.c}else if(b.dataset.w){S.sel[b.dataset.w]=!S.sel[b.dataset.w]}else if(b.id==='wf'){S.flip=true;if(S.sel[0]&&S.sel[3]&&!S.sel[1]&&!S.sel[2])api.done('wason')}else if(b.id==='wr'){S.flip=false;S.sel={}}else return;
+   this.render(el,S,api)};
+ }},
+
+{id:'argumen',k:'Penalaran',t:'Menguji argumen',
+ in:'Argumen sah (valid) jika kesimpulannya pasti benar setiap kali semua premisnya benar. Tabel kebenaran bisa memeriksanya: cari baris di mana semua premis benar tetapi kesimpulan salah. Satu baris seperti itu cukup untuk meruntuhkan argumen.',
+ key:'Baris bergaris kuning = semua premis benar. Baris oranye = <b>contoh penyangkal</b>: premis benar, kesimpulan salah.',
+ tasks:[{id:'sort',c:1,l:'Nilai ketujuh argumen sehari-hari dengan tepat'},
+  {id:'mc',q:'Argumen sah tetapi salah satu premisnya salah. Apa yang bisa dikatakan tentang kesimpulannya?',o:['Pasti benar','Pasti salah','Bisa benar, bisa salah','Argumennya jadi tidak sah'],a:2,e:'Keabsahan hanya menjamin: premis benar → kesimpulan benar. Dari premis yang salah, kesimpulan bisa kebetulan benar atau salah. Argumen sah dengan premis benar disebut kokoh (sound).',h:'Keabsahan berbicara tentang bentuk, bukan isi.'}],
+ render(el,S,api){
+  S.P??=['p → q','q','',''];S.C??='p';
+  el.innerHTML=`<div class="card"><h3>Bentuk-bentuk argumen</h3><div class="g3">${FORMS.map((f,i)=>`<div class="card fm" style="background:var(--bg);border-color:transparent"><div class="row" style="justify-content:space-between"><span class="nm">${f.n}</span><span class="pill ${f.ok?'t':'x'} tag">${f.ok?'Sah':'Keliru'}</span></div><span class="f small">${f.P.join(' ; ')} ∴ ${f.C}</span><span class="small muted">${f.ex}</span><button data-f="${i}" style="justify-self:start">Uji di tabel</button></div>`).join('')}</div></div>
+   <div class="card"><h3>Penguji argumen</h3><div class="g2">${[0,1,2].map(i=>`<div><label for="ap${i}" class="muted small">Premis ${i+1}${i>1?' (boleh kosong)':''}</label><input type="text" id="ap${i}" value="${esc(S.P[i])}" autocomplete="off" spellcheck="false"></div>`).join('')}<div><label for="ac" class="muted small">Kesimpulan ∴</label><input type="text" id="ac" value="${esc(S.C)}" autocomplete="off" spellcheck="false"></div></div><div class="err" id="ae"></div><div id="ao"></div></div>
+   <div class="card" id="as"></div>`;
+  const out=()=>{
+   for(let i=0;i<3;i++)S.P[i]=$('ap'+i).value;S.C=$('ac').value;
+   let P,C;try{P=S.P.filter(s=>s.trim()).map(parse);C=parse(S.C);$('ae').textContent=''}catch(er){$('ae').textContent=er.message;return}
+   const vs=sortV(new Set([...P.flatMap(p=>[...varsOf(p)]),...varsOf(C)])),R=rowsOf(vs);
+   const bad=R.map((e,i)=>P.every(p=>ev(p,e))&&!ev(C,e)?i+1:0).filter(Boolean);
+   $('ao').innerHTML=`<div class="row" style="justify-content:space-between;margin:6px 0 10px"><span class="f">${P.map(str).map(esc).join(' ; ')} ∴ ${esc(str(C))}</span>${bad.length?`<span class="pill x">Tidak sah · penyangkal di baris ${bad.join(', ')}</span>`:'<span class="pill s">Sah</span>'}</div>${tt(vs,[...P.map(p=>({h:str(p),f:e=>ev(p,e)})),{h:'∴ '+str(C),f:e=>ev(C,e),last:1}],(e,v)=>{const allP=v.slice(0,-1).every(Boolean);return allP?(v[v.length-1]?'hl':'bad'):''})}`;
+  };
+  el.querySelectorAll('input').forEach(i=>i.oninput=out);
+  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=FORMS[b.dataset.f];[0,1,2].forEach(i=>$('ap'+i).value=f.P[i]||'');$('ac').value=f.C;out();$('ao').scrollIntoView({block:'nearest',behavior:'smooth'})});
+  out();
+  S.st??={};sorter($('as'),ARGS,['Sah','Tidak sah'],S.st,()=>api.done('sort'));
+ }},
+
+{id:'kuantor',k:'Logika predikat',t:'Kuantor: semua dan ada',
+ in:'“Semua” (∀) dan “ada” (∃) membuat pernyataan tentang sekumpulan benda. Untuk membantah “semua”, cukup satu pelanggar. Untuk membuktikan “ada”, cukup satu saksi. Ubah bentuk dan warna benda di dunia kecil ini sampai keenam pernyataan benar sekaligus.',
+ key:'Negasi kuantor: <b>¬∀x P(x) ≡ ∃x ¬P(x)</b> dan <b>¬∃x P(x) ≡ ∀x ¬P(x)</b>.',
+ tasks:[{id:'world',c:1,l:'Buat keenam pernyataan benar sekaligus'},
+  {id:'mc',q:'Negasi dari “Semua siswa membawa buku” adalah…',o:['Semua siswa tidak membawa buku','Tidak ada siswa yang membawa buku','Ada siswa yang tidak membawa buku','Ada siswa yang membawa buku'],a:2,e:'Untuk membantah “semua”, cukup satu siswa yang tidak membawa buku: ¬∀x B(x) ≡ ∃x ¬B(x). “Semua siswa tidak membawa buku” terlalu kuat.',h:'Apa yang cukup untuk membuktikan bahwa pernyataan itu salah?'}],
+ render(el,S,api){
+  S.w??=[['L','m'],['T','b'],['P','k'],['L','b'],['T','k'],['P','m'],['L','k'],['T','b'],['P','b']].map(([s,c])=>({s,c}));S.i??=0;S.h??=0;
+  const vals=STMS.map(s=>stmVal(s,S.w)),all=vals.every(v=>v.v);if(all)api.done('world');
+  const hv=vals[S.h],marks=new Set(hv.m),wit=!STMS[S.h].all;
+  el.innerHTML=`<div class="g2" style="align-items:start"><div class="card"><h3>Dunia</h3><div class="world">${S.w.map((o,i)=>`<button class="obj ${i===S.i?'sel':''} ${marks.has(i)?'mk'+(wit?' w':''):''}" data-o="${i}" aria-label="Benda ${i+1}: ${SHAPES[o.s]} ${COLS[o.c]}">${shapeSvg(o)}</button>`).join('')}</div>
+   <p class="small muted">Benda terpilih: <b>${SHAPES[S.w[S.i].s]} ${COLS[S.w[S.i].c]}</b>. Ubah:</p>
+   <div class="chips">${Object.entries(SHAPES).map(([k,v])=>`<button data-s="${k}" class="${S.w[S.i].s===k?'on':''}">${v}</button>`).join('')}</div>
+   <div class="chips" style="margin-top:6px">${Object.entries(COLS).map(([k,v])=>`<button data-k="${k}" class="${S.w[S.i].c===k?'on':''}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${CV[k]};margin-right:6px;vertical-align:-2px"></span>${v}</button>`).join('')}</div></div>
+   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Pernyataan</h3><span class="pill ${all?'s':'t'}">${vals.filter(v=>v.v).length} dari 6 benar</span></div>
+   <div style="display:grid;gap:8px">${STMS.map((s,i)=>`<button class="stm ${i===S.h?'cur':''}" data-h="${i}">${pill(vals[i].v)}<span>${s.t}</span><span class="f">${s.f}</span></button>`).join('')}</div>
+   <p class="small muted">${STMS[S.h].all?(hv.m.length?`Pelanggar ditandai garis putus oranye (${hv.m.length}). Satu saja sudah cukup membuat pernyataan “semua/tidak ada” salah.`:'Tidak ada pelanggar, jadi pernyataan ini benar.'):(hv.m.length?`Saksi ditandai garis putus biru (${hv.m.length}). Satu saksi sudah cukup.`:'Tidak ada saksi, jadi pernyataan “ada” ini salah.')}</p></div></div>`;
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=S.w[S.i];
+   if(b.dataset.o)S.i=+b.dataset.o;else if(b.dataset.s)o.s=b.dataset.s;else if(b.dataset.k)o.c=b.dataset.k;else if(b.dataset.h)S.h=+b.dataset.h;else return;this.render(el,S,api)};
+ }},
+
+{id:'venn',k:'Himpunan',t:'Diagram Venn',
+ in:'Himpunan dan logika adalah dua bahasa untuk hal yang sama. Irisan (∩) adalah “dan”, gabungan (∪) adalah “atau”, komplemen (′) adalah “tidak”. Ketuk wilayah diagram untuk mengarsirnya sesuai ekspresi, lalu periksa.',
+ key:'x ∈ A ∩ B berarti <b>x ∈ A ∧ x ∈ B</b>. Setiap wilayah Venn sama dengan satu baris tabel kebenaran.',
+ tasks:[{id:'all',c:1,l:'Arsir dengan tepat kesembilan ekspresi'},
+  {id:'mc',q:'Diagram tiga himpunan punya berapa wilayah, termasuk wilayah di luar ketiganya?',o:['3','6','7','8'],a:3,e:'Setiap titik bisa di dalam atau di luar A, B, dan C: 2³ = 8 kemungkinan, sama dengan jumlah baris tabel kebenaran tiga variabel.',h:'Hitung kombinasi “di dalam / di luar” untuk tiga himpunan.'}],
+ render(el,S,api){
+  S.lv??=0;S.sh??={};S.won??={};S.msg??='';
+  const L=VL[S.lv];
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Arsir: <span class="f" style="color:var(--blue)">${L.e}</span></h3><span class="small muted">Dalam logika: <span class="f">${L.l}</span></span></div>
+   <canvas id="vn" aria-label="Diagram Venn, ketuk wilayah untuk mengarsir"></canvas>
+   <div class="row" style="margin-top:12px"><button class="pri" id="vc">Periksa</button><button id="vx">Hapus arsiran</button><span id="vm">${S.msg}</span></div>
+   <div class="row" style="margin-top:12px">${VL.map((v,i)=>`<button data-v="${i}" class="${i===S.lv?'on':''}" aria-label="Soal ${i+1}">${S.won[i]?'✓':i+1}</button>`).join('')}</div></div>`;
+  const cv=$('vn'),g=cv.getContext('2d');let W=0,H=0;
+  const geo=()=>{const r=Math.min(W*.24,H*(L.n===2?.36:.28));const cx=W/2,cy=H/2;return L.n===2?[[cx-.6*r,cy,r,'A'],[cx+.6*r,cy,r,'B']]:[[cx-.55*r,cy-.38*r,r,'A'],[cx+.55*r,cy-.38*r,r,'B'],[cx,cy+.58*r,r,'C']]};
+  const code=(x,y)=>geo().reduce((c,[X,Y,r],k)=>c|(((x-X)**2+(y-Y)**2<r*r)?1<<k:0),0);
+  const draw=()=>{
+   const st=getComputedStyle(el);const pr=$('pr');const col=v=>{pr.style.color=`var(${v})`;return getComputedStyle(pr).color};
+   const ink=col('--ink'),sun=col('--sun'),bg=col('--bg'),card=col('--card');
+   g.fillStyle=card;g.fillRect(0,0,W,H);g.fillStyle=bg;g.beginPath();g.roundRect(8,8,W-16,H-16,14);g.fill();
+   const C=geo();
+   for(let c=0;c<2**L.n;c++){if(!S.sh[c])continue;g.save();
+    C.forEach(([X,Y,r],k)=>{g.beginPath();if(c>>k&1){g.arc(X,Y,r,0,7);g.clip()}else{g.rect(8,8,W-16,H-16);g.arc(X,Y,r,0,7);g.clip('evenodd')}});
+    g.beginPath();g.roundRect(8,8,W-16,H-16,14);g.clip();g.fillStyle=sun;g.fillRect(0,0,W,H);g.restore()}
+   g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.roundRect(8,8,W-16,H-16,14);g.stroke();
+   g.font='800 20px Outfit,sans-serif';g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.fillText('S',26,30);
+   C.forEach(([X,Y,r,n],k)=>{g.beginPath();g.arc(X,Y,r,0,7);g.stroke();const a=L.n===2?(k?0:Math.PI):[-2.3,-.84,Math.PI/2][k];g.fillText(n,X+Math.cos(a)*(r+16),Y+Math.sin(a)*(r+16))});
+  };
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;if(!W)return;cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);draw()};
+  const ro=new ResizeObserver(fit);ro.observe(cv);api.cleanup(()=>ro.disconnect());
+  cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x<8||y<8||x>W-8||y>H-8)return;const c=code(x,y);S.sh[c]=!S.sh[c];S.msg='';$('vm').textContent='';draw()};
+  $('vc').onclick=()=>{const wrong=[...Array(2**L.n).keys()].filter(c=>!!S.sh[c]!==L.f(...[0,1,2].slice(0,L.n).map(k=>!!(c>>k&1)))).length;
+   if(!wrong){S.won[S.lv]=1;S.msg='<span class="ok">Tepat!</span>';if(VL.every((_,i)=>S.won[i]))api.done('all');this.render(el,S,api)}else{$('vm').innerHTML=`<span class="no">${wrong} wilayah belum tepat.</span>`}};
+  $('vx').onclick=()=>{S.sh={};S.msg='';draw();$('vm').textContent=''};
+  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.v;S.sh={};S.msg='';this.render(el,S,api)});
+ }},
+
+{id:'ksatria',k:'Teka-teki',t:'Ksatria dan penipu',
+ in:'Di sebuah pulau, ksatria selalu berkata benar dan penipu selalu berbohong. Tentukan siapa ksatria dan siapa penipu. Setiap ucapan adalah proposisi: jika pembicaranya ksatria, ucapannya harus benar; jika penipu, harus salah.',
+ key:'Coba satu kemungkinan, lalu cari <b>kontradiksi</b>. Jika muncul kontradiksi, kemungkinan itu gugur.',
+ tasks:[{id:'all',c:1,l:'Pecahkan keenam teka-teki'},
+  {id:'mc',q:'Seorang penduduk pulau berkata, “Aku penipu.” Apa kesimpulanmu?',o:['Ia ksatria','Ia penipu','Ia tidak mungkin penduduk pulau ini','Ia bisa ksatria atau penipu'],a:2,e:'Jika ksatria, ucapannya benar, jadi ia penipu: kontradiksi. Jika penipu, ucapannya salah, jadi ia ksatria: kontradiksi. Tak ada penduduk pulau yang bisa mengucapkannya. Ini versi paradoks pembohong.',h:'Coba kedua kemungkinan satu per satu.'}],
+ render(el,S,api){
+  S.n??=0;S.as??={};S.won??={};S.chk??=false;
+  const P=KK[S.n],A=S.as[S.n]||(S.as[S.n]={});const full=P.pp.every(p=>A[p]!==undefined);
+  const res=P.pp.map(p=>{const sy=P.say[p];if(!sy)return{ok:true,txt:'Diam saja, jadi tidak ada yang bisa diperiksa dari ucapannya.'};const v=sy[1](A);const ok=A[p]===v;return{ok,txt:`${p} ${A[p]?'ksatria':'penipu'}, jadi ucapannya harus ${A[p]?'benar':'salah'}. Dengan susunanmu, ucapan itu <b>${v?'benar':'salah'}</b>. ${ok?'Konsisten.':'Kontradiksi!'}`}});
+  const solved=full&&res.every(r=>r.ok);
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Teka-teki ${S.n+1} dari ${KK.length}</h3><div class="row">${KK.map((_,i)=>`<button data-n="${i}" class="${i===S.n?'on':''}" aria-label="Teka-teki ${i+1}">${S.won[i]?'✓':i+1}</button>`).join('')}</div></div>
+   <div class="ppl">${P.pp.map((p,i)=>`<div class="card pp" style="background:var(--bg);border-color:transparent"><div class="av" style="background:${AVC[p]}">${p[0]}</div><b>${p}</b><div class="bub ${P.say[p]?'':'q'}">${P.say[p]?P.say[p][0]:'(diam saja)'}</div><div class="row" style="justify-content:center"><button data-p="${p}" data-v="1" class="${A[p]===true?'on':''}">Ksatria</button><button data-p="${p}" data-v="0" class="${A[p]===false?'on':''}">Penipu</button></div>${S.chk&&full?`<div class="small ${res[i].ok?'ok':'no'}" style="font-weight:500">${res[i].txt}</div>`:''}</div>`).join('')}</div>
+   <div class="row" style="margin-top:14px"><button class="pri" id="kc" ${full?'':'disabled'}>Periksa</button><span>${S.chk&&full?(solved?'<span class="pill s">Terpecahkan: semua ucapan konsisten!</span>':'<span class="no">Ada kontradiksi. Ubah susunanmu.</span>'):full?'':'<span class="muted">Tentukan peran semua orang dulu.</span>'}</span></div></div>`;
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.n){S.n=+b.dataset.n;S.chk=false}else if(b.dataset.p){A[b.dataset.p]=b.dataset.v==='1';S.chk=false}else if(b.id==='kc'){S.chk=true;if(P.pp.every(p=>{const sy=P.say[p];return!sy||sy[1](A)===A[p]})){S.won[S.n]=1;if(KK.every((_,i)=>S.won[i]))api.done('all')}}else return;
+   this.render(el,S,api)};
+ }}
+];
+
+/* ---------- kerangka ---------- */
+let done={},cur='',cleanups=[];const ST={};
+try{done=JSON.parse(localStorage.getItem('lab-logika-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('lab-logika-done',JSON.stringify(done))}catch(e){}};
+const mDone=m=>m.tasks.every(t=>done[m.id+'.'+t.id]);
+function prog(){const n=M.filter(mDone).length;$('pn').textContent=`${n} dari ${M.length}`;$('pb').style.width=n/M.length*100+'%'}
+function tabs(){$('tabs').innerHTML=M.map(m=>`<button data-id="${m.id}" class="${m.id===cur?'on':''} ${mDone(m)?'dn':''}" ${m.id===cur?'aria-current="page"':''}>${m.t.split(',')[0]}</button>`).join('');$('tabs').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+function tasks(m){
+ const S=ST[m.id]||(ST[m.id]={});S._mc=S._mc||{};
+ $('tk').innerHTML=`<h3>Tantangan</h3>${m.tasks.map(t=>{const d=done[m.id+'.'+t.id];
+  if(t.c)return `<div class="chk ${d?'d':''}"><i>${d?'✓':''}</i>${t.l}${d?'':' <span class="muted small">(di atas)</span>'}</div>`;
+  const pick=S._mc[t.id];
+  return `<div class="task" style="margin-top:10px"><p style="margin:0;font-weight:600">${t.q}</p><div class="opts">${t.o.map((o,i)=>`<button data-t="${t.id}" data-i="${i}" class="${d&&i===t.a?'ok2':pick===i&&i!==t.a?'no2':''}">${o}</button>`).join('')}</div>${d?`<p class="ok" style="margin:0">Benar. <span style="font-weight:500;color:var(--ink)">${t.e}</span></p>`:pick!==undefined?`<p class="no" style="margin:0">Belum tepat. <span style="font-weight:500">${t.h}</span></p>`:''}</div>`}).join('')}`;
+}
+const api=m=>({done(t){const k=m.id+'.'+t;if(!done[k]){done[k]=1;save();prog();tabs();tasks(m)}},cleanup(f){cleanups.push(f)}});
+function open(id,scroll){
+ const m=M.find(x=>x.id===id)||M[0];cleanups.forEach(f=>f());cleanups=[];cur=m.id;
+ $('kk').textContent=m.k;$('tt').textContent=m.t;$('in').textContent=m.in;$('ky').innerHTML=m.key;
+ const S=ST[m.id]||(ST[m.id]={});const el=$('st');el.onclick=null;m.render(el,S,api(m));tasks(m);
+ const i=M.indexOf(m);$('pv').disabled=i===0;$('nx').textContent=i===M.length-1?'Kembali ke awal':'Simulasi berikutnya';
+ tabs();prog();if(location.hash!=='#'+m.id)history.replaceState(null,'','#'+m.id);
+ if(scroll)$('mod').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+$('tk').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const m=M.find(x=>x.id===cur),t=m.tasks.find(x=>x.id===b.dataset.t),i=+b.dataset.i;ST[m.id]._mc[t.id]=i;if(i===t.a)api(m).done(t.id);else tasks(m)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.id)};
+$('pv').onclick=()=>{const i=M.findIndex(m=>m.id===cur);if(i>0)open(M[i-1].id,1)};
+$('nx').onclick=()=>{const i=M.findIndex(m=>m.id===cur);open(M[(i+1)%M.length].id,1)};
+const setN=n=>{NT=n;$('nB').classList.toggle('on',n==='BS');$('n1').classList.toggle('on',n!=='BS');open(cur)};
+$('nB').onclick=()=>setN('BS');$('n1').onclick=()=>setN('10');
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!==cur&&M.some(m=>m.id===id))open(id)});
+const CS=[['¬','Negasi','tidak','~  !  tidak'],['∧','Konjungsi','dan','&  ^  dan'],['∨','Disjungsi','atau','|  v  atau'],['⊕','Disjungsi eksklusif','atau … tapi tidak keduanya','xor'],['→','Implikasi','jika … maka …','->'],['↔','Biimplikasi','… jika dan hanya jika …','<->'],['≡','Ekuivalen','setara dengan',''],['∴','Kesimpulan','jadi',''],['∀','Kuantor universal','untuk semua',''],['∃','Kuantor eksistensial','ada / terdapat',''],['∩','Irisan','A dan B',''],['∪','Gabungan','A atau B',''],['′','Komplemen','bukan A','']];
+$('cs').innerHTML=CS.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({cur,NT,ST:JSON.parse(JSON.stringify(ST))}));
+const start=d=>{if(d?.ST)Object.assign(ST,d.ST);if(d?.NT)NT=d.NT;$('nB').classList.toggle('on',NT==='BS');$('n1').classList.toggle('on',NT!=='BS');open(location.hash.slice(1)||d?.cur||M[0].id)};
+h?.ready?h.ready(start):start(h?.data??{});
+const mo=new MutationObserver(()=>open(cur));mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
