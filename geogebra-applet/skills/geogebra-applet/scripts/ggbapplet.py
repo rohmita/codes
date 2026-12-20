@@ -416,12 +416,15 @@ def official_iframe(cfg):
         b(cfg["play_button"]))
 
 
-def iframe_snippet(src, cfg, title):
+def iframe_snippet(src, cfg, title, srcdoc=None):
+    """srcdoc != None: halaman applet ditanam di atribut srcdoc (tanpa berkas terpisah)."""
     aspect = cfg["aspect"] or f"{cfg['width']}/{cfg['height']}"
+    attr = (f'srcdoc="{html.escape(srcdoc, quote=True)}"' if srcdoc is not None
+            else f'src="{html.escape(src, quote=True)}"')
     return (
         f'<!-- GeoGebra: {html.escape(title)} -->\n'
         f'<div style="position:relative;width:100%;max-width:{cfg["width"]}px;aspect-ratio:{aspect};margin:1em auto;">\n'
-        f'  <iframe src="{html.escape(src, quote=True)}" title="{html.escape(title, quote=True)}"\n'
+        f'  <iframe {attr} title="{html.escape(title, quote=True)}"\n'
         f'    style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:{cfg["border_radius"]}px;"\n'
         f'    loading="lazy" allow="fullscreen" allowfullscreen scrolling="no"></iframe>\n'
         f'</div>\n')
@@ -587,6 +590,11 @@ def main():
         report["files"].append(p)
         src = cfg["embed_src"] or "index.html"
         snip = iframe_snippet(src, cfg, title)
+        # versi mandiri: tidak butuh index.html terpisah (aman dibuka lokal / ditempel ke LMS)
+        p = os.path.join(args.out, "embed-inline.html")
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write(iframe_snippet(src, cfg, title, srcdoc=page))
+        report["files"].append(p)
 
     p = os.path.join(args.out, "embed.html")
     with open(p, "w", encoding="utf-8") as fh:

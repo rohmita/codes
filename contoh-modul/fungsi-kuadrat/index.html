@@ -106,7 +106,172 @@
   <h2><small>Kegiatan 1</small>Apa pengaruh nilai a?</h2>
   <p>Kurva biru adalah <span class="math">f(x) = ax²</span>. Kurva abu-abu putus-putus adalah
     <span class="math">y = x²</span> sebagai pembanding.</p>
-  <div class="applet"><iframe id="a1" src="applets/a1/index.html" title="Applet pengaruh nilai a" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
+  <div class="applet"><iframe id="a1" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Pengaruh nilai a&lt;/title&gt;
+&lt;style&gt;
+  html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}
+  html,body{width:100%;height:100%;}
+  #ggb-element{margin:0 auto;}
+  #ggb-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:15px/1.4 system-ui,sans-serif;color:#667;pointer-events:none}
+  #ggb-loading.err{color:#b00020;pointer-events:auto;padding:1em;text-align:center}
+  .ggb-wrap{position:relative;width:100%;height:100%}
+&lt;/style&gt;
+&lt;script src=&quot;https://www.geogebra.org/apps/deployggb.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;ggb-wrap&quot;&gt;&lt;div id=&quot;ggb-element&quot;&gt;&lt;/div&gt;&lt;div id=&quot;ggb-loading&quot;&gt;Memuat GeoGebra…&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+(function () {
+  &quot;use strict&quot;;
+  var RESPONSIVE = true;
+  var BRIDGE = true;
+  var ALLOWED = [&quot;*&quot;];
+  var WATCH = [&quot;a&quot;];
+  var WIN = [-5.0, 5.0, -4.0, 6.0], WIN_MODE = &quot;fit&quot;;
+  var params = {
+    &quot;appName&quot;: &quot;classic&quot;,
+    &quot;width&quot;: 800,
+    &quot;height&quot;: 500,
+    &quot;showToolBar&quot;: false,
+    &quot;showMenuBar&quot;: false,
+    &quot;showAlgebraInput&quot;: false,
+    &quot;showResetIcon&quot;: false,
+    &quot;showZoomButtons&quot;: false,
+    &quot;showFullscreenButton&quot;: false,
+    &quot;allowStyleBar&quot;: false,
+    &quot;enableRightClick&quot;: false,
+    &quot;enableLabelDrags&quot;: false,
+    &quot;enableShiftDragZoom&quot;: true,
+    &quot;enableUndoRedo&quot;: true,
+    &quot;enableFileFeatures&quot;: false,
+    &quot;showToolBarHelp&quot;: false,
+    &quot;showStartTooltip&quot;: false,
+    &quot;showSuggestionButtons&quot;: false,
+    &quot;errorDialogsActive&quot;: false,
+    &quot;showAnimationButton&quot;: true,
+    &quot;showKeyboardOnFocus&quot;: false,
+    &quot;preventFocus&quot;: true,
+    &quot;capturingThreshold&quot;: 4,
+    &quot;borderColor&quot;: &quot;#ffffff&quot;,
+    &quot;borderRadius&quot;: 0,
+    &quot;language&quot;: &quot;id&quot;,
+    &quot;useBrowserForJS&quot;: false,
+    &quot;playButton&quot;: false,
+    &quot;id&quot;: &quot;ggbApplet&quot;,
+    &quot;disableAutoScale&quot;: true,
+    &quot;perspective&quot;: &quot;G&quot;
+  };
+  var loading = document.getElementById(&quot;ggb-loading&quot;);
+  var api = null;
+
+  function viewport() {
+    return { w: Math.max(200, window.innerWidth), h: Math.max(150, window.innerHeight) };
+  }
+  if (RESPONSIVE) { var v = viewport(); params.width = v.w; params.height = v.h; }
+
+  function post(msg) {
+    if (BRIDGE &amp;&amp; window.parent !== window) {
+      msg.source = &quot;ggb-applet&quot;;
+      window.parent.postMessage(msg, ALLOWED.indexOf(&quot;*&quot;) &gt;= 0 ? &quot;*&quot; : ALLOWED[0]);
+    }
+  }
+
+  // Pasang jendela koordinat. &quot;fit&quot;: area WIN selalu terlihat penuh dengan skala x = y.
+  function fitWindow() {
+    if (!api || !WIN || WIN.length !== 4) return;
+    var x0 = WIN[0], x1 = WIN[1], y0 = WIN[2], y1 = WIN[3];
+    if (WIN_MODE === &quot;fit&quot;) {
+      var v = RESPONSIVE ? viewport() : { w: params.width, h: params.height };
+      var s = Math.max((x1 - x0) / v.w, (y1 - y0) / v.h);
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - s * v.w / 2; x1 = cx + s * v.w / 2; y0 = cy - s * v.h / 2; y1 = cy + s * v.h / 2;
+    }
+    api.setCoordSystem(x0, x1, y0, y1);
+  }
+
+  params.appletOnLoad = function (ggb) {
+    api = ggb;
+    window.ggbApi = ggb;
+    loading.style.display = &quot;none&quot;;
+    try {
+      api.setRepaintingActive(false);
+      const CMDS = [&quot;a=Slider(-3,3,0.1,1,140)&quot;, &quot;a=1&quot;, &quot;g(x)=x^2&quot;, &quot;f(x)=a*x^2&quot;, &quot;SetLineStyle(g,1)&quot;, &quot;SetLineThickness(f,7)&quot;];
+      var SCRIPT = /^\s*(Set|Show|Hide|Start|Stop|Zoom|Pan|Center|Delete|Rename|Execute|UpdateConstruction|Repeat|Play|Run|Turtle|Read|Select|Fit|Pause|Copy|Parse|Slow)[A-Za-z]*\s*\(/;
+      CMDS.forEach(function (c) { if (!api.evalCommand(c) &amp;&amp; !SCRIPT.test(c)) console.warn(&#x27;[ggb] perintah gagal:&#x27;, c); });
+      fitWindow();
+      api.setColor(&quot;f&quot;, 21, 101, 192);
+      api.setColor(&quot;g&quot;, 117, 117, 117);
+      api.setRepaintingActive(true);
+    } catch (e) { console.error(&quot;[ggb] onLoad:&quot;, e); }
+    if (BRIDGE &amp;&amp; WATCH.length) {
+      WATCH.forEach(function (n) {
+        api.registerObjectUpdateListener(n, function () {
+          var m = { type: &quot;update&quot;, name: n, objType: api.getObjectType(n),
+            value: api.getValue(n), text: api.getValueString(n) };
+          if (m.objType === &quot;point&quot; || m.objType === &quot;vector&quot;) { m.x = api.getXcoord(n); m.y = api.getYcoord(n); }
+          post(m);
+        });
+      });
+    }
+    post({ type: &quot;ready&quot; });
+  };
+
+  if (typeof GGBApplet === &quot;undefined&quot;) {
+    loading.className = &quot;err&quot;;
+    loading.textContent = &quot;GeoGebra tidak dapat dimuat. Periksa koneksi internet atau lokasi deployggb.js.&quot;;
+    return;
+  }
+  var applet = new GGBApplet(params, true);
+  
+  window.addEventListener(&quot;load&quot;, function () { applet.inject(&quot;ggb-element&quot;); });
+
+  if (RESPONSIVE) {
+    var t = null;
+    window.addEventListener(&quot;resize&quot;, function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (api) { var v = viewport(); api.setSize(v.w, v.h); if (WIN_MODE === &quot;fit&quot;) fitWindow(); }
+      }, 120);
+    });
+  }
+
+  // ---- Jembatan postMessage: halaman induk dapat mengendalikan applet ----
+  // parent: iframe.contentWindow.postMessage({ggb:&quot;evalCommand&quot;, args:[&quot;A=(1,2)&quot;], id:1}, &quot;*&quot;)
+  var SAFE = [&quot;evalCommand&quot;, &quot;evalCommandGetLabels&quot;, &quot;setValue&quot;, &quot;getValue&quot;, &quot;getValueString&quot;,
+    &quot;setCoords&quot;, &quot;getXcoord&quot;, &quot;getYcoord&quot;, &quot;setVisible&quot;, &quot;setColor&quot;, &quot;setFixed&quot;, &quot;setTextValue&quot;,
+    &quot;setCoordSystem&quot;, &quot;setGridVisible&quot;, &quot;setAxesVisible&quot;, &quot;setPerspective&quot;, &quot;showToolBar&quot;,
+    &quot;showAlgebraInput&quot;, &quot;showMenuBar&quot;, &quot;setMode&quot;, &quot;reset&quot;, &quot;undo&quot;, &quot;redo&quot;, &quot;exists&quot;,
+    &quot;getAllObjectNames&quot;, &quot;deleteObject&quot;, &quot;startAnimation&quot;, &quot;stopAnimation&quot;, &quot;setAnimating&quot;,
+    &quot;getBase64&quot;, &quot;getPNGBase64&quot;, &quot;setLabelVisible&quot;, &quot;setTrace&quot;, &quot;setCaption&quot;, &quot;setLineThickness&quot;,
+    &quot;isAnimationRunning&quot;, &quot;getObjectType&quot;, &quot;getColor&quot;, &quot;getVisible&quot;, &quot;setUndoPoint&quot;, &quot;refreshViews&quot;];
+  if (BRIDGE) {
+    window.addEventListener(&quot;message&quot;, function (ev) {
+      if (ALLOWED.indexOf(&quot;*&quot;) &lt; 0 &amp;&amp; ALLOWED.indexOf(ev.origin) &lt; 0) return;
+      var d = ev.data;
+      if (!d || typeof d !== &quot;object&quot; || typeof d.ggb !== &quot;string&quot;) return;
+      var reply = { type: &quot;result&quot;, id: d.id, method: d.ggb };
+      if (!api) { reply.error = &quot;belum siap&quot;; }
+      else if (SAFE.indexOf(d.ggb) &lt; 0) { reply.error = &quot;metode tidak diizinkan&quot;; }
+      else {
+        try { reply.result = api[d.ggb].apply(api, d.args || []); }
+        catch (e) { reply.error = String(e); }
+      }
+      if (ev.source) {
+        reply.source = &quot;ggb-applet&quot;;
+        ev.source.postMessage(reply, ev.origin === &quot;null&quot; ? &quot;*&quot; : ev.origin);
+      }
+    });
+  }
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" title="Applet pengaruh nilai a" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
   <div class="live"><span class="chip">a = <b id="a1-a">1</b></span>
     <span id="a1-status" class="status info">Geser slider a pada applet.</span></div>
   <ol class="langkah">
@@ -126,7 +291,173 @@
   <h2><small>Kegiatan 2</small>Bentuk puncak: menggeser parabola</h2>
   <p>Fungsi kuadrat dapat ditulis dalam <b>bentuk puncak</b> <span class="math">f(x) = a(x − h)² + k</span>.
     Titik merah menandai puncak, dan garis putus-putus adalah sumbu simetri.</p>
-  <div class="applet"><iframe id="a2" src="applets/a2/index.html" title="Applet bentuk puncak" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
+  <div class="applet"><iframe id="a2" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Bentuk puncak&lt;/title&gt;
+&lt;style&gt;
+  html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}
+  html,body{width:100%;height:100%;}
+  #ggb-element{margin:0 auto;}
+  #ggb-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:15px/1.4 system-ui,sans-serif;color:#667;pointer-events:none}
+  #ggb-loading.err{color:#b00020;pointer-events:auto;padding:1em;text-align:center}
+  .ggb-wrap{position:relative;width:100%;height:100%}
+&lt;/style&gt;
+&lt;script src=&quot;https://www.geogebra.org/apps/deployggb.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;ggb-wrap&quot;&gt;&lt;div id=&quot;ggb-element&quot;&gt;&lt;/div&gt;&lt;div id=&quot;ggb-loading&quot;&gt;Memuat GeoGebra…&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+(function () {
+  &quot;use strict&quot;;
+  var RESPONSIVE = true;
+  var BRIDGE = true;
+  var ALLOWED = [&quot;*&quot;];
+  var WATCH = [&quot;a&quot;, &quot;h&quot;, &quot;k&quot;];
+  var WIN = [-6.0, 6.0, -6.0, 6.0], WIN_MODE = &quot;fit&quot;;
+  var params = {
+    &quot;appName&quot;: &quot;classic&quot;,
+    &quot;width&quot;: 800,
+    &quot;height&quot;: 500,
+    &quot;showToolBar&quot;: false,
+    &quot;showMenuBar&quot;: false,
+    &quot;showAlgebraInput&quot;: false,
+    &quot;showResetIcon&quot;: false,
+    &quot;showZoomButtons&quot;: false,
+    &quot;showFullscreenButton&quot;: false,
+    &quot;allowStyleBar&quot;: false,
+    &quot;enableRightClick&quot;: false,
+    &quot;enableLabelDrags&quot;: false,
+    &quot;enableShiftDragZoom&quot;: true,
+    &quot;enableUndoRedo&quot;: true,
+    &quot;enableFileFeatures&quot;: false,
+    &quot;showToolBarHelp&quot;: false,
+    &quot;showStartTooltip&quot;: false,
+    &quot;showSuggestionButtons&quot;: false,
+    &quot;errorDialogsActive&quot;: false,
+    &quot;showAnimationButton&quot;: true,
+    &quot;showKeyboardOnFocus&quot;: false,
+    &quot;preventFocus&quot;: true,
+    &quot;capturingThreshold&quot;: 4,
+    &quot;borderColor&quot;: &quot;#ffffff&quot;,
+    &quot;borderRadius&quot;: 0,
+    &quot;language&quot;: &quot;id&quot;,
+    &quot;useBrowserForJS&quot;: false,
+    &quot;playButton&quot;: false,
+    &quot;id&quot;: &quot;ggbApplet&quot;,
+    &quot;disableAutoScale&quot;: true,
+    &quot;perspective&quot;: &quot;G&quot;
+  };
+  var loading = document.getElementById(&quot;ggb-loading&quot;);
+  var api = null;
+
+  function viewport() {
+    return { w: Math.max(200, window.innerWidth), h: Math.max(150, window.innerHeight) };
+  }
+  if (RESPONSIVE) { var v = viewport(); params.width = v.w; params.height = v.h; }
+
+  function post(msg) {
+    if (BRIDGE &amp;&amp; window.parent !== window) {
+      msg.source = &quot;ggb-applet&quot;;
+      window.parent.postMessage(msg, ALLOWED.indexOf(&quot;*&quot;) &gt;= 0 ? &quot;*&quot; : ALLOWED[0]);
+    }
+  }
+
+  // Pasang jendela koordinat. &quot;fit&quot;: area WIN selalu terlihat penuh dengan skala x = y.
+  function fitWindow() {
+    if (!api || !WIN || WIN.length !== 4) return;
+    var x0 = WIN[0], x1 = WIN[1], y0 = WIN[2], y1 = WIN[3];
+    if (WIN_MODE === &quot;fit&quot;) {
+      var v = RESPONSIVE ? viewport() : { w: params.width, h: params.height };
+      var s = Math.max((x1 - x0) / v.w, (y1 - y0) / v.h);
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - s * v.w / 2; x1 = cx + s * v.w / 2; y0 = cy - s * v.h / 2; y1 = cy + s * v.h / 2;
+    }
+    api.setCoordSystem(x0, x1, y0, y1);
+  }
+
+  params.appletOnLoad = function (ggb) {
+    api = ggb;
+    window.ggbApi = ggb;
+    loading.style.display = &quot;none&quot;;
+    try {
+      api.setRepaintingActive(false);
+      const CMDS = [&quot;a=Slider(-3,3,0.1,1,140)&quot;, &quot;h=Slider(-4,4,0.5,1,140)&quot;, &quot;k=Slider(-4,4,0.5,1,140)&quot;, &quot;a=1&quot;, &quot;h=1&quot;, &quot;k=-2&quot;, &quot;f(x)=a(x-h)^2+k&quot;, &quot;s:x=h&quot;, &quot;V=(h,k)&quot;, &quot;SetLineStyle(s,1)&quot;, &quot;SetCaption(V,\&quot;Puncak\&quot;)&quot;, &quot;SetLabelMode(V,3)&quot;, &quot;ShowLabel(V,true)&quot;];
+      var SCRIPT = /^\s*(Set|Show|Hide|Start|Stop|Zoom|Pan|Center|Delete|Rename|Execute|UpdateConstruction|Repeat|Play|Run|Turtle|Read|Select|Fit|Pause|Copy|Parse|Slow)[A-Za-z]*\s*\(/;
+      CMDS.forEach(function (c) { if (!api.evalCommand(c) &amp;&amp; !SCRIPT.test(c)) console.warn(&#x27;[ggb] perintah gagal:&#x27;, c); });
+      fitWindow();
+      api.setColor(&quot;f&quot;, 21, 101, 192);
+      api.setColor(&quot;s&quot;, 117, 117, 117);
+      api.setColor(&quot;V&quot;, 211, 47, 47);
+      api.setRepaintingActive(true);
+    } catch (e) { console.error(&quot;[ggb] onLoad:&quot;, e); }
+    if (BRIDGE &amp;&amp; WATCH.length) {
+      WATCH.forEach(function (n) {
+        api.registerObjectUpdateListener(n, function () {
+          var m = { type: &quot;update&quot;, name: n, objType: api.getObjectType(n),
+            value: api.getValue(n), text: api.getValueString(n) };
+          if (m.objType === &quot;point&quot; || m.objType === &quot;vector&quot;) { m.x = api.getXcoord(n); m.y = api.getYcoord(n); }
+          post(m);
+        });
+      });
+    }
+    post({ type: &quot;ready&quot; });
+  };
+
+  if (typeof GGBApplet === &quot;undefined&quot;) {
+    loading.className = &quot;err&quot;;
+    loading.textContent = &quot;GeoGebra tidak dapat dimuat. Periksa koneksi internet atau lokasi deployggb.js.&quot;;
+    return;
+  }
+  var applet = new GGBApplet(params, true);
+  
+  window.addEventListener(&quot;load&quot;, function () { applet.inject(&quot;ggb-element&quot;); });
+
+  if (RESPONSIVE) {
+    var t = null;
+    window.addEventListener(&quot;resize&quot;, function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (api) { var v = viewport(); api.setSize(v.w, v.h); if (WIN_MODE === &quot;fit&quot;) fitWindow(); }
+      }, 120);
+    });
+  }
+
+  // ---- Jembatan postMessage: halaman induk dapat mengendalikan applet ----
+  // parent: iframe.contentWindow.postMessage({ggb:&quot;evalCommand&quot;, args:[&quot;A=(1,2)&quot;], id:1}, &quot;*&quot;)
+  var SAFE = [&quot;evalCommand&quot;, &quot;evalCommandGetLabels&quot;, &quot;setValue&quot;, &quot;getValue&quot;, &quot;getValueString&quot;,
+    &quot;setCoords&quot;, &quot;getXcoord&quot;, &quot;getYcoord&quot;, &quot;setVisible&quot;, &quot;setColor&quot;, &quot;setFixed&quot;, &quot;setTextValue&quot;,
+    &quot;setCoordSystem&quot;, &quot;setGridVisible&quot;, &quot;setAxesVisible&quot;, &quot;setPerspective&quot;, &quot;showToolBar&quot;,
+    &quot;showAlgebraInput&quot;, &quot;showMenuBar&quot;, &quot;setMode&quot;, &quot;reset&quot;, &quot;undo&quot;, &quot;redo&quot;, &quot;exists&quot;,
+    &quot;getAllObjectNames&quot;, &quot;deleteObject&quot;, &quot;startAnimation&quot;, &quot;stopAnimation&quot;, &quot;setAnimating&quot;,
+    &quot;getBase64&quot;, &quot;getPNGBase64&quot;, &quot;setLabelVisible&quot;, &quot;setTrace&quot;, &quot;setCaption&quot;, &quot;setLineThickness&quot;,
+    &quot;isAnimationRunning&quot;, &quot;getObjectType&quot;, &quot;getColor&quot;, &quot;getVisible&quot;, &quot;setUndoPoint&quot;, &quot;refreshViews&quot;];
+  if (BRIDGE) {
+    window.addEventListener(&quot;message&quot;, function (ev) {
+      if (ALLOWED.indexOf(&quot;*&quot;) &lt; 0 &amp;&amp; ALLOWED.indexOf(ev.origin) &lt; 0) return;
+      var d = ev.data;
+      if (!d || typeof d !== &quot;object&quot; || typeof d.ggb !== &quot;string&quot;) return;
+      var reply = { type: &quot;result&quot;, id: d.id, method: d.ggb };
+      if (!api) { reply.error = &quot;belum siap&quot;; }
+      else if (SAFE.indexOf(d.ggb) &lt; 0) { reply.error = &quot;metode tidak diizinkan&quot;; }
+      else {
+        try { reply.result = api[d.ggb].apply(api, d.args || []); }
+        catch (e) { reply.error = String(e); }
+      }
+      if (ev.source) {
+        reply.source = &quot;ggb-applet&quot;;
+        ev.source.postMessage(reply, ev.origin === &quot;null&quot; ? &quot;*&quot; : ev.origin);
+      }
+    });
+  }
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" title="Applet bentuk puncak" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
   <div class="live">
     <span class="chip"><span class="math">f(x) =</span> <b id="a2-f">1(x − 1)² − 2</b></span>
     <span class="chip">Puncak <b id="a2-v">(1, −2)</b></span>
@@ -148,7 +479,171 @@
   <h2><small>Kegiatan 3</small>Diskriminan dan titik potong sumbu-x</h2>
   <p>Atur <span class="math">a, b, c</span> pada <span class="math">f(x) = ax² + bx + c</span>. Titik potong dengan sumbu-x
     (akar-akar persamaan <span class="math">ax² + bx + c = 0</span>) muncul otomatis bila ada.</p>
-  <div class="applet"><iframe id="a3" src="applets/a3/index.html" title="Applet diskriminan" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
+  <div class="applet"><iframe id="a3" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Diskriminan dan akar&lt;/title&gt;
+&lt;style&gt;
+  html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}
+  html,body{width:100%;height:100%;}
+  #ggb-element{margin:0 auto;}
+  #ggb-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:15px/1.4 system-ui,sans-serif;color:#667;pointer-events:none}
+  #ggb-loading.err{color:#b00020;pointer-events:auto;padding:1em;text-align:center}
+  .ggb-wrap{position:relative;width:100%;height:100%}
+&lt;/style&gt;
+&lt;script src=&quot;https://www.geogebra.org/apps/deployggb.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;ggb-wrap&quot;&gt;&lt;div id=&quot;ggb-element&quot;&gt;&lt;/div&gt;&lt;div id=&quot;ggb-loading&quot;&gt;Memuat GeoGebra…&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+(function () {
+  &quot;use strict&quot;;
+  var RESPONSIVE = true;
+  var BRIDGE = true;
+  var ALLOWED = [&quot;*&quot;];
+  var WATCH = [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;D&quot;];
+  var WIN = [-6.0, 6.0, -6.0, 6.0], WIN_MODE = &quot;fit&quot;;
+  var params = {
+    &quot;appName&quot;: &quot;classic&quot;,
+    &quot;width&quot;: 800,
+    &quot;height&quot;: 500,
+    &quot;showToolBar&quot;: false,
+    &quot;showMenuBar&quot;: false,
+    &quot;showAlgebraInput&quot;: false,
+    &quot;showResetIcon&quot;: false,
+    &quot;showZoomButtons&quot;: false,
+    &quot;showFullscreenButton&quot;: false,
+    &quot;allowStyleBar&quot;: false,
+    &quot;enableRightClick&quot;: false,
+    &quot;enableLabelDrags&quot;: false,
+    &quot;enableShiftDragZoom&quot;: true,
+    &quot;enableUndoRedo&quot;: true,
+    &quot;enableFileFeatures&quot;: false,
+    &quot;showToolBarHelp&quot;: false,
+    &quot;showStartTooltip&quot;: false,
+    &quot;showSuggestionButtons&quot;: false,
+    &quot;errorDialogsActive&quot;: false,
+    &quot;showAnimationButton&quot;: true,
+    &quot;showKeyboardOnFocus&quot;: false,
+    &quot;preventFocus&quot;: true,
+    &quot;capturingThreshold&quot;: 4,
+    &quot;borderColor&quot;: &quot;#ffffff&quot;,
+    &quot;borderRadius&quot;: 0,
+    &quot;language&quot;: &quot;id&quot;,
+    &quot;useBrowserForJS&quot;: false,
+    &quot;playButton&quot;: false,
+    &quot;id&quot;: &quot;ggbApplet&quot;,
+    &quot;disableAutoScale&quot;: true,
+    &quot;perspective&quot;: &quot;G&quot;
+  };
+  var loading = document.getElementById(&quot;ggb-loading&quot;);
+  var api = null;
+
+  function viewport() {
+    return { w: Math.max(200, window.innerWidth), h: Math.max(150, window.innerHeight) };
+  }
+  if (RESPONSIVE) { var v = viewport(); params.width = v.w; params.height = v.h; }
+
+  function post(msg) {
+    if (BRIDGE &amp;&amp; window.parent !== window) {
+      msg.source = &quot;ggb-applet&quot;;
+      window.parent.postMessage(msg, ALLOWED.indexOf(&quot;*&quot;) &gt;= 0 ? &quot;*&quot; : ALLOWED[0]);
+    }
+  }
+
+  // Pasang jendela koordinat. &quot;fit&quot;: area WIN selalu terlihat penuh dengan skala x = y.
+  function fitWindow() {
+    if (!api || !WIN || WIN.length !== 4) return;
+    var x0 = WIN[0], x1 = WIN[1], y0 = WIN[2], y1 = WIN[3];
+    if (WIN_MODE === &quot;fit&quot;) {
+      var v = RESPONSIVE ? viewport() : { w: params.width, h: params.height };
+      var s = Math.max((x1 - x0) / v.w, (y1 - y0) / v.h);
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - s * v.w / 2; x1 = cx + s * v.w / 2; y0 = cy - s * v.h / 2; y1 = cy + s * v.h / 2;
+    }
+    api.setCoordSystem(x0, x1, y0, y1);
+  }
+
+  params.appletOnLoad = function (ggb) {
+    api = ggb;
+    window.ggbApi = ggb;
+    loading.style.display = &quot;none&quot;;
+    try {
+      api.setRepaintingActive(false);
+      const CMDS = [&quot;a=Slider(-3,3,0.5,1,140)&quot;, &quot;b=Slider(-6,6,0.5,1,140)&quot;, &quot;c=Slider(-6,6,0.5,1,140)&quot;, &quot;a=1&quot;, &quot;b=-2&quot;, &quot;c=-3&quot;, &quot;f(x)=a x^2+b x+c&quot;, &quot;D=b^2-4a c&quot;, &quot;Root(f)&quot;];
+      var SCRIPT = /^\s*(Set|Show|Hide|Start|Stop|Zoom|Pan|Center|Delete|Rename|Execute|UpdateConstruction|Repeat|Play|Run|Turtle|Read|Select|Fit|Pause|Copy|Parse|Slow)[A-Za-z]*\s*\(/;
+      CMDS.forEach(function (c) { if (!api.evalCommand(c) &amp;&amp; !SCRIPT.test(c)) console.warn(&#x27;[ggb] perintah gagal:&#x27;, c); });
+      fitWindow();
+      api.setColor(&quot;f&quot;, 21, 101, 192);
+      api.setRepaintingActive(true);
+    } catch (e) { console.error(&quot;[ggb] onLoad:&quot;, e); }
+    if (BRIDGE &amp;&amp; WATCH.length) {
+      WATCH.forEach(function (n) {
+        api.registerObjectUpdateListener(n, function () {
+          var m = { type: &quot;update&quot;, name: n, objType: api.getObjectType(n),
+            value: api.getValue(n), text: api.getValueString(n) };
+          if (m.objType === &quot;point&quot; || m.objType === &quot;vector&quot;) { m.x = api.getXcoord(n); m.y = api.getYcoord(n); }
+          post(m);
+        });
+      });
+    }
+    post({ type: &quot;ready&quot; });
+  };
+
+  if (typeof GGBApplet === &quot;undefined&quot;) {
+    loading.className = &quot;err&quot;;
+    loading.textContent = &quot;GeoGebra tidak dapat dimuat. Periksa koneksi internet atau lokasi deployggb.js.&quot;;
+    return;
+  }
+  var applet = new GGBApplet(params, true);
+  
+  window.addEventListener(&quot;load&quot;, function () { applet.inject(&quot;ggb-element&quot;); });
+
+  if (RESPONSIVE) {
+    var t = null;
+    window.addEventListener(&quot;resize&quot;, function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (api) { var v = viewport(); api.setSize(v.w, v.h); if (WIN_MODE === &quot;fit&quot;) fitWindow(); }
+      }, 120);
+    });
+  }
+
+  // ---- Jembatan postMessage: halaman induk dapat mengendalikan applet ----
+  // parent: iframe.contentWindow.postMessage({ggb:&quot;evalCommand&quot;, args:[&quot;A=(1,2)&quot;], id:1}, &quot;*&quot;)
+  var SAFE = [&quot;evalCommand&quot;, &quot;evalCommandGetLabels&quot;, &quot;setValue&quot;, &quot;getValue&quot;, &quot;getValueString&quot;,
+    &quot;setCoords&quot;, &quot;getXcoord&quot;, &quot;getYcoord&quot;, &quot;setVisible&quot;, &quot;setColor&quot;, &quot;setFixed&quot;, &quot;setTextValue&quot;,
+    &quot;setCoordSystem&quot;, &quot;setGridVisible&quot;, &quot;setAxesVisible&quot;, &quot;setPerspective&quot;, &quot;showToolBar&quot;,
+    &quot;showAlgebraInput&quot;, &quot;showMenuBar&quot;, &quot;setMode&quot;, &quot;reset&quot;, &quot;undo&quot;, &quot;redo&quot;, &quot;exists&quot;,
+    &quot;getAllObjectNames&quot;, &quot;deleteObject&quot;, &quot;startAnimation&quot;, &quot;stopAnimation&quot;, &quot;setAnimating&quot;,
+    &quot;getBase64&quot;, &quot;getPNGBase64&quot;, &quot;setLabelVisible&quot;, &quot;setTrace&quot;, &quot;setCaption&quot;, &quot;setLineThickness&quot;,
+    &quot;isAnimationRunning&quot;, &quot;getObjectType&quot;, &quot;getColor&quot;, &quot;getVisible&quot;, &quot;setUndoPoint&quot;, &quot;refreshViews&quot;];
+  if (BRIDGE) {
+    window.addEventListener(&quot;message&quot;, function (ev) {
+      if (ALLOWED.indexOf(&quot;*&quot;) &lt; 0 &amp;&amp; ALLOWED.indexOf(ev.origin) &lt; 0) return;
+      var d = ev.data;
+      if (!d || typeof d !== &quot;object&quot; || typeof d.ggb !== &quot;string&quot;) return;
+      var reply = { type: &quot;result&quot;, id: d.id, method: d.ggb };
+      if (!api) { reply.error = &quot;belum siap&quot;; }
+      else if (SAFE.indexOf(d.ggb) &lt; 0) { reply.error = &quot;metode tidak diizinkan&quot;; }
+      else {
+        try { reply.result = api[d.ggb].apply(api, d.args || []); }
+        catch (e) { reply.error = String(e); }
+      }
+      if (ev.source) {
+        reply.source = &quot;ggb-applet&quot;;
+        ev.source.postMessage(reply, ev.origin === &quot;null&quot; ? &quot;*&quot; : ev.origin);
+      }
+    });
+  }
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" title="Applet diskriminan" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
   <div class="live">
     <span class="chip"><span class="math">f(x) =</span> <b id="a3-f">x² − 2x − 3</b></span>
     <span class="chip"><span class="math">D = b² − 4ac =</span> <b id="a3-d">16</b></span>
@@ -172,7 +667,173 @@
   <h2><small>Kegiatan 4</small>Tantangan: temukan titik puncak</h2>
   <p>Diberikan <span class="math">f(x) = x² − 4x + 1</span>. Hitung dulu titik puncaknya di kertas, lalu
     <b>geser titik jingga</b> di sepanjang kurva sampai tepat berada di puncak.</p>
-  <div class="applet"><iframe id="a4" src="applets/a4/index.html" title="Applet tantangan titik puncak" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
+  <div class="applet"><iframe id="a4" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Tantangan: temukan puncak&lt;/title&gt;
+&lt;style&gt;
+  html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}
+  html,body{width:100%;height:100%;}
+  #ggb-element{margin:0 auto;}
+  #ggb-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:15px/1.4 system-ui,sans-serif;color:#667;pointer-events:none}
+  #ggb-loading.err{color:#b00020;pointer-events:auto;padding:1em;text-align:center}
+  .ggb-wrap{position:relative;width:100%;height:100%}
+&lt;/style&gt;
+&lt;script src=&quot;https://www.geogebra.org/apps/deployggb.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;ggb-wrap&quot;&gt;&lt;div id=&quot;ggb-element&quot;&gt;&lt;/div&gt;&lt;div id=&quot;ggb-loading&quot;&gt;Memuat GeoGebra…&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+(function () {
+  &quot;use strict&quot;;
+  var RESPONSIVE = true;
+  var BRIDGE = true;
+  var ALLOWED = [&quot;*&quot;];
+  var WATCH = [&quot;P&quot;];
+  var WIN = [-3.0, 7.0, -5.0, 8.0], WIN_MODE = &quot;fit&quot;;
+  var params = {
+    &quot;appName&quot;: &quot;classic&quot;,
+    &quot;width&quot;: 800,
+    &quot;height&quot;: 500,
+    &quot;showToolBar&quot;: false,
+    &quot;showMenuBar&quot;: false,
+    &quot;showAlgebraInput&quot;: false,
+    &quot;showResetIcon&quot;: false,
+    &quot;showZoomButtons&quot;: false,
+    &quot;showFullscreenButton&quot;: false,
+    &quot;allowStyleBar&quot;: false,
+    &quot;enableRightClick&quot;: false,
+    &quot;enableLabelDrags&quot;: false,
+    &quot;enableShiftDragZoom&quot;: true,
+    &quot;enableUndoRedo&quot;: true,
+    &quot;enableFileFeatures&quot;: false,
+    &quot;showToolBarHelp&quot;: false,
+    &quot;showStartTooltip&quot;: false,
+    &quot;showSuggestionButtons&quot;: false,
+    &quot;errorDialogsActive&quot;: false,
+    &quot;showAnimationButton&quot;: true,
+    &quot;showKeyboardOnFocus&quot;: false,
+    &quot;preventFocus&quot;: true,
+    &quot;capturingThreshold&quot;: 5,
+    &quot;borderColor&quot;: &quot;#ffffff&quot;,
+    &quot;borderRadius&quot;: 0,
+    &quot;language&quot;: &quot;id&quot;,
+    &quot;useBrowserForJS&quot;: false,
+    &quot;playButton&quot;: false,
+    &quot;id&quot;: &quot;ggbApplet&quot;,
+    &quot;disableAutoScale&quot;: true,
+    &quot;perspective&quot;: &quot;G&quot;
+  };
+  var loading = document.getElementById(&quot;ggb-loading&quot;);
+  var api = null;
+
+  function viewport() {
+    return { w: Math.max(200, window.innerWidth), h: Math.max(150, window.innerHeight) };
+  }
+  if (RESPONSIVE) { var v = viewport(); params.width = v.w; params.height = v.h; }
+
+  function post(msg) {
+    if (BRIDGE &amp;&amp; window.parent !== window) {
+      msg.source = &quot;ggb-applet&quot;;
+      window.parent.postMessage(msg, ALLOWED.indexOf(&quot;*&quot;) &gt;= 0 ? &quot;*&quot; : ALLOWED[0]);
+    }
+  }
+
+  // Pasang jendela koordinat. &quot;fit&quot;: area WIN selalu terlihat penuh dengan skala x = y.
+  function fitWindow() {
+    if (!api || !WIN || WIN.length !== 4) return;
+    var x0 = WIN[0], x1 = WIN[1], y0 = WIN[2], y1 = WIN[3];
+    if (WIN_MODE === &quot;fit&quot;) {
+      var v = RESPONSIVE ? viewport() : { w: params.width, h: params.height };
+      var s = Math.max((x1 - x0) / v.w, (y1 - y0) / v.h);
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - s * v.w / 2; x1 = cx + s * v.w / 2; y0 = cy - s * v.h / 2; y1 = cy + s * v.h / 2;
+    }
+    api.setCoordSystem(x0, x1, y0, y1);
+  }
+
+  params.appletOnLoad = function (ggb) {
+    api = ggb;
+    window.ggbApi = ggb;
+    loading.style.display = &quot;none&quot;;
+    try {
+      api.setRepaintingActive(false);
+      const CMDS = [&quot;f(x)=x^2-4x+1&quot;, &quot;P=Point(f)&quot;, &quot;SetCoords(P,-1,6)&quot;, &quot;SetCaption(P,\&quot;Geser aku\&quot;)&quot;, &quot;SetLabelMode(P,3)&quot;, &quot;ShowLabel(P,true)&quot;];
+      var SCRIPT = /^\s*(Set|Show|Hide|Start|Stop|Zoom|Pan|Center|Delete|Rename|Execute|UpdateConstruction|Repeat|Play|Run|Turtle|Read|Select|Fit|Pause|Copy|Parse|Slow)[A-Za-z]*\s*\(/;
+      CMDS.forEach(function (c) { if (!api.evalCommand(c) &amp;&amp; !SCRIPT.test(c)) console.warn(&#x27;[ggb] perintah gagal:&#x27;, c); });
+      fitWindow();
+      api.setColor(&quot;f&quot;, 21, 101, 192);
+      api.setColor(&quot;P&quot;, 239, 108, 0);
+      api.setFixed(&quot;f&quot;, true, false);
+      api.setRepaintingActive(true);
+    } catch (e) { console.error(&quot;[ggb] onLoad:&quot;, e); }
+    if (BRIDGE &amp;&amp; WATCH.length) {
+      WATCH.forEach(function (n) {
+        api.registerObjectUpdateListener(n, function () {
+          var m = { type: &quot;update&quot;, name: n, objType: api.getObjectType(n),
+            value: api.getValue(n), text: api.getValueString(n) };
+          if (m.objType === &quot;point&quot; || m.objType === &quot;vector&quot;) { m.x = api.getXcoord(n); m.y = api.getYcoord(n); }
+          post(m);
+        });
+      });
+    }
+    post({ type: &quot;ready&quot; });
+  };
+
+  if (typeof GGBApplet === &quot;undefined&quot;) {
+    loading.className = &quot;err&quot;;
+    loading.textContent = &quot;GeoGebra tidak dapat dimuat. Periksa koneksi internet atau lokasi deployggb.js.&quot;;
+    return;
+  }
+  var applet = new GGBApplet(params, true);
+  
+  window.addEventListener(&quot;load&quot;, function () { applet.inject(&quot;ggb-element&quot;); });
+
+  if (RESPONSIVE) {
+    var t = null;
+    window.addEventListener(&quot;resize&quot;, function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (api) { var v = viewport(); api.setSize(v.w, v.h); if (WIN_MODE === &quot;fit&quot;) fitWindow(); }
+      }, 120);
+    });
+  }
+
+  // ---- Jembatan postMessage: halaman induk dapat mengendalikan applet ----
+  // parent: iframe.contentWindow.postMessage({ggb:&quot;evalCommand&quot;, args:[&quot;A=(1,2)&quot;], id:1}, &quot;*&quot;)
+  var SAFE = [&quot;evalCommand&quot;, &quot;evalCommandGetLabels&quot;, &quot;setValue&quot;, &quot;getValue&quot;, &quot;getValueString&quot;,
+    &quot;setCoords&quot;, &quot;getXcoord&quot;, &quot;getYcoord&quot;, &quot;setVisible&quot;, &quot;setColor&quot;, &quot;setFixed&quot;, &quot;setTextValue&quot;,
+    &quot;setCoordSystem&quot;, &quot;setGridVisible&quot;, &quot;setAxesVisible&quot;, &quot;setPerspective&quot;, &quot;showToolBar&quot;,
+    &quot;showAlgebraInput&quot;, &quot;showMenuBar&quot;, &quot;setMode&quot;, &quot;reset&quot;, &quot;undo&quot;, &quot;redo&quot;, &quot;exists&quot;,
+    &quot;getAllObjectNames&quot;, &quot;deleteObject&quot;, &quot;startAnimation&quot;, &quot;stopAnimation&quot;, &quot;setAnimating&quot;,
+    &quot;getBase64&quot;, &quot;getPNGBase64&quot;, &quot;setLabelVisible&quot;, &quot;setTrace&quot;, &quot;setCaption&quot;, &quot;setLineThickness&quot;,
+    &quot;isAnimationRunning&quot;, &quot;getObjectType&quot;, &quot;getColor&quot;, &quot;getVisible&quot;, &quot;setUndoPoint&quot;, &quot;refreshViews&quot;];
+  if (BRIDGE) {
+    window.addEventListener(&quot;message&quot;, function (ev) {
+      if (ALLOWED.indexOf(&quot;*&quot;) &lt; 0 &amp;&amp; ALLOWED.indexOf(ev.origin) &lt; 0) return;
+      var d = ev.data;
+      if (!d || typeof d !== &quot;object&quot; || typeof d.ggb !== &quot;string&quot;) return;
+      var reply = { type: &quot;result&quot;, id: d.id, method: d.ggb };
+      if (!api) { reply.error = &quot;belum siap&quot;; }
+      else if (SAFE.indexOf(d.ggb) &lt; 0) { reply.error = &quot;metode tidak diizinkan&quot;; }
+      else {
+        try { reply.result = api[d.ggb].apply(api, d.args || []); }
+        catch (e) { reply.error = String(e); }
+      }
+      if (ev.source) {
+        reply.source = &quot;ggb-applet&quot;;
+        ev.source.postMessage(reply, ev.origin === &quot;null&quot; ? &quot;*&quot; : ev.origin);
+      }
+    });
+  }
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" title="Applet tantangan titik puncak" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
   <div class="live">
     <span class="chip">Posisi titik <b id="a4-p">(−1, 6)</b></span>
     <span id="a4-status" class="status info">Geser titik jingga ke titik puncak parabola.</span>

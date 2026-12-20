@@ -12,6 +12,7 @@ Generatornya `scripts/ggbapplet.py` (hanya Python standar). Hasilnya satu folder
 |---|---|
 | `index.html` | Halaman applet mandiri. Isinya memenuhi iframe/jendela dan ikut berubah ukuran. **Inilah yang dijadikan `src` iframe.** |
 | `embed.html` | Potongan kode `<iframe>` responsif (dengan `aspect-ratio`) untuk ditempel ke modul. |
+| `embed-inline.html` | Snippet iframe **mandiri** (`srcdoc`): halaman applet ditanam di dalam iframe, tanpa berkas lain. |
 | `demo.html` | Contoh laman modul yang memuat iframe, plus panel uji postMessage. |
 
 Mesin GeoGebra dimuat **oleh browser pembaca** dari `https://www.geogebra.org/apps/deployggb.js`
@@ -137,6 +138,15 @@ layar utama" terjamin. App modern (`graphing`, `geometry`, `3d`) juga didukung: 
   (variabel `api` = GeoGebra Apps API, lihat `references/api.md`).
 
 ## 5. Meng-embed ke modul / web
+
+> **PENTING — berkas lokal.** Iframe `src="applets/a1/index.html"` hanya jalan jika folder applet
+> ikut terbawa di samping laman. Bila laman dibuka dari dalam zip, disalin sendirian, dikirim lewat
+> WA/email, atau ditempel ke LMS, iframe tampil kosong dengan ikon "dokumen sedih".
+> **Bawaan yang aman untuk modul: hasilkan SATU berkas HTML mandiri.** Caranya: tulis laman dengan
+> `src` relatif seperti biasa (sebagai template), lalu jalankan
+> `python3 scripts/inline_iframes.py template.html -o index.html`. Setiap iframe lokal diubah
+> menjadi `srcdoc`. Laman tetap butuh internet untuk memuat GeoGebra.
+> Untuk satu applet saja, pakai isi `embed-inline.html`.
 
 1. Unggah folder (minimal `index.html`) ke hosting, atau taruh di samping halaman modul.
 2. Tempel isi `embed.html`, dengan `src` diganti URL `index.html`. Untuk itu jalankan ulang dengan
