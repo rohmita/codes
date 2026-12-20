@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab algoritma & AI</title>
+<meta name="claude:search" content="Aplikasi belajar interaktif tentang algoritma dan kecerdasan buatan dengan enam pelajaran: pencarian biner, bubble sort, BFS pencarian jalur, gradient descent, perceptron, dan k-means. Pengguna mengeklik, menggeser, dan menjalankan simulasi di kanvas, lalu menjawab satu tantangan pilihan ganda di setiap pelajaran. Gaya kursus interaktif langkah demi langkah dengan latar merah muda pucat, teal, dan merah anggur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f6ece8);--teal:light-dark(#0d7680,#43b9c2);--cla:light-dark(#990f3d,#ff7aa0);--card:light-dark(#fff7f4,#2a201c);--mute:light-dark(#7d6c66,#a8968f);--line:light-dark(#ecc8bd,#44352f);--soft:light-dark(#f6d3c9,#3a2c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--ink);color:var(--bg)}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+header p{margin:8px 0 0;max-width:56ch;opacity:.85}
+.prog{min-width:220px;flex:0 1 300px}
+.prog b{font-size:28px}
+.bar{height:10px;background:color-mix(in srgb,var(--bg) 25%,transparent);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);scrollbar-width:thin}
+nav button{flex:none}
+button{font:600 15px/1 "Libre Franklin",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+nav button.done::before{content:"✓ ";color:var(--teal)}
+nav button.on.done::before{color:inherit}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 1px 0 var(--line)}
+canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;touch-action:manipulation;cursor:pointer}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ctl label{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}
+input[type=range]{width:160px;accent-color:var(--teal);height:44px}
+.st{margin-top:10px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
+.st b{color:var(--ink)}
+.kick{color:var(--teal);font-weight:800;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:4px 0 14px;font-weight:800;letter-spacing:-.015em}
+.key{border-left:4px solid var(--teal);padding:4px 0 4px 14px;font-weight:600;margin:16px 0}
+.panel p{max-width:62ch}
+.q{background:var(--card);border-radius:20px;padding:18px;margin-top:22px}
+.q h3{margin:0 0 6px;font-size:18px}
+.q p{margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{border-radius:14px;text-align:start;padding:12px 14px;line-height:1.35;height:auto;border-color:var(--line);font-weight:600}
+.opts button.ok{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,transparent)}
+.opts button.no{border-color:var(--cla);background:color-mix(in srgb,var(--cla) 12%,transparent)}
+.fb{margin-top:12px;font-weight:600}
+.fb.ok{color:var(--teal)}.fb.no{color:var(--cla)}
+.next{margin-top:14px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+#pr{position:absolute;width:0;height:0;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Lab algoritma & AI</h1>
+    <p>Enam pelajaran yang bisa disentuh. Klik, geser, dan jalankan setiap ide sampai terasa masuk akal, lalu jawab satu tantangan di akhir.</p>
+  </div>
+  <div class="prog"><b id="pn">0 dari 6</b> pelajaran selesai<div class="bar"><i id="pb"></i></div></div>
+</div></header>
+<nav id="tabs" aria-label="Daftar pelajaran"></nav>
+<main class="band"><div class="wrap">
+  <section class="stage">
+    <canvas id="cv" aria-label="Kanvas simulasi"></canvas>
+    <div class="ctl" id="ctl"></div>
+    <div class="st" id="st" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <p class="kick" id="kk"></p>
+    <h2 id="tt"></h2>
+    <div id="bd"></div>
+    <div class="q">
+      <h3>Tantangan</h3>
+      <p id="qp"></p>
+      <div class="opts" id="qo"></div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <button class="pri next" id="nx" hidden>Pelajaran berikutnya</button>
+    </div>
+  </section>
+</div></main>
+<footer class="band"><div class="wrap">Kemajuan tersimpan di peramban ini saja. Semua data di kanvas dibuat acak untuk latihan.</div></footer>
+<span id="pr"></span>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const cv=$('cv'),g=cv.getContext('2d'),pr=$('pr');
+let W=0,H=0,cur=null,curId='',timers=[];
+let C={};
+const col=v=>{pr.style.color=`var(${v})`;return getComputedStyle(pr).color};
+const readC=()=>{C={ink:col('--ink'),teal:col('--teal'),cla:col('--cla'),card:col('--card'),mute:col('--mute'),line:col('--line'),soft:col('--soft'),bg:col('--bg')};cur?.draw()};
+const font=(s,w=600)=>g.font=`${w} ${s}px "Libre Franklin",system-ui,sans-serif`;
+const every=(ms,f)=>{const t=setInterval(f,ms);timers.push(t);return t};
+const stop=()=>{timers.forEach(clearInterval);timers=[]};
+const setSt=h=>$('st').innerHTML=h;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const alpha=(c,a)=>c.replace(/rgba?\(([^)]+)\)/,(m,x)=>{const p=x.split(',').slice(0,3);return `rgba(${p.join(',')},${a})`});
+const clr=()=>{g.fillStyle=C.card;g.fillRect(0,0,W,H)};
+const msg=(t,y=24,c=C.ink)=>{font(16,800);const tw=g.measureText(t).width;if(tw>W-16)font(Math.max(10,16*(W-16)/tw),800);g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,y)};
+const btn=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
+
+/* ---------- 1. Pencarian biner ---------- */
+function mkBiner(){
+  const N=64;let lo,hi,t,steps,done,last,note;
+  const reset=()=>{lo=1;hi=N;t=1+Math.floor(Math.random()*N);steps=0;done=false;last=0;note='Komputer menyimpan satu angka 1–64. Tebak!';stat();draw()};
+  const geo=()=>{const top=52,p=10,s=Math.min((W-2*p)/8,(H-top-p)/8);return{s,x0:(W-8*s)/2,y0:top}};
+  const stat=()=>setSt(`Tebakan: <b>${steps}</b> · Kandidat tersisa: <b>${done?1:hi-lo+1}</b>`);
+  const guess=n=>{
+    if(done)return;
+    if(n<lo||n>hi){note=`${n} sudah tersingkir. Pilih angka yang masih menyala.`;draw();return}
+    steps++;last=n;
+    if(n===t){done=true;note=`Ketemu! Angkanya ${t}, dalam ${steps} tebakan.`}
+    else if(n<t){lo=n+1;note=`Lebih besar dari ${n}.`}
+    else{hi=n-1;note=`Lebih kecil dari ${n}.`}
+    stat();draw();
+  };
+  function draw(){
+    clr();msg(note,26,done?C.teal:C.ink);
+    const{s,x0,y0}=geo();font(Math.max(11,s*.34));g.textAlign='center';g.textBaseline='middle';
+    for(let n=1;n<=N;n++){
+      const i=n-1,x=x0+(i%8)*s,y=y0+Math.floor(i/8)*s,live=n>=lo&&n<=hi;
+      const found=done&&n===t;
+      g.fillStyle=found?C.teal:live?C.soft:alpha(C.line,.35);
+      g.beginPath();g.roundRect(x+3,y+3,s-6,s-6,8);g.fill();
+      if(n===last&&!found){g.strokeStyle=C.cla;g.lineWidth=3;g.stroke()}
+      g.fillStyle=found?'#fff':live?C.ink:C.mute;g.fillText(n,x+s/2,y+s/2+1);
+    }
+  }
+  function click(px,py){const{s,x0,y0}=geo();const c=Math.floor((px-x0)/s),r=Math.floor((py-y0)/s);if(c>=0&&c<8&&r>=0&&r<8)guess(r*8+c+1)}
+  btn('smart',()=>guess(Math.floor((lo+hi)/2)));btn('again',reset);
+  reset();return{draw,click};
+}
+
+/* ---------- 2. Bubble sort ---------- */
+function mkUrut(){
+  const n=12;let a,i,j,cmp,sw,done,flash;
+  const reset=(rev)=>{stop();a=Array.from({length:n},(_,k)=>rev?n-k:1+Math.floor(Math.random()*n));if(!rev)a.sort(()=>Math.random()-.5);i=0;j=0;cmp=0;sw=0;done=false;flash=-1;$('play')&&($('play').textContent='Putar');stat();draw()};
+  const stat=()=>setSt(`Perbandingan: <b>${cmp}</b> · Tukar: <b>${sw}</b>${done?' · <b>Terurut!</b>':''}`);
+  const step=()=>{
+    if(done)return false;
+    cmp++;flash=-1;
+    if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];sw++;flash=j}
+    j++;if(j>=n-1-i){i++;j=0;if(i>=n-1)done=true}
+    stat();draw();return!done;
+  };
+  function draw(){
+    clr();const p=16,top=48,bw=(W-2*p)/n,mx=Math.max(...a);
+    msg(done?'Selesai: batang tersusun dari pendek ke tinggi':'Bandingkan dua batang bertetangga, tukar bila kiri lebih tinggi',24,done?C.teal:C.ink);
+    for(let k=0;k<n;k++){
+      const h=(H-top-p-22)*a[k]/mx,x=p+k*bw,y=H-p-22-h;
+      const sorted=done||k>=n-i,pair=!done&&(k===j||k===j+1);
+      g.fillStyle=sorted?C.teal:pair?(flash===j?C.cla:C.ink):alpha(C.mute,.45);
+      g.beginPath();g.roundRect(x+3,y,bw-6,h,[6,6,0,0]);g.fill();
+      font(13);g.fillStyle=C.ink;g.textAlign='center';g.fillText(a[k],x+bw/2,H-p-8);
+    }
+  }
+  btn('one',step);
+  btn('play',e=>{if(timers.length){stop();e.target.textContent='Putar';return}e.target.textContent='Jeda';every(260,()=>{if(!step()){stop();$('play').textContent='Putar'}})});
+  btn('shuf',()=>reset(false));btn('rev',()=>reset(true));
+  reset(false);return{draw};
+}
+
+/* ---------- 3. BFS ---------- */
+function mkBfs(){
+  const cols=14,rows=9,S=[1,4],G=[12,4];let wall,dist,par,front,path,state,explored;
+  const k=(c,r)=>r*cols+c;
+  const clear=()=>{stop();dist=new Map();par=new Map();front=[];path=[];state='siap';explored=0};
+  const preset=()=>{wall=new Set();for(let r=1;r<8;r++)if(r!==2)wall.add(k(5,r));for(let r=0;r<7;r++)if(r!==5)wall.add(k(9,r));clear();stat();draw()};
+  const randWalls=()=>{wall=new Set();for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(Math.random()<.28&&k(c,r)!==k(...S)&&k(c,r)!==k(...G))wall.add(k(c,r));clear();stat();draw()};
+  const stat=()=>setSt(`Sel dijelajahi: <b>${explored}</b> · Panjang jalur: <b>${path.length?path.length-1:'–'}</b>`);
+  const geo=()=>{const top=46,p=8,s=Math.min((W-2*p)/cols,(H-top-p)/rows);return{s,x0:(W-cols*s)/2,y0:top}};
+  const tick=()=>{
+    const nx=[];
+    for(const[c,r]of front){for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1]]){const C2=c+dc,R=r+dr,id=k(C2,R);if(C2<0||R<0||C2>=cols||R>=rows||wall.has(id)||dist.has(id))continue;dist.set(id,dist.get(k(c,r))+1);par.set(id,k(c,r));nx.push([C2,R]);explored++}}
+    front=nx;
+    if(dist.has(k(...G))){let x=k(...G);path=[x];while(x!==k(...S)){x=par.get(x);path.push(x)}state='ketemu';stop()}
+    else if(!front.length){state='buntu';stop()}
+    stat();draw();
+  };
+  const run=()=>{clear();dist.set(k(...S),0);front=[S];state='jalan';explored=1;draw();every(220,tick)};
+  function draw(){
+    clr();const{s,x0,y0}=geo();
+    const t={siap:'Klik sel untuk menaruh atau menghapus dinding',jalan:'BFS menyebar satu lapis jarak setiap detik…',ketemu:`Jalur terpendek: ${path.length-1} langkah`,buntu:'Tidak ada jalur, tujuan terkurung dinding'}[state];
+    msg(t,22,state==='ketemu'?C.teal:state==='buntu'?C.cla:C.ink);
+    const onPath=new Set(path),md=Math.max(1,...dist.values());
+    font(Math.max(10,s*.36));g.textAlign='center';g.textBaseline='middle';
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const id=k(c,r),x=x0+c*s,y=y0+r*s;
+      let f=alpha(C.line,.45);
+      if(wall.has(id))f=C.ink;else if(onPath.has(id))f=C.cla;else if(dist.has(id))f=alpha(C.teal,.25+.6*(1-dist.get(id)/md));
+      g.fillStyle=f;g.beginPath();g.roundRect(x+2,y+2,s-4,s-4,5);g.fill();
+      if(dist.has(id)&&!wall.has(id)&&s>24){g.fillStyle=onPath.has(id)?'#fff':C.ink;g.fillText(dist.get(id),x+s/2,y+s/2+1)}
+    }
+    for(const[[c,r],l]of[[S,'A'],[G,'B']]){const x=x0+c*s+s/2,y=y0+r*s+s/2;g.fillStyle=l==='A'?C.teal:C.cla;g.beginPath();g.arc(x,y,s*.38,0,7);g.fill();font(Math.max(12,s*.4),800);g.fillStyle='#fff';g.fillText(l,x,y+1)}
+  }
+  function click(px,py){if(state==='jalan')return;const{s,x0,y0}=geo();const c=Math.floor((px-x0)/s),r=Math.floor((py-y0)/s);if(c<0||r<0||c>=cols||r>=rows)return;const id=k(c,r);if(id===k(...S)||id===k(...G))return;wall.has(id)?wall.delete(id):wall.add(id);clear();stat();draw()}
+  btn('go',run);btn('wipe',()=>{wall=new Set();clear();stat();draw()});btn('rw',randWalls);btn('pre',preset);
+  preset();return{draw,click};
+}
+
+/* ---------- 4. Gradient descent ---------- */
+function mkGrad(){
+  const f=x=>.08*x**4-.9*x**2+.35*x+3,df=x=>.32*x**3-1.8*x+.35;
+  const X0=-3.6,X1=3.6,Y0=-1,Y1=6;let x,trail,n,boom;
+  const lr=()=>+$('lr').value;
+  const reset=(s=3.2)=>{stop();x=s;trail=[s];n=0;boom=false;$('gp')&&($('gp').textContent='Putar');stat();draw()};
+  const stat=()=>setSt(`x = <b>${x.toFixed(2)}</b> · f(x) = <b>${boom?'∞':f(x).toFixed(3)}</b> · Langkah: <b>${n}</b> · Learning rate: <b>${lr().toFixed(2)}</b>`);
+  const sx=v=>16+(v-X0)/(X1-X0)*(W-32),sy=v=>H-20-(v-Y0)/(Y1-Y0)*(H-70);
+  const step=()=>{if(boom)return false;const nx=x-lr()*df(x);n++;if(Math.abs(nx)>9||!isFinite(nx)){boom=true;stat();draw();return false}const moved=Math.abs(nx-x);x=nx;trail.push(x);if(trail.length>80)trail.shift();stat();draw();return moved>1e-4};
+  function draw(){
+    clr();
+    msg(boom?'Meledak! Langkahnya terlalu besar dan bola terlempar keluar':'Klik kurva untuk menaruh bola, lalu turuni lerengnya',22,boom?C.cla:C.ink);
+    g.strokeStyle=C.ink;g.lineWidth=3;g.beginPath();
+    for(let i=0;i<=200;i++){const v=X0+(X1-X0)*i/200;i?g.lineTo(sx(v),sy(f(v))):g.moveTo(sx(v),sy(f(v)))}g.stroke();
+    font(13);g.fillStyle=C.mute;g.textAlign='center';
+    g.fillText('lembah terdalam',sx(-2.43),sy(f(-2.43))+22);g.fillText('lembah dangkal',sx(2.33),sy(f(2.33))+22);
+    if(boom)return;
+    g.strokeStyle=alpha(C.cla,.6);g.lineWidth=1.5;g.beginPath();
+    trail.forEach((v,i)=>{const X=sx(v),Y=sy(f(v));i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+    trail.forEach(v=>{g.fillStyle=alpha(C.cla,.5);g.beginPath();g.arc(sx(v),sy(f(v)),3.5,0,7);g.fill()});
+    const bx=sx(x),by=sy(f(x)),sl=df(x);
+    g.strokeStyle=C.teal;g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();g.moveTo(sx(x-.6),sy(f(x)-.6*sl));g.lineTo(sx(x+.6),sy(f(x)+.6*sl));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.teal;g.beginPath();g.arc(bx,by-9,9,0,7);g.fill();
+  }
+  function click(px){if(timers.length)return;reset(Math.max(X0+.1,Math.min(X1-.1,X0+(px-16)/(W-32)*(X1-X0))))}
+  $('lr').oninput=()=>{stat()};
+  btn('gs',step);btn('gr',()=>reset(x===trail[0]?3.2:trail[0]));
+  btn('gp',e=>{if(timers.length){stop();e.target.textContent='Putar';return}e.target.textContent='Jeda';every(140,()=>{if(!step()){stop();$('gp').textContent='Putar'}})});
+  reset();return{draw,click};
+}
+
+/* ---------- 5. Perceptron ---------- */
+function mkPer(){
+  let pts,w,ep,cls=1,note;
+  const blobs=()=>{pts=[];for(let i=0;i<14;i++){pts.push({x:rnd(-.85,-.1),y:rnd(-.2,.85),c:1});pts.push({x:rnd(.1,.85),y:rnd(-.85,.2),c:-1})}fresh('Dua kelompok yang bisa dipisah satu garis')};
+  const xor=()=>{pts=[];for(const[cx,cy,c]of[[-.5,.5,1],[.5,-.5,1],[.5,.5,-1],[-.5,-.5,-1]])for(let i=0;i<7;i++)pts.push({x:cx+rnd(-.25,.25),y:cy+rnd(-.25,.25),c});fresh('Pola XOR: coba latih dan lihat apa yang terjadi')};
+  const fresh=t=>{stop();w=[rnd(-.3,.3),rnd(-.3,.3),rnd(-.3,.3)];ep=0;note=t;$('auto')&&($('auto').textContent='Latih otomatis');stat();draw()};
+  const out=p=>w[0]*p.x+w[1]*p.y+w[2]>=0?1:-1;
+  const errs=()=>pts.filter(p=>out(p)!==p.c).length;
+  const stat=()=>{const e=errs();setSt(`Putaran: <b>${ep}</b> · Salah tebak: <b>${e}</b> · Akurasi: <b>${pts.length?Math.round(100*(1-e/pts.length)):0}%</b>`)};
+  const epoch=()=>{for(const p of pts){if(out(p)!==p.c){w[0]+=.1*p.c*p.x;w[1]+=.1*p.c*p.y;w[2]+=.1*p.c}}ep++;const e=errs();note=e?`Putaran ${ep}: masih ${e} titik salah, garis digeser`:`Semua titik benar setelah ${ep} putaran`;stat();draw();return e};
+  const geo=()=>{const top=40,s=Math.min(W-24,H-top-12);return{s,x0:(W-s)/2,y0:top}};
+  const P=(x,y)=>{const{s,x0,y0}=geo();return[x0+(x+1)/2*s,y0+(1-y)/2*s]};
+  function draw(){
+    clr();msg(note,20,errs()||!pts.length?C.ink:C.teal);
+    const{s,x0,y0}=geo(),m=16,cs=s/m;
+    for(let i=0;i<m;i++)for(let j=0;j<m;j++){const x=-1+(i+.5)*2/m,y=1-(j+.5)*2/m;g.fillStyle=alpha(out({x,y})>0?C.teal:C.cla,.12);g.fillRect(x0+i*cs,y0+j*cs,cs+.5,cs+.5)}
+    g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(x0,y0,s,s);
+    if(Math.abs(w[1])>1e-6||Math.abs(w[0])>1e-6){
+      g.save();g.beginPath();g.rect(x0,y0,s,s);g.clip();
+      g.strokeStyle=C.ink;g.lineWidth=3;g.beginPath();
+      if(Math.abs(w[1])>Math.abs(w[0])){const y=x=>-(w[0]*x+w[2])/w[1];g.moveTo(...P(-1,y(-1)));g.lineTo(...P(1,y(1)))}
+      else{const x=y=>-(w[1]*y+w[2])/w[0];g.moveTo(...P(x(-1),-1));g.lineTo(...P(x(1),1))}
+      g.stroke();g.restore();
+    }
+    for(const p of pts){const[X,Y]=P(p.x,p.y),bad=out(p)!==p.c;g.fillStyle=p.c>0?C.teal:C.cla;g.beginPath();p.c>0?g.arc(X,Y,7,0,7):g.rect(X-6.5,Y-6.5,13,13);g.fill();if(bad){g.strokeStyle=C.ink;g.lineWidth=2.5;g.stroke()}}
+  }
+  function click(px,py){const{s,x0,y0}=geo();if(px<x0||px>x0+s||py<y0||py>y0+s)return;pts.push({x:(px-x0)/s*2-1,y:1-(py-y0)/s*2,c:cls});note='Titik ditambah. Latih lagi?';stat();draw()}
+  const setCls=c=>{cls=c;$('ca').classList.toggle('on',c>0);$('cb').classList.toggle('on',c<0)};
+  btn('ca',()=>setCls(1));btn('cb',()=>setCls(-1));btn('ep',epoch);btn('bl',blobs);btn('xo',xor);btn('cl',()=>{pts=[];fresh('Kosong. Klik untuk menaruh titik')});
+  btn('auto',e=>{if(timers.length){stop();e.target.textContent='Latih otomatis';return}e.target.textContent='Jeda';every(320,()=>{const er=epoch();if(!er){stop();$('auto').textContent='Latih otomatis'}else if(ep>=40){stop();$('auto').textContent='Latih otomatis';note=`40 putaran, masih ${er} salah: tak ada satu garis yang bisa memisahkan`;draw()}})});
+  setCls(1);blobs();return{draw,click};
+}
+
+/* ---------- 6. K-means ---------- */
+function mkKm(){
+  const PAL=['--teal','--cla','#c27c0e','#5a4fcf','#3b7d2a'];
+  let pts,cen,k=3,n,phase,moved,note;
+  const pal=i=>PAL[i].startsWith('--')?C[PAL[i]==='--teal'?'teal':'cla']:PAL[i];
+  const data=()=>{pts=[];const m=[[.25,.3],[.72,.28],[.5,.75],[.18,.78]];for(const[cx,cy]of m)for(let i=0;i<26;i++)pts.push({x:cx+gauss()*.075,y:cy+gauss()*.075,g:-1});pts=pts.filter(p=>p.x>.02&&p.x<.98&&p.y>.02&&p.y<.98);seed()};
+  const seed=()=>{stop();cen=[...pts].sort(()=>Math.random()-.5).slice(0,k).map(p=>({x:p.x,y:p.y}));pts.forEach(p=>p.g=-1);n=0;phase='a';moved=true;note=`${k} pusat ditaruh acak. Tekan Satu langkah`;$('kr')&&($('kr').textContent='Jalankan');stat();draw()};
+  const iner=()=>pts.reduce((s,p)=>p.g<0?s:s+(p.x-cen[p.g].x)**2+(p.y-cen[p.g].y)**2,0);
+  const stat=()=>setSt(`k = <b>${k}</b> · Langkah: <b>${n}</b> · Jarak total ke pusat: <b>${pts.some(p=>p.g>=0)?iner().toFixed(3):'–'}</b>`);
+  const step=()=>{
+    if(phase==='a'){let ch=0;for(const p of pts){let b=0,bd=1e9;cen.forEach((c,i)=>{const d=(p.x-c.x)**2+(p.y-c.y)**2;if(d<bd){bd=d;b=i}});if(b!==p.g)ch++;p.g=b}phase='u';note=`Tetapkan: tiap titik ikut pusat terdekat (${ch} titik pindah)`;moved=ch>0}
+    else{let mv=0;cen.forEach((c,i)=>{const m=pts.filter(p=>p.g===i);if(!m.length)return;const nx=m.reduce((s,p)=>s+p.x,0)/m.length,ny=m.reduce((s,p)=>s+p.y,0)/m.length;mv+=Math.hypot(nx-c.x,ny-c.y);c.x=nx;c.y=ny});phase='a';note='Geser: tiap pusat pindah ke rata-rata anggotanya';if(mv<1e-6&&!moved){note='Stabil: tak ada lagi yang berubah';n++;stat();draw();return false}}
+    n++;stat();draw();return true;
+  };
+  const geo=()=>{const top=40,s=Math.min(W-24,H-top-12);return{s,x0:(W-s)/2,y0:top}};
+  function draw(){
+    clr();msg(note,20,note.startsWith('Stabil')?C.teal:C.ink);
+    const{s,x0,y0}=geo();g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(x0,y0,s,s);
+    for(const p of pts){const X=x0+p.x*s,Y=y0+p.y*s;if(p.g>=0){g.strokeStyle=alpha(col2(pal(p.g)),.18);g.beginPath();g.moveTo(X,Y);g.lineTo(x0+cen[p.g].x*s,y0+cen[p.g].y*s);g.stroke()}g.fillStyle=p.g<0?C.mute:pal(p.g);g.beginPath();g.arc(X,Y,5,0,7);g.fill()}
+    cen.forEach((c,i)=>{const X=x0+c.x*s,Y=y0+c.y*s;g.fillStyle=pal(i);g.strokeStyle=C.card;g.lineWidth=3;g.beginPath();g.arc(X,Y,12,0,7);g.fill();g.stroke();g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(X-5,Y-5);g.lineTo(X+5,Y+5);g.moveTo(X+5,Y-5);g.lineTo(X-5,Y+5);g.stroke()});
+  }
+  const col2=c=>c.startsWith('#')?`rgb(${parseInt(c.slice(1,3),16)},${parseInt(c.slice(3,5),16)},${parseInt(c.slice(5,7),16)})`:c;
+  $('kk2').oninput=e=>{k=+e.target.value;$('kv').textContent=k;seed()};
+  btn('ks',step);btn('kn',data);btn('kc',seed);
+  btn('kr',e=>{if(timers.length){stop();e.target.textContent='Jalankan';return}e.target.textContent='Jeda';every(450,()=>{if(!step()){stop();$('kr').textContent='Jalankan'}})});
+  data();return{draw};
+}
+
+/* ---------- Pelajaran ---------- */
+const L=[
+ {id:'biner',k:'Algoritma · pencarian',t:'Pencarian biner',mk:mkBiner,
+  ctl:`<button id="smart" class="pri">Tebakan cerdas</button><button id="again">Main lagi</button>`,
+  bd:`<p>Komputer menyimpan satu angka dari 1 sampai 64. Setiap tebakan dijawab “lebih besar” atau “lebih kecil”. Klik kotak untuk menebak.</p><p class="key">Ide kunci: selalu tebak angka di tengah sisa kandidat, maka separuh kemungkinan langsung tersingkir.</p><p>64 → 32 → 16 → 8 → 4 → 2 → 1. Dengan tebakan tengah, 64 angka selesai dalam paling banyak 7 tebakan. Tekan <b>Tebakan cerdas</b> beberapa kali dan hitung sendiri.</p>`,
+  q:{p:'Sebuah daftar nama yang sudah terurut berisi 1.000 nama. Dengan pencarian biner, paling banyak berapa kali kita perlu memeriksa?',o:['10 kali','32 kali','100 kali','500 kali'],a:0,
+     e:'Benar. 2¹⁰ = 1.024, jadi sepuluh kali membagi dua sudah cukup untuk menyisakan satu nama. Inilah kenapa pencarian biner disebut O(log n).',h:'Hitung berapa kali 1.000 bisa dibagi dua sampai tersisa 1.'}},
+ {id:'urut',k:'Algoritma · pengurutan',t:'Bubble sort',mk:mkUrut,
+  ctl:`<button id="one" class="pri">Satu langkah</button><button id="play">Putar</button><button id="shuf">Acak</button><button id="rev">Urutan terbalik</button>`,
+  bd:`<p>Bubble sort hanya tahu satu gerakan: bandingkan dua batang bertetangga, tukar bila yang kiri lebih tinggi, lalu geser ke kanan.</p><p class="key">Ide kunci: setiap putaran, batang tertinggi yang tersisa “menggelembung” ke ujung kanan dan terkunci.</p><p>Batang hitam sedang dibandingkan, merah berarti baru saja ditukar, teal sudah di posisi akhir. Coba <b>Urutan terbalik</b>: itu kasus terburuk, setiap perbandingan berujung tukar.</p>`,
+  q:{p:'Versi bubble sort ini selalu menjalankan semua putaran. Dengan 12 batang, berapa perbandingan yang dilakukan?',o:['12','24','66','144'],a:2,
+     e:'Benar. 11 + 10 + … + 1 = 12 × 11 / 2 = 66. Jumlah ini tumbuh sebanding n², sehingga 1.000 data butuh sekitar setengah juta perbandingan.',h:'Putaran pertama membandingkan 11 pasang, putaran kedua 10 pasang, dan seterusnya. Jalankan sampai selesai lalu lihat angkanya.'}},
+ {id:'bfs',k:'Algoritma · graf',t:'Mencari jalur dengan BFS',mk:mkBfs,
+  ctl:`<button id="go" class="pri">Cari jalur</button><button id="rw">Dinding acak</button><button id="pre">Labirin awal</button><button id="wipe">Hapus dinding</button>`,
+  bd:`<p>Breadth-first search (BFS) mencari jalan dari A ke B seperti riak air: mula-mula semua sel berjarak 1, lalu semua sel berjarak 2, dan seterusnya.</p><p class="key">Ide kunci: karena dijelajahi per lapis jarak, saat B pertama kali tersentuh, jalurnya pasti yang terpendek.</p><p>Angka di sel adalah jaraknya dari A. Klik sel untuk menaruh dinding, lalu jalankan lagi dan perhatikan riaknya membelok.</p>`,
+  q:{p:'Mengapa jalur pertama yang ditemukan BFS di grid ini pasti yang terpendek?',o:['BFS selalu bergerak lurus menuju tujuan','BFS menjelajah per lapis: semua sel berjarak 1 dulu, lalu jarak 2, dan seterusnya','BFS mencoba semua jalur lalu memilih yang paling pendek','Dinding membuat jalur lain menjadi lebih panjang'],a:1,
+     e:'Benar. Tak ada sel berjarak 7 yang disentuh sebelum semua sel berjarak 6 selesai, jadi jarak pertama yang mencapai B adalah jarak minimum. Ini berlaku bila semua langkah sama mahalnya; untuk jalan berbobot dipakai Dijkstra.',h:'Lihat urutan warna riak saat BFS berjalan. Sel mana yang diwarnai lebih dulu?'}},
+ {id:'gradien',k:'AI · optimasi',t:'Gradient descent',mk:mkGrad,
+  ctl:`<button id="gs" class="pri">Satu langkah</button><button id="gp">Putar</button><button id="gr">Ulang</button><label for="lr">Learning rate <input id="lr" type="range" min="0.02" max="1.3" step="0.02" value="0.1"></label>`,
+  bd:`<p>Melatih model AI berarti mencari pengaturan dengan galat terkecil: titik terendah sebuah kurva. Bola hanya bisa merasakan kemiringan di bawah kakinya (garis putus-putus).</p><p class="key">Ide kunci: melangkah berlawanan arah kemiringan. Besar langkah = learning rate × kemiringan.</p><p>Mulai dari kanan, bola terjebak di lembah dangkal. Klik kurva di kiri untuk memulai di tempat lain. Lalu naikkan learning rate di atas 1 dan lihat apa yang terjadi.</p>`,
+  q:{p:'Apa yang terjadi bila learning rate terlalu besar?',o:['Bola turun lebih mulus dan lebih tepat','Bola melompati lembah, memantul bolak-balik, bahkan terlempar keluar','Bola selalu menemukan lembah terdalam','Tidak ada bedanya, hanya lebih cepat'],a:1,
+     e:'Benar. Langkah yang terlalu jauh melewati dasar lembah, kemiringan di seberang lebih curam, langkah berikutnya makin jauh. Itulah sebabnya learning rate adalah salah satu pengaturan terpenting saat melatih jaringan saraf.',h:'Geser learning rate ke 1,2, taruh bola di sisi kanan, lalu tekan Putar.'}},
+ {id:'perceptron',k:'AI · klasifikasi',t:'Perceptron: neuron pertama',mk:mkPer,
+  ctl:`<button id="ep" class="pri">Latih 1 putaran</button><button id="auto">Latih otomatis</button><button id="ca">Tambah lingkaran</button><button id="cb">Tambah kotak</button><button id="bl">Data terpisah</button><button id="xo">Pola XOR</button><button id="cl">Kosongkan</button>`,
+  bd:`<p>Perceptron menimbang dua masukan (posisi x dan y), menjumlahkannya, lalu memutuskan: lingkaran atau kotak. Batas keputusannya selalu satu garis lurus.</p><p class="key">Ide kunci: setiap kali salah tebak, bobot digeser sedikit ke arah jawaban benar. Garisnya pelan-pelan berputar ke tempat yang tepat.</p><p>Titik bergaris tepi tebal sedang salah ditebak. Klik kanvas untuk menambah titik, lalu muat <b>Pola XOR</b> dan latih otomatis.</p>`,
+  q:{p:'Perceptron satu lapis hanya bisa menarik satu garis lurus. Pola mana yang tidak akan pernah bisa dipelajarinya?',o:['Lingkaran di kiri, kotak di kanan','Lingkaran di atas, kotak di bawah','XOR: lingkaran di pojok kiri-atas dan kanan-bawah, kotak di dua pojok lainnya','Dua kelompok diagonal yang tidak bercampur'],a:2,
+     e:'Benar. Tidak ada satu garis yang memisahkan pola XOR. Temuan ini sempat membuat riset jaringan saraf lesu pada 1970-an, sampai orang menumpuk beberapa lapis neuron: cikal bakal deep learning.',h:'Muat Pola XOR dan latih otomatis. Apakah garisnya pernah berhenti?'}},
+ {id:'kmeans',k:'AI · tanpa label',t:'Mengelompokkan dengan k-means',mk:mkKm,
+  ctl:`<button id="ks" class="pri">Satu langkah</button><button id="kr">Jalankan</button><button id="kc">Pusat acak</button><button id="kn">Data baru</button><label for="kk2">k = <span id="kv">3</span> <input id="kk2" type="range" min="2" max="5" step="1" value="3"></label>`,
+  bd:`<p>Titik-titik ini tak punya label. K-means mencari kelompoknya sendiri dengan dua gerakan yang diulang:</p><p class="key">Tetapkan: tiap titik ikut pusat terdekat. Geser: tiap pusat pindah ke rata-rata anggotanya. Ulangi sampai tak ada yang berubah.</p><p>Data ini sebenarnya punya 4 gumpalan. Coba k = 3, 4, dan 5, dan tekan <b>Pusat acak</b> beberapa kali: hasil akhirnya bisa berbeda tergantung titik awal.</p>`,
+  q:{p:'Apa yang harus kita tentukan sendiri sebelum k-means mulai bekerja?',o:['Label benar untuk setiap titik','Jumlah kelompok k','Urutan titik yang diproses','Warna setiap kelompok'],a:1,
+     e:'Benar. K-means belajar tanpa label (unsupervised), tapi kita harus memilih k. Cara umum memilihnya: coba beberapa k dan lihat kapan jarak total berhenti turun tajam, yang disebut metode siku.',h:'Lihat penggeser di bawah kanvas. Apa yang berubah saat kamu menggesernya?'}}
+];
+
+let done={};try{done=JSON.parse(localStorage.getItem('lab-algo-ai-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('lab-algo-ai-done',JSON.stringify(done))}catch(e){}};
+
+function prog(){const n=L.filter(l=>done[l.id]).length;$('pn').textContent=`${n} dari ${L.length}`;$('pb').style.width=n/L.length*100+'%'}
+function tabs(){$('tabs').innerHTML=L.map(l=>`<button data-id="${l.id}" class="${l.id===curId?'on':''} ${done[l.id]?'done':''}" aria-current="${l.id===curId}">${l.t}</button>`).join('')}
+
+function open(id){
+  const l=L.find(x=>x.id===id)||L[0];stop();curId=l.id;
+  $('kk').textContent=l.k;$('tt').textContent=l.t;$('bd').innerHTML=l.bd;$('ctl').innerHTML=l.ctl;
+  $('qp').textContent=l.q.p;$('fb').textContent='';$('fb').className='fb';$('nx').hidden=!done[l.id];
+  $('qo').innerHTML=l.q.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');
+  if(done[l.id]){$('qo').children[l.q.a].classList.add('ok');$('fb').textContent=l.q.e;$('fb').className='fb ok'}
+  tabs();prog();cur=null;fit();cur=l.mk();
+  if(location.hash!=='#'+l.id)history.replaceState(null,'','#'+l.id);
+}
+$('qo').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const l=L.find(x=>x.id===curId),i=+b.dataset.i;
+  if(i===l.q.a){[...$('qo').children].forEach(c=>c.classList.remove('no'));b.classList.add('ok');$('fb').textContent=l.q.e;$('fb').className='fb ok';done[l.id]=1;save();prog();tabs();$('nx').hidden=false}
+  else{b.classList.add('no');$('fb').textContent='Belum tepat. '+l.q.h;$('fb').className='fb no'}
+};
+$('nx').onclick=()=>{const i=L.findIndex(x=>x.id===curId);open(L[(i+1)%L.length].id);scrollTo({top:0,behavior:'smooth'})};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.id)};
+
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;if(!W)return;cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);cur?.draw()}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();cur?.click?.(e.clientX-r.left,e.clientY-r.top)});
+const mo=new MutationObserver(readC);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readC);
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!==curId&&L.some(l=>l.id===id))open(id)});
+readC();
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({cur:curId}));
+const start=d=>open(location.hash.slice(1)||d?.cur||L[0].id);
+h?.ready?h.ready(start):start(h?.data??{});
+document.fonts?.ready.then(()=>cur?.draw());
+}
+</script>
+</body>
+</html>
