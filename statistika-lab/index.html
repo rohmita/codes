@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lab Data & Statistika</title>
+<meta name="claude:search" content="Lab virtual statistika SMP: garis bilangan interaktif (dot plot) tempat siswa menambah, menghapus, dan menggeser titik data seperti nilai ulangan atau tinggi badan. Lapisan pemusatan menampilkan mean sebagai titik tumpu segitiga, median, dan modus; lapisan sebaran menampilkan jangkauan, kuartil, IQR, dan box plot. Ada grafik jejak perubahan, analisis dampak pencilan, tabel frekuensi bertturus, dan misi. Tampilan meja lab malam berwarna biru tua.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1730'/%3E%3Ccircle cx='18' cy='38' r='5' fill='%23cbd5e1'/%3E%3Ccircle cx='30' cy='38' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='30' cy='26' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='42' cy='38' r='5' fill='%23cbd5e1'/%3E%3Crect x='8' y='45' width='48' height='4' rx='2' fill='%23eef3fb'/%3E%3Cpath d='M32 49l-7 10h14z' fill='%23f472b6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning lab, same family as the person's TitrasiLab reference
+   IDEA a night statistics bench: a number-line beam resting on a pink fulcrum (the mean), dots stacked on it, a box plot hovering above
+   COLOUR night navy ground, near-white ink; pink = mean, green = median, amber = modus, sky = quartiles/box, violet = range, rose = pencilan
+   TYPE Plus Jakarta Sans for UI, JetBrains Mono for readouts */
+:root{color-scheme:dark;--bg:#080e1b;--panel:rgba(13,22,40,.92);--panel2:#16223a;--line:rgba(148,163,184,.18);--line2:rgba(148,163,184,.32);--ink:#eef3fb;--mute:#9aabc3;--blue:#38bdf8;--violet:#a78bfa;--pink:#f472b6;--rose:#fb7185;--green:#34d399;--amber:#f5a524}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(1000px 640px at 40% 30%,#13203d,transparent 70%);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+sub,sup{line-height:0}
+.app{max-width:1500px;margin:0 auto;display:grid;gap:12px;padding-block:12px 28px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.logo{gap:9px;padding:6px 14px 6px 6px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#f472b6,#7c5cff);display:grid;place-items:center}
+.logo span{color:#f472b6}
+.seg button{border:0;background:none;border-radius:12px;padding:8px 13px;font-weight:700;font-size:14px;color:#cbd5e1;min-height:40px;white-space:nowrap}
+.seg button:hover{background:rgba(148,163,184,.1)}
+.seg button.on{background:var(--c,var(--blue));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--c,var(--blue)) 45%,transparent)}
+#ds{--c:#e0457f}#layer{--c:#7c5cff}#mode{--c:#2a8ee0}#trk{--c:#7c5cff}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;display:grid;place-items:center;color:#cbd5e1}
+.ib:hover{border-color:var(--line2);background:rgba(148,163,184,.1)}
+.ib.on{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 50%,transparent)}
+.ib:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;height:clamp(480px,calc(100svh - 230px),720px)}
+.pane{display:grid;grid-template-rows:auto minmax(0,1fr) auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0a1224;background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);background-size:40px 40px}
+.cvbox{position:relative;min-height:0}
+.cvbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ro{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-end;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(10,18,36,.75)}
+.ro small{display:block;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.ro b{font-size:19px;white-space:nowrap}
+.ro em{font-style:normal;font-size:12px;color:var(--mute);margin-left:3px}
+.ro .big b{font-size:27px;line-height:1.05}
+.chd{justify-content:space-between;align-items:center}
+.chd h1{margin:0;font-size:18px;letter-spacing:-.01em}
+.eq{font-size:13.5px;color:#cbd5e1}
+.eq b{font-size:14px;color:var(--ink)}
+.play{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px;border-top:1px solid var(--line);background:rgba(10,18,36,.8)}
+.btn{min-height:44px;padding:0 14px;border-radius:13px;border:1px solid var(--line2);background:var(--panel2);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:#64748b}
+.btn.drop{background:#be185d;border-color:#db2777}
+.btn.drop:hover{background:#db2777}
+.play .sep{width:1px;height:30px;background:var(--line)}
+#mode,#shape{background:rgba(7,13,26,.6);border:1px solid var(--line);border-radius:14px;padding:3px;display:flex;gap:2px}
+#mode button,#shape button{padding:6px 11px;min-height:38px;font-size:13px}
+#shape button{border:0;background:none;border-radius:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+#shape button:hover{background:rgba(148,163,184,.14)}
+#shape span{align-self:center;font-size:12px;font-weight:700;color:var(--mute);padding:0 4px 0 6px}
+.toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-8px);max-width:min(92%,460px);padding:9px 14px;border-radius:12px;background:#1e293b;border:1px solid var(--line2);font-size:13.5px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.pk{background:#831843;border-color:#f472b6}
+.regions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-top:1px solid var(--line);background:rgba(10,18,36,.8)}
+.regions div{padding:6px 8px;border-radius:10px;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--mute);text-align:center;line-height:1.25}
+.regions div.on{color:#fff;border-color:transparent;background:var(--rc)}
+.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px 24px;align-items:center;padding:14px 20px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.sl.off{opacity:.4;pointer-events:none}
+.slh{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-bottom:2px}
+.slh span{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stp button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);font-weight:800;line-height:1;padding:0}
+.stp button:hover{border-color:var(--c)}
+.stp output{min-width:70px;text-align:center;font-size:13.5px;color:var(--c);white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mute);min-height:26px;display:flex;align-items:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--p,50%),#273449 var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--p,50%),#273449 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#0a1224;border:4px solid var(--c);margin-top:-7px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#0a1224;border:4px solid var(--c)}
+.tg{display:grid;grid-template-columns:auto auto;gap:6px 22px;border-left:1px solid var(--line);padding-left:22px}
+.tg label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:30px}
+.tg label i{width:9px;height:9px;border-radius:50%;background:var(--d);display:inline-block;margin-right:7px;vertical-align:1px}
+.tg input{position:absolute;opacity:0}
+.sw{width:38px;height:22px;border-radius:99px;background:#334155;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg input:checked+.sw{background:#2a8ee0}
+.tg input:checked+.sw::after{transform:translateX(16px)}
+.tg input:focus-visible+.sw{outline:2px solid var(--blue);outline-offset:2px}
+.learn{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:16px 18px}
+.card h2{margin:0 0 4px;font-size:19px;letter-spacing:-.01em;line-height:1.25}
+.card .kick{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 2px}
+.card p{margin:6px 0;color:#d5deeb}
+.fx{margin:10px 0;padding:10px 12px;border-radius:12px;background:#050a14;border:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.8;color:#dbe7f7;overflow-wrap:anywhere}
+.fx i{font-style:normal;color:#f9a8d4}
+.fx .g{color:var(--green)}.fx .a{color:var(--amber)}.fx .s{color:var(--blue)}.fx .v{color:var(--violet)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chips span{font-family:"JetBrains Mono",monospace;font-size:12.5px;padding:2px 7px;border-radius:8px;background:#16223a;border:1px solid var(--line);color:#cbd5e1}
+.chips .md{background:#065f46;border-color:#34d399;color:#fff}
+.chips .q{background:#0c4a6e;border-color:#38bdf8;color:#fff}
+.chips .ex{border-color:#a78bfa;color:#ddd6fe}
+.chips .ol{border-color:#fb7185;color:#fecdd3;border-style:dashed}
+.lg{font-size:12px;color:var(--mute);margin-top:6px}
+.lg b{font-weight:700}
+.bars{display:grid;gap:7px;margin-top:10px}
+.br{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.4em;gap:8px;align-items:center;font-size:13px}
+.br span:first-child{color:var(--mute);font-weight:600}
+.br .tr{height:12px;border-radius:99px;background:#1b2740;overflow:hidden}
+.br .tr i{display:block;height:100%;border-radius:99px;transition:width .2s}
+.br b{text-align:right;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.ms{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.ms li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;font-size:14px;color:#d5deeb}
+.ms li i{width:24px;height:24px;border-radius:50%;border:2px solid #475569;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:transparent}
+.ms li.ok i{background:var(--green);border-color:var(--green);color:#052e1a}
+.ms li.ok span{color:var(--mute)}
+.prog{height:8px;border-radius:99px;background:#1b2740;overflow:hidden;margin:10px 0 2px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#7c5cff);transition:width .3s}
+.tbl{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#16223a;color:var(--mute);font-weight:700}
+td{font-family:"JetBrains Mono",monospace}
+td.ty{text-align:left;letter-spacing:1px;color:#cbd5e1}
+td.ty s{text-decoration-color:#f5a524;text-decoration-thickness:2px;margin-right:6px}
+tr.mo td{color:#fcd34d}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{min-height:36px;padding:0 12px;font-size:13px;border-radius:11px}
+textarea{width:100%;min-height:62px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:#050a14;resize:vertical;font-family:"JetBrains Mono",monospace}
+.myrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.fb{font-size:13px;font-weight:600;color:var(--mute)}
+dialog{max-width:min(700px,calc(100vw - 28px));max-height:calc(100svh - 40px);border:1px solid var(--line2);border-radius:18px;background:#0e182b;color:var(--ink);padding:22px}
+dialog::backdrop{background:rgba(2,6,14,.72)}
+dialog h2{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+dialog h3{margin:16px 0 4px;font-size:16px}
+dialog ul{padding-left:20px;margin:6px 0 10px}
+dialog li{margin-bottom:6px;color:#cbd5e1}
+dialog li b{color:var(--ink)}
+.close{min-height:44px;border:1px solid var(--line2);background:var(--panel2);border-radius:12px;padding:0 18px;font-weight:700}
+@media(max-width:1200px){.ctrl{grid-template-columns:repeat(2,minmax(0,1fr)) auto}.tg{grid-row:span 2;grid-template-columns:auto}.learn{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.learn .card:first-child{grid-column:1/-1}}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);height:auto}.lab .cvbox{height:min(64svh,520px);min-height:400px}.chartp .cvbox{height:min(46svh,340px);min-height:260px}}
+@media(max-width:700px){.bar{display:grid;grid-template-columns:minmax(0,1fr) auto}.bar .grp{display:contents}.logo{justify-self:start}.icons{grid-column:2;grid-row:1}#ds,#layer{grid-column:1/-1;overflow-x:auto}.seg button{flex:1 0 auto;padding:7px 10px;font-size:13px}.ctrl{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px}.tg{grid-row:auto;grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px;grid-template-columns:1fr 1fr;gap:8px 14px}.tg label{font-size:13px;white-space:normal}.learn{grid-template-columns:minmax(0,1fr)}.ro{gap:4px 14px;padding:8px 12px}.ro b{font-size:16px}.ro .big b{font-size:22px}.regions div{font-size:11.5px;padding:5px 4px}.btn{padding:0 11px;font-size:13px}.br{grid-template-columns:7em minmax(0,1fr) 5em}#shape{flex-wrap:wrap;justify-content:center}}
+@media(max-width:420px){.ctrl{gap:12px 14px}.stp output{min-width:56px;font-size:12.5px}#mode button,#shape button{padding:6px 8px}.play{gap:6px}}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after,.toast,.br .tr i,.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="grp">
+      <div class="pill logo"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="6.6" r="2.2"/><circle cx="18" cy="12" r="2.2"/><rect x="2" y="15.4" width="20" height="2" rx="1"/><path d="M12 17.4l-3 4.6h6z" fill="#fde7f3"/></svg></i><b>Stat<span>Lab</span></b></div>
+      <div class="pill seg" id="ds" role="group" aria-label="Jenis data"><button data-v="nilai" class="on">Nilai ulangan</button><button data-v="tinggi">Tinggi badan</button><button data-v="buku">Buku dibaca</button><button data-v="own">Data sendiri</button></div>
+    </div>
+    <div class="grp">
+      <div class="pill seg" id="layer" role="group" aria-label="Lapisan"><button data-v="pusat">1 · Pemusatan</button><button data-v="sebar">2 · Sebaran</button><button data-v="both" class="on">Keduanya</button></div>
+      <div class="pill icons">
+        <button class="ib" id="undo" title="Batalkan perubahan terakhir (Z)" aria-label="Batalkan perubahan terakhir"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="ib" id="resetB" title="Kembalikan data awal" aria-label="Kembalikan data awal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+        <button class="ib" id="snd" title="Bunyi" aria-label="Bunyi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6"/></svg></button>
+        <button class="ib" id="helpB" title="Panduan dan konsep" aria-label="Panduan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="pane lab" aria-label="Garis bilangan data">
+      <div class="ro">
+        <div><small>Banyak data</small><b class="mono" id="rN">0</b></div>
+        <div class="big"><small>Mean</small><b class="mono" id="rMean" style="color:var(--pink)">–</b></div>
+        <div class="big"><small>Median</small><b class="mono" id="rMed" style="color:var(--green)">–</b></div>
+        <div><small>Modus</small><b class="mono" id="rMode" style="color:var(--amber)">–</b></div>
+        <div><small>Jangkauan</small><b class="mono" id="rRange" style="color:var(--violet)">–</b></div>
+        <div><small>Q₁ · Q₃</small><b class="mono" id="rQ" style="color:var(--blue)">–</b></div>
+        <div><small>IQR</small><b class="mono" id="rIqr" style="color:var(--blue)">–</b></div>
+      </div>
+      <div class="cvbox" id="mainBox"><canvas id="main" tabindex="0" aria-label="Dot plot di atas garis bilangan. Klik untuk menambah titik, seret titik untuk memindahkan."></canvas><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+      <div class="play">
+        <div id="mode" class="seg" role="group" aria-label="Klik pada garis bilangan untuk"><button data-v="add" class="on">＋ Tambah</button><button data-v="del">− Hapus</button></div>
+        <button class="btn drop" id="bOut" title="Pindahkan titik terpilih ke ujung kanan (O)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.6" fill="#fff"/><path d="M10 12h10M16 7l5 5-5 5"/></svg>Jadikan pencilan</button>
+        <button class="btn" id="bDel" title="Delete">Hapus terpilih</button>
+        <span class="sep"></span>
+        <div id="shape" role="group" aria-label="Isi data dengan bentuk"><span>Bentuk</span><button data-v="sym">Simetris</button><button data-v="right">Miring kanan</button><button data-v="left">Miring kiri</button><button data-v="two">Dua puncak</button></div>
+      </div>
+    </section>
+
+    <section class="pane chartp" aria-label="Jejak perubahan">
+      <div class="ro chd">
+        <div><h1>Jejak perubahan</h1><div class="eq" id="trkTxt"></div></div>
+        <div class="pill seg" id="trk" role="group" aria-label="Ukuran yang dilacak" style="padding:3px"><button data-v="c" class="on">Mean &amp; median</button><button data-v="s">Jangkauan &amp; IQR</button></div>
+      </div>
+      <div class="cvbox" id="chBox"><canvas id="ch" aria-label="Grafik garis nilai ukuran statistik setiap kali data diubah"></canvas></div>
+      <div class="regions" id="regions"></div>
+    </section>
+  </main>
+
+  <section class="ctrl" id="ctrl" aria-label="Pengaturan data">
+    <div class="sl" id="slSel" style="--c:#ec4899"><div class="slh"><span>Titik terpilih</span><div class="stp"><button data-a="sel" data-d="-1" aria-label="Kurangi nilai titik terpilih">−</button><output class="mono" id="oSel"></output><button data-a="sel" data-d="1" aria-label="Tambah nilai titik terpilih">+</button></div></div><input type="range" id="rSel" aria-label="Nilai titik terpilih"></div>
+    <div class="sl" style="--c:#f5a524"><div class="slh"><span>Geser semua data</span><div class="stp"><button data-a="shift" data-d="-1" aria-label="Geser semua data ke kiri">−</button><output class="mono" id="oShift"></output><button data-a="shift" data-d="1" aria-label="Geser semua data ke kanan">+</button></div></div><div class="hint">Semua titik pindah sejauh 1 langkah</div></div>
+    <div class="sl" style="--c:#a78bfa"><div class="slh"><span>Sebaran data</span><div class="stp"><button data-a="spread" data-d="-1" aria-label="Rapatkan data">−</button><output class="mono" id="oSpread"></output><button data-a="spread" data-d="1" aria-label="Renggangkan data">+</button></div></div><div class="hint">− rapatkan, + renggangkan dari median</div></div>
+    <div class="sl" style="--c:#38bdf8"><div class="slh"><span>Banyak data</span><div class="stp"><button data-a="n" data-d="-1" aria-label="Kurangi satu data">−</button><output class="mono" id="oN"></output><button data-a="n" data-d="1" aria-label="Tambah satu data">+</button></div></div><div class="hint">+ menambah satu nilai di sekitar median</div></div>
+    <div class="tg">
+      <label><span><i style="--d:#f472b6"></i>Mean (titik tumpu)</span><input type="checkbox" id="t-mean"><span class="sw"></span></label>
+      <label><span><i style="--d:#38bdf8"></i>Box plot</span><input type="checkbox" id="t-box"><span class="sw"></span></label>
+      <label><span><i style="--d:#34d399"></i>Median</span><input type="checkbox" id="t-median"><span class="sw"></span></label>
+      <label><span><i style="--d:#fb7185"></i>Tandai pencilan</span><input type="checkbox" id="t-fence"><span class="sw"></span></label>
+      <label><span><i style="--d:#f5a524"></i>Modus</span><input type="checkbox" id="t-mode"><span class="sw"></span></label>
+      <label><span><i style="--d:#94a3b8"></i>Jarak ke mean</span><input type="checkbox" id="t-dev"><span class="sw"></span></label>
+      <label><span><i style="--d:#e0457f"></i>Jungkat-jungkit</span><input type="checkbox" id="t-tilt"><span class="sw"></span></label>
+      <label><span><i style="--d:#cbd5e1"></i>Label nilai</span><input type="checkbox" id="t-lbl"><span class="sw"></span></label>
+    </div>
+  </section>
+
+  <section class="learn">
+    <article class="card" id="concept" aria-live="polite"></article>
+    <article class="card">
+      <p class="kick">Misi praktikum</p>
+      <h2>Buktikan sendiri di garis bilangan</h2>
+      <div class="prog"><i id="prog"></i></div>
+      <ul class="ms" id="ms"></ul>
+    </article>
+    <article class="card">
+      <div class="ch"><div><p class="kick">Tabel frekuensi</p><h2>Data dan turus</h2></div><button class="btn small" id="copy">Salin data</button></div>
+      <div class="tbl"><table><thead><tr><th>Nilai</th><th style="text-align:left">Turus</th><th>f</th><th>f kum.</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p style="font-size:13px;color:var(--mute);margin:6px 0 0">Baris kuning: modus (frekuensi terbesar).</p>
+      <p class="kick" style="margin-top:14px"><label for="own">Ketik datamu sendiri</label></p>
+      <textarea id="own" rows="2" placeholder="mis. 7, 8, 8, 9, 10, 6, 8" spellcheck="false"></textarea>
+      <div class="myrow"><button class="btn drop small" id="ownGo">Pakai data ini</button><span class="fb" id="ownFb">Pisahkan dengan koma atau spasi. Desimal: pakai titik koma sebagai pemisah, mis. 7,5; 8; 6,5</span></div>
+    </article>
+  </section>
+</div>
+
+<dialog id="help">
+  <h2>Panduan StatLab</h2>
+  <p style="color:var(--mute);margin:0">Satu garis bilangan, dua lapisan: ukuran pemusatan (di mana data berkumpul) dan ukuran sebaran (seberapa menyebar data itu).</p>
+  <h3>Cara memakai</h3>
+  <ul>
+    <li><b>Klik</b> di atas garis bilangan untuk menambah titik. Pilih <b>− Hapus</b> lalu klik titik untuk menghapusnya.</li>
+    <li><b>Seret</b> titik ke kiri atau kanan untuk mengubah nilainya. Titik yang terakhir disentuh menjadi <b>titik terpilih</b> dan bisa digeser halus dengan penggeser di bawah.</li>
+    <li><b>Jadikan pencilan</b> memindahkan titik terpilih ke ujung kanan sumbu. Bandingkan gerak segitiga mean dengan garis median.</li>
+    <li>Grafik <b>Jejak perubahan</b> mencatat ukuran statistik setiap kali data berubah.</li>
+    <li>Pintasan: <b>← →</b> geser titik terpilih, <b>Delete</b> hapus, <b>O</b> jadikan pencilan, <b>N</b> tambah data, <b>Z</b> batalkan.</li>
+  </ul>
+  <h3>Lapisan 1 · Ukuran pemusatan</h3>
+  <ul>
+    <li><b>Mean (rata-rata)</b> = jumlah semua nilai ÷ banyak data. Mean adalah <b>titik seimbang</b>: jumlah jarak titik di kiri mean sama dengan jumlah jarak di kanannya, seperti jungkat-jungkit di atas segitiga.</li>
+    <li><b>Median</b> = nilai tengah setelah data diurutkan. Jika banyak data genap, median = rata-rata dua nilai tengah.</li>
+    <li><b>Modus</b> = nilai yang paling sering muncul. Bisa lebih dari satu, atau tidak ada jika semua nilai muncul sama sering.</li>
+    <li><b>Pencilan</b> menarik mean karena mean memakai semua nilai. Median hanya bergantung pada urutan tengah, jadi lebih tahan pencilan.</li>
+  </ul>
+  <h3>Lapisan 2 · Ukuran sebaran</h3>
+  <ul>
+    <li><b>Jangkauan</b> = nilai maksimum − nilai minimum.</li>
+    <li><b>Kuartil</b> membagi data terurut menjadi empat bagian sama banyak. Q₂ = median, Q₁ = median separuh data bawah, Q₃ = median separuh data atas (jika banyak data ganjil, median tidak ikut ke separuh mana pun).</li>
+    <li><b>Jangkauan interkuartil (IQR)</b> = Q₃ − Q₁, yaitu lebar 50% data di tengah. Di box plot, IQR adalah panjang kotak.</li>
+    <li>Titik di bawah <b>Q₁ − 1,5 × IQR</b> atau di atas <b>Q₃ + 1,5 × IQR</b> disebut pencilan.</li>
+  </ul>
+  <h3>Membaca bentuk distribusi</h3>
+  <ul>
+    <li><b>Simetris:</b> mean ≈ median, sisi kiri dan kanan mirip.</li>
+    <li><b>Miring kanan:</b> ekor panjang ke kanan, mean &gt; median. <b>Miring kiri:</b> ekor ke kiri, mean &lt; median.</li>
+  </ul>
+  <form method="dialog" style="text-align:right"><button class="close">Mengerti</button></form>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const f=(x,d=2)=>x==null||!isFinite(x)?'–':Number(x).toLocaleString('id-ID',{maximumFractionDigits:d});
+const sg=(x,d=2)=>(x>=0?'+':'−')+f(Math.abs(x),d);
+const r6=x=>Math.round(x*1e6)/1e6;
+const COL={mean:'#f472b6',median:'#34d399',mode:'#f5a524',q:'#38bdf8',range:'#a78bfa',out:'#fb7185'};
+
+/* ---------- datasets ---------- */
+const DS={
+  nilai:{n:'Nilai ulangan',u:'',lo:40,hi:100,step:1,c:70,s:7,seed:[58,62,64,66,68,68,70,70,70,72,73,75,76,78,82]},
+  tinggi:{n:'Tinggi badan',u:'cm',lo:130,hi:190,step:1,c:152,s:5,seed:[141,144,146,148,149,150,150,151,152,152,152,154,155,157,160]},
+  buku:{n:'Buku dibaca',u:'buku',lo:0,hi:20,step:1,c:4,s:1.8,seed:[1,2,2,3,3,3,3,4,4,5,5,6,7]}};
+const LAYER={pusat:{mean:1,median:1,mode:1,box:0,fence:0},sebar:{mean:0,median:0,mode:0,box:1,fence:1},both:{mean:1,median:1,mode:1,box:1,fence:0}};
+const DEF={ds:'nilai',layer:'both',mode:'add',trk:'c',sound:false,t:{mean:true,median:true,mode:true,box:true,fence:false,dev:false,tilt:true,lbl:false}};
+let st=JSON.parse(JSON.stringify(DEF)),own=null,D=[],hist=[],trace=[],base=null,sel=-1,last=null,S={n:0};
+let done={},sliding=null,drag=null,hover=null,fx=null,uiDirty=true,chDirty=true;
+const cur=()=>st.ds==='own'&&own?own:DS[st.ds==='own'?'nilai':st.ds];
+const snap=v=>{const d=cur();return r6(cl(Math.round((v-d.lo)/d.step)*d.step+d.lo,d.lo,d.hi))};
+
+/* ---------- statistics ---------- */
+const medOf=b=>{const m=b.length;if(!m)return NaN;const h=m>>1;return m%2?b[h]:(b[h-1]+b[h])/2};
+const midIdx=(m,off=0)=>m%2?[off+(m>>1)]:[off+(m>>1)-1,off+(m>>1)];
+function stats(arr){
+  const a=[...arr].sort((x,y)=>x-y),n=a.length;if(!n)return{n:0,a};
+  const sum=r6(a.reduce((s,x)=>s+x,0)),mean=sum/n,median=medOf(a);
+  const lower=a.slice(0,n>>1),upper=a.slice((n+1)>>1);
+  const q1=n>=4?medOf(lower):NaN,q3=n>=4?medOf(upper):NaN,iqr=q3-q1;
+  const fr=new Map();a.forEach(x=>fr.set(x,(fr.get(x)||0)+1));
+  const maxF=Math.max(...fr.values());let modes=[...fr].filter(([,c])=>c===maxF).map(([v])=>v);
+  if(maxF<2||(modes.length===fr.size&&fr.size>1))modes=[];
+  let left=0,right=0,ss=0;for(const x of a){if(x<mean)left+=mean-x;else right+=x-mean;ss+=(x-mean)**2}
+  const sd=Math.sqrt(ss/n),lof=q1-1.5*iqr,hif=q3+1.5*iqr;
+  const outliers=n>=4?a.filter(x=>x<lof-1e-9||x>hif+1e-9):[];
+  const sk=sd>0?3*(mean-median)/sd:0;
+  const shape=n<3||sd===0?'none':sk>.35?'right':sk<-.35?'left':'sym';
+  return{n,a,sum,mean,median,q1,q3,iqr,fr,maxF,modes,left,right,sd,lof,hif,outliers,lower,upper,min:a[0],max:a[n-1],range:a[n-1]-a[0],shape};
+}
+const pick=s=>({mean:s.mean,median:s.median,range:s.range,iqr:s.n>=4?s.iqr:NaN});
+
+/* ---------- data changes ---------- */
+function setData(arr,keepHist){D=arr.map(snap);if(!keepHist)hist=[];sel=D.length?D.indexOf(Math.max(...D)):-1;S=stats(D);trace=[pick(S)];base=pick(S);last=null;fx=S.n?S.mean:null;touch();checkMissions(null,null,S)}
+function touch(){S=stats(D);uiDirty=chDirty=true}
+function commit(type,prev,info){
+  hist.push({D:prev,sel});if(hist.length>80)hist.shift();
+  const ps=stats(prev);S=stats(D);
+  trace.push(pick(S));if(trace.length>60)trace.shift();
+  last=['move','outlier','shift','spread'].includes(type)&&ps.n&&S.n?{type,ps,s:S,info}:null;
+  checkMissions(type,ps,S);touch();updUndo();
+}
+function undo(){const h=hist.pop();if(!h)return;D=h.D;sel=Math.min(h.sel,D.length-1);if(trace.length>1)trace.pop();last=null;touch();updUndo();toast('Perubahan terakhir dibatalkan')}
+function updUndo(){$('#undo').disabled=!hist.length}
+function addVal(v){const prev=[...D];D.push(snap(v));sel=D.length-1;commit('add',prev);blip(v)}
+function delIdx(i){if(i<0||i>=D.length)return;const prev=[...D];const v=D[i];D.splice(i,1);sel=D.length?Math.min(i,D.length-1):-1;commit('del',prev);blip(v,true)}
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const expo=()=>-Math.log(1-Math.random()*.97);
+function gen(shape){
+  const d=cur(),n=cl(D.length||15,12,24),out=[],c=d.c??(d.lo+d.hi)/2,s=d.s??(d.hi-d.lo)/12;
+  for(let i=0;i<n;i++){let v;
+    if(shape==='sym')v=c+gauss()*s;
+    else if(shape==='right')v=c-1.3*s+expo()*s*1.5;
+    else if(shape==='left')v=c+1.3*s-expo()*s*1.5;
+    else v=(i%2?c+1.6*s:c-1.6*s)+gauss()*s*.45;
+    out.push(snap(v))}
+  if(shape==='sym'){const m=snap(c);for(let i=0;i<n;i+=2)out[i+1]=snap(2*m-out[i]);}
+  return out.filter(v=>v!=null&&isFinite(v)).slice(0,n);
+}
+
+/* ---------- missions ---------- */
+const MS=[
+  ['n20','Tambahkan titik sampai ada <b>20 data</b> atau lebih.'],
+  ['outlier','Geser satu titik jauh ke kanan: buat <b>mean bergeser</b> minimal 1 sementara <b>median hampir diam</b>.'],
+  ['equal','Susun data (minimal 5, tidak semua sama) sampai <b>mean = median</b> persis.'],
+  ['bimodal','Buat data yang punya <b>dua modus</b>.'],
+  ['rangeOnly','Ubah satu titik sehingga <b>jangkauan berubah</b> tetapi <b>IQR tetap</b>.'],
+  ['fence','Munculkan <b>pencilan</b>: titik di luar Q₁ − 1,5·IQR atau Q₃ + 1,5·IQR.'],
+  ['shift','Pakai <b>Geser semua data</b>. Ukuran mana yang berubah, mana yang tetap?']];
+function checkMissions(type,ps,s){
+  const ok={};
+  ok.n20=s.n>=20;
+  ok.equal=s.n>=5&&s.range>0&&Math.abs(s.mean-s.median)<1e-6;
+  ok.bimodal=s.modes.length===2;
+  ok.fence=s.outliers&&s.outliers.length>0;
+  if(ps&&ps.n&&s.n){
+    const dm=Math.abs(s.mean-ps.mean),dd=Math.abs(s.median-ps.median);
+    ok.outlier=(type==='move'||type==='outlier')&&dm>=1&&dd<=dm/4;
+    ok.rangeOnly=(type==='move'||type==='outlier')&&ps.n>=4&&s.n>=4&&Math.abs(s.range-ps.range)>1e-9&&Math.abs(s.iqr-ps.iqr)<1e-9;
+    ok.shift=type==='shift';
+  }
+  for(const [k,t] of MS)if(ok[k]&&!done[k]){done[k]=true;if(type)toast('Misi selesai: '+t.replace(/<[^>]+>/g,''),true);blip(null,false,true)}
+  renderMS();
+}
+function renderMS(){$('#ms').innerHTML=MS.map(([k,t])=>`<li class="${done[k]?'ok':''}"><i>✓</i><span>${t}</span></li>`).join('');$('#prog').style.width=(MS.filter(([k])=>done[k]).length/MS.length*100)+'%'}
+
+/* ---------- sound + toast ---------- */
+let ac;function blip(v,down,win){if(!st.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const d=cur(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  const fr=win?880:v==null?520:300+600*cl((v-d.lo)/(d.hi-d.lo));o.type=win?'triangle':'sine';o.frequency.setValueAtTime(fr,t);if(down)o.frequency.exponentialRampToValueAtTime(fr*.6,t+.08);if(win)o.frequency.setValueAtTime(fr*1.5,t+.09);
+  g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+(win?.25:.09));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+(win?.26:.1))}catch(e){}}
+let tT;function toast(t,pk){const el=$('#toast');el.textContent=t;el.classList.toggle('pk',!!pk);el.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),pk?4200:2600)}
+
+/* ---------- canvases ---------- */
+function setupCv(cv,box){const c={cv,ctx:cv.getContext('2d'),W:300,H:300,dpr:1};
+  c.fit=()=>{const r=box.getBoundingClientRect();c.W=Math.max(260,r.width);c.H=Math.max(220,r.height);c.dpr=Math.min(2,devicePixelRatio||1);cv.width=c.W*c.dpr|0;cv.height=c.H*c.dpr|0};return c}
+const MC=setupCv($('#main'),$('#mainBox')),CH=setupCv($('#ch'),$('#chBox'));
+const roM=new ResizeObserver(()=>MC.fit());roM.observe($('#mainBox'));
+const roC=new ResizeObserver(()=>{CH.fit();chDirty=true});roC.observe($('#chBox'));
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function pillTxt(ctx,t,x,y,col,W){ctx.font='700 12.5px "JetBrains Mono",monospace';const w=ctx.measureText(t).width+14;x=cl(x,w/2+3,W-w/2-3);
+  rr(ctx,x-w/2,y-11,w,22,8);ctx.fillStyle=col;ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+.5)}
+const niceStep=(span,target)=>{const raw=span/target,p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p};
+
+let G={};
+function geo(){
+  const d=cur(),W=MC.W,H=MC.H,x0=34,x1=W-34,y0=H-78;
+  const showBox=st.t.box&&S.n>=4,top=showBox?128:46;
+  const X=v=>x0+(v-d.lo)/(d.hi-d.lo)*(x1-x0),V=px=>d.lo+(px-x0)/(x1-x0)*(d.hi-d.lo);
+  const unit=(x1-x0)/((d.hi-d.lo)/d.step),r=cl(unit*.46,3.4,12);
+  // stacks
+  const pos=[],cnt=new Map(),order=D.map((v,i)=>i);
+  let maxStack=1;for(const i of order){const k=D[i];const c=(cnt.get(k)||0)+1;cnt.set(k,c);maxStack=Math.max(maxStack,c);pos[i]=c}
+  const sp=Math.min(2*r+2,(y0-top-r-22)/Math.max(1,maxStack)),rd=Math.min(r,sp/2+.6);
+  const P=D.map((v,i)=>({x:X(v),y:y0-6-rd-(pos[i]-1)*sp}));
+  G={d,W,H,x0,x1,y0,top,showBox,X,V,r:rd,sp,P,cnt};
+  return G;
+}
+const tiltAng=()=>st.t.tilt&&S.n&&fx!=null?cl((S.mean-fx)/(G.d.hi-G.d.lo)*1.1,-.06,.06):0;
+function toLocal(px,py){const a=tiltAng();if(!a||fx==null)return[px,py];const cx=G.X(fx),cy=G.y0,dx=px-cx,dy=py-cy,c=Math.cos(-a),s=Math.sin(-a);return[cx+dx*c-dy*s,cy+dx*s+dy*c]}
+function hitDot(px,py){let best=-1,bd=1e9;const R=Math.max(G.r+7,13);G.P.forEach((p,i)=>{const d=Math.hypot(p.x-px,p.y-py);if(d<R&&d<bd){bd=d;best=i}});return best}
+
+function drawMain(){
+  const c=MC,ctx=c.ctx;geo();const{d,W,H,x0,x1,y0,top,showBox,X,r,P}=G;
+  ctx.setTransform(c.dpr,0,0,c.dpr,0,0);ctx.clearRect(0,0,W,H);
+  /* --- box plot layer (unrotated) --- */
+  if(showBox){
+    const yR=22,yI=46,yb=72,bh=26;
+    ctx.lineWidth=2;ctx.strokeStyle=COL.range;ctx.fillStyle=COL.range;
+    const bracket=(a,b,y,col,t)=>{ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(a,y+6);ctx.lineTo(a,y);ctx.lineTo(b,y);ctx.lineTo(b,y+6);ctx.stroke();
+      ctx.font='700 12px "Plus Jakarta Sans",sans-serif';ctx.textBaseline='bottom';ctx.textAlign='center';const tw=ctx.measureText(t).width+10,mx=cl((a+b)/2,tw/2+2,W-tw/2-2);
+      ctx.fillStyle='#0a1224';ctx.fillRect(mx-tw/2,y-15,tw,14);ctx.fillStyle=col;ctx.fillText(t,mx,y-2)};
+    bracket(X(S.min),X(S.max),yR,COL.range,'Jangkauan = '+f(S.range)+(d.u?' '+d.u:''));
+    bracket(X(S.q1),X(S.q3),yI,COL.q,'IQR = '+f(S.iqr));
+    if(st.t.fence){ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(251,113,133,.7)';ctx.lineWidth=1.5;
+      for(const v of[S.lof,S.hif])if(v>=d.lo&&v<=d.hi){ctx.beginPath();ctx.moveTo(X(v),yb-bh/2-4);ctx.lineTo(X(v),y0);ctx.stroke()}ctx.restore()}
+    // whiskers
+    const wl=st.t.fence&&S.outliers.length?Math.min(...S.a.filter(x=>x>=S.lof-1e-9)):S.min,wh=st.t.fence&&S.outliers.length?Math.max(...S.a.filter(x=>x<=S.hif+1e-9)):S.max;
+    ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(wl),yb);ctx.lineTo(X(S.q1),yb);ctx.moveTo(X(S.q3),yb);ctx.lineTo(X(wh),yb);
+    ctx.moveTo(X(wl),yb-8);ctx.lineTo(X(wl),yb+8);ctx.moveTo(X(wh),yb-8);ctx.lineTo(X(wh),yb+8);ctx.stroke();
+    rr(ctx,X(S.q1),yb-bh/2,Math.max(2,X(S.q3)-X(S.q1)),bh,5);ctx.fillStyle='rgba(56,189,248,.22)';ctx.fill();ctx.strokeStyle=COL.q;ctx.stroke();
+    ctx.strokeStyle=COL.median;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(S.median),yb-bh/2);ctx.lineTo(X(S.median),yb+bh/2);ctx.stroke();
+    // labels with collision skipping
+    const placed=[];ctx.font='700 11.5px "JetBrains Mono",monospace';ctx.textBaseline='top';ctx.textAlign='center';
+    [['Q₁ '+f(S.q1),S.q1,COL.q],['Q₃ '+f(S.q3),S.q3,COL.q],['Q₂ '+f(S.median),S.median,COL.median],['min '+f(S.min),S.min,'#c4b5fd'],['maks '+f(S.max),S.max,'#c4b5fd']].forEach(([t,v,col])=>{
+      const w=ctx.measureText(t).width+8,x=cl(X(v),w/2+2,W-w/2-2);if(placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2))return;placed.push({x,w});ctx.fillStyle=col;ctx.fillText(t,x,yb+bh/2+6)});
+  }else if(st.t.box&&S.n&&S.n<4){ctx.font='600 12.5px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#9aabc3';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('Box plot muncul jika ada minimal 4 data',12,12)}
+
+  /* --- rotated beam layer --- */
+  const a=tiltAng(),px=fx!=null?X(fx):(x0+x1)/2;
+  ctx.save();ctx.translate(px,y0);ctx.rotate(a);ctx.translate(-px,-y0);
+  // beam
+  rr(ctx,x0-14,y0-3,x1-x0+28,7,4);ctx.fillStyle='#cbd5e1';ctx.fill();
+  const tstep=niceStep(d.hi-d.lo,Math.max(3,(x1-x0)/56));
+  ctx.strokeStyle='rgba(203,213,225,.55)';ctx.lineWidth=1;
+  const unitPx=(x1-x0)/((d.hi-d.lo)/d.step);
+  if(unitPx>=5){ctx.beginPath();for(let v=d.lo;v<=d.hi+1e-9;v+=d.step){ctx.moveTo(X(v),y0+4);ctx.lineTo(X(v),y0+8)}ctx.stroke()}
+  ctx.font='600 12px "JetBrains Mono",monospace';ctx.fillStyle='#9aabc3';ctx.textAlign='center';ctx.textBaseline='top';ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;
+  for(let v=Math.ceil(d.lo/tstep)*tstep;v<=d.hi+1e-9;v+=tstep){ctx.beginPath();ctx.moveTo(X(v),y0+4);ctx.lineTo(X(v),y0+12);ctx.stroke();ctx.fillText(f(v,tstep<1?1:0),X(v),y0+15)}
+  if(d.u){ctx.textAlign='right';ctx.fillText(d.u,x1+28,y0-20)}
+  // dots area guide when empty
+  if(!S.n){ctx.font='700 15px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#9aabc3';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Klik di atas garis bilangan untuk menaruh titik data',(x0+x1)/2,(top+y0)/2)}
+  // median line
+  if(st.t.median&&S.n){const mx=X(S.median);ctx.strokeStyle=COL.median;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(mx,y0-3);ctx.lineTo(mx,top-2);ctx.stroke();
+    pillTxt(ctx,'Median '+f(S.median),mx,top+2,'#047857',W)}
+  // mean dashed line (from fulcrum)
+  if(st.t.mean&&S.n&&fx!=null){ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(244,114,182,.7)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px,y0-4);ctx.lineTo(px,top+18);ctx.stroke();ctx.restore()}
+  // deviations
+  if(st.t.dev&&S.n){const mx=X(S.mean);ctx.lineWidth=2;P.forEach((p,i)=>{if(drag&&drag.i===i&&drag.ghost)return;ctx.strokeStyle=D[i]<S.mean?'rgba(56,189,248,.65)':'rgba(245,165,36,.65)';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mx,p.y);ctx.stroke()})}
+  // hover ghost
+  if(hover&&!drag&&st.mode==='add'&&hover.over<0&&hover.y<y0+14&&hover.x>x0-6&&hover.x<x1+6){const v=snap(G.V(hover.x)),gx=X(v),k=(G.cnt.get(v)||0);const gy=y0-6-r-k*G.sp;
+    ctx.beginPath();ctx.arc(gx,gy,r,0,Math.PI*2);ctx.strokeStyle='rgba(238,243,251,.6)';ctx.setLineDash([3,3]);ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
+    ctx.font='700 12px "JetBrains Mono",monospace';ctx.fillStyle='#eef3fb';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(f(v),gx,gy-r-4)}
+  // dots
+  const inBox=v=>showBox&&v>=S.q1-1e-9&&v<=S.q3+1e-9,isOut=v=>st.t.fence&&S.outliers&&S.outliers.includes(v);
+  P.forEach((p,i)=>{const v=D[i],o=isOut(v);ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
+    ctx.fillStyle=o?COL.out:inBox(v)?'#7dd3fc':'#dbe3ee';ctx.fill();
+    if(hover&&hover.over===i&&st.mode==='del'){ctx.strokeStyle='#fb7185';ctx.lineWidth=2.5;ctx.stroke()}
+    if(i===sel){ctx.beginPath();ctx.arc(p.x,p.y,r+3.5,0,Math.PI*2);ctx.strokeStyle='#ec4899';ctx.lineWidth=2.5;ctx.stroke()}});
+  if(drag&&drag.moved&&P[drag.i]){const p=P[drag.i];ctx.font='700 13px "JetBrains Mono",monospace';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(f(D[drag.i]),p.x,p.y-r-6)}
+  // value labels / modus markers
+  ctx.textAlign='center';ctx.textBaseline='bottom';
+  const stackTop=v=>y0-6-r-((G.cnt.get(v)||1)-1)*G.sp-r;
+  if(st.t.lbl){ctx.font='600 11px "JetBrains Mono",monospace';ctx.fillStyle='#9aabc3';for(const v of G.cnt.keys())ctx.fillText(f(v),X(v),stackTop(v)-3)}
+  if(st.t.mode&&S.n){
+    if(S.modes.length){S.modes.forEach(v=>{const yt=stackTop(v)-(st.t.lbl?15:4);ctx.fillStyle=COL.mode;ctx.beginPath();ctx.moveTo(X(v),yt);ctx.lineTo(X(v)-6,yt-9);ctx.lineTo(X(v)+6,yt-9);ctx.closePath();ctx.fill();
+      if(S.modes.length<=3){ctx.font='800 11.5px "Plus Jakarta Sans",sans-serif';ctx.fillText('Modus',X(v),yt-11)}})}
+    else{ctx.font='600 12px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='rgba(245,165,36,.85)';ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText('Tidak ada modus',x1,top+16)}}
+  ctx.restore();
+
+  /* --- fulcrum (unrotated) --- */
+  if(st.t.mean&&S.n&&fx!=null){
+    ctx.beginPath();ctx.moveTo(px,y0+4);ctx.lineTo(px-17,y0+34);ctx.lineTo(px+17,y0+34);ctx.closePath();
+    const g=ctx.createLinearGradient(0,y0,0,y0+34);g.addColorStop(0,'#f472b6');g.addColorStop(1,'#be185d');ctx.fillStyle=g;ctx.fill();
+    rr(ctx,px-26,y0+34,52,4,2);ctx.fillStyle='#64748b';ctx.fill();
+    pillTxt(ctx,'Mean '+f(S.mean),px,y0+52,'#be185d',W);
+    if(Math.abs(a)>.004){ctx.font='700 12px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#f9a8d4';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(a>0?'berat ke kanan →':'← berat ke kiri',px,y0-30-Math.min(60,(y0-top)/3))}
+  }
+}
+
+/* ---------- trace chart ---------- */
+function drawChart(){
+  const c=CH,ctx=c.ctx;ctx.setTransform(c.dpr,0,0,c.dpr,0,0);ctx.clearRect(0,0,c.W,c.H);
+  const ser=st.trk==='c'?[['mean','Mean',COL.mean],['median','Median',COL.median]]:[['range','Jangkauan',COL.range],['iqr','IQR',COL.q]];
+  const pts=trace.slice();const live=(drag&&drag.moved)||sliding?pick(S):null;if(live)pts.push(live);
+  const vals=pts.flatMap(p=>ser.map(s=>p[s[0]])).filter(v=>isFinite(v));
+  ctx.font='600 13px "Plus Jakarta Sans",sans-serif';ctx.fillStyle='#9aabc3';ctx.textAlign='center';ctx.textBaseline='middle';
+  if(!vals.length){ctx.fillText('Belum ada data untuk dilacak',c.W/2,c.H/2);return}
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<2){const m=(hi+lo)/2;lo=m-1;hi=m+1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const step=niceStep(hi-lo,4);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const L=44,R=96,T=16,B=34,w=c.W-L-R,h=c.H-T-B,N=Math.max(pts.length-1,8);
+  const X=i=>L+i/N*w,Y=v=>T+(hi-v)/(hi-lo)*h;
+  ctx.strokeStyle='rgba(148,163,184,.14)';ctx.lineWidth=1;ctx.font='600 11.5px "JetBrains Mono",monospace';ctx.textAlign='right';
+  for(let v=lo;v<=hi+1e-9;v+=step){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+w,Y(v));ctx.stroke();ctx.fillStyle='#9aabc3';ctx.fillText(f(v,1),L-6,Y(v))}
+  ctx.textAlign='center';ctx.textBaseline='top';const xs=Math.max(1,Math.ceil(N/8));
+  for(let i=0;i<=N;i+=xs){ctx.fillText(i===0?'awal':String(i),X(i),T+h+6)}
+  ctx.fillStyle='#64748b';ctx.font='600 11px "Plus Jakarta Sans",sans-serif';ctx.fillText('perubahan ke-',L+w/2,T+h+20);
+  const ends=[];
+  ser.forEach(([k,n,col])=>{
+    ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();let on=false;
+    pts.forEach((p,i)=>{const v=p[k];if(!isFinite(v)){on=false;return}if(live&&i===pts.length-1)return;on?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));on=true});ctx.stroke();
+    if(live&&pts.length>1&&isFinite(live[k])&&isFinite(pts[pts.length-2][k])){ctx.save();ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(X(pts.length-2),Y(pts[pts.length-2][k]));ctx.lineTo(X(pts.length-1),Y(live[k]));ctx.stroke();ctx.restore()}
+    pts.forEach((p,i)=>{const v=p[k];if(!isFinite(v))return;ctx.beginPath();ctx.arc(X(i),Y(v),i===pts.length-1?4.5:3,0,Math.PI*2);ctx.fillStyle=i===pts.length-1?col:'#0a1224';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke()});
+    const lp=pts[pts.length-1][k];if(isFinite(lp))ends.push({y:Y(lp),t:n+' '+f(lp),col,x:X(pts.length-1)});
+  });
+  if(ends.length===2&&Math.abs(ends[0].y-ends[1].y)<16){const m=(ends[0].y+ends[1].y)/2,up=ends[0].y<=ends[1].y?0:1;ends[up].y=m-8;ends[1-up].y=m+8}
+  ctx.font='700 12px "Plus Jakarta Sans",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+  ends.forEach(e=>{ctx.fillStyle=e.col;ctx.fillText(e.t,Math.min(e.x+9,c.W-R+6),e.y)});
+}
+
+/* ---------- pointer ---------- */
+const cv=$('#main');
+function lp(e){const r=cv.getBoundingClientRect();return toLocal(e.clientX-r.left,e.clientY-r.top)}
+cv.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;geo();const[x,y]=lp(e),i=hitDot(x,y);
+  if(st.mode==='del'){if(i>=0)delIdx(i);return}
+  if(i>=0){sel=i;drag={i,prev:[...D],start:D[i],moved:false,id:e.pointerId};cv.setPointerCapture(e.pointerId);uiDirty=true;return}
+  if(x>G.x0-8&&x<G.x1+8&&y<G.y0+16&&y>4)addVal(G.V(x));
+});
+cv.addEventListener('pointermove',e=>{
+  geo();const[x,y]=lp(e);
+  if(drag){const v=snap(G.V(x));if(v!==D[drag.i]){D[drag.i]=v;drag.moved=true;touch();blip(v)}return}
+  hover={x,y,over:hitDot(x,y)};cv.style.cursor=hover.over>=0?(st.mode==='del'?'not-allowed':'grab'):st.mode==='add'&&y<G.y0+16?'copy':'default';
+});
+function endDrag(){if(!drag)return;const dg=drag;drag=null;if(dg.moved&&D[dg.i]!==dg.start)commit('move',dg.prev,dg.start);else touch()}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointerleave',()=>{hover=null});
+
+/* ---------- controls ---------- */
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)})}
+const setSeg=(id,v)=>$$(id+' button').forEach(x=>x.classList.toggle('on',x.dataset.v===String(v)));
+seg('#ds',v=>{
+  if(v==='own'&&!own){setSeg('#ds',st.ds);$('#own').focus();toast('Ketik datamu di kartu Tabel frekuensi, lalu tekan "Pakai data ini"');return}
+  st.ds=v;setData(v==='own'?own.data:DS[v].seed);syncCtl();toast(cur().n+(cur().u?' ('+cur().u+')':'')+': '+D.length+' data siap')});
+seg('#layer',v=>{st.layer=v;Object.assign(st.t,Object.fromEntries(Object.entries(LAYER[v]).map(([k,x])=>[k,!!x])));last=null;syncCtl();uiDirty=true;
+  toast(v==='pusat'?'Lapisan 1: mean, median, modus':v==='sebar'?'Lapisan 2: jangkauan, kuartil, IQR':'Dua lapisan sekaligus')});
+seg('#mode',v=>{st.mode=v;toast(v==='add'?'Klik di atas garis bilangan untuk menambah titik':'Klik sebuah titik untuk menghapusnya')});
+seg('#trk',v=>{st.trk=v;chDirty=true;uiDirty=true});
+$('#shape').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const prev=[...D];D=gen(b.dataset.v);sel=D.indexOf(Math.max(...D));commit('preset',prev);
+  toast({sym:'Data simetris: mean ≈ median',right:'Miring kanan: ekor ke kanan, mean > median',left:'Miring kiri: ekor ke kiri, mean < median',two:'Dua puncak: lihat modusnya'}[b.dataset.v])});
+['mean','median','mode','box','fence','dev','tilt','lbl'].forEach(k=>$('#t-'+k).onchange=e=>{st.t[k]=e.target.checked;uiDirty=true});
+function syncCtl(){
+  const d=cur(),r=$('#rSel');r.min=d.lo;r.max=d.hi;r.step=d.step;
+  const has=sel>=0&&sel<D.length;$('#slSel').classList.toggle('off',!has);
+  if(has){r.value=D[sel];r.style.setProperty('--p',((D[sel]-d.lo)/(d.hi-d.lo)*100)+'%');$('#oSel').textContent=f(D[sel])+(d.u?' '+d.u:'')}else $('#oSel').textContent='–';
+  $('#oShift').textContent=S.n?f(S.min)+'–'+f(S.max):'–';
+  $('#oSpread').textContent=S.n>=4?'IQR '+f(S.iqr):S.n?'J '+f(S.range):'–';
+  $('#oN').textContent=S.n+' data';
+  Object.keys(st.t).forEach(k=>$('#t-'+k).checked=st.t[k]);
+  setSeg('#layer',st.layer);setSeg('#trk',st.trk);setSeg('#mode',st.mode);setSeg('#ds',st.ds);
+  $('#snd').classList.toggle('on',st.sound);
+}
+$('#rSel').addEventListener('input',e=>{if(sel<0)return;if(!sliding)sliding={prev:[...D],start:D[sel]};const v=snap(+e.target.value);if(v!==D[sel]){D[sel]=v;touch();blip(v)}chDirty=true});
+$('#rSel').addEventListener('change',()=>{if(!sliding)return;const s=sliding;sliding=null;if(D[sel]!==s.start)commit('move',s.prev,s.start);else touch()});
+function moveSel(dv){if(sel<0)return;const v=snap(D[sel]+dv*cur().step);if(v===D[sel])return;const prev=[...D],s=D[sel];D[sel]=v;commit('move',prev,s);blip(v)}
+function shiftAll(dv){if(!D.length)return;const d=cur(),k=dv*d.step;if(D.some(v=>v+k<d.lo-1e-9||v+k>d.hi+1e-9)){toast('Ada titik yang sudah mentok di ujung garis bilangan');return}
+  const prev=[...D];D=D.map(v=>r6(v+k));commit('shift',prev,k);blip(S.mean)}
+function spread(dv){if(D.length<2)return;const m=S.median,k=dv>0?1.25:.8,prev=[...D];D=D.map(v=>snap(m+(v-m)*k));
+  if(D.every((v,i)=>v===prev[i])){toast(dv>0?'Data sudah tidak bisa direnggangkan lagi':'Data sudah rapat sekali');return}commit('spread',prev,k);blip(m)}
+function addNear(){const s=S.n?(S.sd||cur().step*2):cur().s||2,c=S.n?S.median:cur().c??(cur().lo+cur().hi)/2;addVal(c+gauss()*s*.8)}
+$('#ctrl').addEventListener('click',e=>{const b=e.target.closest('.stp button');if(!b)return;const dv=+b.dataset.d;
+  ({sel:()=>moveSel(dv),shift:()=>shiftAll(dv),spread:()=>spread(dv),n:()=>dv>0?addNear():delIdx(sel>=0?sel:D.length-1)})[b.dataset.a]()});
+function makeOutlier(){
+  if(!D.length)return;const i=sel>=0?sel:D.indexOf(Math.max(...D)),d=cur(),v=d.hi;
+  if(D[i]===v){toast('Titik ini sudah di ujung kanan. Pilih titik lain, atau tekan Z untuk membatalkan.');return}
+  const prev=[...D],s0=D[i];sel=i;D[i]=v;commit('outlier',prev,s0);
+  toast(`Mean ${sg(S.mean-stats(prev).mean)}, median ${sg(S.median-stats(prev).median)}`);blip(v)}
+$('#bOut').onclick=makeOutlier;
+$('#bDel').onclick=()=>{if(sel>=0)delIdx(sel);else toast('Belum ada titik terpilih')};
+$('#undo').onclick=undo;
+$('#resetB').onclick=()=>{setData(st.ds==='own'&&own?own.data:DS[st.ds==='own'?'nilai':st.ds].seed);syncCtl();toast('Data awal dikembalikan')};
+$('#snd').onclick=()=>{st.sound=!st.sound;$('#snd').classList.toggle('on',st.sound);if(st.sound)blip(null)};
+$('#helpB').onclick=()=>{try{$('#help').showModal()}catch(e){$('#help').setAttribute('open','')}};
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea')||e.ctrlKey||e.metaKey||e.altKey||$('#help').open)return;
+  const k=e.key;
+  if(k==='ArrowLeft'||k==='ArrowRight'){if(sel>=0){e.preventDefault();moveSel(k==='ArrowRight'?1:-1)}}
+  else if(k==='Delete'||k==='Backspace'){if(sel>=0){e.preventDefault();delIdx(sel)}}
+  else if(k==='z'||k==='Z')undo();else if(k==='o'||k==='O')makeOutlier();else if(k==='n'||k==='N')addNear();
+});
+/* own data */
+function parseOwn(t){t=t.trim();if(!t)return{err:'Belum ada angka.'};
+  const semi=t.includes(';'),tok=(semi?t.split(/[;\s]+/):t.split(/[,\s]+/)).filter(Boolean);const out=[],bad=[];
+  for(const x of tok){const v=parseFloat(semi?x.replace(',','.'):x);isFinite(v)?out.push(v):bad.push(x)}
+  if(bad.length)return{err:'Tidak terbaca sebagai angka: '+bad.slice(0,4).join(' ')};if(out.length<2)return{err:'Masukkan minimal 2 angka.'};if(out.length>200)return{err:'Maksimal 200 data.'};return{v:out}}
+$('#ownGo').onclick=()=>{const p=parseOwn($('#own').value),fb=$('#ownFb');if(p.err){fb.textContent=p.err;fb.style.color='var(--rose)';return}
+  const v=p.v,ints=v.every(x=>Number.isInteger(x)),mn=Math.min(...v),mx=Math.max(...v),span=Math.max(mx-mn,ints?4:1),step=ints?1:.1;
+  const lo=Math.floor((mn-span*.2)/(ints?1:.5))*(ints?1:.5),hi=Math.ceil((mx+span*.6)/(ints?1:.5))*(ints?1:.5);
+  own={n:'Data sendiri',u:'',lo:Math.min(lo,mn),hi:Math.max(hi,mx),step,data:v};st.ds='own';setData(v);syncCtl();
+  fb.style.color='var(--green)';fb.textContent=v.length+' data dipakai. Sumbu '+f(own.lo)+' sampai '+f(own.hi)+'.';toast('Datamu sudah ada di garis bilangan')};
+$('#copy').onclick=async()=>{const t=[...D].sort((a,b)=>a-b).map(v=>f(v)).join('; ');try{await navigator.clipboard.writeText(t);$('#copy').textContent='Tersalin'}catch(e){$('#copy').textContent='Gagal menyalin'}setTimeout(()=>$('#copy').textContent='Salin data',1600)};
+
+/* ---------- side panels ---------- */
+const REG=[['left','Miring kiri','#0e7490'],['sym','Simetris','#047857'],['right','Miring kanan','#9d174d'],['out','Ada pencilan','#be123c']];
+function updUI(){
+  const s=S,d=cur(),u=d.u?' '+d.u:'';
+  $('#rN').textContent=s.n;$('#rMean').textContent=f(s.mean);$('#rMed').textContent=f(s.median);
+  $('#rMode').textContent=!s.n?'–':s.modes.length?s.modes.slice(0,3).map(v=>f(v)).join(' · ')+(s.modes.length>3?' …':''):'tidak ada';
+  $('#rRange').textContent=s.n?f(s.range):'–';$('#rQ').textContent=s.n>=4?f(s.q1)+' · '+f(s.q3):'–';$('#rIqr').textContent=s.n>=4?f(s.iqr):'–';
+  const b=base||{};const pair=st.trk==='c'?[['mean','Mean',COL.mean],['median','Median',COL.median]]:[['range','Jangkauan',COL.range],['iqr','IQR',COL.q]];
+  $('#trkTxt').innerHTML='Sejak data awal: '+pair.map(([k,n,c])=>{const v=s.n?pick(s)[k]-b[k]:NaN;return `${n} <b class="mono" style="color:${c}">${isFinite(v)?sg(v):'–'}</b>`}).join(' &nbsp; ');
+  const on=new Set([s.shape,s.outliers&&s.outliers.length?'out':'']);
+  $('#regions').innerHTML=REG.map(([k,t,c])=>`<div class="${on.has(k)?'on':''}" style="--rc:${c}">${t}</div>`).join('');
+  $('#undo').disabled=!hist.length;
+  syncCtl();concept();renderTable();
+}
+function chipsHTML(s,showQ){
+  const md=new Set(midIdx(s.n)),q=new Set(s.n>=4&&showQ?[...midIdx(s.lower.length),...midIdx(s.upper.length,(s.n+1)>>1)]:[]),ol=new Set();
+  const outs=st.t.fence&&s.outliers?[...s.outliers]:[];
+  return '<div class="chips">'+s.a.map((v,i)=>{let c=md.has(i)?'md':q.has(i)?'q':'';if(!c&&(i===0||i===s.n-1))c='ex';const oi=outs.indexOf(v);if(oi>=0&&!md.has(i)){outs.splice(oi,1);c+=' ol'}return `<span class="${c}">${f(v)}</span>`}).join('')+'</div>'+
+   `<p class="lg"><b style="color:var(--green)">hijau</b> = posisi median${showQ&&s.n>=4?', <b style="color:var(--blue)">biru</b> = posisi Q₁ dan Q₃':''}, <b style="color:var(--violet)">ungu</b> = minimum dan maksimum</p>`}
+function bars(list){const sc=Math.max(...list.map(x=>x[1]),1e-9)*1.08;return '<div class="bars">'+list.map(([l,v,c,t])=>`<div class="br"><span>${l}</span><div class="tr"><i style="width:${cl(v/sc)*100}%;background:${c}"></i></div><b>${t??f(v)}</b></div>`).join('')+'</div>'}
+function concept(){
+  const s=S,d=cur(),el=$('#concept');
+  if(!s.n){el.innerHTML='<p class="kick">Mulai</p><h2>Belum ada data</h2><p>Klik di atas garis bilangan untuk menaruh titik data, ketik datamu sendiri, atau pilih salah satu bentuk data di bawah garis bilangan.</p>';return}
+  let kick,title,body,fx,extra='';
+  const pos=s.n%2?`data ke-${(s.n+1)/2} = <span class="g">${f(s.median)}</span>`:`data ke-${s.n/2} dan ke-${s.n/2+1} → (${f(s.a[s.n/2-1])} + ${f(s.a[s.n/2])}) ÷ 2 = <span class="g">${f(s.median)}</span>`;
+  const modeTxt=s.modes.length?`<span class="a">${s.modes.map(v=>f(v)).join(' dan ')}</span> (muncul ${s.maxF} kali)`:'tidak ada (tidak ada nilai yang paling sering)';
+  const fxC=`Mean = Σx ÷ n = ${f(s.sum)} ÷ ${s.n} = <i>${f(s.mean)}</i><br>Median = ${pos}<br>Modus = ${modeTxt}`;
+  const fxS=s.n>=4?`Jangkauan = ${f(s.max)} − ${f(s.min)} = <span class="v">${f(s.range)}</span><br>Q₁ = median ${s.lower.length} data bawah = <span class="s">${f(s.q1)}</span><br>Q₂ = median = <span class="g">${f(s.median)}</span><br>Q₃ = median ${s.upper.length} data atas = <span class="s">${f(s.q3)}</span><br>IQR = Q₃ − Q₁ = <span class="s">${f(s.iqr)}</span><br>Pagar pencilan: ${f(s.lof)} dan ${f(s.hif)}`:`Jangkauan = ${f(s.max)} − ${f(s.min)} = <span class="v">${f(s.range)}</span><br>Kuartil butuh minimal 4 data.`;
+  const showQ=st.layer!=='pusat';
+  if(last){
+    const a=last.ps,b=last.s,dm=b.mean-a.mean,dd=b.median-a.median,dr=b.range-a.range,di=(b.iqr||0)-(a.iqr||0);
+    kick='Analisis dampak perubahan';
+    if(last.type==='shift'){title=`Semua data ${sg(last.info)}: pusat bergeser, sebaran tetap`;body='Setiap titik pindah sejauh yang sama. Mean, median, dan modus ikut bergeser sebesar itu, tetapi jarak antartitik tidak berubah, sehingga jangkauan dan IQR tetap.'}
+    else if(last.type==='spread'){title=last.info>1?'Data direnggangkan: sebaran membesar':'Data dirapatkan: sebaran mengecil';body='Titik-titik ditarik menjauhi atau mendekati median. Pusat data hampir tidak berubah, sedangkan jangkauan dan IQR ikut membesar atau mengecil. Dua kelompok data bisa punya rata-rata sama tetapi sebaran berbeda.'}
+    else{const strong=Math.abs(dm)>=.5&&Math.abs(dd)<=Math.abs(dm)/3;
+      title=strong?`Mean bergeser ${sg(dm)}, median hanya ${sg(dd)}`:`Satu titik dipindah: mean ${sg(dm)}, median ${sg(dd)}`;
+      body='Mean dihitung dari <b>jumlah semua nilai</b>, jadi satu nilai yang menjauh ikut menarik mean. Median hanya melihat <b>nilai di tengah</b> setelah data diurutkan; selama urutan tengah tidak berubah, median diam. Karena itu median lebih tahan terhadap pencilan.'+
+        (Math.abs(dr)>1e-9&&Math.abs(di)<1e-9&&b.n>=4?' Perhatikan juga: <b>jangkauan berubah</b> karena memakai nilai ekstrem, sedangkan <b>IQR tetap</b> karena hanya memakai separuh data di tengah.':'')}
+    const row=(n,c,x,y)=>`${n.padEnd(9,' ').replace(/ /g,'&nbsp;')} ${f(x)} → <span class="${c}">${f(y)}</span> (${isFinite(y-x)?sg(y-x):'–'})`;
+    fx=[row('Mean','',a.mean,b.mean).replace('<span class="">','<i>').replace(/<\/span>( \()/,'</i>$1'),row('Median','g',a.median,b.median),row('Jangkauan','v',a.range,b.range),a.n>=4&&b.n>=4?row('IQR','s',a.iqr,b.iqr):''].filter(Boolean).join('<br>');
+    extra='<p class="kick" style="margin-top:12px">Besar perubahan</p>'+bars([['Mean',Math.abs(dm),COL.mean],['Median',Math.abs(dd),COL.median],['Jangkauan',Math.abs(dr),COL.range],...(a.n>=4&&b.n>=4?[['IQR',Math.abs(di),COL.q]]:[])]);
+  }else if(st.layer==='sebar'){
+    kick='Lapisan 2 · ukuran sebaran';
+    title=s.n<4?'Tambah data untuk melihat kuartil':s.outliers.length?'Ada pencilan di luar pagar 1,5 × IQR':s.iqr<s.range/3?'Data tengah rapat, ujungnya menyebar jauh':'Separuh data tengah ada di dalam kotak';
+    body='Q₁, Q₂, dan Q₃ membagi data terurut menjadi empat bagian yang sama banyak. <b>Jangkauan</b> hanya memakai dua nilai paling ekstrem, jadi sangat peka terhadap pencilan. <b>IQR</b> memakai 50% data di tengah, sehingga lebih stabil.';
+    fx=fxS;
+    extra='<p class="kick" style="margin-top:12px">Panjang di garis bilangan</p>'+bars([['Jangkauan',s.range,COL.range],...(s.n>=4?[['IQR (kotak)',s.iqr,COL.q]]:[]),['Seluruh sumbu',d.hi-d.lo,'#334155']]);
+  }else{
+    kick=st.layer==='pusat'?'Lapisan 1 · ukuran pemusatan':'Pemusatan dan sebaran';
+    title=s.shape==='right'?'Mean lebih besar dari median: ada ekor ke kanan':s.shape==='left'?'Mean lebih kecil dari median: ada ekor ke kiri':s.shape==='sym'?'Mean dan median berdekatan: data cukup simetris':'Pusat data';
+    body='Segitiga merah muda adalah <b>titik tumpu</b>: di situlah garis bilangan seimbang, dan itulah <b>mean</b>. Jumlah jarak titik di kiri mean selalu sama dengan jumlah jarak di kanannya. <b>Median</b> membagi data menjadi dua bagian sama banyak, dan <b>modus</b> adalah nilai yang paling sering muncul.';
+    fx=fxC+(st.layer==='both'?'<br><br>'+fxS:'');
+    extra='<p class="kick" style="margin-top:12px">Neraca keseimbangan di sekitar mean</p>'+bars([['Σ jarak kiri',s.left,COL.q],['Σ jarak kanan',s.right,COL.mode]])+`<p class="lg">${Math.abs(s.left-s.right)<1e-6?'Seimbang: kedua sisi sama berat, jadi segitiga tepat di bawah mean.':''}</p>`;
+  }
+  el.innerHTML=`<p class="kick">${kick}</p><h2>${title}</h2><p>${body}</p><div class="fx">${fx}</div>${extra}<p class="kick" style="margin-top:12px">Data terurut (${s.n} data)</p>${chipsHTML(s,showQ)}`;
+}
+function renderTable(){
+  const s=S;if(!s.n){$('#tb').innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--mute)">Belum ada data</td></tr>';return}
+  let cum=0;const ty=c=>{let o='';for(let i=0;i<Math.floor(c/5);i++)o+='<s>||||</s>';return o+'|'.repeat(c%5)};
+  $('#tb').innerHTML=[...s.fr].map(([v,c])=>{cum+=c;return `<tr class="${s.modes.includes(v)?'mo':''}"><td>${f(v)}</td><td class="ty">${ty(c)}</td><td>${c}</td><td>${cum}</td></tr>`}).join('');
+}
+
+/* ---------- loop ---------- */
+let lastT=performance.now(),uiT=0;
+function frame(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  try{
+    if(S.n){if(fx==null)fx=S.mean;fx+=(S.mean-fx)*(1-Math.exp(-dt*(st.t.tilt?2.6:30)))}else fx=null;
+    drawMain();
+    uiT+=dt;if(uiDirty&&uiT>.06){uiT=0;uiDirty=false;updUI()}
+    if(chDirty){chDirty=false;drawChart()}
+  }catch(err){console.error(err)}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- boot (state survives page reloads) ---------- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({st,own,D,hist:hist.slice(-30),trace,base,sel,done,txt:$('#own').value}));
+function start(d){
+  MC.fit();CH.fit();
+  if(d&&d.st&&Array.isArray(d.D)){st={...DEF,...d.st,t:{...DEF.t,...d.st.t}};own=d.own||null;if(st.ds==='own'&&!own)st.ds='nilai';
+    D=d.D;hist=d.hist||[];trace=d.trace?.length?d.trace:[];base=d.base||null;sel=d.sel??-1;done=d.done||{};$('#own').value=d.txt||'';
+    S=stats(D);if(!trace.length)trace=[pick(S)];if(!base)base=pick(S);fx=S.n?S.mean:null;renderMS()}
+  else{setData(DS.nilai.seed);toast('Seret titik paling kanan jauh ke kanan, lalu perhatikan mean dan median')}
+  syncCtl();updUndo();renderMS();uiDirty=chDirty=true;requestAnimationFrame(frame);
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+document.fonts?.ready.then(()=>{chDirty=true});
+}
+</script>
+</body>
+</html>
