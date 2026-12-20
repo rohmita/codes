@@ -90,4 +90,6 @@ Bahasa Indonesia yang hangat dan ringkas, kalimat pendek, "kamu". Judul berbentu
 - [ ] Mode gelap terbaca (cek tangkapan layar gelap).
 - [ ] Umpan balik setiap soal menjelaskan alasannya.
 - [ ] Generator tantangan hanya menghasilkan soal dengan jawaban bersih (bilangan bulat, tidak negatif kecuali disengaja).
+- [ ] CSS tambahan tidak memakai nama kelas milik kerangka (`bar`, `card`, `btn`, `opt`, `fb`, `tile`, `tray`, `pool`, `stage`, `panel`, `dots`, `log`, `tasks`, `prog`, `top`, `meta`). Contoh: diagram batang pakai `.sbar`, bukan `.bar` (bentrok dengan bilah bawah dan merusak seluruh tata letak).
+- [ ] Klaim angka di umpan balik dicek terhadap data simulasinya.
 - [ ] `<title>` dan `<meta name="claude:search">` diperbarui sesuai topik.

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- GANTI: judul dan deskripsi pencarian sesuai topik -->
+<title>Mean, median, modus</title>
+<meta name="claude:search" content="Pelajaran interaktif statistika dasar langkah demi langkah: mean sebagai titik keseimbangan, median, modus, dan pengaruh pencilan. Pelajar menggeser data di diagram titik, mengurutkan kartu, mencatat ukuran sepatu, lalu mengerjakan latihan dan tantangan acak. Tampilan cerah berpita biru dengan objek oranye dan kuning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ====== TOKENS: ganti nilai per mata pelajaran (lihat references/design.md), jangan ganti nama peran ====== */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6ff,#0e1220);--card:light-dark(#ffffff,#171c2d);--ink:light-dark(#151a2b,#eef1fa);--mute:light-dark(#596079,#a6aec6);
+--line:light-dark(#dfe3f3,#2a3150);--blue:#2346ff;--band:light-dark(#2346ff,#1830c4);--bandsh:#1529b0;
+--a:#ff6a3d;--ad:#d94a20;--b:#ffc531;--bd:#d99a00;--bink:#5a3d00;--pink:#ff3f86;--pinksh:#b8155a;--ok:#0aa5a0;--oksh:#067a76;--bad:#e5484d;
+--soft:light-dark(#eef1ff,#20263c);--hi:light-dark(#2346ff,#9db0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+/* shell */
+header{background:var(--band);color:#fff;padding:14px 16px 16px}
+.hin{max-width:860px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--a);display:grid;place-items:center;font-size:19px;box-shadow:inset 0 -3px 0 var(--ad)}
+.meta{font-size:14px;opacity:.9}
+.prog{display:flex;gap:6px;margin-top:14px}
+.prog button{flex:1;height:10px;border:0;border-radius:6px;background:rgba(255,255,255,.28);padding:0;position:relative}
+.prog button.done{background:var(--b)}.prog button.cur{background:#fff}
+.prog button:disabled{cursor:default}.prog button::after{content:"";position:absolute;inset:-12px 0}
+main{flex:1;padding:22px 16px 120px}
+.card{max-width:860px;margin:0 auto;background:var(--card);border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(20,30,90,.35);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.tag{display:inline-block;background:var(--soft);color:var(--hi);font-weight:600;font-size:14px;border-radius:99px;padding:4px 12px}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.08;margin:12px 0 10px;font-weight:700;letter-spacing:-.01em}
+.lead{font-size:17px;max-width:65ch}p{max-width:68ch}
+.q{font-weight:600;font-size:18px;margin:18px 0 10px}
+b.ca{color:var(--ad)}b.cb{color:var(--bd)}
+footer.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bin{max-width:860px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bin .msg{flex:1;text-align:center;color:var(--mute);font-size:14px}
+#next{min-width:150px;font-size:17px}
+#next.go{background:var(--ok);box-shadow:0 4px 0 var(--oksh);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+/* komponen */
+.stage{background:var(--soft);border-radius:20px;padding:12px;margin:14px 0}
+.stage svg{display:block;width:100%;height:auto;max-height:46vh}
+.eq{font-size:clamp(26px,5vw,40px);font-weight:700;text-align:center;margin:6px 0 2px}
+.eq .va{color:var(--a)}.eq .vb{color:var(--bd)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px 12px;font-weight:600;font-size:18px;min-height:56px;box-shadow:0 3px 0 var(--line);transition:transform .1s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card));box-shadow:0 3px 0 var(--ok)}
+.opt.no{border-color:var(--bad);animation:shake .4s}.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:10px;border-radius:14px;font-size:16px}.fb:not(:empty){padding:12px 16px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:light-dark(#05605d,#7fe3de)}
+.fb.no{background:color-mix(in srgb,var(--bad) 12%,var(--card));color:light-dark(#a01c22,#ffb0b2)}
+.fb.hint{background:var(--soft)}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{width:120px;font:700 22px Lexend,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:center}
+.numrow input.ok{border-color:var(--ok)}.numrow input.no{border-color:var(--bad);animation:shake .4s}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:600;background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--bandsh)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--bandsh)}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.warn{background:var(--pink);box-shadow:0 4px 0 var(--pinksh)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0}
+.stepper .btn{width:56px;font-size:26px;padding:0}
+.big{font-size:44px;font-weight:700;min-width:80px;text-align:center;color:var(--a)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.panel{border:2px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.panel h3{margin:0 0 8px;font-size:18px}
+input[type=range]{width:100%;accent-color:var(--a);height:44px}
+.val{text-align:center;font-size:20px;margin-top:10px}.val b{font-size:30px}
+.goal{display:inline-flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--pink) 14%,var(--card));color:light-dark(#b0105a,#ff9cc4);font-weight:600;border-radius:99px;padding:6px 14px}
+.strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:70px;padding:14px;background:var(--soft);border-radius:18px}
+.dot{width:26px;height:26px;border-radius:50%;background:var(--a);box-shadow:inset 0 -3px 0 var(--ad)}
+.dot.b{background:var(--b);box-shadow:inset 0 -3px 0 var(--bd)}
+.pair{display:flex;flex-direction:column;gap:4px;padding:5px;border:2px dashed var(--line);border-radius:14px}
+/* seret-kelompokkan */
+.pool,.tray{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;padding:14px;border-radius:18px;min-height:92px}
+.pool{background:var(--soft)}.pool:empty{display:none}
+.trays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}
+.tray{border:3px dashed var(--line);position:relative;padding-top:34px;cursor:pointer;transition:background .2s}
+.tray::before{content:attr(data-n);position:absolute;top:8px;left:14px;font-weight:600;font-size:14px;color:var(--mute)}
+.tray.hot{background:var(--soft)}.tray.no{animation:shake .4s;border-color:var(--bad)}
+.tile{touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;font-weight:700;border-radius:10px;cursor:grab;min-width:44px;min-height:44px;padding:6px 12px;background:var(--a);color:#fff;box-shadow:inset 0 -4px 0 var(--ad)}
+.tile.b{background:var(--b);color:var(--bink);box-shadow:inset 0 -4px 0 var(--bd)}
+.tile.sel{outline:3px solid var(--blue);outline-offset:3px}
+.tile.drag{position:relative;z-index:50;pointer-events:none;cursor:grabbing;box-shadow:0 12px 20px rgba(0,0,0,.25)}
+.tile.in{cursor:default}
+/* latihan & akhir */
+.tasks{display:grid;gap:12px}.task{border:2px solid var(--line);border-radius:18px;padding:16px}
+.task.solved{border-color:var(--ok)}.task h3{margin:0 0 10px;font-size:20px}
+.log{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.log li{background:var(--soft);border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:8px;justify-content:center;margin:6px 0 14px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ok)}
+.streak{text-align:center;color:var(--mute);font-size:14px}
+.stars{display:flex;justify-content:center;gap:12px;margin:10px 0}.stars svg{width:64px;height:64px}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:18px 0}
+.recap div{background:var(--soft);border-radius:18px;padding:16px}.recap b{display:block;font-size:18px;margin-bottom:4px}
+.score{font-size:clamp(40px,8vw,64px);font-weight:700;text-align:center;line-height:1;color:var(--hi)}
+.conf{position:fixed;width:10px;height:14px;border-radius:3px;pointer-events:none;z-index:99;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media(max-width:560px){.bin .msg{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* CSS khusus statistik */
+.dp{fill:var(--a);stroke:var(--ad);stroke-width:2}.dp.hl{fill:var(--pink);stroke:var(--pinksh)}
+.ax{stroke:var(--mute);stroke-width:2}.tl{font:500 13px Lexend,sans-serif;fill:var(--mute);text-anchor:middle}
+.mk{transition:transform .7s cubic-bezier(.3,1.4,.5,1)}.md{stroke:var(--blue);stroke-width:3;stroke-dasharray:6 5}
+.mdt,.mnt{font:700 15px Lexend,sans-serif;text-anchor:middle}.mdt{fill:var(--hi)}.mnt{fill:var(--ad)}.mn{fill:var(--a)}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:4px 14px}.sliders label{font-size:14px}
+.bars{display:flex;gap:12px;align-items:flex-end;height:200px;padding:14px;background:var(--soft);border-radius:18px}
+.sbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.sbar i{width:100%;max-width:70px;background:var(--b);border-radius:8px 8px 0 0;box-shadow:inset 0 -4px 0 var(--bd);transition:height .4s}
+.sbar i.top{background:var(--a);box-shadow:inset 0 -4px 0 var(--ad)}.sbar span{font-weight:700}
+
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <div class="top"><div class="brand"><span class="logo" id="logo"></span><span id="ltitle"></span></div><div class="meta" id="meta"></div></div>
+  <div class="prog" id="prog" aria-label="Kemajuan pelajaran"></div>
+</div></header>
+<main><div class="card" id="card" aria-live="polite"><p>Memuat pelajaran…</p></div></main>
+<footer class="bar"><div class="bin">
+  <button class="btn ghost" id="back">← Kembali</button>
+  <span class="msg" id="msg"></span>
+  <button class="btn" id="next" disabled>Lanjut →</button>
+</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const hot=window.claude?.hot;
+
+/* ====== HELPER (tidak perlu diubah) ====== */
+function fb(el,type,html){el.className='fb '+type;el.innerHTML=html}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['var(--a)','var(--b)','var(--blue)','var(--pink)','var(--ok)'],nb=$('#next').getBoundingClientRect();
+  for(let i=0;i<28;i++){const c=document.createElement('i');c.className='conf';
+    c.style.left=(nb.left+nb.width/2)+'px';c.style.top=nb.top+'px';c.style.background=cols[i%5];
+    c.style.setProperty('--dx',(Math.random()*360-180)+'px');c.style.setProperty('--dy',(-120-Math.random()*260)+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');
+    document.body.appendChild(c);setTimeout(()=>c.remove(),1100)}
+}
+/* pilihan ganda: host diikuti <div class="fb"> */
+function mc(host,opts,ans,{key,ok,no,api,then}){
+  host.innerHTML=opts.map(o=>`<button class="opt">${o}</button>`).join('');
+  const out=host.nextElementSibling?.classList.contains('fb')?host.nextElementSibling:null;let tries=0;
+  host.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    tries++;
+    if(b.textContent===ans){b.classList.add('ok');host.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      api.attempt(key,tries===1);if(out)fb(out,'ok','✓ '+ok);then&&then()}
+    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');b.disabled=true;if(out)fb(out,'no',no||'Belum tepat. Coba pilihan lain.')}
+  }));
+}
+/* isian angka */
+function num(host,ans,{key,ok,hint,api,then}){
+  host.innerHTML=`<div class="numrow"><input type="number" inputmode="decimal" aria-label="Jawaban" placeholder="?"><button class="btn">Periksa</button></div><div class="fb"></div>`;
+  const inp=$('input',host),out=$('.fb',host),btn=$('button',host);let tries=0;
+  const go=()=>{if(inp.value.trim()==='')return;tries++;
+    if(Math.abs(Number(inp.value)-ans)<1e-9){inp.className='ok';inp.disabled=btn.disabled=true;api.attempt(key,tries===1);fb(out,'ok','✓ '+ok);then&&then()}
+    else{inp.className='';void inp.offsetWidth;inp.className='no';fb(out,'no',tries>1&&hint?'Petunjuk: '+hint:'Belum tepat. Coba lagi!')}};
+  btn.addEventListener('click',go);inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+}
+/* seret/ketuk item ke kotak kategori.
+   items:[{label,cat,cls}]  trays:[{cat,name}]  onDone()  wrongMsg(item,tray) */
+function dragSort(r,{items,trays,onDone,wrongMsg,out}){
+  const host=document.createElement('div');
+  host.innerHTML=`<div class="pool">${items.map((it,i)=>`<div class="tile ${it.cls||''}" tabindex="0" data-i="${i}">${it.label}</div>`).join('')}</div>
+   <div class="trays">${trays.map(t=>`<div class="tray" tabindex="0" data-cat="${t.cat}" data-name="${t.name}" data-n="${t.name}: 0"></div>`).join('')}</div>`;
+  const place=r.querySelector('[data-dragsort]')||r;place.appendChild(host);
+  const T=[...host.querySelectorAll('.tray')];let sel=null,placed=0,d=null;
+  const drop=(tile,tray)=>{
+    tile.classList.remove('sel','drag');tile.style.transform='';sel=null;const it=items[tile.dataset.i];
+    if(it.cat===tray.dataset.cat){tray.appendChild(tile);tile.classList.add('in');tile.tabIndex=-1;placed++;
+      tray.dataset.n=tray.dataset.name+': '+tray.querySelectorAll('.tile').length;
+      if(out)fb(out,'hint',`${placed} dari ${items.length} sudah dikelompokkan.`);
+      if(placed===items.length)onDone&&onDone()}
+    else{tray.classList.remove('no');void tray.offsetWidth;tray.classList.add('no');if(out)fb(out,'no',wrongMsg?wrongMsg(it,tray.dataset.cat):'Belum cocok. Coba kotak lain.')}
+  };
+  host.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('in'))return;d={t,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};t.setPointerCapture(e.pointerId)});
+  host.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.moved&&Math.hypot(dx,dy)>6){d.moved=true;d.t.classList.add('drag')}
+    if(d.moved){d.t.style.transform=`translate(${dx}px,${dy}px)`;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tray');T.forEach(t=>t.classList.toggle('hot',t===el))}});
+  const end=e=>{if(!d||e.pointerId!==d.id)return;const{t,moved}=d;d=null;T.forEach(x=>x.classList.remove('hot'));
+    if(moved){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tray');if(el)drop(t,el);else{t.classList.remove('drag');t.style.transform=''}}
+    else{if(sel)sel.classList.remove('sel');sel=sel===t?null:t;sel&&sel.classList.add('sel')}};
+  host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);
+  host.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('.tile:not(.in)'),tr=e.target.closest('.tray');
+    if(t){e.preventDefault();if(sel)sel.classList.remove('sel');sel=t;t.classList.add('sel')}else if(tr&&sel){e.preventDefault();drop(sel,tr)}});
+  T.forEach(t=>t.addEventListener('click',e=>{if(sel&&!e.target.closest('.tile:not(.in)'))drop(sel,t)}));
+}
+/* tantangan kilat: body langkah perlu <div class="dots" id="dots"></div><div class="panel" style="text-align:center"><div class="eq" id="e"></div><div id="n" style="display:flex;justify-content:center"></div></div><p class="streak" id="st"></p>
+   make() -> {q:htmlSoal, ans:angka, ok:penjelasan, hint} */
+function challenge(r,{n=5,make,api}){
+  let i=0;
+  const next=()=>{
+    $('#dots',r).innerHTML=Array.from({length:n},(_,j)=>`<i class="${j<i?'on':''}"></i>`).join('');
+    if(i>=n){$('#e',r).textContent='🎉';$('#n',r).innerHTML=`<p class="fb ok">✓ ${n} dari ${n}! Kamu siap lanjut.</p>`;$('#st',r).textContent='';api.done();return}
+    const p=make();$('#e',r).innerHTML=p.q;$('#st',r).textContent=`Soal ${i+1} dari ${n}`;
+    num($('#n',r),p.ans,{key:'ch-'+i,api,ok:p.ok,hint:p.hint,then(){i++;setTimeout(next,1100)}});
+    $('#n input',r)?.focus({preventScroll:true});
+  };next();
+}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+/* ====== identitas pelajaran ====== */
+const LESSON={title:'Mean, median, modus',logo:'x̄',key:'statistik-v1',doneTitle:'Kamu sudah bisa membaca data!'};
+const RECAP=[
+  ['Mean','Jumlah semua data dibagi banyaknya data. Titik keseimbangan data.'],
+  ['Median','Nilai tengah setelah data diurutkan. Tahan terhadap pencilan.'],
+  ['Modus','Nilai yang paling sering muncul. Cocok juga untuk data bukan angka.'],
+  ['Pencilan','Satu nilai ekstrem bisa menarik mean jauh, tetapi median hampir diam.']
+];
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length;
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const r1=v=>Math.round(v*10)/10;
+/* garis bilangan: titik data bertumpuk, segitiga = mean (titik keseimbangan), garis biru = median */
+function numline(host,data,{max=10,showMed=true,showMean=true,hl=-1}={}){
+  const W=600,x=v=>30+v*(540/max),cnt={};
+  let dots=data.map((v,i)=>{const k=cnt[v]=(cnt[v]||0)+1;return`<circle cx="${x(v)}" cy="${118-k*26}" r="11" class="${i===hl?'dp hl':'dp'}"/>`}).join('');
+  let ticks='';for(let t=0;t<=max;t+=max>20?10:1)ticks+=`<line x1="${x(t)}" x2="${x(t)}" y1="126" y2="134" class="ax"/><text x="${x(t)}" y="154" class="tl">${t}</text>`;
+  const mu=mean(data),md=median(data);
+  host.innerHTML=`<svg viewBox="0 0 ${W} 200" role="img" aria-label="Diagram titik">
+   <line x1="20" x2="580" y1="126" y2="126" class="ax"/>${ticks}${dots}
+   ${showMed?`<g class="mk" style="transform:translateX(${x(md)}px)"><line y1="20" y2="126" class="md"/><text y="14" class="mdt">median ${r1(md)}</text></g>`:''}
+   ${showMean?`<g class="mk" style="transform:translateX(${x(mu)}px)"><polygon points="0,128 -12,150 12,150" class="mn" transform="translate(0,20)"/><text y="192" class="mnt">mean ${r1(mu)}</text></g>`:''}</svg>`;
+}
+const STEPS=[
+{tag:'Pengantar',title:'Apakah rata-ratanya jujur?',
+ body:`<p class="lead">Sebuah warung punya 5 pekerja. Gaji mereka (juta rupiah per bulan): <b>3, 3, 4, 5, 35</b>. Pemiliknya berkata: "Rata-rata gaji di sini 10 juta!"</p>
+ <div class="stage" id="g"></div><p class="q">Berapa pekerja yang gajinya di atas 10 juta?</p><div class="opts" id="o"></div><div class="fb"></div>`,
+ init(r,api){numline($('#g',r),[3,3,4,5,35],{max:40,showMed:false});
+  mc($('#o',r),['0','1','3','5'],'1',{key:'s0',api,ok:'Hanya satu orang (si pemilik, 35 juta). Rata-rata 10 juta benar secara hitungan, tetapi tidak menggambarkan pekerja pada umumnya. Pelajaran ini membahas mengapa.',then:api.done})}},
+{tag:'Eksplorasi',title:'Mean adalah titik keseimbangan',
+ body:`<p class="lead">Segitiga oranye adalah <b class="ca">mean</b>. Bayangkan garis bilangan sebagai papan jungkat-jungkit dan titik-titik sebagai beban. Ubah nilai-nilainya dan lihat titik tumpunya bergeser.</p>
+ <p><span class="goal">🎯 Misi: buat mean tepat 6</span></p>
+ <div class="stage" id="g"></div><div id="sl" class="sliders"></div><div class="val" id="v"></div><div class="fb" id="f"></div>`,
+ init(r,api){const d=[2,3,4,5,9];let won=false;
+  $('#sl',r).innerHTML=d.map((v,i)=>`<label>Data ${i+1}: <b id="l${i}">${v}</b><input type="range" min="0" max="10" value="${v}" data-i="${i}" aria-label="Data ${i+1}"></label>`).join('');
+  const draw=()=>{numline($('#g',r),d,{showMed:false});const m=mean(d);
+   $('#v',r).innerHTML=`(${d.join(' + ')}) : 5 = <b style="color:var(--a)">${r1(m)}</b>`;
+   if(m===6){fb($('#f',r),'ok',`✓ Jumlahnya ${sum(d)}, dibagi 5 = 6. Agar mean 6, jumlah kelima data harus 30. Banyak susunan data yang memberi mean sama!`);if(!won){won=true;api.attempt('s1',true);api.done()}}
+   else fb($('#f',r),'hint',`Jumlah sekarang ${sum(d)}. ${m<6?'Mean masih di kiri 6: naikkan beberapa nilai.':'Mean di kanan 6: turunkan beberapa nilai.'}`)};
+  r.querySelectorAll('#sl input').forEach(s=>s.addEventListener('input',()=>{d[s.dataset.i]=+s.value;$('#l'+s.dataset.i,r).textContent=s.value;draw()}));draw()}},
+{tag:'Mean',title:'Cara menghitung mean',
+ body:`<p class="lead"><b>Mean</b> (rata-rata hitung) = jumlah semua data dibagi banyaknya data.</p>
+ <div class="panel"><div class="eq">x̄ = <span class="va">jumlah data</span> : <span class="vb">banyak data</span></div></div>
+ <p class="q">Nilai ulangan Rina: 6, 8, 7, 9. Berapa mean-nya?</p><div id="n"></div>`,
+ init(r,api){num($('#n',r),7.5,{key:'s2',api,ok:'6 + 8 + 7 + 9 = 30, lalu 30 : 4 = 7,5. Mean boleh berupa desimal. Ketik desimal dengan titik: 7.5.',hint:'jumlahkan dulu (30), lalu bagi 4. Tulis desimal dengan titik.',then:api.done})}},
+{tag:'Median',title:'Median: si nilai tengah',
+ body:`<p class="lead">Kartu-kartu ini berisi tinggi tanaman (cm). <b>Median</b> adalah nilai yang tepat di tengah <i>setelah diurutkan</i>.</p>
+ <div class="strip" id="c"></div><div class="row"><button class="btn" id="u">Urutkan kartu</button></div>
+ <p class="q">Berapa median data ini?</p><div class="opts" id="o"></div><div class="fb"></div>`,
+ init(r,api){let d=[9,2,12,5,7,15,4];
+  const draw=(hi)=>{$('#c',r).innerHTML=d.map((v,i)=>`<div class="tile ${i===hi?'b':''}" style="cursor:default">${v}</div>`).join('')};draw();
+  $('#u',r).onclick=()=>{d=[...d].sort((a,b)=>a-b);draw(3);$('#u',r).disabled=true};
+  mc($('#o',r),['5','7','9','12'],'7',{key:'s3',api,ok:'Urutannya 2, 4, 5, <b>7</b>, 9, 12, 15: tiga di kiri, tiga di kanan. Kalau banyak datanya genap, median = rata-rata dua nilai tengah.',no:'Itu nilai tengah sebelum diurutkan? Urutkan dulu kartunya.',then:()=>{if(!$('#u',r).disabled)$('#u',r).click();api.done()}})}},
+{tag:'Modus',title:'Modus: yang paling sering muncul',
+ body:`<p class="lead">Ketuk ukuran sepatu untuk mencatat pembeli hari ini. <b>Modus</b> adalah nilai dengan batang tertinggi.</p>
+ <p><span class="goal">🎯 Misi: catat 12 pembeli, lalu tentukan modusnya</span></p>
+ <div class="bars" id="b"></div><div class="row" id="k"></div><div class="fb" id="f"></div>
+ <div id="qq" hidden><p class="q">Ukuran berapa yang harus paling banyak distok toko?</p><div class="opts" id="o"></div><div class="fb"></div></div>`,
+ init(r,api){const sz=[37,38,39,40,41],c={};let n=0;
+  $('#k',r).innerHTML=sz.map(s=>`<button class="btn ghost" data-s="${s}">${s}</button>`).join('');
+  const draw=()=>{const mx=Math.max(...sz.map(s=>c[s]));$('#b',r).innerHTML=sz.map(s=>`<div class="sbar"><span>${c[s]}</span><i style="height:${c[s]/12*100}%" class="${c[s]===mx?'top':''}"></i><b>${s}</b></div>`).join('')};
+  const seq=[39,40,39,38,41,39,37,39,40,39,38,39];
+  sz.forEach(s=>c[s]=0);draw();
+  r.querySelectorAll('#k button').forEach(b=>b.onclick=()=>{if(n>=12)return;if(+b.dataset.s!==seq[n]){fb($('#f',r),'no',`Pembeli ini memakai ukuran ${seq[n]}, bukan ${b.dataset.s}.`);return}c[b.dataset.s]++;n++;draw();
+   fb($('#f',r),'hint',`${n} dari 12 pembeli tercatat.${n<12?' Pembeli berikutnya memakai ukuran '+seq[n]+'.':''}`);
+   if(n===12){$('#k',r).querySelectorAll('button').forEach(x=>x.disabled=true);$('#qq',r).hidden=false;
+    const mo=sz.reduce((a,s)=>c[s]>c[a]?s:a,sz[0]);
+    mc($('#o',r),sz.map(String),String(mo),{key:'s4',api,ok:`Ukuran ${mo} muncul ${c[mo]} kali, paling sering. Untuk stok sepatu, modus paling berguna: mean bisa berupa desimal seperti 39,2, padahal tidak ada sepatu ukuran itu.`,then:api.done})}});
+  fb($('#f',r),'hint',`Pembeli pertama memakai ukuran ${seq[0]}. Ketuk tombolnya.`)}},
+{tag:'Pencilan',title:'Uji ketahanan: tambahkan pencilan',
+ body:`<p class="lead">Ini uang saku harian 5 siswa (ribu rupiah). Lalu datang satu siswa dengan uang saku sangat besar. Perhatikan siapa yang "terseret".</p>
+ <div class="stage" id="g"></div>
+ <div class="ops"><button class="btn warn" id="p">Tambahkan pencilan: 40</button><button class="btn ghost" id="h">Hapus pencilan</button></div>
+ <div class="fb" id="f"></div><div id="qq" hidden><p class="q">Ukuran mana yang lebih tahan terhadap pencilan?</p><div class="opts" id="o"></div><div class="fb"></div></div>`,
+ init(r,api){const base=[8,10,10,12,15];let d=[...base];
+  const draw=()=>numline($('#g',r),d,{max:40,hl:d.length>5?5:-1});draw();$('#h',r).disabled=true;
+  $('#p',r).onclick=()=>{d=[...base,40];draw();$('#p',r).disabled=true;$('#h',r).disabled=false;
+   fb($('#f',r),'no',`Mean meloncat dari ${r1(mean(base))} ke ${r1(mean(d))}! Median hanya bergeser dari ${median(base)} ke ${median(d)}.`);
+   $('#qq',r).hidden=false};
+  $('#h',r).onclick=()=>{d=[...base];draw();$('#p',r).disabled=false;$('#h',r).disabled=true;fb($('#f',r),'hint','Kembali normal. Mean dan median hampir sama saat data tidak punya pencilan.')};
+  mc($('#o',r),['Mean','Median','Keduanya sama'],'Median',{key:'s5',api,ok:'Median hanya peduli urutan, bukan seberapa besar nilai ekstremnya. Karena itu gaji dan harga rumah biasanya dilaporkan dengan median. Ingat warung di awal: median gajinya hanya 4 juta.',then:api.done})}},
+{tag:'Latihan',title:'Latihan: pilih ukuran yang tepat',
+ body:`<div class="tasks">
+  <div class="task"><h3>Mean dari 4, 6, 8, 10, 12</h3><div id="a"></div></div>
+  <div class="task"><h3>Median dari 3, 9, 1, 7</h3><div id="b"></div></div>
+  <div class="task"><h3>Modus dari 2, 5, 5, 3, 2, 5, 4</h3><div id="c"></div></div>
+  <div class="task"><h3>Warna favorit kelas (merah, biru, biru, hijau, biru). Ukuran apa yang bisa dipakai?</h3><div class="opts" id="d"></div><div class="fb"></div></div></div>`,
+ init(r,api){let k=0;const t=el=>()=>{el.closest('.task').classList.add('solved');if(++k===4)api.done()};
+  num($('#a',r),8,{key:'s6a',api,ok:'40 : 5 = 8.',hint:'jumlahnya 40.',then:t($('#a',r))});
+  num($('#b',r),5,{key:'s6b',api,ok:'Urut: 1, 3, 7, 9. Dua nilai tengah 3 dan 7, rata-ratanya 5.',hint:'urutkan, lalu rata-ratakan dua nilai tengah.',then:t($('#b',r))});
+  num($('#c',r),5,{key:'s6c',api,ok:'5 muncul tiga kali.',hint:'hitung berapa kali tiap angka muncul.',then:t($('#c',r))});
+  mc($('#d',r),['Mean','Median','Modus'],'Modus',{key:'s6d',api,ok:'Warna tidak bisa dijumlah atau diurutkan, tetapi bisa dihitung kemunculannya. Modusnya biru.',then:t($('#d',r))})}},
+{tag:'Tantangan',title:'Tantangan kilat: hitung mean',
+ body:`<p class="lead">Lima soal acak. Hitung mean setiap kelompok data.</p><div class="dots" id="dots"></div>
+ <div class="panel" style="text-align:center"><div class="eq" id="e"></div><div id="n" style="display:flex;justify-content:center"></div></div><p class="streak" id="st"></p>`,
+ init(r,api){challenge(r,{n:5,api,make(){const m=rnd(3,12),d=[m-rnd(1,3),m+rnd(1,3),m,m];d[3]=4*m-d[0]-d[1]-d[2];
+   const s=d.sort(()=>Math.random()-.5);return{q:s.map(v=>`<span class="va">${v}</span>`).join(', '),ans:m,ok:`Jumlahnya ${4*m}, dibagi 4 = ${m}.`,hint:`jumlahkan keempatnya lalu bagi 4.`}}})}},
+FINISH()
+];
+
+/* ====== SHELL (tidak perlu diubah) ====== */
+function FINISH(){return{tag:'Selesai',title:LESSON.doneTitle,
+ body:`<div class="score" id="sc"></div><p style="text-align:center;color:var(--mute);margin-top:6px">jawaban benar pada percobaan pertama</p>
+ <div class="stars" id="stars"></div><div class="recap">${RECAP.map(([h,t])=>`<div><b>${h}</b>${t}</div>`).join('')}</div>
+ <div class="row"><button class="btn" id="again">Ulangi pelajaran</button></div>`,
+ init(r,api){const ks=Object.keys(S.first),ok=ks.filter(k=>S.first[k]).length,p=ks.length?ok/ks.length:0,n=p>=.85?3:p>=.6?2:1;
+  $('#sc',r).textContent=`${ok} / ${ks.length}`;
+  $('#stars',r).innerHTML=[0,1,2].map(j=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${j<n?'var(--b)':'var(--line)'}" stroke="${j<n?'var(--bd)':'none'}" stroke-width="1.2"/></svg>`).join('');
+  $('#again',r).onclick=()=>{S={step:0,max:0,solved:{},first:{}};render()};
+  if(!S.solved.final)confetti();S.solved.final=1;api.done()}}}
+let S={step:0,max:0,solved:{},first:{}};
+function save(){try{localStorage.setItem(LESSON.key,JSON.stringify(S))}catch(e){}}
+function setNext(on){const n=$('#next');n.disabled=!on;n.classList.toggle('go',on);$('#msg').textContent=on?'Mantap! Lanjut ke langkah berikutnya.':'Selesaikan aktivitas untuk lanjut'}
+function render(){
+  const st=STEPS[S.step],card=$('#card'),last=S.step===STEPS.length-1;
+  card.style.animation='none';void card.offsetWidth;card.style.animation='';
+  card.innerHTML=`<span class="tag">${st.tag}</span><h1>${st.title}</h1>${st.body}`;
+  $('#meta').textContent=`Langkah ${S.step+1} dari ${STEPS.length}`;
+  $('#prog').innerHTML=STEPS.map((s,i)=>`<button aria-label="Langkah ${i+1}: ${s.title}" class="${i===S.step?'cur':S.solved[i]?'done':''}" ${i>S.max?'disabled':''} data-i="${i}"></button>`).join('');
+  $('#back').disabled=S.step===0;$('#next').hidden=last;setNext(!!S.solved[S.step]);
+  const api={done(){if(!S.solved[S.step]){S.solved[S.step]=1;S.max=Math.max(S.max,Math.min(S.step+1,STEPS.length-1));if(!last)confetti();save();
+      $('#prog').children[S.step]?.classList.add('done');const nb=$('#prog').children[S.step+1];if(nb)nb.disabled=false}setNext(true)},
+    attempt(k,ok){if(!(k in S.first)){S.first[k]=ok;save()}}};
+  st.init(card,api);window.scrollTo({top:0,behavior:'smooth'});save();
+}
+$('#logo').textContent=LESSON.logo;$('#ltitle').textContent=LESSON.title;
+$('#next').addEventListener('click',()=>{if(S.step<STEPS.length-1){S.step++;S.max=Math.max(S.max,S.step);render()}});
+$('#back').addEventListener('click',()=>{if(S.step>0){S.step--;render()}});
+$('#prog').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.step=+b.dataset.i;render()}});
+function start(d){let s=d&&d.S;if(!s){try{s=JSON.parse(localStorage.getItem(LESSON.key)||'null')}catch(e){}}
+  if(s&&typeof s.step==='number'&&s.step<STEPS.length)S=Object.assign({step:0,max:0,solved:{},first:{}},s);render()}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
