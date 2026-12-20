@@ -1,0 +1,1 @@
+{"name": "geogebra-applet", "description": "Membuat applet GeoGebra interaktif sebagai halaman HTML mandiri siap-embed lewat iframe untuk modul interaktif/LMS/web. Bawaan hanya layar utama; sidebar, keyboard, toolbar, menu, tombol zoom/layar penuh/reset opsional. Responsif + jembatan postMessage."}
