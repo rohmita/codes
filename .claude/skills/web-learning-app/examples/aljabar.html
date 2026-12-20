@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengenalan aljabar</title>
+<meta name="claude:search" content="Pelajaran interaktif bergaya kursus langkah demi langkah untuk mengenal aljabar: variabel, ekspresi, suku sejenis, dan menyelesaikan persamaan linear. Pelajar menimbang kotak misteri di timbangan, menggeser slider, menyeret ubin aljabar, lalu mengerjakan latihan dan tantangan kilat. Tampilan cerah dengan pita biru, kotak x oranye dan koin kuning, mirip kursus matematika interaktif daring.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6ff,#0e1220);--card:light-dark(#ffffff,#171c2d);--ink:light-dark(#151a2b,#eef1fa);--mute:light-dark(#596079,#a6aec6);
+--line:light-dark(#dfe3f3,#2a3150);--blue:#2346ff;--band:light-dark(#2346ff,#1830c4);
+--x:#ff6a3d;--xd:#d94a20;--u:#ffc531;--ud:#d99a00;--pink:#ff3f86;--ok:#0aa5a0;--bad:#e5484d;
+--soft:light-dark(#eef1ff,#20263c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,.tile:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:14px 16px 16px}
+.hin{max-width:860px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--x);display:grid;place-items:center;font-size:20px;font-style:italic;box-shadow:inset 0 -3px 0 var(--xd)}
+.meta{font-size:14px;opacity:.9}
+.prog{display:flex;gap:6px;margin-top:14px}
+.prog button{flex:1;height:10px;border:0;border-radius:6px;background:rgba(255,255,255,.28);padding:0;position:relative}
+.prog button.done{background:var(--u)}
+.prog button.cur{background:#fff}
+.prog button:disabled{cursor:default}
+.prog button::after{content:"";position:absolute;inset:-12px 0}
+main{flex:1;padding:22px 16px 120px}
+.card{max-width:860px;margin:0 auto;background:var(--card);border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(20,30,90,.35);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.tag{display:inline-block;background:var(--soft);color:var(--blue);font-weight:600;font-size:14px;border-radius:99px;padding:4px 12px}
+:root[data-theme=dark] .tag{color:#9db0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#9db0ff}}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.08;margin:12px 0 10px;font-weight:700;letter-spacing:-.01em}
+.lead{font-size:17px;max-width:65ch;color:var(--ink)}
+p{max-width:68ch}
+.q{font-weight:600;font-size:18px;margin:18px 0 10px}
+b.cx{color:var(--xd)}b.cu{color:var(--ud)}
+.stage{background:var(--soft);border-radius:20px;padding:8px;margin:14px 0}
+svg.bal{display:block;width:100%;height:auto;max-height:46vh}
+.post{fill:light-dark(#3a4466,#8f9ac0)}.pin{fill:var(--pink)}
+.beamr{fill:light-dark(#3a4466,#8f9ac0)}
+.beam{transform-origin:300px 71px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.pan{transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.str{stroke:light-dark(#7a84a6,#6a7499);stroke-width:2;fill:none}
+.plate{fill:var(--blue)}
+.ix{fill:var(--x);stroke:var(--xd);stroke-width:3}.iu{fill:var(--u);stroke:var(--ud);stroke-width:3}
+.it text{font:700 17px Lexend,sans-serif;text-anchor:middle;dominant-baseline:central}
+.ix+text{fill:#fff}.iu+text{fill:#5a3d00}
+.eq{font-size:clamp(26px,5vw,40px);font-weight:700;text-align:center;margin:6px 0 2px;letter-spacing:.01em}
+.eq .vx{color:var(--x)}.eq .vu{color:var(--ud)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px 12px;font-weight:600;font-size:18px;min-height:56px;box-shadow:0 3px 0 var(--line);transition:transform .1s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card));box-shadow:0 3px 0 var(--ok)}
+.opt.no{border-color:var(--bad);animation:shake .4s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:0;margin-top:10px;border-radius:14px;font-size:16px}
+.fb:not(:empty){padding:12px 16px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:light-dark(#05605d,#7fe3de)}
+.fb.no{background:color-mix(in srgb,var(--bad) 12%,var(--card));color:light-dark(#a01c22,#ffb0b2)}
+.fb.hint{background:var(--soft)}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{width:120px;font:700 22px Lexend,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:center}
+.numrow input.ok{border-color:var(--ok)}.numrow input.no{border-color:var(--bad);animation:shake .4s}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:600;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1529b0}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #1529b0}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.warn{background:var(--pink);box-shadow:0 4px 0 #b8155a}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0}
+.stepper .btn{width:56px;font-size:26px;padding:0}
+.big{font-size:44px;font-weight:700;min-width:80px;text-align:center;color:var(--x)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.panel{border:2px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.panel h3{margin:0 0 8px;font-size:18px}
+input[type=range]{width:100%;accent-color:var(--x);height:44px}
+.strip{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:center;min-height:70px;padding:14px;background:var(--soft);border-radius:18px}
+.grp{display:flex;flex-wrap:wrap;gap:3px;padding:6px;border:2px dashed var(--x);border-radius:10px;max-width:150px;min-height:30px;min-width:30px;position:relative}
+.grp::before{content:"x";position:absolute;top:-12px;left:8px;background:var(--soft);color:var(--xd);font-weight:700;font-size:13px;padding:0 4px}
+.sq{width:18px;height:18px;border-radius:4px;background:var(--x)}
+.sq.u{background:var(--u)}
+.plus{font-weight:700;font-size:22px;color:var(--mute)}
+.val{text-align:center;font-size:20px;margin-top:10px}
+.val b{font-size:30px}
+.goal{display:inline-flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--pink) 14%,var(--card));color:light-dark(#b0105a,#ff9cc4);font-weight:600;border-radius:99px;padding:6px 14px}
+.pool,.tray{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;padding:14px;border-radius:18px;min-height:92px}
+.pool{background:var(--soft)}.pool:empty{display:none}
+.trays{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.tray{border:3px dashed var(--line);flex-direction:row;position:relative;padding-top:34px;cursor:pointer;transition:background .2s,border-color .2s}
+.tray::before{content:attr(data-n);position:absolute;top:8px;left:14px;font-weight:600;font-size:14px;color:var(--mute)}
+.tray.tx{border-color:color-mix(in srgb,var(--x) 55%,transparent)}
+.tray.tu{border-color:color-mix(in srgb,var(--u) 75%,transparent)}
+.tray.hot{background:var(--soft)}
+.tray.no{animation:shake .4s;border-color:var(--bad)}
+.tile{touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;font-weight:700;border-radius:8px;cursor:grab;transition:box-shadow .15s}
+.tile.x{width:34px;height:76px;background:var(--x);color:#fff;box-shadow:inset 0 -4px 0 var(--xd)}
+.tile.u{width:34px;height:34px;background:var(--u);color:#5a3d00;box-shadow:inset 0 -4px 0 var(--ud)}
+.tile.sel{outline:3px solid var(--blue);outline-offset:3px}
+.tile.drag{position:relative;z-index:50;pointer-events:none;cursor:grabbing;box-shadow:0 12px 20px rgba(0,0,0,.25)}
+.tile.in{cursor:default}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}
+.log{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.log li{background:var(--soft);border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.log li b{font-size:18px}.log li span{color:var(--mute);font-size:14px}
+.tasks{display:grid;gap:12px}
+.task{border:2px solid var(--line);border-radius:18px;padding:16px}
+.task.solved{border-color:var(--ok)}
+.task h3{margin:0 0 10px;font-size:20px}
+.dots{display:flex;gap:8px;justify-content:center;margin:6px 0 14px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ok)}
+.streak{text-align:center;color:var(--mute);font-size:14px}
+.stars{display:flex;justify-content:center;gap:12px;margin:10px 0}
+.stars svg{width:64px;height:64px}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:18px 0}
+.recap div{background:var(--soft);border-radius:18px;padding:16px}
+.recap b{display:block;font-size:18px;margin-bottom:4px}
+.score{font-size:clamp(40px,8vw,64px);font-weight:700;text-align:center;line-height:1;color:var(--blue)}
+:root[data-theme=dark] .score{color:#9db0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:#9db0ff}}
+footer.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bin{max-width:860px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bin .msg{flex:1;text-align:center;color:var(--mute);font-size:14px}
+#next{min-width:150px;font-size:17px}
+#next.go{background:var(--ok);box-shadow:0 4px 0 #067a76;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.conf{position:fixed;width:10px;height:14px;border-radius:3px;pointer-events:none;z-index:99;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.morph{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:14px 0;font-size:20px}
+.mbox{width:72px;height:72px;border-radius:16px;background:var(--x);box-shadow:inset 0 -6px 0 var(--xd);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:700}
+.mbox.var{font-style:italic;animation:flip 2.4s infinite}
+@keyframes flip{0%,40%{transform:rotateY(0)}50%,90%{transform:rotateY(360deg)}}
+.arrow{font-size:30px;color:var(--mute)}
+@media(max-width:560px){.trays{grid-template-columns:minmax(0,1fr)}.bin .msg{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <div class="top"><div class="brand"><span class="logo">x</span>Pengenalan aljabar</div><div class="meta" id="meta">Langkah 1 dari 10</div></div>
+  <div class="prog" id="prog" aria-label="Kemajuan pelajaran"></div>
+</div></header>
+<main><div class="card" id="card" aria-live="polite"><p>Memuat pelajaran…</p></div></main>
+<footer class="bar"><div class="bin">
+  <button class="btn ghost" id="back">← Kembali</button>
+  <span class="msg" id="msg">Selesaikan aktivitas untuk lanjut</span>
+  <button class="btn" id="next" disabled>Lanjut →</button>
+</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const hot=window.claude?.hot;
+let S={step:0,max:0,solved:{},first:{}};
+const KEY='aljabar-intro-v1';
+
+/* ---------- helpers ---------- */
+const sx=n=>n===1?'x':n+'x';
+function fmt(o,html){
+  const p=[];
+  if(o.x)p.push(html?`<span class="vx">${sx(o.x)}</span>`:sx(o.x));
+  if(o.n)p.push(html?`<span class="vu">${o.n}</span>`:String(o.n));
+  return p.length?p.join(' + '):'0';
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ff6a3d','#ffc531','#2346ff','#ff3f86','#0aa5a0'];
+  const nb=$('#next').getBoundingClientRect();
+  for(let i=0;i<28;i++){
+    const c=document.createElement('i');c.className='conf';
+    c.style.left=(nb.left+nb.width/2)+'px';c.style.top=nb.top+'px';
+    c.style.background=cols[i%5];
+    c.style.setProperty('--dx',(Math.random()*360-180)+'px');
+    c.style.setProperty('--dy',(-120-Math.random()*260)+'px');
+    c.style.setProperty('--r',(Math.random()*720-360)+'deg');
+    document.body.appendChild(c);setTimeout(()=>c.remove(),1100);
+  }
+}
+function fb(el,type,html){el.className='fb '+type;el.innerHTML=html}
+
+/* multiple choice */
+function mc(host,opts,ans,{key,ok,no,api,then}){
+  host.innerHTML=opts.map(o=>`<button class="opt">${o}</button>`).join('');
+  const out=host.nextElementSibling?.classList.contains('fb')?host.nextElementSibling:null;
+  let tries=0;
+  host.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    tries++;
+    if(b.textContent===ans){
+      b.classList.add('ok');host.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      api.attempt(key,tries===1);if(out)fb(out,'ok','✓ '+ok);then&&then();
+    }else{
+      b.classList.remove('no');void b.offsetWidth;b.classList.add('no');b.disabled=true;
+      if(out)fb(out,'no',no||'Belum tepat. Coba pilihan lain.');
+    }
+  }));
+}
+/* numeric input */
+function num(host,ans,{key,ok,hint,api,then}){
+  host.innerHTML=`<div class="numrow"><input type="number" inputmode="numeric" aria-label="Jawaban" placeholder="?"><button class="btn">Periksa</button></div><div class="fb"></div>`;
+  const inp=$('input',host),out=$('.fb',host),btn=$('button',host);let tries=0;
+  const go=()=>{
+    if(inp.value.trim()==='')return;
+    tries++;
+    if(Number(inp.value)===ans){
+      inp.className='ok';inp.disabled=btn.disabled=true;api.attempt(key,tries===1);
+      fb(out,'ok','✓ '+ok);then&&then();
+    }else{
+      inp.className='';void inp.offsetWidth;inp.className='no';
+      fb(out,'no',tries>1&&hint?'Petunjuk: '+hint:'Belum tepat. Coba lagi!');
+    }
+  };
+  btn.addEventListener('click',go);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+}
+
+/* balance scale */
+function Balance(host){
+  host.innerHTML=`<svg viewBox="0 0 600 312" class="bal" role="img" aria-label="Timbangan dua piring">
+  <rect x="210" y="294" width="180" height="14" rx="7" class="post"/>
+  <polygon points="300,74 270,296 330,296" class="post"/>
+  <g class="beam"><rect x="80" y="64" width="440" height="14" rx="7" class="beamr"/></g>
+  <g class="pan" data-s="-1"><path d="M0 0 L-76 132 M0 0 L76 132" class="str"/><path d="M-84 132 h168 a84 20 0 0 1 -168 0z" class="plate"/><g class="items"></g></g>
+  <g class="pan" data-s="1"><path d="M0 0 L-76 132 M0 0 L76 132" class="str"/><path d="M-84 132 h168 a84 20 0 0 1 -168 0z" class="plate"/><g class="items"></g></g>
+  <circle cx="300" cy="71" r="10" class="pin"/></svg>`;
+  const pans=[...host.querySelectorAll('.pan')],beam=$('.beam',host);
+  const items=(o,lab)=>{
+    const arr=[...Array(o.x).fill('x'),...Array(o.n).fill('u')];
+    return arr.map((t,i)=>{
+      const r=Math.floor(i/4),inRow=Math.min(4,arr.length-r*4),c=i%4;
+      const cx=(c-(inRow-1)/2)*36,cy=132-18-r*36;
+      return t==='x'
+        ?`<g class="it" transform="translate(${cx},${cy})"><rect x="-16" y="-16" width="32" height="32" rx="7" class="ix"/><text>${lab}</text></g>`
+        :`<g class="it" transform="translate(${cx},${cy})"><circle r="15" class="iu"/><text>1</text></g>`;
+    }).join('');
+  };
+  return {set(L,R,wL,wR,lab='x'){
+    const a=Math.max(-13,Math.min(13,(wR-wL)*3.2));
+    beam.style.transform=`rotate(${a}deg)`;
+    const rad=a*Math.PI/180;
+    pans.forEach((p,i)=>{
+      const s=+p.dataset.s,ex=300+s*220*Math.cos(rad),ey=71+s*220*Math.sin(rad);
+      p.style.transform=`translate(${ex}px,${ey}px)`;
+      $('.items',p).innerHTML=items(i?R:L,lab);
+    });
+    return a;
+  }};
+}
+
+/* ---------- steps ---------- */
+const STEPS=[
+{tag:'Pengantar',title:'Aljabar dimulai dari sebuah misteri',
+ body:`<p class="lead">Di piring kiri ada <b class="cx">kotak tertutup</b> dan 2 koin. Timbangan itu <b>seimbang</b> dengan 5 koin di piring kanan.</p>
+ <div class="stage" id="b"></div><p class="q">Berapa koin isi kotak itu?</p><div class="opts" id="o"></div><div class="fb"></div>`,
+ init(r,api){
+  const b=Balance($('#b',r));b.set({x:1,n:2},{x:0,n:5},5,5,'?');
+  mc($('#o',r),['2','3','4','5'],'3',{key:'s0',api,
+    ok:'Benar! Kotak + 2 = 5, jadi kotak berisi 3. Kamu baru saja memecahkan persamaan aljabar pertamamu.',
+    no:'Hmm, kalau begitu kiri dan kanan tidak sama berat. Coba lagi.',
+    then(){b.set({x:1,n:2},{x:0,n:5},5,5,'3');api.done()}});
+ }},
+{tag:'Variabel',title:'Coba-coba isi kotaknya',
+ body:`<p class="lead">Sekarang kotak berada bersama <b class="cu">3 koin</b>, dan di kanan ada <b class="cu">8 koin</b>. Ubah isi kotak dan lihat timbangannya bereaksi.</p>
+ <div class="stage" id="b"></div>
+ <div class="stepper"><button class="btn ghost" id="m" aria-label="Kurangi">−</button><div><div class="big" id="v">0</div></div><button class="btn ghost" id="p" aria-label="Tambah">+</button></div>
+ <div class="eq" id="e"></div><div class="fb" id="f"></div>`,
+ init(r,api){
+  const b=Balance($('#b',r));let v=0,won=false;
+  const draw=()=>{
+    $('#v',r).textContent=v;
+    const a=b.set({x:1,n:3},{x:0,n:8},v+3,8,String(v));
+    $('#e',r).innerHTML=`<span class="vx">${v}</span> + <span class="vu">3</span> ${v+3===8?'=':v+3<8?'&lt;':'&gt;'} <span class="vu">8</span>`;
+    if(v+3===8){fb($('#f',r),'ok','✓ Seimbang! Isi kotak harus 5, karena 5 + 3 = 8. Nilai yang membuat timbangan seimbang disebut <b>penyelesaian</b>.');
+      if(!won){won=true;api.attempt('s1',true);api.done()}}
+    else fb($('#f',r),'hint',a<0?'Piring kiri lebih berat: kotaknya terlalu berat.':'Piring kanan lebih berat: kotaknya masih terlalu ringan.');
+  };
+  $('#m',r).onclick=()=>{if(v>0){v--;draw()}};
+  $('#p',r).onclick=()=>{if(v<12){v++;draw()}};
+  draw();
+ }},
+{tag:'Variabel',title:'Beri nama kotaknya: x',
+ body:`<p class="lead">Matematikawan malas menggambar kotak. Mereka menggantinya dengan sebuah <b>huruf</b>, biasanya <i>x</i>. Huruf yang mewakili bilangan yang belum diketahui disebut <b>variabel</b>.</p>
+ <div class="morph"><div class="mbox">?</div><span class="arrow">→</span><div class="mbox var">x</div></div>
+ <div class="panel"><h3>Jadi timbangan tadi bisa ditulis singkat:</h3><div class="eq"><span class="vx">x</span> + <span class="vu">3</span> = <span class="vu">8</span></div><p style="text-align:center;margin:0;color:var(--mute)">Ini disebut <b>persamaan</b>: dua sisi yang sama nilainya.</p></div>
+ <p class="q">Giliranmu: jika <i>x</i> + 6 = 10, berapakah <i>x</i>?</p><div id="n"></div>`,
+ init(r,api){num($('#n',r),4,{key:'s2',api,ok:'Tepat! 4 + 6 = 10, jadi x = 4.',hint:'bilangan berapa yang ditambah 6 menjadi 10?',then:api.done})}},
+{tag:'Ekspresi',title:'Ekspresi: resep yang memakai x',
+ body:`<p class="lead"><b>Ekspresi aljabar</b> seperti <b class="cx">2x</b> + <b class="cu">3</b> artinya "dua kelompok x, lalu tambah 3". Nilainya berubah kalau x berubah. Geser slider dan amati.</p>
+ <p><span class="goal">🎯 Misi: buat nilai 2x + 3 tepat 15</span></p>
+ <div class="strip" id="s"></div>
+ <label for="x" style="display:block;margin-top:14px;font-weight:600">x = <span id="xv">1</span></label>
+ <input type="range" id="x" min="0" max="10" value="1">
+ <div class="val" id="val"></div><div class="fb" id="f"></div>`,
+ init(r,api){
+  let won=false;const sl=$('#x',r);
+  const draw=()=>{
+    const x=+sl.value,g=`<div class="grp">${'<i class="sq"></i>'.repeat(x)}</div>`;
+    $('#xv',r).textContent=x;
+    $('#s',r).innerHTML=g+g+'<span class="plus">+</span>'+'<i class="sq u"></i>'.repeat(3);
+    const v=2*x+3;
+    $('#val',r).innerHTML=`2 × <b style="color:var(--x)">${x}</b> + 3 = <b>${v}</b>`;
+    if(v===15){fb($('#f',r),'ok','✓ Misi berhasil! Saat x = 6, ekspresi 2x + 3 bernilai 15. Mengganti x dengan bilangan disebut <b>substitusi</b>.');
+      if(!won){won=true;api.attempt('s3',true);api.done()}}
+    else fb($('#f',r),'hint',v<15?'Nilainya masih kurang dari 15.':'Nilainya sudah lebih dari 15.');
+  };
+  sl.addEventListener('input',draw);draw();
+ }},
+{tag:'Ekspresi',title:'Dari kalimat ke bahasa aljabar',
+ body:`<p class="lead">Aljabar adalah bahasa singkat untuk cerita. Terjemahkan setiap kalimat menjadi ekspresi.</p>
+ <div class="tasks">
+ <div class="task"><h3>Budi punya <i>n</i> kelereng, lalu mendapat 4 lagi.</h3><div class="opts" id="a"></div><div class="fb"></div></div>
+ <div class="task"><h3>Harga 3 buku yang masing-masing seharga <i>b</i> rupiah.</h3><div class="opts" id="b"></div><div class="fb"></div></div>
+ <div class="task"><h3>Umur Ayah 5 tahun lebih dari dua kali umur Sari (<i>s</i>).</h3><div class="opts" id="c"></div><div class="fb"></div></div>
+ </div>`,
+ init(r,api){
+  let k=0;const t=el=>()=>{el.closest('.task').classList.add('solved');if(++k===3)api.done()};
+  mc($('#a',r),['4n','n + 4','n − 4','n : 4'],'n + 4',{key:'s4a',api,ok:'"Mendapat lagi" berarti ditambah.',then:t($('#a',r))});
+  mc($('#b',r),['b + 3','b : 3','3b','b − 3'],'3b',{key:'s4b',api,ok:'3 buku × b rupiah = 3b. Angka di depan huruf berarti dikali; angka itu disebut <b>koefisien</b>.',then:t($('#b',r))});
+  mc($('#c',r),['5s + 2','2s + 5','2(s + 5)','s + 7'],'2s + 5',{key:'s4c',api,ok:'Dua kali umur Sari = 2s, lalu ditambah 5. Angka yang berdiri sendiri disebut <b>konstanta</b>.',then:t($('#c',r))});
+ }},
+{tag:'Suku sejenis',title:'Kelompokkan ubin yang sejenis',
+ body:`<p class="lead">Ekspresi <b>2x + 3 + 3x + 1</b> berantakan. Seret setiap ubin ke kotak yang cocok (atau ketuk ubin, lalu ketuk kotaknya). <b class="cx">Ubin x</b> hanya bisa dikumpulkan dengan ubin x, <b class="cu">ubin 1</b> dengan ubin 1.</p>
+ <div class="pool" id="pool"></div>
+ <div class="trays"><div class="tray tx" data-t="x" data-n="Suku x: 0"></div><div class="tray tu" data-t="u" data-n="Konstanta: 0"></div></div>
+ <div class="fb" id="f"></div>
+ <div id="qq" hidden><p class="q">Jadi, 2x + 3 + 3x + 1 dapat disederhanakan menjadi…</p><div class="opts" id="o"></div><div class="fb"></div></div>`,
+ init(r,api){
+  const order=['x','u','x','u','u','x','x','u','x'];
+  $('#pool',r).innerHTML=order.map((t,i)=>`<div class="tile ${t}" tabindex="0" data-t="${t}" aria-label="${t==='x'?'ubin x':'ubin 1'}">${t==='x'?'x':'1'}</div>`).join('');
+  const trays=[...r.querySelectorAll('.tray')];let sel=null,placed=0;
+  const count=()=>trays.forEach(t=>{const n=t.querySelectorAll('.tile').length;t.dataset.n=(t.dataset.t==='x'?'Suku x: ':'Konstanta: ')+n});
+  const drop=(tile,tray)=>{
+    tile.classList.remove('sel','drag');tile.style.transform='';sel=null;
+    if(tile.dataset.t===tray.dataset.t){
+      tray.appendChild(tile);tile.classList.add('in');tile.tabIndex=-1;placed++;count();
+      fb($('#f',r),'hint',`${placed} dari ${order.length} ubin sudah dikelompokkan.`);
+      if(placed===order.length){
+        fb($('#f',r),'ok','✓ Rapi! Ada 5 ubin x dan 4 ubin 1. Ubin yang jenisnya sama disebut <b>suku sejenis</b>, dan hanya suku sejenis yang boleh dijumlahkan.');
+        $('#qq',r).hidden=false;
+        mc($('#o',r),['9x','5x + 4','6x + 3','5x + 3'],'5x + 4',{key:'s5',api,ok:'2x + 3x = 5x dan 3 + 1 = 4. Hasilnya 5x + 4.',no:'Ingat: x dan 1 tidak bisa digabung. Hitung lagi tiap kotak.',then:api.done});
+      }
+    }else{
+      tray.classList.remove('no');void tray.offsetWidth;tray.classList.add('no');
+      fb($('#f',r),'no','Ups! Ubin x dan ubin 1 bukan suku sejenis, jadi tidak boleh dicampur.');
+    }
+  };
+  let d=null;
+  r.addEventListener('pointerdown',e=>{
+    const t=e.target.closest('.tile');if(!t||t.classList.contains('in'))return;
+    d={t,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};t.setPointerCapture(e.pointerId);
+  });
+  r.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.moved&&Math.hypot(dx,dy)>6){d.moved=true;d.t.classList.add('drag')}
+    if(d.moved){d.t.style.transform=`translate(${dx}px,${dy}px)`;
+      const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tray');trays.forEach(t=>t.classList.toggle('hot',t===el))}
+  });
+  const end=e=>{
+    if(!d||e.pointerId!==d.id)return;const {t,moved}=d;d=null;trays.forEach(x=>x.classList.remove('hot'));
+    if(moved){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tray');
+      if(el)drop(t,el);else{t.classList.remove('drag');t.style.transform=''}}
+    else{if(sel)sel.classList.remove('sel');sel=sel===t?null:t;sel&&sel.classList.add('sel')}
+  };
+  r.addEventListener('pointerup',end);r.addEventListener('pointercancel',end);
+  r.addEventListener('keydown',e=>{const t=e.target.closest?.('.tile');if(t&&!t.classList.contains('in')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(sel)sel.classList.remove('sel');sel=t;t.classList.add('sel');fb($('#f',r),'hint','Ubin dipilih. Sekarang ketuk atau tekan Enter pada salah satu kotak.')}});
+  trays.forEach(t=>{t.tabIndex=0;t.addEventListener('click',e=>{if(sel&&!e.target.closest('.tile:not(.in)'))drop(sel,t)});t.addEventListener('keydown',e=>{if(sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();drop(sel,t)}})});
+ }},
+{tag:'Persamaan',title:'Pecahkan 2x + 3 = 11 dengan timbangan',
+ body:`<p class="lead">Aturan emasnya: <b>apa pun yang kamu lakukan pada satu sisi, lakukan juga pada sisi lain</b>, supaya timbangan tetap seimbang. Targetmu: sisakan <b>satu kotak x</b> sendirian di kiri.</p>
+ <div class="stage" id="b"></div><div class="eq" id="e"></div>
+ <div class="ops">
+  <button class="btn" id="o1">Ambil 1 koin dari kedua sisi</button>
+  <button class="btn warn" id="o2">Ambil 1 koin dari kiri saja</button>
+  <button class="btn" id="o3">Bagi kedua sisi dengan 2</button>
+  <button class="btn ghost" id="o4">Ulangi dari awal</button>
+ </div>
+ <div class="fb" id="f"></div><ul class="log" id="log"></ul>`,
+ init(r,api){
+  const b=Balance($('#b',r)),X=4;let L,R,won=false,busy=false;const log=$('#log',r);
+  const draw=(lab='x')=>{b.set(L,R,L.x*X+L.n,R.x*X+R.n,lab);$('#e',r).innerHTML=fmt(L,1)+' = '+fmt(R,1);
+    $('#o1',r).disabled=won||!(L.n>0&&R.n>0);$('#o2',r).disabled=won||L.n<1;$('#o3',r).disabled=won||!(L.x===2);};
+  const add=(txt,why)=>{log.insertAdjacentHTML('beforeend',`<li><b>${txt}</b><span>${why}</span></li>`)};
+  const reset=()=>{L={x:2,n:3};R={x:0,n:11};won=false;log.innerHTML='';add('2x + 3 = 11','mula-mula');fb($('#f',r),'hint','Pilih langkah. Lihat apa yang terjadi pada timbangan.');draw()};
+  const check=()=>{if(L.x===1&&L.n===0){won=true;draw(String(X));fb($('#f',r),'ok','✓ Selesai! x = 4. Cek: 2 × 4 + 3 = 11. Kamu memakai dua langkah: kurangi dulu konstanta, lalu bagi dengan koefisien.');api.attempt('s6',true);api.done()}};
+  $('#o1',r).onclick=()=>{if(busy)return;L.n--;R.n--;draw();add(fmt(L)+' = '+fmt(R),'−1 di kedua sisi');check()};
+  $('#o2',r).onclick=()=>{if(busy)return;busy=true;L.n--;draw();
+    $('#e',r).innerHTML=fmt(L,1)+' ≠ '+fmt(R,1);api.attempt('s6',false);
+    fb($('#f',r),'no','Timbangan miring! Kalau hanya satu sisi diubah, kedua sisi tidak sama lagi. Kembalikan…');
+    setTimeout(()=>{L.n++;busy=false;draw();fb($('#f',r),'hint','Koin dikembalikan. Ubah kedua sisi bersamaan.')},1600)};
+  $('#o3',r).onclick=()=>{if(busy)return;if(L.n>0){fb($('#f',r),'no','Bisa saja, tapi koin di kiri akan ikut terbelah. Lebih mudah singkirkan semua koin di kiri dulu.');return}
+    L.x/=2;R.n/=2;draw();add(fmt(L)+' = '+fmt(R),'÷2 di kedua sisi');check()};
+  $('#o4',r).onclick=()=>{if(!busy)reset()};
+  reset();
+ }},
+{tag:'Latihan',title:'Latihan: temukan x',
+ body:`<p class="lead">Pakai aturan timbangan di kepalamu. Kerjakan keempat soal.</p>
+ <div class="tasks">
+  <div class="task"><h3><span style="color:var(--x)">x</span> + 9 = 12</h3><div id="a"></div></div>
+  <div class="task"><h3>4<span style="color:var(--x)">x</span> = 28</h3><div id="b"></div></div>
+  <div class="task"><h3>3<span style="color:var(--x)">x</span> + 4 = 19</h3><div id="c"></div></div>
+  <div class="task"><h3>Langkah pertama yang paling tepat untuk 5<span style="color:var(--x)">x</span> − 2 = 13 adalah…</h3><div class="opts" id="d"></div><div class="fb"></div></div>
+ </div>`,
+ init(r,api){
+  let k=0;const t=el=>()=>{el.closest('.task').classList.add('solved');if(++k===4)api.done()};
+  num($('#a',r),3,{key:'s7a',api,ok:'Kurangi 9 dari kedua sisi: x = 3.',hint:'kurangi kedua sisi dengan 9.',then:t($('#a',r))});
+  num($('#b',r),7,{key:'s7b',api,ok:'Bagi kedua sisi dengan 4: x = 7.',hint:'4 kali berapa sama dengan 28?',then:t($('#b',r))});
+  num($('#c',r),5,{key:'s7c',api,ok:'19 − 4 = 15, lalu 15 : 3 = 5.',hint:'kurangi 4 dulu, lalu bagi 3.',then:t($('#c',r))});
+  mc($('#d',r),['Tambah 2 di kedua sisi','Bagi 5 di sisi kiri saja','Kurangi 5 di kedua sisi','Tambah 2 di sisi kiri saja'],'Tambah 2 di kedua sisi',{key:'s7d',api,ok:'Menambah 2 menghapus "−2": 5x = 15, lalu x = 3.',no:'Ingat aturan emas dan singkirkan konstanta lebih dulu.',then:t($('#d',r))});
+ }},
+{tag:'Tantangan',title:'Tantangan kilat: 5 persamaan',
+ body:`<p class="lead">Soal dibuat acak. Selesaikan 5 berturut-turut untuk menuntaskan pelajaran.</p>
+ <div class="dots" id="dots"></div>
+ <div class="panel" style="text-align:center"><div class="eq" id="e"></div><div id="n" style="display:flex;justify-content:center"></div></div>
+ <p class="streak" id="st"></p>`,
+ init(r,api){
+  let i=0;const N=5;
+  const dots=()=>{$('#dots',r).innerHTML=Array.from({length:N},(_,j)=>`<i class="${j<i?'on':''}"></i>`).join('')};
+  const next=()=>{
+    dots();if(i>=N){$('#e',r).textContent='🎉';$('#n',r).innerHTML='<p class="fb ok">✓ Lima dari lima! Kamu siap lanjut.</p>';api.done();return}
+    const a=2+Math.floor(Math.random()*5),x=1+Math.floor(Math.random()*9),bb=1+Math.floor(Math.random()*12),c=a*x+bb;
+    $('#e',r).innerHTML=`${a}<span class="vx">x</span> + <span class="vu">${bb}</span> = ${c}`;
+    $('#st',r).textContent=`Soal ${i+1} dari ${N}`;
+    num($('#n',r),x,{key:'s8-'+i,api,ok:`${c} − ${bb} = ${c-bb}, lalu ${c-bb} : ${a} = ${x}.`,hint:`kurangi ${bb} dulu, lalu bagi dengan ${a}.`,
+      then(){i++;setTimeout(next,1100)}});
+    $('#n input',r)?.focus({preventScroll:true});
+  };
+  next();
+ }},
+{tag:'Selesai',title:'Kamu sudah bicara bahasa aljabar!',
+ body:`<div class="score" id="sc"></div><p style="text-align:center;color:var(--mute);margin-top:6px">jawaban benar pada percobaan pertama</p>
+ <div class="stars" id="stars"></div>
+ <div class="recap">
+  <div><b><span style="color:var(--x)">Variabel</span></b>Huruf seperti x yang mewakili bilangan yang belum diketahui.</div>
+  <div><b>Ekspresi</b>Resep seperti 2x + 3. Nilainya bergantung pada x (substitusi).</div>
+  <div><b><span style="color:var(--ud)">Suku sejenis</span></b>Hanya suku dengan variabel yang sama yang boleh dijumlahkan: 2x + 3x = 5x.</div>
+  <div><b>Persamaan</b>Timbangan seimbang. Lakukan hal yang sama pada kedua sisi sampai x sendirian.</div>
+ </div>
+ <div class="row"><button class="btn" id="again">Ulangi pelajaran</button></div>`,
+ init(r,api){
+  const ks=Object.keys(S.first),ok=ks.filter(k=>S.first[k]).length,p=ks.length?ok/ks.length:0;
+  $('#sc',r).textContent=`${ok} / ${ks.length}`;
+  const n=p>=.85?3:p>=.6?2:1;
+  $('#stars',r).innerHTML=[0,1,2].map(j=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${j<n?'#ffc531':'var(--line)'}" stroke="${j<n?'#d99a00':'none'}" stroke-width="1.2"/></svg>`).join('');
+  $('#again',r).onclick=()=>{S={step:0,max:0,solved:{},first:{}};render()};
+  api.done();if(!S.solved.final){confetti()}S.solved.final=1;
+ }}
+];
+
+/* ---------- shell ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function render(){
+  const st=STEPS[S.step],card=$('#card');
+  card.style.animation='none';void card.offsetWidth;card.style.animation='';
+  card.innerHTML=`<span class="tag">${st.tag}</span><h1>${st.title}</h1>${st.body}`;
+  $('#meta').textContent=`Langkah ${S.step+1} dari ${STEPS.length}`;
+  $('#prog').innerHTML=STEPS.map((s,i)=>`<button aria-label="Langkah ${i+1}: ${s.title}" class="${i===S.step?'cur':S.solved[i]?'done':''}" ${i>S.max?'disabled':''} data-i="${i}"></button>`).join('');
+  $('#back').disabled=S.step===0;
+  const last=S.step===STEPS.length-1;
+  setNext(!!S.solved[S.step]);
+  $('#next').hidden=last;
+  const api={
+    done(){if(!S.solved[S.step]){S.solved[S.step]=1;S.max=Math.max(S.max,Math.min(S.step+1,STEPS.length-1));if(!last)confetti();save();
+      $('#prog').children[S.step]?.classList.add('done');const nb=$('#prog').children[S.step+1];if(nb)nb.disabled=false}setNext(true)},
+    attempt(k,ok){if(!(k in S.first)){S.first[k]=ok;save()}}
+  };
+  st.init(card,api);
+  window.scrollTo({top:0,behavior:'smooth'});
+  save();
+}
+function setNext(on){const n=$('#next');n.disabled=!on;n.classList.toggle('go',on);
+  $('#msg').textContent=on?'Mantap! Lanjut ke langkah berikutnya.':'Selesaikan aktivitas untuk lanjut'}
+$('#next').addEventListener('click',()=>{if(S.step<STEPS.length-1){S.step++;S.max=Math.max(S.max,S.step);render()}});
+$('#back').addEventListener('click',()=>{if(S.step>0){S.step--;render()}});
+$('#prog').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.step=+b.dataset.i;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&e.target===document.body&&!$('#next').disabled)$('#next').click()});
+
+function start(d){
+  let s=d&&d.S;
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+  if(s&&typeof s.step==='number'&&s.step<STEPS.length)S=Object.assign({step:0,max:0,solved:{},first:{}},s);
+  render();
+}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
