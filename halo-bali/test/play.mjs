@@ -1,0 +1,9 @@
+// Uji main: SKENARIO=nama node test/play.mjs — menjalankan langkah game tanpa menunggu waktu nyata.
+import { chromium } from 'playwright'; import { mkdirSync, readFileSync } from 'node:fs';
+const root = new URL('.', import.meta.url).pathname; mkdirSync(root + 'shots', { recursive: true });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ hasTouch: !!process.env.HP, isMobile: !!process.env.HP, viewport: { width: +(process.env.W || 960), height: +(process.env.H || 540) } }); let err = 0;
+p.on('console', (m) => { const t = m.text(); if (m.type() === 'error') err++; if (!/GPU stall|GL Driver/.test(t)) console.log(t.slice(0, 700)); }); p.on('pageerror', (e) => { err++; console.log('GALAT', e.stack?.slice(0, 900)); });
+await p.goto('file://' + root + '../index.html?q=' + (process.env.Q || 'sedang')); await p.waitForFunction('window.__ready', null, { timeout: 90000 }); await p.evaluate('__G.hold=true');
+await p.evaluate(() => { const G = __G; window.K = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c })); window.run = (s, f) => { for (let i = 0; i < s * 30; i++) { G.step(1 / 30); if (f && f(i)) return i / 30; } return s; }; window.go = () => { G.play(); }; window.tp = (x, z, y) => { G.player.place(x, z, y || 0); G.warp(); }; });
+const shot = async (n) => { if (process.env.NOSHOT) return; await p.evaluate('__G.draw(0.016)'); await p.screenshot({ path: root + 'shots/' + n + '.png', timeout: 60000 }); };
+const code = readFileSync(root + 'skenario/' + process.argv[2] + '.js', 'utf8'); await new (Object.getPrototypeOf(async () => {}).constructor)('p', 'shot', 'log', code)(p, shot, (...a) => console.log(...a)); console.log('galat:', err); await b.close(); process.exit(err ? 1 : 0);

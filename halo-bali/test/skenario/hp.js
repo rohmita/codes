@@ -1,0 +1,1 @@
+await shot('h0');await p.evaluate('go()');await p.evaluate(`(()=>{const G=__G;run(3);const v=new __V(G,'matic',-372,30,0.2);v.keep=true;G.player.place(-371,31,0);G.warp();run(1);G.player.enter(v);run(1)})()`);await shot('h1');log(await p.evaluate(`document.body.className+' '+[...document.querySelectorAll('#tb button')].every(b=>b.getBoundingClientRect().width>=44)`));
