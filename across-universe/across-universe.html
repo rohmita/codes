@@ -2329,30 +2329,31 @@ function wav(b){const n=b.length,v=new DataView(new ArrayBuffer(44+n*4)),w=(o,s)
 
 // ---------- Aplikasi ----------
 const $=i=>document.getElementById(i),KEY='semesta.v1',fmt=t=>`${floor(max(t,0)/60)}:${String(floor(max(t,0)%60)).padStart(2,'0')}`,esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const SAMPLE=`Malam menuang tinta ke cangkir yang bocor
-Ular bintang melata di sela jam dinding
-Di kepalaku laut belajar bernapas
-Lengan gurita menimang bulan
-Dengung menjadi lingkaran
-Rumah kecilku tetap menyala
-Akar kami memeluk langit
-Seribu mata mekar di kaca retak
-Pintu di dalam pintu memanggil namaku
-Topi tanpa kepala mengejar angin
-Kotak surat merah memuntahkan merpati
-Amplop terguling di tangga tanpa ujung
-Paus mengarungi debu galaksi
-Hening kembali bulat
-Bibir merah tertawa warna
-Bunga corong meniup gema ke telinga
-Matahari beranak matahari
-Cahaya menyeret perahuku pulang`;
+const SAMPLE=`Midnight pours its ink into a leaking cup
+A striped snake winds between the melting clocks
+An ocean learns to breathe inside my mind
+Eight soft tentacles rock the moon to sleep
+Om, the quiet circle hums
+My little world keeps its lamp on
+Storms may pass but nothing here will move
+A thousand eyes bloom in the cracked mirror
+A door within a door knows my name
+A hat without a head runs after the wind
+The red mailbox sings out a flock of doves
+Envelopes roll down an endless stair
+A whale sails slowly through galaxy dust
+Om, the circle closes again
+Painted mouths burst into laughter
+Brass flowers pour music in my ears
+Suns are born from other suns
+A small boat follows the starlight home`;
 const durOf=s=>clamp(2.8+.42*s.split(/\s+/).length,4.2,7.5);
 function spread(texts,start=5){let t=start;const lines=texts.map(x=>{const l={text:x,t:+t.toFixed(2),scene:null};t+=durOf(x);return l});return{lines,end:+t.toFixed(2)}}
 const fresh=()=>({title:'Across The Universe',...spread(SAMPLE.split('\n')),seed:1,ratio:innerHeight>innerWidth?'9:16':'16:9',vs:.8,vm:.9,sample:true});
 function clean(p){if(!p||!Array.isArray(p.lines))throw Error('Berkas ini bukan proyek animasi.');const d=fresh(),num=(v,x)=>Number.isFinite(+v)?+v:x;return{title:String(p.title??d.title).slice(0,120),lines:p.lines.slice(0,400).map((l,i)=>({text:String(l.text??'').slice(0,300),t:max(0,num(l.t,i*5)),scene:SC[l.scene]&&l.scene!='title'?l.scene:null})).sort((a,b)=>a.t-b.t),end:num(p.end,60),seed:num(p.seed,1),ratio:RATIOS[p.ratio]?p.ratio:d.ratio,vs:clamp(num(p.vs,.8)),vm:clamp(num(p.vm,.9)),sample:!!p.sample}}
 const RATIOS={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5]};
 let P;try{P=clean(JSON.parse(localStorage.getItem(KEY)))}catch{P=fresh()}
+if(P.sample){const n=fresh();P.lines=n.lines;P.end=n.end}// puisi contoh selalu versi terbaru
 let tl=timeline(P),t=0,playing=false,base=0,AC=null,G={},src=[],sfx=null,music=null,musicFile=null,sfxJob=0,tap=null,exporting=null,q=1,sparks=[],mp={x:0,y:0,tx:0,ty:0,in:0};
 const cv=$('stage'),cx=cv.getContext('2d');
 // ----- suara -----
