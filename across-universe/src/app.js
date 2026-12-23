@@ -20,12 +20,12 @@ Suns are born from other suns
 A small boat follows the starlight home`;
 const durOf=s=>clamp(2.8+.42*s.split(/\s+/).length,4.2,7.5);
 function spread(texts,start=5){let t=start;const lines=texts.map(x=>{const l={text:x,t:+t.toFixed(2),scene:null};t+=durOf(x);return l});return{lines,end:+t.toFixed(2)}}
-const fresh=()=>({title:'Across The Universe',...spread(SAMPLE.split('\n')),seed:1,ratio:innerHeight>innerWidth?'9:16':'16:9',vs:.8,vm:.9,sample:true});
-function clean(p){if(!p||!Array.isArray(p.lines))throw Error('Berkas ini bukan proyek animasi.');const d=fresh(),num=(v,x)=>Number.isFinite(+v)?+v:x;return{title:String(p.title??d.title).slice(0,120),lines:p.lines.slice(0,400).map((l,i)=>({text:String(l.text??'').slice(0,300),t:max(0,num(l.t,i*5)),scene:SC[l.scene]&&l.scene!='title'?l.scene:null})).sort((a,b)=>a.t-b.t),end:num(p.end,60),seed:num(p.seed,1),ratio:RATIOS[p.ratio]?p.ratio:d.ratio,vs:clamp(num(p.vs,.8)),vm:clamp(num(p.vm,.9)),sample:!!p.sample}}
+const fresh=()=>({title:'Across The Universe',...spread(SAMPLE.split('\n')),seed:1,ratio:innerHeight>innerWidth?'9:16':'16:9',vs:.8,vm:.9,sample:true,exact:true});
+function clean(p){if(!p||!Array.isArray(p.lines))throw Error('Berkas ini bukan proyek animasi.');const d=fresh(),num=(v,x)=>Number.isFinite(+v)?+v:x;return{title:String(p.title??d.title).slice(0,120),lines:p.lines.slice(0,400).map((l,i)=>({text:String(l.text??'').slice(0,300),t:max(0,num(l.t,i*5)),scene:SC[l.scene]&&l.scene!='title'?l.scene:null})).sort((a,b)=>a.t-b.t),end:num(p.end,60),seed:num(p.seed,1),ratio:RATIOS[p.ratio]?p.ratio:d.ratio,vs:clamp(num(p.vs,.8)),vm:clamp(num(p.vm,.9)),sample:!!p.sample,exact:p.exact!==false}}
 const RATIOS={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5]};
 let P;try{P=clean(JSON.parse(localStorage.getItem(KEY)))}catch{P=fresh()}
 if(P.sample){const n=fresh();P.lines=n.lines;P.end=n.end}// puisi contoh selalu versi terbaru
-let tl=timeline(P),t=0,playing=false,base=0,AC=null,G={},src=[],sfx=null,music=null,musicFile=null,sfxJob=0,tap=null,exporting=null,q=1,sparks=[],mp={x:0,y:0,tx:0,ty:0,in:0};
+EXACT=P.exact;let tl=timeline(P),t=0,playing=false,base=0,AC=null,G={},src=[],sfx=null,music=null,musicFile=null,sfxJob=0,tap=null,exporting=null,q=1,sparks=[],mp={x:0,y:0,tx:0,ty:0,in:0};
 const cv=$('stage'),cx=cv.getContext('2d');
 // ----- suara -----
 function ac(){if(!AC){AC=new AudioContext();G.s=AC.createGain();G.m=AC.createGain();G.l=chain(AC);G.k=kit(AC,G.l);G.s.connect(AC.destination);G.m.connect(AC.destination);vol()}if(AC.state=='suspended')AC.resume();return AC}
@@ -102,7 +102,8 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
 addEventListener('keyup',e=>{if(tap&&e.key==' ')e.preventDefault()},true);
 // ----- proyek -----
 $('psave').onclick=()=>{dl(new Blob([JSON.stringify({app:KEY,...P},null,1)],{type:'application/json'}),fname()+'.proyek.json');toast('Berkas proyek diunduh.')};$('pload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=clean(JSON.parse(await f.text()));pause();P=n;t=0;sync();changed();toast('Proyek dibuka.')}catch(x){toast(x instanceof SyntaxError?'Berkas ini bukan proyek animasi.':x.message)}};
-function sync(){$('ratio').value=P.ratio;$('vs').value=P.vs;$('vm').value=P.vm;$('title').value=P.title;vol();size()}
+$('exact').onchange=e=>{P.exact=EXACT=e.target.checked;save();draw()};
+function sync(){$('exact').checked=EXACT=P.exact;$('ratio').value=P.ratio;$('vs').value=P.vs;$('vm').value=P.vm;$('title').value=P.title;vol();size()}
 $('ratio').onchange=e=>{P.ratio=e.target.value;save();size();draw()};
 // ----- ekspor -----
 const expSize=()=>{const[a,b]=RATIOS[P.ratio],k=+$('res').value/min(a,b);return[Math.round(a*k/2)*2,Math.round(b*k/2)*2]};
