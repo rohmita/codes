@@ -8,7 +8,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#f1dcb0;overflow:hidden}
 body{font:20px/1.4 "Patrick Hand",system-ui,sans-serif;color:var(--ink)}
-#film{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#film{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;display:block;cursor:pointer}
 button,.file{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:4px 12px;cursor:pointer;border-radius:12px 9px 14px 8px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 button:hover,.file:hover{background:#2b215018}
 :focus-visible,.file:focus-within{outline:3px solid var(--red);outline-offset:2px}
@@ -30,6 +30,7 @@ dialog::backdrop{background:#2b2150aa}
 h2{font-size:32px;line-height:1.05;margin:0 0 8px}p{margin:0 0 12px}
 textarea{width:100%;height:min(42vh,360px);font:18px/1.45 "Patrick Hand",sans-serif;color:inherit;background:#fffaf0;border:2px solid var(--ink);border-radius:12px;padding:12px;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+select{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--ink);border-radius:10px;min-height:44px;padding:4px 10px}progress{width:100%;height:18px;accent-color:var(--red);margin-top:12px}#vinfo{min-height:1.4em;margin:8px 0 0}button:disabled{opacity:.45;cursor:default}
 #info{min-height:1.4em;margin:8px 0 0}
 #sync{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));background:var(--ink);color:#fff3d9;border-radius:18px 14px 20px 13px;padding:12px 16px;text-align:center}
 #sync .row{justify-content:center}#sync button:not(.solid){border:2px solid #fff3d9}#next{font-size:24px}
@@ -41,7 +42,7 @@ textarea{width:100%;height:min(42vh,360px);font:18px/1.45 "Patrick Hand",sans-se
 <div id="bar" hidden>
 <button id="play" aria-label="Putar atau jeda"><svg viewBox="0 0 24 24"><path id="pp" d="M6 3l15 9-15 9z"/></svg></button>
 <input id="seek" type="range" min="0" max="218" step="0.05" value="0" aria-label="Posisi film"><span id="time">0:00 / 3:38</span>
-<div id="tools"><button id="mute">Suara: nyala</button><button id="edit">Lirik dan lagu</button><button id="rec" hidden>Rekam video</button><button id="full">Layar penuh</button></div></div>
+<div id="tools"><button id="mute">Suara: nyala</button><button id="edit">Lirik dan lagu</button><button id="rec">Buat MP4</button><button id="full">Layar penuh</button></div></div>
 <div id="sync" hidden><div id="next"></div><div class="row"><button class="solid" id="tap">Tandai baris (spasi)</button><button id="undo">Ulangi baris tadi</button><button id="stop">Selesai</button></div></div>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Lirik dan lagu</h2>
 <p>Tempel 23 baris lirik, satu baris per larik. Judul di baris pertama boleh ikut. Teks dan lagu hanya disimpan atau diputar di perangkat ini. Format LRC, misalnya [01:10.20], langsung mengatur waktunya.</p>
@@ -49,6 +50,11 @@ textarea{width:100%;height:min(42vh,360px);font:18px/1.45 "Patrick Hand",sans-se
 <p id="info" role="status"></p>
 <div class="row"><label class="file line"><input type="file" id="song" accept="audio/*"><span id="sname">Pilih berkas lagu</span></label><button class="line" id="dosync">Sinkronkan ketukan</button><button class="line" id="lrc">Salin LRC</button></div>
 <div class="row"><button class="solid" id="save">Pakai lirik ini</button><button id="demo">Kembali ke puisi contoh</button><button id="close">Tutup</button></div></dialog>
+<dialog id="vid" aria-labelledby="vh"><h2 id="vh">Buat video MP4</h2>
+<p>Film dirender frame demi frame, 30 fps, landscape 16:9. Biarkan tab ini terbuka sampai selesai.</p><p id="vtext"></p><p id="vsong"></p>
+<div class="row" id="vopts"><label>Ukuran <select id="vsize"><option value="1080">1080p</option><option value="720">720p, lebih cepat</option></select></label><label>Bagian <select id="vpart"><option value="all">Seluruh film</option><option value="clip">15 detik dari posisi sekarang</option></select></label></div>
+<progress id="vbar" max="1" value="0" hidden aria-label="Kemajuan render"></progress><p id="vinfo" role="status"></p>
+<div class="row"><button class="solid" id="vsave" hidden>Simpan MP4</button><button class="line" id="vgo">Buat MP4</button><button class="line" id="vstop" hidden>Batalkan</button><button id="vclose">Tutup</button></div></dialog>
 <script>
 /*__APP__*/
 </script></body></html>
