@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Senja Mataram</title>
+<meta name="claude:search" content="Game 3D dunia terbuka berlatar kota Yogyakarta: jalan kaki, naik skutik, mobil, dan becak, jalankan misi cerita, ngojek, dan hindari polisi di Malioboro, Tugu, Kraton, dan alun-alun saat senja. Open-world city action driving game set in Jogja, playable with keyboard and mouse or touch.">
+<style>
+/*FONTS*/
+:root{color-scheme:dark;--ink:#fbf2dc;--deep:#0c2c24;--gold:#efb93f;--red:#d9432b;--cream:#f4e7c8;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#c97a58;color:var(--ink);font:500 18px/1.35 Saira,"Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+#map{position:absolute;right:calc(22px + var(--sr));top:calc(20px + var(--st));width:190px;height:190px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+#money{position:absolute;right:calc(226px + var(--sr));top:calc(18px + var(--st));text-align:right;font-weight:700;font-size:34px;line-height:1}
+#clock{font-size:19px;font-weight:500;margin-top:5px}
+#heat{display:flex;gap:5px;justify-content:flex-end;margin-top:9px}
+#heat i{width:20px;height:9px;background:rgba(0,0,0,.4);transform:skewX(-18deg)}
+#heat i.on{background:var(--red)}#heat.blink i.on{background:#3f7bff}
+#heat[data-n="0"]{visibility:hidden}
+#stat{position:absolute;left:calc(26px + var(--sl));bottom:calc(26px + var(--sb));width:230px}
+#stat div{height:9px;background:rgba(8,20,16,.55);margin-top:6px;overflow:hidden}
+#stat b{display:block;height:100%;background:var(--cream);transform-origin:0 0}
+#stat #st{height:5px}#stat #st b{background:#7fc7a4}
+#place{font-weight:700;font-size:25px;line-height:1.1}
+#speed{position:absolute;right:calc(28px + var(--sr));bottom:calc(24px + var(--sb));text-align:right;font-weight:900;font-size:74px;line-height:.8}
+#speed small{font-size:20px;font-weight:500;margin-left:5px}#speed span{display:block;font-size:19px;font-weight:500;line-height:1.3;margin-top:10px}
+#goal{position:absolute;left:calc(26px + var(--sl));top:calc(22px + var(--st));max-width:min(430px,44vw);font-size:23px;font-weight:700;line-height:1.15}
+#goal small{display:block;font-size:17px;font-weight:500;margin-top:4px}
+#goal .bar{height:7px;background:rgba(8,20,16,.55);margin-top:8px;width:240px}#goal .bar b{display:block;height:100%;background:var(--red)}
+#toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:var(--deep);padding:9px 20px;font-size:21px;font-weight:700;text-shadow:none;opacity:0;transition:opacity .25s;text-align:center;max-width:88vw}
+#toast.on{opacity:1}
+#dlg{position:absolute;left:50%;bottom:calc(9% + var(--sb));transform:translateX(-50%);width:min(760px,88vw);text-align:center;font-size:27px;line-height:1.25;font-weight:500}
+#dlg b{display:block;color:var(--gold);font-weight:900;font-size:23px}#dlg small{display:block;font-size:16px;opacity:.75;margin-top:6px}
+#big{position:absolute;left:0;right:0;top:33%;text-align:center;font-weight:900;font-size:clamp(60px,12vw,150px);line-height:.9;opacity:0;transform:scale(1.12);transition:opacity .3s,transform .5s}
+#big.on{opacity:1;transform:none}#big small{display:block;font-size:clamp(20px,2.6vw,30px);font-weight:500;line-height:1.25;margin:14px auto 0;max-width:90vw}
+#hint{position:absolute;left:50%;bottom:calc(25% + var(--sb));transform:translateX(-50%);font-size:21px;font-weight:700;white-space:nowrap}
+#hint kbd,.keys kbd{font:700 17px Saira,sans-serif;background:var(--cream);color:#1c1408;padding:1px 9px;margin-right:7px;text-shadow:none}
+#cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff;border-radius:50%}#cross::after{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}
+#race{position:absolute;right:calc(26px + var(--sr));top:50%;text-align:right;font-weight:900;font-size:62px;line-height:.9}#race small{display:block;font-size:20px;font-weight:500}
+.say{position:absolute;left:0;top:0;background:var(--cream);color:#2a1a0c;text-shadow:none;font-size:18px;font-weight:700;padding:4px 12px;white-space:nowrap;will-change:transform}
+#mk{position:absolute;left:0;top:0;font-weight:700;font-size:18px;text-align:center;will-change:transform}#mk::before{content:"";display:block;width:16px;height:16px;margin:0 auto 3px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 0 3px rgba(12,44,36,.8)}
+#red{position:absolute;inset:0;background:radial-gradient(transparent 45%,rgba(190,25,10,.75));opacity:0}
+#eyes{position:absolute;inset:0;background:radial-gradient(circle at 50% 56%,rgba(0,0,0,.72),#000 46%);opacity:0;transition:opacity .8s}#eyes.on{opacity:1}
+#fade{position:fixed;inset:0;background:#0a1512;opacity:0;pointer-events:none;transition:opacity .7s;display:grid;place-content:center;text-align:center}#fade.on{opacity:1}
+#fade b{font-weight:900;font-size:clamp(64px,13vw,170px);line-height:.9;color:var(--cream)}#fade span{font-size:24px;margin-top:12px}
+#menu,#pause{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(30px + var(--st)) calc(5vw + var(--sr)) calc(40px + var(--sb)) calc(5vw + var(--sl));background:linear-gradient(10deg,rgba(10,34,28,.94) 8%,rgba(10,34,28,.5) 38%,transparent 66%)}
+#pause{justify-content:safe center;background:rgba(10,34,28,.9);overflow:auto;touch-action:pan-y}
+h1{font-weight:900;font-size:clamp(76px,15.5vw,236px);line-height:.76;color:var(--cream);margin-left:-.03em}
+#menu p{font-size:clamp(20px,2vw,26px);max-width:36em;margin:22px 0 24px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{min-height:54px;padding:10px 30px;font-weight:900;font-size:25px;background:var(--red);color:#fff}
+.btn.alt{background:var(--cream);color:#14291f}.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.6;cursor:default}
+.seg{display:flex;background:rgba(0,0,0,.35)}.seg button{min-height:48px;padding:6px 18px;font-weight:700;font-size:19px}.seg button[aria-pressed=true]{background:var(--gold);color:#22170a}
+.keys{columns:2 300px;column-gap:44px;margin:22px 0;font-size:20px;max-width:900px}.keys div{break-inside:avoid;padding:4px 0}
+#pause h2{font-size:clamp(48px,8vw,90px);font-weight:900;line-height:.9;color:var(--cream)}label{font-weight:700;font-size:19px;display:flex;gap:10px;align-items:center}input[type=range]{accent-color:var(--gold);width:150px;height:30px}
+#full{position:fixed;inset:0;background:rgba(10,34,28,.94);display:grid;place-items:center}#full canvas{max-width:96vw;max-height:94vh}
+#touch{position:fixed;inset:0;pointer-events:none}#touch>*{pointer-events:auto;position:absolute}
+#look{inset:0}#stick{left:calc(22px + var(--sl));bottom:calc(74px + var(--sb));width:132px;height:132px;border-radius:50%;background:rgba(12,44,36,.42);border:2px solid rgba(244,231,200,.5)}#stick i{position:absolute;left:38px;top:38px;width:56px;height:56px;border-radius:50%;background:rgba(244,231,200,.8)}
+.tb{width:66px;height:66px;border-radius:50%;background:rgba(12,44,36,.62);border:2px solid rgba(244,231,200,.6);font-weight:900;font-size:17px;line-height:1}
+.tb.top1,.tb.top2{bottom:auto!important;top:calc(14px + var(--st));width:58px;height:48px;border-radius:24px;right:auto!important;left:calc(50% - 64px)}.tb.top2{left:calc(50% + 6px)}
+.tb.hold{background:var(--red)}
+.istouch #stat{bottom:auto;top:calc(20px + var(--st));left:calc(22px + var(--sl));width:150px}.istouch #goal{top:calc(86px + var(--st));left:calc(22px + var(--sl));font-size:18px}.istouch #map{width:120px;height:120px}.istouch #money{right:calc(152px + var(--sr));font-size:24px}.istouch #speed{right:50%;transform:translateX(50%);bottom:calc(16px + var(--sb));font-size:44px}.istouch #speed span{display:none}.istouch #hint{bottom:44%}.istouch #place{font-size:18px}
+@media(max-width:760px){#map{width:120px;height:120px}#money{right:calc(152px + var(--sr));font-size:24px}#clock{font-size:15px}#goal{font-size:18px}#dlg{font-size:21px;bottom:32%}}
+@media(max-height:480px){h1{font-size:23vh}#menu p{margin:10px 0 12px;font-size:17px}#menu{padding-bottom:18px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="red"></div><div id="eyes"></div><div id="says"></div><div id="mk" hidden></div>
+  <div id="goal"></div>
+  <div id="money"><span></span><div id="clock"></div><div id="heat" data-n="0"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <canvas id="map" width="380" height="380"></canvas>
+  <div id="stat"><span id="place"></span><div id="hp"><b></b></div><div id="st"><b></b></div></div>
+  <div id="speed" hidden></div><div id="race" hidden></div><div id="cross" hidden></div>
+  <div id="hint"></div><div id="toast" role="status"></div><div id="dlg" hidden></div><div id="big"></div>
+</div>
+<div id="touch" hidden><div id="look"></div><div id="stick"><i></i></div></div>
+<div id="fade"><b></b><span></span></div>
+<section id="menu">
+  <h1>Senja<br>Mataram</h1>
+  <p>Raka pulang ke Jogja dengan tas kosong. Satu skutik pinjaman, satu warung gudeg, satu juragan yang salah pilih musuh.</p>
+  <div class="row"><button class="btn" id="play" disabled>Menyusun kota…</button><button class="btn alt" id="fresh" hidden>Mulai dari awal</button><div class="seg" id="ql" role="group" aria-label="Kualitas grafis"><button data-q="0">Hemat</button><button data-q="1">Tinggi</button><button data-q="2">Ultra</button></div></div>
+</section>
+<section id="pause" hidden>
+  <h2>Istirahat dulu</h2>
+  <div class="keys" id="keys"></div>
+  <div class="row" style="margin-bottom:20px"><label>Suara <input type="range" id="vol" min="0" max="1" step=".05"></label><label>Kepekaan kamera <input type="range" id="sens" min=".3" max="2.5" step=".1"></label></div>
+  <div class="row"><button class="btn" id="resume">Lanjut main</button><button class="btn alt" id="weather">Ganti cuaca</button><button class="btn alt" id="time">Majukan 3 jam</button><button class="btn alt" id="quit">Batalkan misi</button></div>
+</section>
+<div id="full" hidden><canvas width="1100" height="1400"></canvas></div>
+<script>/*GAME*/</script>
+</body>
+</html>
