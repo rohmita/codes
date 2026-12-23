@@ -9,13 +9,27 @@ Anda sendiri yang menulis artikelnya; tidak perlu memanggil AI atau layanan luar
 
 ## Alur
 
-1. **Pahami permintaan.** Hanya topik yang wajib. Pakai bawaan untuk yang lain, jangan menanyai pengguna satu per satu.
+1. **Pahami permintaan.** Hanya topik yang wajib. Parameter yang disebut pengguna dipakai apa adanya. Yang tidak disebut, **Anda pilihkan yang terbaik untuk topik itu**, tanpa bertanya balik. Jangan sekadar memakai bawaan skrip: skrip akan selalu jatuh ke Harari, alur pertama, dan 800 kata, apa pun topiknya.
 
-2. **Pilih persona.** Jika pengguna tidak menyebutnya, lihat daftar dan pilih yang paling cocok dengan topik:
+2. **Lengkapi parameter.** Lihat dulu pilihannya, lalu tentukan:
    ```bash
    node scripts/nexus.js list              # semua persona
-   node scripts/nexus.js list harari       # alur, pembuka, penutup persona itu
+   node scripts/nexus.js list housel       # alur, pembuka, penutup persona itu
+   node scripts/nexus.js arts              # semua gaya gambar
    ```
+
+   | Parameter | Cara memilih |
+   |---|---|
+   | `--persona` | Yang cara pandangnya paling pas dengan topik: uang → `housel`, kebiasaan → `clear`, sejarah besar atau teknologi → `harari`, teka-teki perilaku → `gladwell`, persuasi atau penipuan → `cialdini`, bahasa dan politik → `orwell`. Ini contoh, bukan daftar lengkap; pertimbangkan 22 persona. |
+   | `--shape` | Alur yang cocok dengan bentuk topik: pertanyaan "mengapa", perbandingan, panduan, atau cerita. |
+   | `--open`, `--close` | Teknik yang paling kuat untuk topik itu. |
+   | `--reader` | Baca dari permintaan (misalnya "untuk siswa" → `pelajar`); selain itu `umum`. |
+   | `--strength` | `sedang`; `ringan` untuk topik peka atau informatif (kesehatan, duka, hukum); `kental` bila pengguna ingin gayanya menonjol. |
+   | `--words` | 500–700 untuk satu gagasan ringan, 800 untuk umumnya, 1200 untuk topik berlapis. |
+   | `--address` | `auto`, kecuali pembacanya menuntut sapaan tertentu. |
+   | `--art` | Pemandangan bila topiknya tentang tempat atau alam (`gunung`, `sawah`, `laut`, `kota`, `wireframe` untuk langit dan antariksa); `batik` untuk budaya Nusantara; `topik` untuk satu benda jelas (kopi, uang, buku, waktu); selain itu `generatif`. |
+
+   Uji pemahaman bukan parameter yang dipilihkan: hanya disertakan bila diminta.
 
 3. **Ambil instruksi menulis:**
    ```bash
@@ -31,9 +45,9 @@ Anda sendiri yang menulis artikelnya; tidak perlu memanggil AI atau layanan luar
    ```bash
    node scripts/nexus.js build artikel.md --topic "Menunda pekerjaan" --persona harari --out artikel.html
    ```
-   Ilustrasi dibuat dari topik dan benih acak, sehingga tiap artikel berbeda. Skrip mencetak `seed`; pakai `--seed` yang sama untuk membuat ulang gambar persis itu, atau jalankan lagi tanpa `--seed` kalau pengguna ingin gambar lain. `--art` memilih gaya (bawaan `generatif`; `node scripts/nexus.js arts` untuk daftarnya, `none` untuk teks saja).
+   Ilustrasi dibuat dari topik dan benih acak, sehingga tiap artikel berbeda. Skrip mencetak `seed`; pakai `--seed` yang sama untuk membuat ulang gambar persis itu, atau jalankan lagi tanpa `--seed` kalau pengguna ingin gambar lain.  `--art none` untuk teks saja.
 
-6. **Serahkan** file HTML-nya. Sebutkan persona yang dipakai dan ingatkan singkat untuk memeriksa fakta sebelum terbit.
+6. **Serahkan** file HTML-nya. Sebutkan dalam satu atau dua kalimat parameter yang Anda pilihkan beserta alasannya, supaya pengguna bisa menggantinya, dan ingatkan singkat untuk memeriksa fakta sebelum terbit.
 
 ## Varian permintaan
 
