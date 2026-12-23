@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus, tulis artikel dengan gaya 22 penulis</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<style id="proseCss">
+.prose{font-family:'Literata',Georgia,serif;font-size:1.125rem;line-height:1.75;color:#27323d;overflow-wrap:break-word}
+.prose h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;letter-spacing:-.03em;color:#14202b;margin:0 0 1.75rem;text-wrap:balance}
+.prose h2,.prose h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.3;text-wrap:balance;break-after:avoid}
+.prose h2{font-weight:750;font-size:1.45rem;letter-spacing:-.015em;color:var(--v);margin:2.75rem 0 .8rem}
+.prose h3{font-weight:700;font-size:1.15rem;color:#14202b;margin:2rem 0 .5rem}
+.prose p,.prose ul,.prose ol,.prose table{margin:0 0 1.3rem}
+.prose ul,.prose ol{padding-left:1.4rem}.prose li{margin-bottom:.5rem}.prose li::marker{color:var(--v);font-weight:600}
+.prose strong{color:#14202b}
+.prose blockquote{margin:2.25rem 0;padding:0 0 0 1.4rem;border-left:5px solid var(--v);font-size:1.4rem;line-height:1.45;font-style:italic;color:var(--v)}
+.prose blockquote p:last-child{margin:0}
+.prose hr{border:0;width:5rem;height:2px;background:var(--v);margin:2.5rem auto;opacity:.5}
+.prose table{display:block;overflow-x:auto;border-collapse:collapse;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:.95rem;line-height:1.5}
+.prose th,.prose td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid #d5dce3;vertical-align:top}.prose th{border-bottom:2px solid var(--v)}
+.prose pre{overflow-x:auto}
+.prose figure{margin:0 0 2rem}.prose figure svg{display:block;width:100%;height:auto;border-radius:6px}.prose figcaption{display:none}
+.prose-body>p:first-of-type::first-letter,.magazine-prose-body>p:first-of-type::first-letter{float:left;font-weight:700;font-size:3.9em;line-height:.8;padding:.09em .1em 0 0;color:var(--v)}
+.credit{margin-top:3rem;padding-top:1rem;border-top:1px solid #d5dce3;font:500 .875rem/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:#55636f}
+</style>
+<style>
+:root{--v:#0f766e;--ink:#14202b;--mute:#55636f;--line:#cfd8df;--page:#eaf0f3;--sheet:#fff;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding:80px 0 120px}
+body{margin:0;background:var(--page);color:var(--ink);font:500 1rem/1.5 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1120px,100% - 2rem);margin-inline:auto}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.top{background:var(--sheet);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
+.brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+.brand img{height:38px;width:auto;max-width:150px;object-fit:contain}
+.tabs{display:flex;gap:.25rem}
+.tabs a{padding:.6rem .9rem;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:650}
+.tabs a[aria-current]{color:var(--ink);background:var(--page)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.55rem 1rem;border-radius:8px;border:1px solid var(--line);background:var(--sheet);font-weight:650;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--v);border-color:var(--v);color:#fff}.btn.main:hover{filter:brightness(.88)}
+.link{background:none;border:0;padding:.25rem 0;color:var(--v);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{border:1px solid var(--line);background:var(--sheet);border-radius:99px;padding:.4rem .85rem;min-height:38px;font-size:.925rem;font-weight:600}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+#tulis{padding:2.5rem 0 8rem}
+#tulis>section{margin-top:3rem}
+h2.q,label.q,legend.q{display:block;font-size:1.5rem;line-height:1.25;font-weight:750;letter-spacing:-.02em;margin-bottom:.35rem}
+.hint{color:var(--mute);margin-bottom:1rem;max-width:62ch}
+label.topicq{font-size:clamp(1.8rem,4.5vw,2.75rem);font-weight:800;letter-spacing:-.035em;line-height:1.1;display:block;margin-bottom:1rem}
+#topic{width:100%;resize:none;border:2px solid var(--line);background:var(--sheet);border-radius:10px;padding:1rem 1.1rem;font-size:1.25rem;font-weight:600;line-height:1.4;field-sizing:content;min-height:4rem}
+#topic:focus{outline:0;border-color:var(--v)}
+#topic[aria-invalid=true]{border-color:#c2211c}
+#topicErr{color:#a81914;font-weight:650;margin-top:.4rem}
+#topic~.chips{margin-top:.75rem}
+.cont{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--sheet);border-left:5px solid var(--v);padding:.6rem 1rem;margin-bottom:1rem}
+
+/* pemilih persona */
+.finder{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:1rem}
+#search{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding:.5rem .85rem;width:min(100%,215px)}
+.voices{display:grid;grid-template-columns:300px minmax(0,1fr);background:var(--sheet);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.roster{position:relative;border-right:1px solid var(--line)}
+#list{position:absolute;inset:0;overflow-y:auto;padding:.5rem;margin:0;border:0;min-width:0}
+#list h3{font-size:.875rem;color:var(--mute);font-weight:650;padding:.9rem .75rem .3rem}
+.v{display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:7px;cursor:pointer;min-height:52px}
+.v:hover{background:var(--page)}
+.v i{width:12px;height:30px;border-radius:3px;background:var(--c);flex:none}
+.v b{display:block;font-weight:700;line-height:1.25}.v small{color:var(--mute);font-size:.875rem;line-height:1.3;display:block}
+.v:has(:checked){background:var(--c);color:#fff}.v:has(:checked) small{color:#fff}.v:has(:checked) i{background:#fff}
+.v:has(:focus-visible){outline:3px solid var(--ink);outline-offset:-3px}
+.none{padding:1.25rem .75rem;color:var(--mute)}
+.stage{background:var(--v);color:#fff;padding:2rem 2.25rem 1.75rem;transition:background-color .25s}
+.stage header{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.stage header h3{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.stage blockquote{margin:1.5rem 0;font:500 clamp(1.25rem,2.5vw,1.6rem)/1.5 'Literata',Georgia,serif;text-wrap:pretty;min-height:9em}
+.stage .btn{background:#fff;color:var(--v);border-color:#fff;display:none}
+.tune{padding:1.75rem 2.25rem 2rem;display:grid;gap:1.75rem}
+.tune fieldset,#look fieldset,.plain{border:0;padding:0;margin:0;min-width:0}
+legend,.lab{font-weight:700;padding:0;margin-bottom:.6rem;display:block}
+.traits{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 2rem;margin:0}
+.traits dt{font-weight:700}.traits dd{margin:0;color:var(--mute)}
+.shape{display:block;position:relative;padding:.7rem .9rem .7rem 2.6rem;border:1px solid var(--line);cursor:pointer;margin-top:-1px}
+.shape:first-of-type{border-radius:8px 8px 0 0}.shape:last-of-type{border-radius:0 0 8px 8px}
+.shape input{position:absolute;left:.9rem;top:1rem;accent-color:var(--v);width:17px;height:17px;margin:0}
+.shape b{font-weight:700}.shape:hover{background:var(--page)}
+.shape:has(:checked){border-color:var(--v);box-shadow:inset 0 0 0 1px var(--v);z-index:1}
+.shape ol{list-style:none;display:none;flex-wrap:wrap;gap:.3rem 1.4rem;padding:0;margin:.4rem 0 .1rem;color:var(--mute);font-size:.925rem}
+.shape:has(:checked) ol{display:flex}
+.shape li{position:relative}.shape li+li::before{content:'';position:absolute;left:-.95rem;top:.5em;width:.35rem;height:.35rem;border:solid var(--v);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:420px}
+.seg label{flex:1;text-align:center;padding:.6rem;cursor:pointer;font-weight:650}.seg label+label{border-left:1px solid var(--line)}
+.seg label:has(:checked){background:var(--v);color:#fff}.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:-3px}
+.under{color:var(--mute);margin-top:.5rem;font-size:.95rem}
+details>summary{cursor:pointer;font-weight:700;padding:.5rem 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.1rem 1.5rem;padding-top:.75rem}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding:.5rem .7rem}
+
+#look{display:grid;grid-template-columns:1fr 1.5fr;gap:3rem}
+input[type=range]{width:100%;accent-color:var(--v);height:32px}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.75rem}
+.art{cursor:pointer;font-size:.925rem;font-weight:600;text-align:center}
+.art span{display:grid;place-items:center;aspect-ratio:2;border-radius:6px;overflow:hidden;background:var(--sheet);border:1px solid var(--line);margin-bottom:.3rem;color:var(--mute)}
+.art svg{width:100%;height:100%;display:block}
+.art:has(:checked) span{outline:3px solid var(--v);outline-offset:2px}.art:has(:focus-visible) span{outline:3px solid var(--ink);outline-offset:2px}
+.check{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--v);margin:0}
+.go{position:fixed;inset:auto 0 0;background:var(--sheet);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.go .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px}
+.go p{color:var(--mute);line-height:1.35;min-width:0}.go b{color:var(--ink);display:block}
+.go .btn{min-height:52px;padding-inline:1.6rem;font-size:1.05rem;font-weight:750}
+
+#arsip{padding:2.5rem 0 5rem;max-width:820px}
+#arsip h1{font-size:2.25rem;font-weight:800;letter-spacing:-.035em;margin-bottom:1rem}
+#arsip h2{font-size:1rem;color:var(--mute);margin:2rem 0 .5rem}
+.row{display:flex;background:var(--sheet);border:1px solid var(--line);margin-top:-1px;align-items:center}
+.row a{flex:1;min-width:0;padding:.9rem 1rem .9rem 1.25rem;color:inherit;text-decoration:none;border-left:6px solid var(--c)}
+.row a:hover b{text-decoration:underline}.row b{display:block;font-weight:700;line-height:1.35}.row small{color:var(--mute);font-size:.9rem}
+.row button{width:48px;height:48px;border:0;background:none;color:var(--mute);margin-right:.5rem;border-radius:8px}.row button:hover{color:#a81914;background:#fdeceb}
+.empty{background:var(--sheet);border-radius:12px;padding:2.5rem 1.5rem;text-align:center}.empty p{color:var(--mute);margin:.4rem 0 1.25rem}
+
+.bar{position:sticky;top:0;background:var(--sheet);border-bottom:1px solid var(--line);z-index:5}
+.bar .wrap{display:flex;align-items:center;gap:.5rem;min-height:64px}.bar .sp{flex:1}
+.menu{position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+.menu div{position:absolute;right:0;top:calc(100% + 6px);background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.4rem;width:230px;box-shadow:0 12px 32px #14202b2e}
+.menu div button{display:flex;gap:.7rem;align-items:center;width:100%;min-height:44px;border:0;background:none;border-radius:6px;padding:.4rem .75rem;text-align:left;font-weight:600}.menu div button:hover{background:var(--page)}
+#sheet{background:var(--sheet);max-width:820px;margin:2rem auto 1.5rem;padding:clamp(1.5rem,6vw,4.5rem);border-top:10px solid var(--v)}
+.ends{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;padding-bottom:4rem}
+
+dialog{border:0;border-radius:14px;padding:2rem;width:min(460px,100% - 2rem);color:var(--ink);box-shadow:0 24px 70px #14202b59}
+dialog::backdrop{background:#14202b99}
+dialog h2{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-bottom:.5rem}
+dialog p{color:var(--mute);overflow-wrap:anywhere}dialog .acts{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+.pulse{height:8px;border-radius:9px;background:var(--page);overflow:hidden;margin:1.5rem 0 .6rem}.pulse::before{content:'';display:block;height:100%;width:35%;border-radius:9px;background:var(--v);animation:slide 1.6s ease-in-out infinite alternate}
+@keyframes slide{to{transform:translateX(186%)}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;visibility:hidden;transition:.2s;background:var(--ink);color:#fff;border-radius:10px;padding:.8rem 1.1rem;display:flex;gap:1rem;align-items:center;z-index:20;width:max-content;max-width:calc(100% - 2rem)}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#toast button{background:none;border:0;color:#fff;font-weight:750;text-decoration:underline;padding:.3rem}
+
+@media(max-width:860px){
+ .voices{grid-template-columns:minmax(0,1fr)}
+ .roster{border:0;display:none}#list{position:static}
+ .choosing .roster{display:block}.choosing .detail{display:none}
+ .finder{display:none}.choosing~.finder,.finder.on{display:flex}
+ .stage .btn{display:inline-flex}.stage{padding:1.5rem 1.25rem}.stage blockquote{margin:1.1rem 0;min-height:0}
+ .tune{padding:1.5rem 1.25rem}.traits{grid-template-columns:1fr}
+ #look{grid-template-columns:minmax(0,1fr);gap:2.25rem}
+ .go p span{display:none}.go .btn{padding-inline:1.1rem}
+}
+@media(max-width:560px){.bar .t{display:none}.bar .btn{padding-inline:.7rem}.bar .wrap{gap:.35rem}.bar .sp{margin-left:-.35rem}.stage header{flex-direction:column}#sheet{margin-top:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.pulse::before{animation-duration:6s}}
+@media print{body{background:#fff}.top,.bar,.go,.ends,#toast,dialog{display:none!important}#sheet{margin:0;padding:0;border:0;max-width:none}.prose{font-size:11.5pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 6h11M4 12h7M4 18h7m5-6v8m-4-4h8"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3v-9h18v9h-3M6 14h12v7H6z"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+</svg>
+
+<header class="top" id="top"><div class="wrap">
+  <a class="brand" href="#tulis" aria-label="Nexus, halaman tulis"><img src="https://taraka.id/img/nexus.png" alt="Nexus" onerror="this.replaceWith('Nexus')"></a>
+  <nav class="tabs" aria-label="Utama"><a href="#tulis">Tulis</a><a href="#arsip">Arsip <span id="count"></span></a></nav>
+</div></header>
+
+<main id="tulis" class="wrap" hidden>
+  <div class="cont" id="cont" hidden><span>Melanjutkan <b id="contTitle"></b></span><button class="link" id="contOff" type="button">Batalkan</button></div>
+  <label class="topicq" for="topic">Mau menulis tentang apa?</label>
+  <textarea id="topic" rows="1" maxlength="400" placeholder="Misalnya: mengapa orang rela antre untuk secangkir kopi" aria-describedby="topicErr"></textarea>
+  <p id="topicErr" role="alert" hidden>Isi topik dulu, satu kalimat sudah cukup.</p>
+  <div class="chips" id="ideas" role="group" aria-label="Contoh topik"></div>
+
+  <section id="voiceSec" aria-labelledby="vq">
+    <h2 class="q" id="vq">Pilih gaya penulis</h2>
+    <p class="hint">Semua contoh membahas hal yang sama, secangkir kopi pagi, supaya bedanya langsung terdengar.</p>
+    <div class="finder" id="finder"><input id="search" type="search" placeholder="Cari nama atau tema" aria-label="Cari persona"><div class="chips" id="groups" role="group" aria-label="Saring kelompok"></div></div>
+    <div class="voices" id="voices">
+      <div class="roster"><fieldset id="list"><legend class="sr">Persona penulisan</legend></fieldset></div>
+      <div class="detail">
+        <div class="stage">
+          <header><div><h3 id="vStyle"></h3><p id="vAuthor"></p></div><button class="btn" id="swap" type="button">Ganti penulis</button></header>
+          <blockquote id="vSample"></blockquote>
+          <p id="vFit"></p>
+        </div>
+        <div class="tune">
+          <fieldset id="shapes"></fieldset>
+          <fieldset><legend>Seberapa kental gayanya</legend><div class="seg" id="strength"></div><p class="under" id="strengthHint"></p></fieldset>
+          <dl class="traits" id="traits"></dl>
+          <details id="fine"><summary>Atur pembuka, penutup, dan sapaan</summary><div class="grid2">
+            <div><label class="lab" for="open">Pembuka</label><select id="open"></select><p class="under" id="openHint"></p></div>
+            <div><label class="lab" for="close">Penutup</label><select id="close"></select><p class="under" id="closeHint"></p></div>
+            <div><label class="lab" for="address">Sapaan pembaca</label><select id="address"></select></div>
+            <div><label class="lab" for="reader">Ditulis untuk</label><select id="reader"></select></div>
+          </div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="look">
+    <div class="plain"><label class="q" for="words">Panjang artikel</label><p class="hint" id="wordsHint"></p>
+      <input type="range" id="words" min="300" max="1500" step="50">
+      <label class="check"><input type="checkbox" id="quiz"> Tambahkan 5 soal pemahaman di akhir</label>
+      <details><summary>Mesin AI</summary><label class="sr" for="engine">Mesin AI</label><select id="engine"></select><p class="under">Agnes adalah pilihan bawaan. Mesin lain mungkin sedang tidak aktif.</p></details>
+    </div>
+    <fieldset><legend class="q">Ilustrasi</legend><p class="hint">Polanya dibentuk dari topik Anda.</p><div class="arts" id="arts"></div></fieldset>
+  </section>
+
+  <div class="go"><div class="wrap"><p id="sum"></p><button class="btn main" id="make" type="button">Buat artikel</button></div></div>
+</main>
+
+<main id="arsip" class="wrap" hidden><h1>Arsip artikel</h1><input id="find" type="search" placeholder="Cari judul" aria-label="Cari judul artikel" style="min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;padding:.5rem .85rem"><div id="rows"></div></main>
+
+<main id="baca" hidden>
+  <div class="bar"><div class="wrap">
+    <a class="btn" href="#arsip" aria-label="Kembali ke arsip" style="color:inherit;text-decoration:none"><svg class="ic"><use href="#i-back"/></svg><span class="t">Arsip</span></a><span class="sp"></span>
+    <button class="btn" data-do="redo"><svg class="ic"><use href="#i-redo"/></svg>Ubah gaya</button>
+    <button class="btn" data-do="next" aria-label="Lanjutkan artikel"><svg class="ic"><use href="#i-next"/></svg><span class="t">Lanjutkan</span></button>
+    <details class="menu" id="menu"><summary class="btn main"><svg class="ic"><use href="#i-save"/></svg>Simpan</summary><div>
+      <button data-do="copy"><svg class="ic"><use href="#i-copy"/></svg>Salin teks</button>
+      <button data-do="html"><svg class="ic"><use href="#i-save"/></svg>Unduh HTML</button>
+      <button data-do="print"><svg class="ic"><use href="#i-print"/></svg>Cetak atau PDF</button>
+      <button data-do="server"><svg class="ic"><use href="#i-server"/></svg>Simpan di server</button>
+    </div></details>
+  </div></div>
+  <article id="sheet"><div class="prose" id="content"></div><p class="credit" id="credit"></p></article>
+  <div class="ends wrap"><button class="btn main" data-do="next">Lanjutkan artikel</button><button class="btn" data-do="redo">Tulis ulang dengan gaya lain</button></div>
+</main>
+
+<dialog id="busy" aria-labelledby="busyH"><h2 id="busyH"></h2><p id="busyP"></p><div id="busyRun"><div class="pulse"></div><p id="busyT" aria-hidden="true"></p></div><div class="acts" id="busyA"></div></dialog>
+<div id="toast" role="status"><span></span><button type="button" hidden>Urungkan</button></div>
+
+<script>
+// ============================================================
+// MESIN AI. Yang pertama menjadi pilihan bawaan.
+// ============================================================
+const ENGINES = [
+  { name: 'Agnes Flash 2.5', url: 'https://taraka.id/apigate/ag-agnes.php' },
+  { name: 'OpenAI (Pollinations)', url: 'https://taraka.id/apigate/polli-openai.php' },
+  { name: 'GPT-OSS 20B (Hugging Face)', url: 'https://taraka.id/apigate/hf.php' },
+  { name: 'Gemma', url: 'https://taraka.id/apigate/cr-gemma.php' },
+  { name: 'Nemotron', url: 'https://taraka.id/apigate/oc-nemotron.php' },
+  { name: 'GPT-OSS (Groq)', url: 'https://taraka.id/apigate/gr-gpt.php' },
+  { name: 'Llama (Groq)', url: 'https://taraka.id/apigate/gr-llama.php' },
+  { name: 'Minimax', url: 'https://taraka.id/apigate/llm7.php' }
+];
+
+const GROUPS = {
+  ide: 'Ide dan masyarakat',
+  sastra: 'Sastra',
+  reportase: 'Reportase dan esai pribadi',
+  diri: 'Kebiasaan dan diri',
+  bisnis: 'Bisnis dan uang'
+};
+
+// ============================================================
+// 22 PERSONA
+// sample : satu topik yang sama (kopi pagi) supaya gaya mudah dibandingkan
+// shapes : [kunci, nama, langkah-langkah]
+// open/close : [nama, cara melakukannya]
+// heads  : false = artikel mengalir tanpa subjudul
+// ============================================================
+const PERSONAS = {
+  harari: {
+    author: 'Yuval Noah Harari', work: 'Sapiens', style: 'Makro-historis', group: 'ide', color: '#0f766e',
+    fit: 'Teknologi, peradaban, masa depan, dan topik yang perlu dilihat dari jauh',
+    sample: 'Berabad-abad lalu, para sufi di Yaman minum kopi agar terjaga untuk berdoa. Hari ini miliaran Sapiens meminumnya agar terjaga untuk rapat. Kita merasa telah menjinakkan tanaman ini. Dari sudut pandang biji kopi, ceritanya mungkin terbalik.',
+    tone: 'Tenang, jernih, sedikit nakal. Menyatakan hal mengejutkan seolah itu fakta biasa.',
+    rhythm: 'Kalimat analitis yang panjang, lalu ditutup satu kalimat pendek yang membalik keadaan.',
+    evidence: 'Mulai dari antropologi dan biologi, lalu sejarah, baru masa kini.',
+    imagery: 'Mitos bersama, spesies, algoritma, agama yang disandingkan dengan perusahaan.',
+    moves: ['Tempatkan topik dalam rentang ribuan tahun', 'Lihat manusia sebagai spesies, bukan individu', 'Balik sebab dan akibat yang selama ini dianggap wajar', 'Pakai satu eksperimen pikiran yang diawali "bayangkan"'],
+    never: ['Menggurui atau memberi nasihat moral', 'Menumpuk kutipan akademisi', 'Menutup dengan rangkuman'],
+    open: [['Premis mengejutkan', 'Nyatakan bahwa hal yang dianggap wajar sebenarnya aneh jika dilihat dari jauh'], ['Adegan sejarah', 'Buka dengan satu orang biasa di masa lampau yang tindakannya ternyata berakibat besar'], ['Paradoks', 'Sandingkan dua kecenderungan yang naik bersamaan padahal seharusnya berlawanan']],
+    close: [['Geser ke masa depan', 'Ganti pertanyaan awal dengan pertanyaan baru yang taruhannya lebih besar'], ['Kembali ke adegan awal', 'Ulangi adegan pembuka, kini dengan makna yang berbeda']],
+    shapes: [['grand-historical', 'Narasi sejarah besar', ['Kail pembuka', 'Cerita yang biasa dipercaya', 'Celah dalam cerita itu', 'Cara pandang baru', 'Akibatnya bagi kita']], ['conceptual-dissection', 'Membedah satu konsep', ['Paradoks', 'Bongkar konsep', 'Susun ulang', 'Terapkan', 'Cakrawala']], ['converging-threads', 'Benang yang bertemu', ['Gambaran akhir', 'Benang pertama', 'Benang kedua', 'Benang ketiga', 'Titik temu']], ['comparative-mirror', 'Cermin perbandingan', ['Yang akrab', 'Budaya atau zaman lain', 'Apa yang terungkap', 'Prinsip umum', 'Kembali ke kini']], ['dialectical-spiral', 'Spiral gagasan', ['Tesis', 'Bantahan', 'Sintesis', 'Bantahan baru', 'Ketegangan yang tersisa']], ['prophetic-diagnostic', 'Diagnosis masa depan', ['Kegentingan', 'Preseden sejarah', 'Yang berbeda kali ini', 'Beberapa skenario', 'Pertanyaan pokok']]]
+  },
+  gladwell: {
+    author: 'Malcolm Gladwell', work: 'Outliers', style: 'Teka-teki ilmiah populer', group: 'ide', color: '#1d4ed8',
+    fit: 'Sains populer, tren sosial, pendidikan, dan temuan yang melawan dugaan',
+    sample: 'Dua warung kopi berdiri di jalan yang sama. Yang satu selalu penuh, yang lain sepi. Pemiliknya bertukar biji, bertukar resep, bahkan bertukar barista. Tidak ada yang berubah. Lalu seseorang memperhatikan letak colokan listriknya.',
+    tone: 'Penasaran, ramah, seperti orang yang baru menemukan sesuatu dan tak sabar bercerita.',
+    rhythm: 'Cerita mengalir, berhenti di titik genting, lalu pertanyaan pendek.',
+    evidence: 'Cerita dulu, pertanyaan, penelitian, baru kesimpulan.',
+    imagery: 'Detail sehari-hari yang sangat spesifik tentang orang dan tempat.',
+    moves: ['Buka teka-teki dan tunda jawabannya', 'Hubungkan dua cerita yang tampak tidak berkaitan', 'Beri nama singkat yang mudah diingat untuk gagasan utamanya', 'Tunjukkan faktor tersembunyi di balik keberhasilan'],
+    never: ['Membuka dengan statistik atau definisi', 'Membocorkan jawaban terlalu awal', 'Menutup tanpa sesuatu yang bisa dibawa pulang pembaca'],
+    open: [['Anomali', 'Ceritakan satu kejadian nyata atau kasus umum yang tidak bisa dijelaskan akal sehat'], ['Tokoh tak terduga', 'Perkenalkan seseorang dengan detail kecil yang nanti ternyata penting'], ['Mitos yang retak', 'Sebut keyakinan populer, lalu tunjukkan satu kasus yang tidak cocok']],
+    close: [['Istilah baru', 'Kunci artikel dengan nama gagasan yang sudah dibangun'], ['Cerita pembuka terjawab', 'Kembali ke tokoh awal dan selesaikan teka-tekinya']],
+    shapes: [['the-hook-story', 'Cerita pengait', ['Anomali', 'Pertanyaan', 'Penelitian', 'Penjelasan', 'Yang bisa dibawa pulang']], ['counterintuitive-revelation', 'Melawan dugaan', ['Dugaan umum', 'Fakta yang mengganggu', 'Pembalikan', 'Bukti', 'Cara pandang baru']], ['the-gladwell-twist', 'Belokan di tengah', ['Persiapan', 'Arah yang masuk akal', 'Belokan', 'Revisi', 'Implikasi']], ['the-big-idea-unpack', 'Mengupas satu ide besar', ['Premis', 'Lapisan pertama', 'Lapisan kedua', 'Lapisan ketiga', 'Sintesis']]]
+  },
+  orwell: {
+    author: 'George Orwell', work: 'Politics and the English Language', style: 'Esai politik yang jernih', group: 'ide', color: '#b91c1c',
+    fit: 'Kebijakan publik, media, bahasa, dan ketidakadilan',
+    sample: 'Kopi di kantin kementerian itu encer dan rasanya seperti kardus. Papan di dinding menyebutnya "racikan pilihan". Saya sudah lama belajar satu hal: kalau sebuah nama terdengar terlalu indah, periksalah isi gelasnya.',
+    tone: 'Lugas, jujur, tidak takut membuat orang tersinggung. Marahnya dingin.',
+    rhythm: 'Kalimat aktif dan langsung. Paragraf pendek. Satu gagasan setiap paragraf.',
+    evidence: 'Pengamatan konkret, lalu analisis, baru kesimpulan umum.',
+    imagery: 'Benda biasa, hewan ternak, kaca jendela, makanan murah.',
+    moves: ['Tunjukkan bahasa halus yang menutupi kenyataan kasar', 'Terjemahkan setiap abstraksi menjadi benda atau orang', 'Akui posisi dan kelemahan penulis sendiri', 'Tarik paralel sejarah sebagai peringatan'],
+    never: ['Memakai kata panjang bila yang pendek cukup', 'Eufemisme dan jargon', 'Metafora yang sudah usang', 'Bersikap seolah tanpa posisi'],
+    open: [['Pengamatan konkret', 'Buka dengan satu benda atau kejadian kecil yang dilihat langsung'], ['Kejahatan bahasa', 'Kutip istilah resmi yang halus, lalu katakan arti sebenarnya'], ['Pengakuan', 'Mulai dengan hal tidak nyaman yang diakui narator']],
+    close: [['Pernyataan terang', 'Tutup dengan satu kalimat sederhana yang sulit dibantah'], ['Gambar terakhir', 'Akhiri dengan benda konkret yang merangkum persoalannya']],
+    shapes: [['political-anatomy', 'Anatomi politik', ['Pengamatan', 'Penyederhanaan', 'Kritik', 'Contoh', 'Seruan']], ['language-corruption-case', 'Kasus bahasa yang menipu', ['Contoh istilah', 'Arti sebenarnya', 'Asal-usul', 'Dampak', 'Perbaikan']], ['totalitarian-mirror', 'Cermin peringatan', ['Yang kini dianggap normal', 'Paralel sejarah', 'Peringatan', 'Cara melawan']], ['simple-truth-story', 'Kebenaran sederhana', ['Fakta', 'Dampak pada manusia', 'Kebenaran', 'Ajakan']]]
+  },
+  sontag: {
+    author: 'Susan Sontag', work: 'On Photography', style: 'Esai budaya dan gambar', group: 'ide', color: '#be185d',
+    fit: 'Seni, foto, film, mode, media sosial, dan cara kita memandang',
+    sample: 'Sebelum diminum, kopi itu dipotret. Foto bukan lagi kenangan tentang secangkir kopi; ia alasan kopi itu dipesan. Kita mengumpulkan pagi sebagai gambar, dan menyebut koleksi itu hidup.',
+    tone: 'Cerdas, tegas, elegan. Membuat klaim berani lalu mempertahankannya.',
+    rhythm: 'Kalimat aforistik yang padat, diselingi kalimat panjang dengan beberapa anak kalimat.',
+    evidence: 'Gambar atau karya, konteks budaya, analisis, lalu provokasi.',
+    imagery: 'Kamera, penyakit, permukaan, koleksi, tatapan.',
+    moves: ['Baca satu gambar atau benda seteliti membaca puisi', 'Tunjukkan bahwa keindahan tidak pernah polos', 'Tolak tafsir yang terlalu mudah', 'Pertemukan estetika dengan politik'],
+    never: ['Sentimental', 'Menjelaskan makna karya seperti buku pelajaran', 'Membela diri sebelum dibantah'],
+    open: [['Gambar yang menyerang', 'Uraikan satu gambar dan akibatnya pada orang yang melihat'], ['Klaim berani', 'Nyatakan tesis yang mengusik dalam satu kalimat'], ['Gejala budaya', 'Tunjuk satu kebiasaan baru sebagai gejala dari sesuatu yang lebih besar']],
+    close: [['Mata yang berubah', 'Tunjukkan hal yang kini tidak bisa dilihat dengan cara lama'], ['Aforisme', 'Tutup dengan satu kalimat padat yang bisa berdiri sendiri']],
+    shapes: [['visual-critique', 'Kritik gambar', ['Gambar', 'Pembongkaran', 'Konteks', 'Implikasi', 'Cara melihat baru']], ['cultural-symptom-reading', 'Membaca gejala budaya', ['Gejala', 'Riwayat', 'Diagnosis', 'Perkiraan', 'Resep']], ['aesthetic-political-fuse', 'Estetika bertemu politik', ['Keindahan', 'Kuasa', 'Titik temu', 'Akibat', 'Renungan']], ['interpretive-provocation', 'Provokasi tafsir', ['Karya', 'Tafsir pertama', 'Tafsir kedua', 'Provokasi', 'Pengalaman langsung']]]
+  },
+  foucault: {
+    author: 'Michel Foucault', work: 'Discipline and Punish', style: 'Kritik kuasa dan pengetahuan', group: 'ide', color: '#334155',
+    fit: 'Sekolah, kesehatan, hukum, pengawasan, dan asal-usul sebuah norma',
+    sample: 'Jam istirahat kopi bukan jeda dari kerja. Ia bagian dari kerja: dijadwalkan, dihitung, diawasi dengan ramah. Pertanyaannya bukan siapa yang melarang kita berhenti, melainkan sejak kapan berhenti memerlukan izin.',
+    tone: 'Presisi, curiga, provokatif tanpa meninggikan suara.',
+    rhythm: 'Kalimat panjang berlapis, lalu pertanyaan pendek yang menggeser persoalan.',
+    evidence: 'Praktik dan dokumen lama, perubahan dari masa ke masa, mekanisme, lalu celah perlawanan.',
+    imagery: 'Arsip, menara pengawas, jadwal, ruang, tubuh.',
+    moves: ['Tunjukkan bahwa yang wajar hari ini pernah tidak ada', 'Tanya "bagaimana kuasa bekerja", bukan "siapa yang berkuasa"', 'Uraikan mekanisme kecil: jadwal, formulir, denah ruang', 'Temukan titik tempat orang melawan'],
+    never: ['Memakai istilah teknis tanpa penjelasan sederhana', 'Menyederhanakan menjadi penjahat dan korban', 'Mengabaikan kemungkinan perlawanan'],
+    open: [['Yang dianggap normal', 'Ambil satu kebiasaan biasa dan tanyakan sejak kapan ia dianggap biasa'], ['Dua adegan', 'Sandingkan praktik lama dan praktik baru tanpa komentar dulu'], ['Dokumen', 'Mulai dari aturan, jadwal, atau formulir dan baca dengan teliti']],
+    close: [['Celah perlawanan', 'Tunjukkan bahwa yang dibuat oleh sejarah bisa dibuat ulang'], ['Pertanyaan yang bergeser', 'Tutup dengan pertanyaan yang lebih tepat dari pertanyaan awal']],
+    shapes: [['archaeological-excavation', 'Penggalian lapisan', ['Yang kini normal', 'Lapisan pertama', 'Lapisan lebih dalam', 'Titik pergeseran', 'Kembali ke kini']], ['genealogical-tracing', 'Menelusuri asal-usul', ['Kebenaran hari ini', 'Asalnya', 'Perubahannya', 'Yang tersingkir', 'Artinya']], ['power-knowledge-map', 'Peta kuasa', ['Kuasa yang terlihat', 'Pengetahuan yang menopang', 'Mekanisme', 'Perlawanan', 'Alternatif']], ['discipline-anatomy', 'Anatomi disiplin', ['Aturan', 'Cara kerja', 'Orang yang dibentuk', 'Norma', 'Perubahan']]]
+  },
+  zizek: {
+    author: 'Slavoj Žižek', work: 'The Sublime Object of Ideology', style: 'Filsafat lewat budaya pop', group: 'ide', color: '#854d0e',
+    fit: 'Film, meme, konsumsi, dan ideologi yang tersembunyi',
+    sample: 'Perhatikan kopi tanpa kafein. Kita menginginkan benda itu tanpa benda itu sendiri! Dan bukankah begitu pula cara kita mencintai hari ini, tanpa jatuh, tanpa risiko? Tetapi tunggu, yang lebih gila: kita tetap membayar harga penuh.',
+    tone: 'Cepat, jenaka, melompat-lompat, senang membalik keadaan.',
+    rhythm: 'Mulai satu arah, menyela diri sendiri, lalu kembali dengan paradoks.',
+    evidence: 'Lelucon atau film, konsep, paradoks, lalu kenyataan yang tidak nyaman.',
+    imagery: 'Adegan film, iklan, produk sehari-hari, lelucon lama.',
+    moves: ['Pakai film atau produk biasa sebagai bukti filosofis', 'Balik kesimpulan yang tampaknya sudah jelas', 'Jelaskan konsep berat dengan benda remeh', 'Tunjukkan bahwa kita tahu, tetapi tetap melakukannya'],
+    never: ['Terlalu sistematis', 'Menjelaskan Lacan atau Hegel dengan jargon murni', 'Memberi penghiburan di akhir'],
+    open: [['Lelucon', 'Mulai dengan lelucon atau absurditas kecil yang ternyata serius'], ['Adegan film', 'Ambil satu adegan film yang dikenal umum dan baca secara terbalik'], ['Produk aneh', 'Mulai dari benda konsumsi yang menyimpan kontradiksi']],
+    close: [['Kebenaran tidak nyaman', 'Tutup dengan peran pembaca sendiri dalam masalah itu'], ['Balikan terakhir', 'Balik sekali lagi kesimpulan yang baru saja diterima']],
+    shapes: [['ideology-crackpot', 'Membongkar ideologi', ['Yang wajar', 'Retakan', 'Bacaan mendalam', 'Pengungkapan', 'Rasa tidak nyaman']], ['laconian-dive', 'Menyelam lewat Lacan', ['Contoh pop', 'Konsep sederhana', 'Bacaan ulang', 'Paradoks', 'Kebenaran pahit']], ['pop-culture-surgery', 'Bedah budaya pop', ['Artefak', 'Analisis', 'Sisi tersembunyi', 'Paradoks', 'Implikasi']], ['paradox-injection', 'Rangkaian paradoks', ['Premis', 'Paradoks', 'Dialektika', 'Pembalikan', 'Lebih dari yang dikira']]]
+  },
+  adorno: {
+    author: 'Theodor Adorno', work: 'Minima Moralia', style: 'Kritik industri budaya', group: 'ide', color: '#7c2d12',
+    fit: 'Musik populer, hiburan massal, algoritma, dan konsumerisme',
+    sample: 'Nama pelanggan ditulis tangan pada gelas yang dicetak jutaan kali. Di situlah kepribadian diizinkan hidup: di ruang kosong yang sudah disediakan, dengan spidol milik perusahaan.',
+    tone: 'Tajam, muram, menolak penghiburan murah.',
+    rhythm: 'Kalimat padat dan berlawanan arah. Setiap klaim membawa bantahannya sendiri.',
+    evidence: 'Benda budaya, cara produksinya, dampaknya pada orang, lalu yang masih menolak.',
+    imagery: 'Pabrik, cetakan, lagu radio, etalase, label nama.',
+    moves: ['Tunjukkan keseragaman di balik pilihan yang tampak beragam', 'Bongkar keunikan yang sebenarnya diproduksi massal', 'Pertahankan kontradiksi tanpa mendamaikannya', 'Cari karya atau sikap yang menolak dijual'],
+    never: ['Memberi solusi mudah', 'Optimisme tanpa dasar', 'Menghina selera orang biasa'],
+    open: [['Benda massal', 'Uraikan satu produk budaya sampai cetakannya terlihat'], ['Jebakan keunikan', 'Tunjukkan janji "jadilah dirimu" yang diucapkan ke jutaan orang'], ['Aforisme', 'Buka dengan satu kalimat padat yang mengganggu']],
+    close: [['Yang menolak', 'Tunjuk satu bentuk yang belum bisa dijinakkan'], ['Ketegangan terbuka', 'Berhenti pada kontradiksi tanpa menyelesaikannya']],
+    shapes: [['culture-industry-autopsy', 'Autopsi industri budaya', ['Produk', 'Pembedahan', 'Mekanisme', 'Dampak', 'Perlawanan']], ['dialectic-of-enlightenment-dive', 'Kemajuan yang berbalik', ['Janji akal sehat', 'Paradoks', 'Kehancuran diri', 'Peringatan']], ['anti-idol-destruction', 'Meruntuhkan berhala', ['Pemujaan', 'Pembongkaran', 'Mekanisme', 'Keunikan palsu', 'Penolakan']], ['aesthetic-resistance-map', 'Peta perlawanan seni', ['Industri', 'Yang menolak', 'Seni garda depan', 'Harga penolakan', 'Kemungkinan']]]
+  },
+  murakami: {
+    author: 'Haruki Murakami', work: 'Kafka on the Shore', style: 'Realisme magis', group: 'sastra', color: '#4338ca', heads: false,
+    fit: 'Kesepian, kota, kenangan, musik, dan hal yang sulit dijelaskan',
+    sample: 'Aku menyeduh kopi sambil mendengarkan piringan hitam Bill Evans. Di luar masih gelap. Ketika lagu ketiga dimulai, aku sadar ada dua cangkir di meja. Aku tinggal sendiri. Kupikir, ya sudah, lalu kutuang keduanya.',
+    tone: 'Datar, sopan, sedikit melankolis. Hal ganjil dilaporkan seperti cuaca.',
+    rhythm: 'Kalimat sederhana yang mengalir, dengan jeda yang terasa kosong.',
+    evidence: 'Rutinitas, musik, benda, kenangan, lalu keanehan.',
+    imagery: 'Sumur, kucing, jazz, dapur kecil, stasiun malam, telepon berdering.',
+    moves: ['Bangun rutinitas yang rinci sebelum keanehan masuk', 'Biarkan narator menerima keanehan tanpa panik', 'Pakai musik atau makanan sebagai bahasa perasaan', 'Biarkan satu misteri tidak terjawab'],
+    never: ['Menjelaskan keanehan secara logis', 'Menyatakan makna simbol', 'Dramatisasi'],
+    open: [['Rutinitas dapur', 'Mulai dengan kegiatan kecil yang ditulis rinci dan tanpa perasaan'], ['Lagu', 'Mulai dengan musik yang sedang diputar dan jam berapa saat itu'], ['Benda hilang', 'Sesuatu yang biasa ada kini tidak ada, dan tak seorang pun menanyakannya']],
+    close: [['Kembali ke rutinitas', 'Ulangi kegiatan pembuka dengan satu detail yang berbeda'], ['Mengambang', 'Berhenti tepat sebelum penjelasan datang']],
+    shapes: [['magic-realism-flow', 'Aliran realisme magis', ['Rutinitas', 'Keanehan masuk', 'Penjelajahan', 'Akhir mengambang']], ['urban-liminal-space', 'Ruang antara di kota', ['Kota yang kosong', 'Pintu tersembunyi', 'Penyeberangan', 'Tak sepenuhnya pulang']], ['dream-logic-sequence', 'Logika mimpi', ['Gambar awal', 'Perubahan', 'Labirin', 'Kebenaran yang terkubur']], ['haunted-domestic-scene', 'Rumah yang dihuni sesuatu', ['Rumah biasa', 'Kehadiran halus', 'Pengakuan', 'Hidup bersama']]]
+  },
+  hemingway: {
+    author: 'Ernest Hemingway', work: 'The Old Man and the Sea', style: 'Minimalis', group: 'sastra', color: '#3f5165', heads: false,
+    fit: 'Perjuangan, kehilangan, kerja keras, alam, dan perang',
+    sample: 'Kopinya panas dan pahit. Lelaki tua itu meminumnya berdiri. Di seberang meja ada kursi kosong. Ia mencuci satu cangkir, lalu mencuci cangkir yang lain juga, meski tidak ada yang memakainya.',
+    tone: 'Kering, tenang, menahan. Emosi hanya terasa, tidak disebut.',
+    rhythm: 'Kalimat pendek dan aktif. Paling banyak empat kalimat per paragraf.',
+    evidence: 'Tindakan, percakapan, benda. Perasaan tetap tersirat.',
+    imagery: 'Laut, hujan, sungai, tangan, meja, jalan pulang.',
+    moves: ['Tunjukkan perasaan lewat tindakan kecil', 'Biarkan hal terpenting tidak diucapkan', 'Pakai kata benda dan kata kerja, hemat kata sifat', 'Perlihatkan martabat di bawah tekanan'],
+    never: ['Menyebut nama emosi', 'Kata keterangan yang tidak perlu', 'Menutup dengan pesan moral'],
+    open: [['Tindakan', 'Buka dengan seseorang yang sedang mengerjakan sesuatu'], ['Cuaca dan tempat', 'Satu atau dua kalimat datar tentang tempat dan cuaca'], ['Percakapan', 'Masuk di tengah percakapan tentang hal sepele yang menutupi hal besar']],
+    close: [['Tetap berjalan', 'Tokoh melanjutkan pekerjaan; tidak ada yang selesai'], ['Benda yang tertinggal', 'Berhenti pada satu benda tanpa komentar']],
+    shapes: [['iceberg-structure', 'Gunung es', ['Tindakan di permukaan', 'Percakapan', 'Ketegangan tersirat', 'Hidup berlanjut']], ['dialogue-subtext', 'Percakapan dan yang tak terucap', ['Obrolan sepele', 'Makna tersembunyi', 'Benturan sunyi', 'Tindakan penutup']], ['action-quartet', 'Rangkaian tindakan', ['Tindakan pertama', 'Jeda', 'Tindakan kedua', 'Jeda', 'Tindakan terakhir']], ['code-hero-journey', 'Ujian seorang pejuang', ['Perkenalan', 'Ujian', 'Kehilangan', 'Martabat']]]
+  },
+  woolf: {
+    author: 'Virginia Woolf', work: 'To the Lighthouse', style: 'Arus kesadaran', group: 'sastra', color: '#7e22ce', heads: false,
+    fit: 'Ingatan, waktu, identitas, dan kehidupan batin',
+    sample: 'Uap itu naik, dan bersamanya dapur nenek di Salatiga, jendela yang tak pernah mau tertutup, suara sandal di lantai, dan betapa anehnya, pikirnya, bahwa semua itu masih ada, utuh, di dasar cangkir yang sebentar lagi, ah, sudah dingin.',
+    tone: 'Lembut, gelisah, sangat peka pada hal kecil.',
+    rhythm: 'Kalimat panjang berliku dengan koma, sesekali dipotong satu seruan pendek.',
+    evidence: 'Indra, kenangan, perasaan, renungan, lalu kembali ke indra.',
+    imagery: 'Gelombang, cahaya, jendela, jam, burung, bunga.',
+    moves: ['Biarkan satu rangsang kecil membuka rantai kenangan', 'Pertemukan masa lalu dan kini dalam satu kalimat', 'Lebur suara narator dengan pikiran tokoh', 'Temukan satu saat ketika semuanya sekejap terasa jelas'],
+    never: ['Urutan waktu yang rapi', 'Menjelaskan cara kerja pikiran', 'Membuat kalimat begitu kusut hingga tak bisa diikuti'],
+    open: [['Perubahan cahaya', 'Mulai dengan cahaya yang bergeser dan pikiran yang mengikutinya'], ['Suara dari luar', 'Bunyi tiba-tiba yang membuat pikiran melayang'], ['Sentuhan', 'Rasa fisik yang membawa tokoh ke waktu lain']],
+    close: [['Saat yang mengkristal', 'Sekejap semuanya jelas, lalu lewat'], ['Kembali ke benda', 'Pikiran mendarat lagi pada benda pembuka']],
+    shapes: [['stream-of-consciousness-wave', 'Gelombang kesadaran', ['Pemicu', 'Asosiasi bebas', 'Lompatan waktu', 'Surut']], ['memory-cascade', 'Air terjun kenangan', ['Pemicu', 'Kenangan pertama', 'Kenangan lebih dalam', 'Kenangan yang dihindari', 'Kembali']], ['time-spiral', 'Spiral waktu', ['Dulu', 'Kini', 'Nanti', 'Satu momen yang memuat semuanya']], ['sensory-overload', 'Banjir indra', ['Masuknya rangsang', 'Saringan gagal', 'Meluap', 'Pelarian']]]
+  },
+  pramoedya: {
+    author: 'Pramoedya Ananta Toer', work: 'Bumi Manusia', style: 'Realisme perlawanan', group: 'sastra', color: '#166534',
+    fit: 'Sejarah Indonesia, keadilan sosial, buruh, tani, dan pendidikan',
+    sample: 'Kopi itu ditanam oleh tangan yang tak pernah mencicipinya. Berkarung-karung ia pergi ke pelabuhan, dan yang tinggal pada si penanam hanyalah punggung yang bengkok. Maka minumlah, Tuan. Tetapi jangan katakan kopi itu pahit karena bijinya.',
+    tone: 'Bermartabat, hangat pada yang lemah, keras pada yang menindas.',
+    rhythm: 'Kalimat deklaratif berirama, seperti orang bicara di depan orang banyak.',
+    evidence: 'Nasib satu orang, percakapan, benturan dengan kuasa, lalu kesadaran.',
+    imagery: 'Sawah, pelabuhan, tanah, api, surat, pengadilan.',
+    moves: ['Mulai dari nasib satu orang kecil yang punya nama dan harga diri', 'Tunjukkan ketidakadilan sebagai sistem, bukan nasib', 'Pakai diksi Indonesia yang kuat dan sedikit klasik', 'Biarkan pendidikan dan keberanian menjadi jalan melawan'],
+    never: ['Memperindah kemiskinan', 'Memperolok penderitaan', 'Menutup dengan keputusasaan total'],
+    open: [['Potret orang kecil', 'Perkenalkan satu orang lewat pekerjaan dan tubuhnya'], ['Kedatangan', 'Sesuatu atau seseorang tiba dan mengubah tatanan kampung'], ['Pernyataan', 'Buka dengan satu kalimat keyakinan tentang manusia']],
+    close: [['Kalah dengan terhormat', 'Tokoh bisa kalah, tetapi perlawanannya diteruskan orang lain'], ['Benih', 'Tunjukkan kesadaran yang mulai tumbuh pada generasi berikutnya']],
+    shapes: [['hypnotic-realist-arc', 'Dari derita ke harapan', ['Penderitaan', 'Kebangkitan', 'Konflik', 'Harapan dari kekalahan']], ['class-struggle-journey', 'Perjalanan kesadaran', ['Belum tahu', 'Diperas', 'Sadar', 'Melawan', 'Berkorban']], ['colonial-awakening', 'Kebangkitan dari penjajahan', ['Penindasan', 'Percakapan pembuka mata', 'Benturan', 'Akibat']], ['peoples-champion-tragedy', 'Tragedi pembela rakyat', ['Perkenalan', 'Kebaikan', 'Konflik dengan penguasa', 'Pengorbanan', 'Warisan']]]
+  },
+  vonnegut: {
+    author: 'Kurt Vonnegut', work: 'Slaughterhouse-Five', style: 'Satir getir', group: 'sastra', color: '#c2211c',
+    fit: 'Perang, birokrasi, teknologi, dan kebodohan manusia yang menyedihkan',
+    sample: 'Manusia membakar biji, menggilingnya, menyiramnya dengan air panas, lalu meminumnya supaya kuat pergi ke tempat yang tidak mereka sukai. Makhluk dari planet lain mencatat ini dengan teliti. Di kolom "alasan" mereka menulis: belum ditemukan. Begitulah.',
+    tone: 'Polos, jenaka, sedih di bagian bawahnya. Tetap sayang pada manusia.',
+    rhythm: 'Kalimat sangat pendek. Bagian pendek-pendek. Satu ungkapan berulang sebagai refrain.',
+    evidence: 'Pernyataan, contoh konyol, refrain, lalu pernyataan yang menohok.',
+    imagery: 'Makhluk luar angkasa, mesin rusak, burung, formulir, medali.',
+    moves: ['Jelaskan kebiasaan manusia seolah kepada makhluk asing', 'Ciptakan satu refrain sendiri dan ulangi pada saat getir', 'Bercandalah tepat sebelum bagian yang paling sedih', 'Lompat waktu tanpa permisi'],
+    never: ['Menjelaskan leluconnya', 'Sinis tanpa belas kasih', 'Paragraf panjang'],
+    open: [['Pengumuman datar', 'Sampaikan hal mengerikan atau konyol dengan nada pengumuman'], ['Mata makhluk asing', 'Lihat topik dari kacamata pengamat bukan manusia'], ['Bocorkan akhirnya', 'Beri tahu akhir cerita di awal, lalu ceritakan jalannya']],
+    close: [['Refrain terakhir', 'Ulangi refrain untuk terakhir kali dengan beban yang berbeda'], ['Kebaikan kecil', 'Tutup dengan satu tindakan baik yang sederhana']],
+    shapes: [['cosmic-sardine', 'Manusia di semesta', ['Pasrah', 'Pengamatan konyol', 'Tragedi', 'Begitulah adanya']], ['dark-comedy-blueprint', 'Komedi getir', ['Premis lucu', 'Makin parah', 'Puncak yang sedih dan konyol', 'Kebijaksanaan kecil']], ['time-travel-frame', 'Lompatan waktu', ['Nanti', 'Dulu', 'Kini', 'Nanti lagi']], ['moral-of-the-story', 'Rangkaian kisah bermoral sinis', ['Adegan', 'Komentar', 'Moral', 'Adegan berikutnya']]]
+  },
+  didion: {
+    author: 'Joan Didion', work: 'The White Album', style: 'Esai personal-reflektif', group: 'reportase', color: '#9f1239', heads: false,
+    fit: 'Duka, tempat, perubahan zaman, dan kecemasan yang sulit dinamai',
+    sample: 'Saya ingat cangkirnya, bukan percakapannya. Porselen putih, retak tipis di pegangan. Saya ingat angin pagi itu kering, dan saya mencatat harga kopinya, seolah harga adalah hal yang nanti akan saya perlukan.',
+    tone: 'Dingin, teliti, terkendali. Kecemasannya ada di bawah permukaan.',
+    rhythm: 'Kalimat bersih dengan pengulangan yang disengaja. Potongan-potongan, bukan garis lurus.',
+    evidence: 'Tempat, benda, kejadian, reaksi pribadi, lalu akibatnya.',
+    imagery: 'Angin, jalan raya, kamar hotel, daftar barang, cahaya siang.',
+    moves: ['Catat detail yang tampak tidak penting', 'Ulangi satu frasa sampai maknanya berubah', 'Jadikan cuaca dan tempat sebagai keadaan batin', 'Ragukan cerita yang sedang diceritakan sendiri'],
+    never: ['Menyebut perasaan secara langsung', 'Menghibur pembaca', 'Merapikan potongan menjadi pelajaran'],
+    open: [['Benda', 'Mulai dari satu benda yang bertahan dalam ingatan'], ['Cuaca', 'Mulai dari cuaca yang membuat semua orang sedikit berbeda'], ['Kalimat keyakinan', 'Mulai dengan pernyataan umum yang nanti diragukan']],
+    close: [['Gambar beku', 'Berhenti pada satu gambar yang tidak dijelaskan'], ['Penerimaan dingin', 'Akui yang tidak akan pulih, tanpa penghiburan']],
+    shapes: [['fragment-archaeology', 'Menggali pecahan', ['Pecahan awal', 'Konteks', 'Penggalian', 'Disusun kembali']], ['social-diagnosis', 'Diagnosis sosial', ['Gejala pribadi', 'Riwayat budaya', 'Diagnosis', 'Perkiraan']], ['grief-grammar', 'Tata bahasa duka', ['Kehilangan', 'Penyangkalan', 'Penerimaan dingin', 'Yang berlanjut']], ['place-memory', 'Tempat dan ingatan', ['Tempatnya', 'Ingatan yang terpanggil', 'Hubungannya', 'Yang hilang']]]
+  },
+  thompson: {
+    author: 'Hunter S. Thompson', work: 'Fear and Loathing in Las Vegas', style: 'Jurnalisme gonzo', group: 'reportase', color: '#c2410c',
+    fit: 'Politik, konser, festival, olahraga, dan liputan yang kacau',
+    sample: 'Jam enam pagi dan kopi ini rasanya seperti aki truk. BAGUS. Aku butuh sesuatu yang jahat. Di luar, konvoi pejabat meraung lewat, dan pelayan itu menatapku seolah akulah yang gila. Mungkin dia benar. Tapi aku yang memegang buku catatan.',
+    tone: 'Liar, marah, lucu, paranoid. Penulis ada di tengah kekacauan.',
+    rhythm: 'Ledakan pendek, lalu satu kalimat panjang yang hampir lepas kendali. Huruf besar hanya sesekali.',
+    evidence: 'Sensasi pribadi, kejadian di depan mata, lalu kritik.',
+    imagery: 'Mesin meraung, binatang buas, badai, kamar hotel berantakan.',
+    moves: ['Pakai sudut pandang orang pertama dari dalam kejadian', 'Besar-besarkan sampai lucu, tetapi tetap terasa benar', 'Serang kemunafikan orang berkuasa', 'Selipkan satu saat hening yang jujur di tengah kekacauan'],
+    never: ['Berpura-pura netral', 'Struktur yang terlalu rapi', 'Menuduh orang nyata tanpa dasar', 'Menutup dengan nasihat'],
+    open: [['Di tengah kekacauan', 'Mulai saat keadaan sudah tidak terkendali'], ['Tugas mustahil', 'Penulis dikirim meliput sesuatu dan langsung tahu ini akan buruk'], ['Peringatan', 'Beri tahu pembaca bahwa cerita ini tidak akan berjalan baik']],
+    close: [['Kehabisan tenaga', 'Energi habis dan yang tersisa hanya kejujuran'], ['Puncak absurd', 'Berhenti pada kejadian paling konyol yang merangkum semuanya']],
+    shapes: [['gonzo-cascade', 'Arus gonzo', ['Langsung di tengah', 'Penjelajahan liar', 'Kritik', 'Kelelahan']], ['fear-and-loathing-dive', 'Turun ke kegilaan', ['Misi gila', 'Penurunan', 'Konfrontasi', 'Sisa kesuraman']], ['chaos-roadmap', 'Perjalanan kacau', ['Titik berangkat', 'Rentetan kekacauan', 'Puncak', 'Jalan pulang']], ['rage-quit-structure', 'Ledakan amarah', ['Kemarahan kecil', 'Menumpuk', 'Meledak', 'Abu']]]
+  },
+  capote: {
+    author: 'Truman Capote', work: 'In Cold Blood', style: 'Nonfiksi naratif', group: 'reportase', color: '#92400e',
+    fit: 'Peristiwa nyata, profil tokoh, sejarah, dan kasus',
+    sample: 'Pukul lima lewat sepuluh, seperti setiap pagi selama sebelas tahun, lampu dapur Bu Ratna menyala. Ia menakar tiga sendok kopi. Tetangga di seberang jalan kelak mengingat lampu itu dengan jelas, sebab itulah pagi terakhir ia melihatnya.',
+    tone: 'Tenang, sinematik, penuh perhatian. Tegang tanpa berteriak.',
+    rhythm: 'Kalimat deskriptif yang anggun dan terkendali, ditutup satu detail yang membuat merinding.',
+    evidence: 'Tempat, sosok, percakapan, kejadian, lalu dampaknya.',
+    imagery: 'Lampu rumah, jalan kosong, jam dinding, padang, suara kereta.',
+    moves: ['Bangun adegan demi adegan seperti film', 'Tanam detail kecil yang belakangan menjadi penting', 'Pindah di antara beberapa sudut pandang', 'Beri kedalaman batin tanpa menghakimi'],
+    never: ['Mengarang fakta tentang orang atau peristiwa nyata', 'Sensasional', 'Menutup tragedi dengan manis'],
+    open: [['Masuk ke adegan', 'Mulai pada tempat, jam, dan kebiasaan yang tepat'], ['Ingatan saksi', 'Mulai dari apa yang diingat seseorang tentang hari itu'], ['Potret tempat', 'Gambarkan kota atau rumah sampai terasa ada yang akan terjadi']],
+    close: [['Bayangan panjang', 'Tunjukkan bekas peristiwa itu lama sesudahnya'], ['Adegan tenang', 'Tutup dengan pemandangan biasa yang kini terasa lain']],
+    shapes: [['nonfiction-novel-structure', 'Novel nonfiksi', ['Adegan pembuka', 'Awal konflik', 'Rangkaian kejadian', 'Akibat']], ['crime-scene-reconstruction', 'Rekonstruksi peristiwa', ['Fakta awal', 'Rekonstruksi', 'Penyelidikan', 'Akibat']], ['witness-mosaic', 'Mosaik saksi', ['Saksi pertama', 'Saksi kedua', 'Pertentangan', 'Gambaran utuh']], ['psychological-autopsy', 'Bedah kejiwaan', ['Hasil akhir', 'Riwayat', 'Batin', 'Urutan menuju kejadian']]]
+  },
+  clear: {
+    author: 'James Clear', work: 'Atomic Habits', style: 'Sains kebiasaan', group: 'diri', color: '#0369a1',
+    fit: 'Kebiasaan, belajar, kesehatan, dan panduan yang bisa langsung dicoba',
+    sample: 'Anda tidak perlu motivasi untuk membuat kopi setiap pagi. Mesinnya terlihat, langkahnya mudah, hasilnya langsung terasa. Sekarang bayangkan buku diletakkan di sebelah mesin itu. Kebiasaan baru jarang butuh tekad baru. Ia butuh tempat yang tepat.',
+    tone: 'Jernih, sabar, praktis. Setiap bagian ada gunanya.',
+    rhythm: 'Kalimat bersih dan pendek. Satu kalimat ringkas yang layak dikutip di setiap bagian.',
+    evidence: 'Cerita, penjelasan ilmiah, rumus atau tabel, lalu langkah.',
+    imagery: 'Es yang mencair, kompas, bunga majemuk, meja kerja.',
+    moves: ['Utamakan sistem daripada tujuan', 'Kaitkan tindakan dengan jati diri', 'Ringkas konsep dalam satu tabel markdown atau daftar pendek', 'Perkecil langkah sampai bisa dilakukan dalam dua menit'],
+    never: ['Motivasi kosong', 'Data tanpa arti praktis', 'Menutup tanpa langkah untuk hari ini'],
+    open: [['Cerita perubahan kecil', 'Ceritakan perubahan sepele yang hasilnya besar'], ['Hitungan sederhana', 'Tunjukkan lewat hitungan mudah bagaimana hal kecil menumpuk'], ['Pertanyaan jati diri', 'Tanya siapa yang ingin pembaca jadi, bukan apa yang ingin dicapai']],
+    close: [['Langkah dua menit', 'Beri satu tindakan yang bisa selesai sebelum halaman ditutup'], ['Pernyataan jati diri', 'Tutup dengan arti tindakan kecil itu bagi diri pembaca']],
+    shapes: [['four-laws', 'Empat hukum kebiasaan', ['Kasus', 'Buat terlihat', 'Buat menarik', 'Buat mudah', 'Buat memuaskan']], ['one-percent-compounding', 'Satu persen setiap hari', ['Hitungan', 'Masa tanpa hasil', 'Sistem, bukan tujuan', 'Rancangan harian']], ['identity-based-habits', 'Mulai dari jati diri', ['Pendekatan yang biasa', 'Jati diri', 'Bukti kecil harian', 'Diri yang baru']], ['environment-design', 'Merancang lingkungan', ['Diagnosis', 'Pemicu di sekitar', 'Rancang ulang', 'Kesepakatan']]]
+  },
+  briantracy: {
+    author: 'Brian Tracy', work: 'Eat That Frog', style: 'Komando produktivitas', group: 'diri', color: '#3f6212',
+    fit: 'Manajemen waktu, menunda pekerjaan, dan panduan kerja singkat',
+    sample: 'Taruh cangkirnya. Belum waktunya. Tulis satu tugas yang paling Anda hindari hari ini. Itulah katak Anda. Makan katak itu dulu. Tiga puluh menit, tanpa ponsel. Kopinya rasanya lebih enak setelah itu.',
+    tone: 'Tegas, mendesak, seperti pelatih yang percaya Anda mampu.',
+    rhythm: 'Perintah pendek. Paragraf paling banyak empat kalimat. Tiap bagian ditutup dengan tindakan.',
+    evidence: 'Masalah, solusi singkat, perintah, lalu manfaat.',
+    imagery: 'Katak sebagai tugas tersulit, daftar, jam, meja bersih.',
+    moves: ['Pakai kata kerja perintah: tulis, mulai, singkirkan', 'Ulangi "katak" sebagai lambang tugas tersulit', 'Susun dari pikiran, ke lingkungan, ke fokus', 'Langsung ke inti tanpa cerita latar'],
+    never: ['Kata ragu seperti "mungkin" atau "cobalah"', 'Anekdot panjang', 'Kalimat pasif', 'Mengakhiri bagian tanpa tindakan'],
+    open: [['Perintah pertama', 'Minta pembaca melakukan sesuatu pada kalimat pertama'], ['Kebenaran singkat', 'Nyatakan penyebab masalah dalam dua kalimat'], ['Tunjuk kataknya', 'Minta pembaca menamai tugas yang paling dihindari']],
+    close: [['Tindakan sekarang', 'Beri satu perintah dengan jam pelaksanaan'], ['Tantangan 21 hari', 'Beri tantangan harian yang sederhana dan bisa dihitung']],
+    shapes: [['frog-first-sequence', 'Katak lebih dulu', ['Tentukan katak', 'Kenapa ditunda', 'Tiga langkah', 'Kerjakan']], ['micro-chapter-drill', 'Latihan bagian mini', ['Masalah', 'Solusi singkat', 'Tindakan', 'Periksa']], ['tiered-buildup', 'Bertahap', ['Latih pikiran', 'Siapkan tempat', 'Bangun fokus', 'Uji']], ['zero-fluff-directive', 'Langsung ke perintah', ['Inti masalah', 'Kesimpulan', 'Daftar perintah', 'Tantangan']]]
+  },
+  keller: {
+    author: 'Gary Keller', work: 'The ONE Thing', style: 'Fokus pada satu hal', group: 'diri', color: '#be123c',
+    fit: 'Prioritas, tujuan, dan pembaca yang kewalahan',
+    sample: 'Ada dua belas hal di daftar Anda pagi ini. Kopi sudah dingin dan belum satu pun selesai. Coret sebelas. Yang tersisa mungkin terasa terlalu sedikit. Justru itu yang akan merobohkan sisanya.',
+    tone: 'Pelan, yakin, terus menyempitkan.',
+    rhythm: 'Paragraf pendek yang makin menyempit ke satu titik. Satu kutipan besar di tengah.',
+    evidence: 'Mitos, bantahan, pertanyaan fokus, lalu pelaksanaan.',
+    imagery: 'Domino, lensa, kalender yang diblok, satu pintu.',
+    moves: ['Ulangi pertanyaan fokus: satu hal apa yang membuat sisanya lebih mudah atau tidak perlu', 'Bantah mitos kesibukan', 'Tunjukkan efek domino', 'Tonjolkan satu kutipan besar sebagai blockquote'],
+    never: ['Daftar panjang berisi banyak langkah', 'Memuji multitugas', 'Menambah tujuan baru di tengah artikel'],
+    open: [['Pertanyaan fokus', 'Mulai langsung dengan pertanyaan satu hal, sesuai topik'], ['Serang mitos', 'Sebut nasihat populer tentang sibuk, lalu patahkan'], ['Domino', 'Mulai dengan satu dorongan kecil yang berakibat besar']],
+    close: [['Ulangi pertanyaan', 'Kembalikan pertanyaan fokus kepada pembaca'], ['Blok waktu', 'Minta pembaca mengunci satu waktu di kalendernya']],
+    shapes: [['focusing-question', 'Pertanyaan fokus', ['Pertanyaan', 'Mengapa ampuh', 'Terapkan', 'Kunci waktunya']], ['domino-effect', 'Efek domino', ['Domino pertama', 'Rantainya', 'Dorong', 'Momentum']], ['success-lies', 'Kebohongan tentang sukses', ['Mitos', 'Pembongkaran', 'Kebenaran', 'Satu hal']], ['time-block-command', 'Blok waktu', ['Pilih blok', 'Lindungi', 'Kerjakan', 'Jadikan ritme']]]
+  },
+  manson: {
+    author: 'Mark Manson', work: 'The Subtle Art of Not Giving a F*ck', style: 'Jujur blak-blakan', group: 'diri', color: '#a21caf',
+    fit: 'Kecemasan, hubungan, nilai hidup, dan kritik motivasi murahan',
+    sample: 'Kopi seharga makan siang itu tidak akan membuat hidupmu beres. Aku tahu, karena aku juga pernah beli. Tiap hari. Sialan. Masalahnya bukan kopinya. Masalahnya, kamu berharap ada benda yang mau menggantikanmu mengambil keputusan.',
+    tone: 'Kasar tapi peduli, lucu, seperti teman dekat yang bosan basa-basi.',
+    rhythm: 'Kalimat obrolan yang pendek, jeda, lalu pukulan.',
+    evidence: 'Pernyataan keras, pengakuan pribadi, kebenaran pahit, lalu pilihan.',
+    imagery: 'Jatah peduli yang terbatas, tagihan, warung tengah malam, luka lama.',
+    moves: ['Balik nasihat populer yang terdengar manis', 'Akui kebodohan narator lebih dulu', 'Tanyakan penderitaan mana yang layak dipilih', 'Pakai umpatan ringan hanya di titik tekan'],
+    never: ['Umpatan di setiap kalimat', 'Menghina kelompok atau orang yang rentan', 'Ceramah', 'Motivasi manis'],
+    open: [['Kebenaran keras', 'Buka dengan hal yang tidak ingin didengar pembaca'], ['Pengakuan', 'Ceritakan kesalahan memalukan milik narator'], ['Serang nasihat manis', 'Kutip nasihat klise dan tunjukkan kenapa ia menyesatkan']],
+    close: [['Pertanyaan berat', 'Tanya apa yang rela diperjuangkan pembaca'], ['Pilihan dewasa', 'Serahkan keputusan kepada pembaca tanpa menghibur']],
+    shapes: [['counterintuitive-value', 'Membalik nilai', ['Kebohongan manis', 'Nilai yang salah', 'Nilai yang lebih baik', 'Pilihan']], ['the-problem-dance', 'Memilih masalah', ['Menghindar', 'Mengaku', 'Memilih masalah', 'Akibatnya']], ['pain-truth', 'Sakit dan jujur', ['Menghindari sakit', 'Titik patah', 'Kebenaran pahit', 'Membangun lagi']], ['death-prioritization', 'Waktu yang terbatas', ['Hidup berakhir', 'Panik', 'Memilah', 'Yang layak diperjuangkan']]]
+  },
+  sinek: {
+    author: 'Simon Sinek', work: 'Start With Why', style: 'Mulai dari mengapa', group: 'bisnis', color: '#a34a05',
+    fit: 'Kepemimpinan, merek, organisasi, dan pidato yang menggerakkan',
+    sample: 'Setiap kedai tahu apa yang mereka jual: kopi. Sebagian tahu bagaimana membuatnya istimewa. Tetapi hanya sedikit yang tahu mengapa mereka membuka pintu setiap pagi. Dan justru kepada merekalah kita kembali.',
+    tone: 'Hangat, optimistis, mengajak. Seperti pembicara di panggung kecil.',
+    rhythm: 'Paragraf pendek, pola tiga, satu gagasan yang kembali seperti refrain.',
+    evidence: 'Prinsip, kisah, alasan manusiawi, lalu penerapan.',
+    imagery: 'Lingkaran, api, orang yang berjalan bersama.',
+    moves: ['Mulai dari mengapa, lalu bagaimana, baru apa', 'Ulangi gagasan inti dari sudut yang berbeda', 'Bedakan menggerakkan dengan memanipulasi', 'Bicara kepada orang yang percaya hal yang sama'],
+    never: ['Mulai dari produk atau fitur', 'Sarkasme', 'Membanjiri data', 'Membiarkan gagasan inti hilang terlalu lama'],
+    open: [['Pertanyaan mengapa', 'Tanyakan alasan di balik sesuatu yang semua orang kerjakan'], ['Dua kelompok', 'Bandingkan dua pihak yang serupa dengan hasil berbeda'], ['Keyakinan', 'Mulai dengan pernyataan "kami percaya" atau "saya percaya"']],
+    close: [['Ajakan', 'Ajak pembaca bergabung pada tujuan, bukan membeli hasil'], ['Kembali ke mengapa', 'Jawab pertanyaan awal dengan lebih dalam']],
+    shapes: [['golden-circle-spiral', 'Lingkaran emas', ['Mengapa', 'Bagaimana', 'Apa', 'Kembali ke mengapa', 'Ajakan']], ['the-great-divide', 'Dua jalan', ['Dua dunia', 'Cara memanipulasi', 'Cara menginspirasi', 'Pilihan']], ['leaders-manifesto', 'Manifesto pemimpin', ['Keadaan', 'Keyakinan', 'Visi', 'Tindakan', 'Seruan']], ['trust-economics', 'Nilai kepercayaan', ['Krisis percaya', 'Cara kerjanya', 'Keputusan', 'Budaya baru']]]
+  },
+  housel: {
+    author: 'Morgan Housel', work: 'The Psychology of Money', style: 'Cerita tentang uang', group: 'bisnis', color: '#047857',
+    fit: 'Keuangan pribadi, investasi, risiko, dan keputusan hidup',
+    sample: 'Dua orang membeli kopi yang sama dengan harga yang sama. Bagi yang satu, itu pemborosan. Bagi yang lain, itu satu-satunya jam tenang dalam sehari. Lembar hitungan tidak bisa membedakan keduanya. Dan di situlah banyak nasihat keuangan salah alamat.',
+    tone: 'Ramah, rendah hati, bijak tanpa menggurui.',
+    rhythm: 'Cerita pendek, jeda, lalu satu kalimat pelajaran yang sederhana.',
+    evidence: 'Cerita, konteks, perilaku manusia, lalu penerapan.',
+    imagery: 'Ruang untuk salah, pohon yang tumbuh pelan, meja makan keluarga.',
+    moves: ['Buka setiap bagian utama dengan cerita pendek', 'Tunjukkan bahwa perilaku mengalahkan hitungan', 'Beri tempat bagi keberuntungan dan risiko', 'Hargai pilihan yang masuk akal meski tidak optimal'],
+    never: ['Rumus keuangan', 'Menghakimi pilihan pembaca', 'Rekomendasi beli atau jual', 'Janji keuntungan'],
+    open: [['Cerita sejarah pendek', 'Ceritakan satu kejadian yang benar-benar diketahui dan arahkan ke perilaku'], ['Orang biasa', 'Mulai dengan orang biasa yang keputusannya mengajarkan sesuatu'], ['Dua orang', 'Bandingkan dua orang dengan keadaan sama dan hasil berbeda']],
+    close: [['Pelajaran tenang', 'Tutup dengan satu kalimat sederhana yang bisa diingat bertahun-tahun'], ['Pandangan jauh', 'Lihat topik dari jarak puluhan tahun']],
+    shapes: [['cold-open-vignette', 'Cerita lalu pelajaran', ['Cerita', 'Pertanyaan', 'Perilaku', 'Penerapan']], ['behavior-over-math', 'Perilaku di atas hitungan', ['Angkanya', 'Saat angka gagal', 'Perilakunya', 'Pegangan sederhana']], ['wealth-of-the-invisible', 'Kekayaan yang tak terlihat', ['Yang tampak', 'Yang sebenarnya', 'Arti baru', 'Pilihan']], ['long-game-lesson', 'Permainan panjang', ['Kisah lama', 'Kesabaran', 'Bertahan', 'Kapan cukup']]]
+  },
+  cialdini: {
+    author: 'Robert Cialdini', work: 'Influence', style: 'Sains persuasi', group: 'bisnis', color: '#0e6377',
+    fit: 'Pemasaran, penipuan, iklan, dan literasi konsumen',
+    sample: 'Barista itu memberi Anda sepotong kue gratis. "Coba saja," katanya. Dua menit kemudian Anda memesan kopi yang lebih mahal, dan merasa itu ide Anda sendiri. Potongan kue itu bukan keramahan semata. Itu sebuah tombol, dan Anda baru saja menekannya.',
+    tone: 'Setengah akademis, renyah, seperti orang yang membongkar trik sulap.',
+    rhythm: 'Kasus, percobaan, penjelasan, lalu cara melindungi diri.',
+    evidence: 'Kejadian lapangan, penelitian yang benar-benar dikenal, mekanisme, pertahanan.',
+    imagery: 'Tombol, pesulap, etalase, tetangga di depan pintu.',
+    moves: ['Beri nama pada prinsipnya, misalnya balas budi, kelangkaan, atau otoritas', 'Tunjukkan pemicu yang membuat orang bertindak otomatis', 'Akui bahwa penulis juga pernah terkena', 'Akhiri dengan cara bertahan'],
+    never: ['Menyebut penelitian yang tidak pasti ada', 'Mengajarkan cara menipu', 'Teori tanpa kasus'],
+    open: [['Kasus penipuan', 'Ceritakan satu modus yang umum dari sudut korban yang cerdas'], ['Kejadian di toko', 'Mulai dengan keputusan belanja yang tidak masuk akal'], ['Pengakuan', 'Penulis mengaku pernah tertipu dan penasaran kenapa']],
+    close: [['Cara bertahan', 'Beri satu pertanyaan yang bisa diajukan sebelum berkata ya'], ['Prinsip dalam satu kalimat', 'Ringkas prinsipnya sampai mudah diingat']],
+    shapes: [['principle-lab', 'Laboratorium prinsip', ['Kasus lapangan', 'Penelitian', 'Cara kerjanya', 'Pertahanan']], ['tactic-expose', 'Membongkar taktik', ['Skenario', 'Polanya', 'Bukti', 'Cara bertahan']], ['compliance-chronicle', 'Mengapa kita menurut', ['Kejadian', 'Pola sosial', 'Bukti', 'Penawar']], ['defense-guide', 'Panduan bertahan', ['Ancaman', 'Pemicu otomatis', 'Tanda bahaya', 'Kewaspadaan']]]
+  }
+};
+
+const STRENGTHS = {
+  ringan: ['Halus', 'Terasa sedikit, cocok untuk pembaca umum', 'Gunakan gaya ini secara halus: utamakan informasi yang jelas, biarkan gaya terasa hanya pada pembuka, penutup, dan pilihan sudut pandang. Pakai 1 gerakan khas.'],
+  sedang: ['Seimbang', 'Gaya jelas terasa, isi tetap utama', 'Gunakan gaya ini secara jelas dan konsisten di seluruh artikel tanpa mengorbankan kejelasan isi. Pakai 2 gerakan khas.'],
+  kental: ['Kental', 'Gaya penuh dari awal sampai akhir', 'Gunakan gaya ini sepenuhnya: ritme, sudut pandang, dan citraan harus langsung dikenali di setiap paragraf. Pakai minimal 3 gerakan khas, tetapi jangan menjadi parodi.']
+};
+const ADDRESS = { auto: ['Ikuti gaya penulis', ''], anda: ['Anda', 'Sapa pembaca dengan "Anda".'], kamu: ['kamu', 'Sapa pembaca dengan "kamu".'], netral: ['Tanpa sapaan', 'Jangan menyapa pembaca secara langsung.'] };
+const READERS = { umum: ['Umum', 'pembaca umum yang belum mendalami topik'], pelajar: ['Pelajar SMP dan SMA', 'pelajar SMP dan SMA; jelaskan setiap istilah, hindari kata kasar dan konten dewasa'], mahasiswa: ['Mahasiswa', 'mahasiswa; boleh memakai konsep akademis dengan penjelasan singkat'], profesional: ['Profesional', 'pembaca profesional yang sibuk; padat dan relevan dengan pekerjaan'] };
+const ARTS = { none: 'Tanpa', geometric: 'Geometris', 'hybrid-fusion': 'Gabungan', gradient: 'Gradien', wireframe: 'Konstelasi', bauhaus: 'Bauhaus', topographic: 'Topografi' };
+const IDEAS = ['Masa depan kecerdasan buatan', 'Mengapa kita mudah cemas', 'Sejarah sepiring nasi', 'Menunda pekerjaan', 'Hidup tanpa media sosial'];
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const persona = k => PERSONAS[has(PERSONAS, k) ? k : 'harari'];
+
+// ============================================================
+// PENYIMPANAN. Kunci arsip sama dengan v5, jadi artikel lama tetap terbaca.
+// ============================================================
+const STORE = 'nexus_gen5_articles', FORM = 'nexus_form_v6';
+const loadArts = () => { try { const a = JSON.parse(localStorage.getItem(STORE)); return Array.isArray(a) ? a : []; } catch { return []; } };
+function saveArts(list) {
+  try { localStorage.setItem(STORE, JSON.stringify(list)); return true; } catch { return false; }
+}
+
+const DEFAULTS = { topic: '', persona: 'harari', shape: 'grand-historical', strength: 'sedang', open: '', close: '', address: 'auto', reader: 'umum', words: 800, art: 'geometric', quiz: true };
+let form = { ...DEFAULTS };
+try { form = { ...form, ...JSON.parse(localStorage.getItem(FORM)) }; } catch {}
+function checkForm() {
+  if (!has(PERSONAS, form.persona)) form.persona = 'harari';
+  const p = PERSONAS[form.persona];
+  if (!p.shapes.some(s => s[0] === form.shape)) form.shape = p.shapes[0][0];
+  if (!p.open.some(o => o[0] === form.open)) form.open = '';
+  if (!p.close.some(o => o[0] === form.close)) form.close = '';
+  for (const [k, set] of [['strength', STRENGTHS], ['address', ADDRESS], ['reader', READERS], ['art', ARTS]]) if (!has(set, form[k])) form[k] = DEFAULTS[k];
+  form.words = Math.min(1500, Math.max(300, +form.words || 800));
+}
+const keepForm = () => { try { localStorage.setItem(FORM, JSON.stringify(form)); } catch {} };
+let previous = null;   // artikel yang sedang dilanjutkan
+let current = null;    // artikel yang sedang dibaca
+let group = '';
+
+// ============================================================
+// FORMULIR
+// ============================================================
+const opts = (o, i = 0) => Object.entries(o).map(([k, v]) => `<option value="${k}">${esc(Array.isArray(v) ? v[i] : v)}</option>`).join('');
+
+function drawGroups() {
+  $('groups').innerHTML = [['', 'Semua'], ...Object.entries(GROUPS)].map(([k, n]) => `<button class="chip" type="button" data-g="${k}" aria-pressed="${k === group}">${n}</button>`).join('');
+}
+function drawList() {
+  const q = $('search').value.trim().toLowerCase();
+  let html = '';
+  for (const [g, name] of Object.entries(GROUPS)) {
+    if (group && g !== group) continue;
+    const items = Object.entries(PERSONAS).filter(([, p]) => p.group === g && (!q || `${p.author} ${p.style} ${p.work} ${p.fit}`.toLowerCase().includes(q)));
+    if (items.length) html += `<h3>${name}</h3>` + items.map(([k, p]) => `<label class="v" style="--c:${p.color}"><input class="sr" type="radio" name="persona" value="${k}" ${k === form.persona ? 'checked' : ''}><i></i><span><b>${p.author}</b><small>${p.style}</small></span></label>`).join('');
+  }
+  $('list').innerHTML = '<legend class="sr">Persona penulisan</legend>' + (html || '<p class="none">Tidak ada yang cocok. Coba kata lain, misalnya "uang" atau "sejarah".</p>');
+}
+function drawPersona() {
+  const p = PERSONAS[form.persona];
+  document.documentElement.style.setProperty('--v', p.color);
+  $('vStyle').textContent = p.style;
+  $('vAuthor').textContent = `Terinspirasi ${p.author}, ${p.work}`;
+  $('vSample').textContent = p.sample;
+  $('vFit').innerHTML = `<b>Cocok untuk:</b> ${esc(p.fit)}`;
+  $('shapes').innerHTML = '<legend>Alur artikel</legend>' + p.shapes.map(([k, n, st]) => `<label class="shape"><input type="radio" name="shape" value="${k}" ${k === form.shape ? 'checked' : ''}><b>${n}</b><ol>${st.map(s => `<li>${s}</li>`).join('')}</ol></label>`).join('');
+  $('traits').innerHTML = [['Nada', p.tone], ['Irama', p.rhythm], ['Ciri khas', p.moves[0] + '. ' + p.moves[1] + '.'], ['Dihindari', p.never.join('. ') + '.']].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  for (const w of ['open', 'close']) {
+    $(w).innerHTML = '<option value="">Pilihkan yang paling cocok</option>' + p[w].map(o => `<option>${esc(o[0])}</option>`).join('');
+    $(w).value = form[w];
+  }
+  hints();
+}
+function hints() {
+  const p = PERSONAS[form.persona];
+  for (const w of ['open', 'close']) $(w + 'Hint').textContent = p[w].find(o => o[0] === form[w])?.[1] || '';
+  $('strengthHint').textContent = STRENGTHS[form.strength][1] + '.';
+  $('wordsHint').textContent = `Sekitar ${form.words} kata, ${Math.max(1, Math.round(form.words / 200))} menit baca`;
+  $('sum').innerHTML = `<b>${p.author}</b><span>${p.shapes.find(s => s[0] === form.shape)[1]}, gaya ${STRENGTHS[form.strength][0].toLowerCase()}, </span>${form.words} kata`;
+}
+let artTimer;
+function drawArts() {
+  const t = form.topic.trim() || 'Nexus';
+  $('arts').innerHTML = Object.entries(ARTS).map(([k, n]) => `<label class="art"><span>${k === 'none' ? 'Tanpa' : makeSVG(t, k, 'mini')}</span><input class="sr" type="radio" name="art" value="${k}" ${k === form.art ? 'checked' : ''}>${k === 'none' ? 'Teks saja' : n}</label>`).join('');
+}
+function drawForm() {
+  checkForm();
+  $('topic').value = form.topic; grow();
+  $('words').value = form.words; $('quiz').checked = form.quiz;
+  $('address').value = form.address; $('reader').value = form.reader;
+  document.querySelectorAll('[name=strength]').forEach(r => r.checked = r.value === form.strength);
+  $('cont').hidden = !previous; if (previous) $('contTitle').textContent = previous.title;
+  drawList(); drawPersona(); drawArts();
+}
+function grow() { const t = $('topic'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; }
+function setTopic(v) { form.topic = v; $('topic').value = v; grow(); topicOk(true); drawArts(); keepForm(); }
+function topicOk(ok) { $('topicErr').hidden = ok; $('topic').setAttribute('aria-invalid', !ok); }
+function choosing(on) {
+  $('voices').classList.toggle('choosing', on); $('finder').classList.toggle('on', on);
+  if (on) document.querySelector('[name=persona]:checked')?.closest('label').scrollIntoView({ block: 'center' });
+  else $('voiceSec').scrollIntoView();
+}
+
+// ============================================================
+// PROMPT. Satu pembangun untuk semua persona; bedanya hanya di data.
+// ============================================================
+const SYSTEM = 'Anda penulis dan editor majalah berbahasa Indonesia. Anda menulis artikel orisinal dengan teknik gaya yang diminta, akurat, hidup, dan enak dibaca. Balas hanya dengan artikel dalam format Markdown.';
+function buildPrompt(f, prev) {
+  const p = PERSONAS[f.persona], li = a => a.map(x => `- ${x}`).join('\n');
+  const [, shapeName, steps] = p.shapes.find(s => s[0] === f.shape);
+  const tech = (w, name) => {
+    const pick = p[w].find(o => o[0] === f[w]);
+    return pick ? `${name}: ${pick[0]}. ${pick[1]}.` : `${name}: pilih satu yang paling cocok dengan topik.\n${li(p[w].map(o => `${o[0]}: ${o[1]}.`))}`;
+  };
+  const cont = prev ? `
+# LANJUTAN
+Artikel ini melanjutkan "${prev.title}". Jangan mengulang isinya. Kembangkan sudut, bukti, atau akibat yang belum dibahas, dan beri judul baru.
+Bagian yang sudah dibahas: ${prev.heads || 'lihat kutipan'}
+Akhir artikel sebelumnya:
+"""
+${prev.tail}
+"""
+` : '';
+  return `# TUGAS
+Tulis artikel majalah tentang: "${f.topic.trim()}"
+Panjang: sekitar ${f.words} kata${f.quiz ? ', tidak termasuk soal' : ''}.
+Pembaca: ${READERS[f.reader][1]}.
+Bahasa: Indonesia yang baku tetapi luwes. ${ADDRESS[f.address][1]}
+${cont}
+# GAYA: ${p.style} (terinspirasi teknik ${p.author})
+${STRENGTHS[f.strength][2]}
+Nada: ${p.tone}
+Irama kalimat: ${p.rhythm}
+Urutan bukti: ${p.evidence}
+Sumber citraan: ${p.imagery} Sesuaikan dengan topik, jangan dipaksakan.
+
+Gerakan khas:
+${li(p.moves)}
+
+Hindari:
+${li(p.never)}
+
+Contoh rasa bahasa, dengan topik lain. Tiru iramanya, jangan salin kata atau isinya:
+"${p.sample}"
+
+# ALUR: ${shapeName}
+Ikuti urutan ini: ${steps.join(' > ')}.
+Nama langkah hanya panduan untuk Anda. Jangan memakainya sebagai subjudul.
+${tech('open', 'Pembuka')}
+${tech('close', 'Penutup')}
+
+# KEJUJURAN
+- Tulis sebagai penulis orisinal. Jangan mengaku sebagai ${p.author}, jangan menyebut namanya, dan jangan menyalin kalimat dari bukunya.
+- Jangan mengarang data, penelitian, tanggal, kutipan, atau nama orang. Sebut hanya yang benar-benar Anda yakini. Jika tidak yakin, pakai contoh umum atau pengandaian yang jelas terbaca sebagai pengandaian.
+
+# FORMAT
+- Baris pertama: # Judul. Spesifik, memikat, huruf kapital hanya di awal kalimat dan nama diri.
+- ${p.heads === false ? 'Biarkan artikel mengalir tanpa subjudul. Pisahkan pergantian bagian dengan --- pada baris sendiri.' : 'Bagi artikel dengan subjudul ## yang spesifik pada isi, bukan label umum seperti "Pendahuluan" atau "Kesimpulan".'}
+- Paling banyak dua blockquote (>) untuk kalimat terkuat dari artikel ini sendiri.
+- Hindari frasa klise seperti "di era digital ini", "tidak dapat dipungkiri", dan "bukan sekadar X, melainkan Y" yang berulang.
+- ${f.quiz ? 'Setelah penutup, tambahkan "## Uji pemahaman" berisi 5 soal esai singkat bernomor. Bagian ini memakai bahasa biasa dan tanpa jawaban.' : 'Berhenti di penutup. Jangan menambah soal atau rangkuman.'}
+- Langsung mulai dari judul, tanpa pengantar atau komentar.`;
+}
+
+// ============================================================
+// PANGGILAN AI
+// ============================================================
+class AIError extends Error {}
+function readReply(raw) {
+  let t = raw.trim();
+  if (/^[{[]/.test(t)) {
+    try {
+      const j = JSON.parse(t), e = j.error;
+      if (e) throw new AIError(typeof e === 'string' ? e : e.message || 'Mesin AI melaporkan kesalahan.');
+      const got = j.choices?.[0]?.message?.content ?? j.candidates?.[0]?.content?.parts?.[0]?.text ?? j.response ?? j.text ?? j.content ?? j.output ?? j.result ?? j.message;
+      if (typeof got === 'string') t = got.trim();
+    } catch (e) { if (e instanceof AIError) throw e; }
+  }
+  t = t.replace(/<think>[\s\S]*?<\/think>/gi, '').trim().replace(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n?```$/i, '$1').trim();
+  if (/^<(!doctype|html|br|b>)/i.test(t)) throw new AIError('Mesin AI membalas dengan halaman kesalahan, bukan artikel.');
+  if (t.length < 200) throw new AIError(t ? `Balasan terlalu pendek: "${t.slice(0, 160)}"` : 'Mesin AI membalas kosong.');
+  const h = t.search(/^#\s/m);              // buang basa-basi sebelum judul
+  return h > 0 && h < 400 ? t.slice(h) : t;
+}
+const clean = html => window.DOMPurify ? DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'input', 'button', 'iframe'] }) : null;
+function toHtml(md) {
+  const safe = window.marked && window.DOMPurify && clean(marked.parse(md));
+  // Bila pustaka gagal dimuat, artikel tetap tampil sebagai teks sederhana
+  return safe || md.split(/\n{2,}/).map(b => { const m = b.match(/^(#{1,3})\s+(.*)/); return m ? `<h${m[1].length}>${esc(m[2])}</h${m[1].length}>` : `<p>${esc(b)}</p>`; }).join('');
+}
+
+let job = null;
+function busy(state, msg) {
+  const d = $('busy'), run = state === 'run';
+  $('busyRun').hidden = !run;
+  $('busyH').textContent = run ? 'Sedang menulis' : 'Artikel belum jadi';
+  $('busyP').textContent = msg;
+  $('busyA').innerHTML = run ? '<button class="btn" data-b="stop">Batalkan</button>' : '<button class="btn main" data-b="again">Coba lagi</button><button class="btn" data-b="engine">Ganti mesin AI</button><button class="btn" data-b="shut">Tutup</button>';
+  if (!d.open) d.showModal();
+}
+async function generate() {
+  if (job) return;
+  form.topic = $('topic').value;
+  if (!form.topic.trim()) { topicOk(false); $('topic').focus(); return; }
+  const f = { ...form }, prev = previous, p = PERSONAS[f.persona], api = $('engine').value;
+  const me = job = new AbortController(), t0 = Date.now();
+  busy('run', `"${f.topic.trim()}" dengan gaya ${p.style.toLowerCase()}`);
+  const tick = () => $('busyT').textContent = `${Math.round((Date.now() - t0) / 1000)} detik`; tick();
+  const clock = setInterval(tick, 1000);
+  const limit = setTimeout(() => me.abort('waktu'), 180000);
+  try {
+    const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: buildPrompt(f, prev), system: SYSTEM }), signal: me.signal });
+    const raw = await r.text();
+    if (!r.ok) throw new AIError(`Mesin AI menolak permintaan (kode ${r.status}). Coba lagi sebentar lagi atau ganti mesin.`);
+    const box = document.createElement('template'); box.innerHTML = toHtml(readReply(raw));
+    const h1 = box.content.querySelector('h1'), title = h1?.textContent.trim() || f.topic.trim(); h1?.remove();
+    const now = new Date();
+    const art = { v: 2, id: 'art_' + now.getTime(), title, topic: f.topic.trim(), audience: `${p.style} (${p.author})`, personaKey: f.persona, blueprintKey: f.shape, settings: f, contentHtml: box.innerHTML, date: now.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }), apiUrl: api, wordCount: f.words, illustrationType: f.art };
+    const saved = saveArts([art, ...loadArts()]);
+    previous = null; current = art; count(); $('busy').close(); location.hash = 'baca/' + art.id;
+    toast(saved ? 'Artikel selesai dan masuk arsip.' : 'Penyimpanan browser penuh. Unduh artikel ini sebelum menutup halaman.');
+  } catch (e) {
+    if (me.signal.aborted && me.signal.reason !== 'waktu') return $('busy').close();
+    console.error(e);
+    busy('fail', me.signal.aborted ? 'Mesin AI tidak menjawab dalam 3 menit. Coba lagi, pendekkan artikelnya, atau ganti mesin.'
+      : e instanceof AIError ? e.message : 'Tidak bisa terhubung ke mesin AI. Periksa koneksi internet, atau ganti mesin bila koneksi Anda baik.');
+  } finally { clearInterval(clock); clearTimeout(limit); job = null; }
+}
+
+// ============================================================
+// ILUSTRASI SVG
+// ============================================================
+function makeSVG(topic, style, suffix = '') {
+  let hash = 0; for (const c of topic) hash = (hash * 31 + c.codePointAt(0)) | 0;
+  let s = Math.abs(hash) || 7;
+  const R = (a = 1, b = 0) => { s = (s * 48271) % 2147483647; return +(b + (s / 2147483647) * (a - b)).toFixed(1); };
+  const rnd = () => { s = (s * 48271) % 2147483647; return s / 2147483647; };
+  for (let i = 0; i < 5; i++) rnd();
+  const pal = { geometric: ['#0d9488', '#0f766e', '#f59e0b', '#ef4444', '#5eead4', '#1e293b'], gradient: ['#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#f43f5e', '#f59e0b', '#10b981'], wireframe: ['#38bdf8', '#818cf8', '#c084fc', '#2dd4bf', '#a3e635'], bauhaus: ['#dc2626', '#2563eb', '#facc15', '#0f172a'], topographic: ['#34d399', '#a7f3d0', '#6ee7b7'], 'hybrid-fusion': ['#4f46e5', '#ec4899', '#06b6d4', '#f59e0b', '#8b5cf6'] }[style];
+  if (!pal) return '';
+  const C = () => pal[Math.floor(rnd() * pal.length)], id = `n${Math.abs(hash)}${style}${suffix}`, W = 800, H = 400;
+  const bg = c => `<rect width="${W}" height="${H}" fill="${c}"/>`;
+  let o = '';
+  if (style === 'geometric' || style === 'hybrid-fusion') {
+    const hy = style !== 'geometric';
+    o = hy ? `<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="${pal[0]}"/><stop offset="1" stop-color="${C()}"/></linearGradient></defs>${bg(`url(#${id})`)}` : bg('#eef4f5');
+    for (let i = 0; i < (hy ? 12 : 14); i++) {
+      const x = R(W), y = R(H), r = R(140, 35), a = R(360), fo = hy ? .5 : .75, k = Math.floor(rnd() * 3);
+      o += k === 0 ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${C()}" opacity="${fo}"/>` : k === 1 ? `<rect x="${x - r / 2}" y="${y - r / 2}" width="${r}" height="${r}" fill="${C()}" opacity="${fo}" transform="rotate(${a} ${x} ${y})"/>` : `<path d="M${x} ${y - r}l${r} ${r * 1.5}h${-2 * r}z" fill="${C()}" opacity="${fo}" transform="rotate(${a} ${x} ${y})"/>`;
+    }
+    if (hy) { let d = ''; for (let x = 0; x <= W; x += 40) d += `M${x} 0V${H}`; for (let y = 0; y <= H; y += 40) d += `M0 ${y}H${W}`; o += `<path d="${d}" stroke="#fff" opacity=".22"/>`; }
+  } else if (style === 'gradient') {
+    o = `<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="${C()}"/><stop offset=".5" stop-color="${C()}"/><stop offset="1" stop-color="${C()}"/></linearGradient><filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="55"/></filter></defs>${bg(`url(#${id})`)}`;
+    for (let i = 0; i < 4; i++) o += `<circle cx="${R(W)}" cy="${R(H)}" r="${R(230, 110)}" fill="${C()}" opacity=".7" filter="url(#${id}b)"/>`;
+  } else if (style === 'wireframe') {
+    const pts = Array.from({ length: 26 }, () => [R(W - 20, 20), R(H - 20, 20)]); o = bg('#0f172a');
+    pts.forEach((a, i) => pts.slice(i + 1).forEach(b => { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < 170) o += `<path d="M${a}L${b}" stroke="${pal[i % pal.length]}" stroke-width="1.5" opacity="${(1 - d / 200).toFixed(2)}"/>`; }));
+    pts.forEach(a => o += `<circle cx="${a[0]}" cy="${a[1]}" r="${R(7, 3)}" fill="#fff"/>`);
+  } else if (style === 'bauhaus') {
+    o = bg('#f1efe6');
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) {
+      const k = Math.floor(rnd() * 5), X = x * 200, Y = y * 200, a = Math.floor(rnd() * 4) * 90, c = C(); let d = C(); if (d === c) d = '#f1efe6';
+      o += `<rect x="${X}" y="${Y}" width="200" height="200" fill="${d}"/><g fill="${c}" transform="rotate(${a} ${X + 100} ${Y + 100})">` + [`<circle cx="${X + 100}" cy="${Y + 100}" r="75"/>`, `<path d="M${X} ${Y}h200a200 200 0 0 1-200 200z"/>`, `<path d="M${X} ${Y}h200l-200 200z"/>`, `<path d="M${X} ${Y + 100}a100 100 0 0 1 200 0z"/>`, `<path d="M${X} ${Y + 20}h200v35H${X}zm0 65h200v35H${X}zm0 65h200v35H${X}z"/>`][k] + '</g>';
+    }
+  } else {
+    o = bg('#043a31') + `<g fill="none" stroke="${C()}" stroke-width="1.6" opacity=".65">`;
+    const f = [R(5, 2), R(6, 3)], h = [R(6), R(6)], a = [R(60, 25), R(35, 12)];
+    for (let i = -8; i < 40; i++) { let d = ''; for (let x = 0; x <= W; x += 20) d += `${d ? 'L' : 'M'}${x} ${(i * 13 + a[0] * Math.sin(x / W * f[0] * 2 + h[0] + i * .06) + a[1] * Math.sin(x / W * f[1] * 3 + h[1] - i * .1)).toFixed(1)}`; o += `<path d="${d}"/>`; }
+    o += '</g>';
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${o}</svg>`;
+}
+
+// ============================================================
+// BACA, ARSIP, EKSPOR
+// ============================================================
+function artHtml(a) {
+  const body = clean(a.contentHtml || '');
+  if (body === null) return `<h1>${esc(a.title)}</h1><p>Pustaka pembaca gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.</p>`;
+  if (a.v !== 2) return body;                                 // artikel v5: judul dan gambar sudah menyatu
+  const svg = makeSVG(a.topic, a.illustrationType);
+  return `<h1>${esc(a.title)}</h1>${svg ? `<figure>${svg}</figure>` : ''}<div class="prose-body">${body}</div>`;
+}
+function creditText(a) { const p = persona(a.personaKey); return `${a.date || ''}. Ditulis dengan bantuan AI, terinspirasi gaya ${p.author}. Bukan karya penulis tersebut. Periksa kembali fakta sebelum diterbitkan.`; }
+function read(id) {
+  const a = current?.id === id ? current : loadArts().find(x => x.id === id);
+  if (!a) return location.replace('#arsip');
+  current = a;
+  document.documentElement.style.setProperty('--v', persona(a.personaKey).color);
+  $('content').innerHTML = artHtml(a); $('credit').textContent = creditText(a);
+  document.title = a.title + ' | Nexus';
+}
+function drawRows() {
+  const q = $('find').value.trim().toLowerCase(), all = loadArts(), list = all.filter(a => !q || `${a.title} ${a.topic}`.toLowerCase().includes(q));
+  $('find').hidden = all.length < 6;
+  if (!all.length) return $('rows').innerHTML = '<div class="empty"><h2 style="margin:0;color:inherit;font-size:1.25rem">Belum ada artikel</h2><p>Setiap artikel yang Anda buat tersimpan otomatis di browser ini.</p><a class="btn main" href="#tulis" style="text-decoration:none">Tulis artikel pertama</a></div>';
+  if (!list.length) return $('rows').innerHTML = '<p class="none">Tidak ada judul yang cocok.</p>';
+  let day = null, html = '';
+  for (const a of list) {
+    const p = persona(a.personaKey);
+    if (a.date !== day) html += `<h2>${esc(day = a.date) || 'Tanpa tanggal'}</h2>`;
+    html += `<div class="row" style="--c:${p.color}"><a href="#baca/${esc(encodeURIComponent(a.id))}"><b>${esc(a.title || a.topic || 'Tanpa judul')}</b><small>Gaya ${esc(p.author)}</small></a><button data-del="${esc(a.id)}" aria-label="Hapus ${esc(a.title)}"><svg class="ic"><use href="#i-trash"/></svg></button></div>`;
+  }
+  $('rows').innerHTML = html;
+}
+function count() { const n = loadArts().length; $('count').textContent = n ? `(${n})` : ''; }
+function remove(id) {
+  const list = loadArts(), i = list.findIndex(a => a.id === id); if (i < 0) return;
+  const [gone] = list.splice(i, 1); saveArts(list); drawRows(); count();
+  toast('Artikel dihapus.', () => { const l = loadArts(); l.splice(i, 0, gone); saveArts(l); drawRows(); count(); });
+}
+const slug = a => (a.title || a.topic || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80).replace(/-$/, '') || String(a.id).replace(/\W/g, '-');
+function exportDoc(a) {
+  return `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(a.title)} | Nexus</title>
+<link href="${document.querySelector('link[href*="css2"]').href.replace(/&/g, '&amp;')}" rel="stylesheet">
+<style>:root{--v:${persona(a.personaKey).color}}*{box-sizing:border-box}body{margin:0;background:#eaf0f3}article{background:#fff;max-width:820px;margin:2rem auto;padding:clamp(1.5rem,6vw,4.5rem);border-top:10px solid var(--v)}@media(max-width:560px){article{margin:0}}@media print{body{background:#fff}article{margin:0;padding:0;border:0;max-width:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+${$('proseCss').textContent}</style></head><body><article><div class="prose">${artHtml(a)}</div><p class="credit">${esc(creditText(a))}</p></article></body></html>`;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; document.body.append(x); x.select();
+  const ok = document.execCommand('copy'); x.remove(); return ok;
+}
+const actions = {
+  async copy() { toast(await copyText($('content').innerText) ? 'Teks artikel disalin.' : 'Browser menolak menyalin. Blok teksnya, lalu salin manual.'); },
+  html() {
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([exportDoc(current)], { type: 'text/html;charset=utf-8' }));
+    a.href = u; a.download = slug(current) + '.html'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('File HTML diunduh.');
+  },
+  print() { window.print(); },
+  async server(btn) {
+    btn.disabled = true; toast('Menyimpan ke server…');
+    try {
+      const r = await fetch('save.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename: slug(current), content: exportDoc(current) }) });
+      const j = await r.json(); toast(j.success ? 'Artikel disimpan di server.' : `Server menolak: ${j.message || 'tanpa keterangan'}`);
+    } catch { toast('Tidak tersimpan. Pastikan save.php ada di folder yang sama di server.'); }
+    btn.disabled = false;
+  },
+  redo() { previous = null; reuse(); location.hash = 'tulis'; setTimeout(() => $('voiceSec').scrollIntoView(), 60); },
+  next() {
+    const box = document.createElement('div'); box.innerHTML = clean(current.contentHtml || '') || '';
+    const hs = [...box.querySelectorAll('h2')], quiz = hs.find(h => /uji pemahaman|kuis/i.test(h.textContent));
+    while (quiz?.nextSibling) quiz.nextSibling.remove(); quiz?.remove(); box.querySelectorAll('figure,h1').forEach(n => n.remove());
+    const text = box.textContent.replace(/\s+/g, ' ').trim();
+    previous = { title: current.title, heads: hs.filter(h => h !== quiz).map(h => h.textContent.trim()).join('; '), tail: text.slice(-1800) };
+    reuse(); location.hash = 'tulis';
+  }
+};
+function reuse() {
+  const a = current;
+  form = { ...form, ...(a.settings || {}), topic: String(a.topic || a.title || '').replace(/^Lanjutan:\s*/i, ''), persona: a.personaKey, shape: a.blueprintKey, words: a.wordCount, art: a.illustrationType };
+  checkForm(); keepForm();
+}
+let toastTimer;
+function toast(msg, undo) {
+  const t = $('toast'), b = t.querySelector('button'); t.querySelector('span').textContent = msg;
+  b.hidden = !undo; b.onclick = () => { undo(); t.classList.remove('on'); };
+  t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), undo ? 8000 : 4500);
+}
+
+// ============================================================
+// NAVIGASI. Memakai hash supaya tombol Kembali browser berfungsi.
+// ============================================================
+function route() {
+  const [view, id] = location.hash.slice(1).split('/'), v = ['arsip', 'baca'].includes(view) ? view : 'tulis';
+  for (const x of ['tulis', 'arsip', 'baca']) $(x).hidden = x !== v;
+  $('top').hidden = v === 'baca'; $('menu').open = false;
+  document.querySelectorAll('.tabs a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.title = 'Nexus, tulis artikel dengan gaya 22 penulis';
+  if (v === 'tulis') drawForm();
+  if (v === 'arsip') { document.documentElement.style.setProperty('--v', PERSONAS[form.persona].color); drawRows(); }
+  if (v === 'baca') read(decodeURIComponent(id || ''));
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// MULAI
+// ============================================================
+$('ideas').innerHTML = IDEAS.map(i => `<button class="chip" type="button">${i}</button>`).join('');
+$('strength').innerHTML = Object.entries(STRENGTHS).map(([k, v]) => `<label><input class="sr" type="radio" name="strength" value="${k}">${v[0]}</label>`).join('');
+$('address').innerHTML = opts(ADDRESS); $('reader').innerHTML = opts(READERS);
+$('engine').innerHTML = ENGINES.map(e => `<option value="${e.url}">${e.name}</option>`).join('');
+drawGroups();
+
+$('ideas').onclick = e => e.target.matches('.chip') && setTopic(e.target.textContent);
+$('topic').oninput = () => { form.topic = $('topic').value; grow(); topicOk(true); keepForm(); clearTimeout(artTimer); artTimer = setTimeout(drawArts, 350); };
+$('topic').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (e.ctrlKey || e.metaKey) generate(); } };
+$('search').oninput = drawList;
+$('groups').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { group = b.dataset.g; drawGroups(); drawList(); $('groups').querySelector('[aria-pressed=true]').focus(); } };
+$('swap').onclick = () => choosing(true);
+$('list').onclick = e => { if ($('voices').matches('.choosing') && e.target.name !== 'persona' && e.target.closest('.v')) setTimeout(() => choosing(false)); };
+$('contOff').onclick = () => { previous = null; $('cont').hidden = true; };
+$('tulis').onchange = e => {
+  const t = e.target, key = t.name || t.id;
+  if (key === 'persona') { form.persona = t.value; form.shape = form.open = form.close = ''; checkForm(); drawPersona(); }
+  else if (['shape', 'strength', 'art', 'open', 'close', 'address', 'reader'].includes(key)) { form[key] = t.value; hints(); }
+  else if (key === 'quiz') form.quiz = t.checked;
+  else return;
+  keepForm();
+};
+$('words').oninput = () => { form.words = +$('words').value; hints(); keepForm(); };
+$('make').onclick = generate;
+$('busy').oncancel = e => { e.preventDefault(); job ? job.abort('batal') : $('busy').close(); };
+$('busyA').onclick = e => {
+  const b = e.target.dataset.b;
+  if (b === 'stop') job?.abort('batal');
+  if (b === 'again') generate();
+  if (b === 'shut' || b === 'engine') $('busy').close();
+  if (b === 'engine') { $('engine').closest('details').open = true; $('engine').focus(); $('engine').scrollIntoView({ block: 'center' }); }
+};
+$('find').oninput = drawRows;
+$('rows').onclick = e => { const b = e.target.closest('[data-del]'); if (b) remove(b.dataset.del); };
+$('baca').onclick = e => { const b = e.target.closest('[data-do]'); if (b) { $('menu').open = false; actions[b.dataset.do](b); } };
+document.addEventListener('click', e => { if (!e.target.closest('#menu')) $('menu').open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('menu').open = false; });
+window.addEventListener('hashchange', route);
+count();
+document.addEventListener('DOMContentLoaded', route);   // menunggu pustaka defer
+</script>
+</body>
+</html>
