@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Wadah interlock</title>
+<meta name="claude:search" content="Generator wadah 3D parametrik yang saling mengunci (parametric interlocking container generator). Pilih bentuk segitiga, persegi, segienam, lingkaran, huruf L dan lainnya, atur kait horizontal dan tumpukan vertikal, susun modul di tampilan 3D, lalu unduh STL atau 3MF untuk cetak 3D. Panel putih di sisi panggung biru kobalt.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*__FONTS__*/
+:root{color-scheme:light dark;--stage:light-dark(#2b4be0,#141d5c);--pn:light-dark(#fff,#0f1236);--pn2:light-dark(#edf0ff,#1b2052);--ink:light-dark(#0e1238,#f1f3ff);--mut:light-dark(#4d5380,#aab1dd);--ln:light-dark(#cfd6f7,#333a7a);--pri:light-dark(#2b4be0,#8da0ff);--on:light-dark(#fff,#0b0f35);--hot:#ff6b2c;--ok:light-dark(#0b7a4b,#5fd3a8);--bad:light-dark(#c0221c,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:400 15px/1.45 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--pn);display:grid;grid-template:auto minmax(0,1fr)/392px minmax(0,1fr);grid-template-areas:"head stage" "panel stage";overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--pn2);border-radius:10px;min-height:40px;padding:6px 12px;font-weight:500}
+button:hover{filter:brightness(.96)}button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--hot);color:#1c0a00;font-weight:600}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{grid-area:head;display:flex;align-items:center;gap:6px;padding:12px 16px 8px}
+h1{font-size:21px;line-height:1.1;font-weight:700;margin:0;flex:1;letter-spacing:-.01em}
+.ic{width:40px;padding:0;display:grid;place-items:center}.ic svg{width:20px;height:20px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+aside{grid-area:panel;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0 12px 10px}
+nav button{padding:4px 2px;font-size:14px;background:none;border-radius:8px}
+nav button[aria-selected=true]{background:var(--pri);color:var(--on)}
+#panes{overflow-y:auto;flex:1;padding:4px 16px 28px;border-top:1px solid var(--ln);scrollbar-width:thin}
+.pane{display:none}.pane.on{display:block}
+h2{font-size:16px;font-weight:600;margin:20px 0 8px}
+p.h{margin:0 0 10px;color:var(--mut);font-size:14px}
+.g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+.g.w{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;line-height:1.15;border:2px solid transparent;font-weight:400;min-height:76px}
+.t svg{width:44px;height:38px;fill:var(--pri);stroke:none}.t svg.l{fill:none;stroke:var(--pri);stroke-width:2.4;stroke-linejoin:round}
+.t[aria-pressed=true]{border-color:var(--hot);background:var(--pn);font-weight:600}
+.presets{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.presets button{flex:none;white-space:nowrap;background:var(--pri);color:var(--on)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:0 10px;align-items:center;padding:5px 0}
+.r label{font-size:14.5px}.r input[type=range]{grid-column:1/-1}input[type=range]{appearance:none;width:100%;height:28px;margin:0;background:linear-gradient(var(--ln),var(--ln)) center/100% 5px no-repeat;border-radius:3px;cursor:pointer}input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:10px;background:var(--hot);border:3px solid var(--pn);box-shadow:0 0 0 1.5px var(--hot)}input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:10px;background:var(--hot);border:3px solid var(--pn);box-shadow:0 0 0 1.5px var(--hot)}
+.num{display:flex;align-items:center;background:var(--pn2);border-radius:8px;padding-right:8px;font-size:14px}.num input{width:100%;border:0;background:none;text-align:right;padding:6px 4px;font-size:15px;appearance:textfield}.num span{color:var(--mut);flex:none}.num input{flex:1}
+input::-webkit-inner-spin-button{appearance:none}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;cursor:pointer}.sw input{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--ln);position:relative;margin:0;flex:none;cursor:pointer}.sw input:checked{background:var(--pri)}.sw input::after{content:"";position:absolute;width:18px;height:18px;border-radius:9px;background:#fff;left:3px;top:3px;transition:left .15s}.sw input:checked::after{left:21px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--pn2);border-radius:10px;padding:4px}.seg button{flex:1 1 auto;min-height:36px;background:none;font-size:14px;padding:4px 8px}.seg button[aria-pressed=true]{background:var(--pri);color:var(--on)}
+select,input.tx,textarea{width:100%;border:1.5px solid var(--ln);background:var(--pn);border-radius:9px;padding:9px 10px;font-size:16px}
+select{min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1 1 auto}
+#emap{display:block;width:100%;height:230px;background:var(--pn2);border-radius:12px}
+#emap .e{cursor:pointer;outline:0}#emap .e:hover circle,#emap .e:focus circle{stroke:var(--hot);stroke-width:3}#emap text{font:600 11px Rubik,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ck{list-style:none;margin:8px 0;padding:0}.ck li{display:flex;gap:8px;padding:6px 0;font-size:14.5px;border-bottom:1px solid var(--ln)}.ck b{flex:none;width:66px;font-weight:600}.ck .ok b{color:var(--ok)}.ck .no b{color:var(--bad)}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}.part small{color:var(--mut);font-size:13.5px;grid-column:1}.part button{grid-row:1/3;grid-column:2}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}.big div{background:var(--pn2);border-radius:10px;padding:8px 10px;font-size:13.5px;color:var(--mut)}.big b{display:block;font-size:20px;line-height:1.2;color:var(--ink);font-weight:600}
+main{grid-area:stage;position:relative;background:var(--stage);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.ov{position:absolute;color:#fff}
+#info{left:18px;top:14px;pointer-events:none;max-width:calc(100% - 36px)}#info b{display:block;font-size:24px;font-weight:600;line-height:1.15}#info span{font-size:15px}
+#chip{right:14px;top:14px;background:#fff;color:#0e1238;border-radius:20px;font-size:14px;min-height:36px;display:flex;gap:8px;align-items:center}#chip i{width:11px;height:11px;border-radius:6px;background:#aab1dd}#chip.ok i{background:#12a068}#chip.no i{background:#e02a22}
+#bar{left:50%;transform:translateX(-50%);bottom:14px;background:var(--pn);color:var(--ink);border-radius:16px;padding:6px;display:flex;gap:4px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none;align-items:center}#bar button{white-space:nowrap;background:none;font-size:14px;padding:4px 9px;flex:none}#bar button[aria-pressed=true]{background:var(--pri);color:var(--on)}#bar hr{width:1px;height:24px;border:0;background:var(--ln);margin:0 2px;flex:none}
+#sub{left:50%;transform:translateX(-50%);bottom:76px;background:var(--pn);color:var(--ink);border-radius:14px;padding:6px 14px;display:none;gap:10px;align-items:center;font-size:14px;width:min(400px,calc(100% - 24px))}#sub.on{display:flex}#sub input{flex:1}#sub button{min-height:32px;padding:2px 9px}#sub button[aria-pressed=true]{background:var(--pri);color:var(--on)}
+#sel{left:50%;transform:translateX(-50%);bottom:76px;background:var(--pn);color:var(--ink);border-radius:14px;padding:8px;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}#sel.on{display:flex}#sel .c{width:32px;min-height:32px;padding:0;border-radius:16px;border:3px solid var(--pn)}#sel .c[aria-pressed=true]{border-color:var(--ink)}#sel span{font-size:14px;padding:0 4px}
+.lb{background:#fff;color:#0e1238;border-radius:7px;padding:2px 8px;font-size:14px;font-weight:600;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;display:none}
+#toast{left:50%;top:64px;transform:translateX(-50%);background:#fff;color:#0e1238;border-radius:12px;padding:10px 16px;font-size:15px;display:none;max-width:90%;z-index:3}
+#load{inset:0;display:grid;place-items:center;font-size:20px;font-weight:500;background:var(--stage);z-index:4;text-align:center;padding:20px}
+#busy{position:absolute;left:0;top:0;height:4px;width:100%;background:var(--hot);transform-origin:0 0;transform:scaleX(0);opacity:0}#busy.on{opacity:1;transform:scaleX(.9);transition:transform .8s ease-out}
+dialog{border:0;border-radius:18px;background:var(--pn);color:var(--ink);padding:22px;max-width:560px;width:calc(100% - 32px);max-height:85vh}dialog::backdrop{background:#0b0f35aa}dialog h2:first-child{margin-top:0;font-size:22px}dialog li{margin:6px 0}kbd{background:var(--pn2);border-radius:5px;padding:1px 7px;font:inherit;font-weight:500}
+[hidden]{display:none!important}
+@media(max-width:1000px){body{grid-template-columns:330px minmax(0,1fr)}#info b{font-size:19px}#info span{font-size:14px}#chip{top:auto;bottom:76px;right:10px}#sub.on~#chip,#sel.on~#chip{bottom:auto;top:76px}}
+@media(max-width:700px){body{grid-template:auto 44% minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"head" "stage" "panel"}header{padding:8px 12px}h1{font-size:18px}nav{padding-top:8px}#info{left:12px;top:8px}#info b{font-size:17px}#chip{top:8px!important;bottom:auto!important;font-size:0;gap:0;min-height:30px;padding:4px 9px}#bar{bottom:8px}#sub,#sel{bottom:66px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Wadah interlock</h1>
+<button class="ic" id="undo" aria-label="Urungkan" title="Urungkan (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+<button class="ic" id="redo" aria-label="Ulangi" title="Ulangi (Ctrl+Y)"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+<button class="ic" id="rand" aria-label="Desain acak" title="Desain acak"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+<button class="ic" id="help" aria-label="Bantuan" title="Bantuan"><svg class="i" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18v.01"/></svg></button></header>
+<aside><nav role="tablist" id="tabs"></nav><div id="panes"></div></aside>
+<main><canvas id="cv" aria-label="Tampilan 3D wadah"></canvas><div id="busy"></div>
+<div class="ov" id="info"><b></b><span></span></div>
+<div class="ov" id="sub"></div><div class="ov" id="sel"></div>
+<button class="ov" id="chip"><i></i><span>Memeriksa…</span></button>
+<div class="ov" id="bar"></div>
+<div class="ov lb" id="lx"></div><div class="ov lb" id="ly"></div><div class="ov lb" id="lz"></div>
+<div class="ov" id="toast" role="status"></div><div class="ov" id="load">Menyiapkan mesin 3D…</div></main>
+<dialog id="dlg"><h2>Cara pakai</h2>
+<ol><li>Pilih bentuk dan ukurannya di <b>Bentuk</b>. Semua bentuk memakai panjang sisi yang sama, jadi segitiga bisa dikaitkan ke segienam, persegi ke segidelapan, dan seterusnya.</li>
+<li>Di <b>Kunci</b>, pilih kait samping (horizontal) dan kait tumpuk (vertikal). Bacaan di bawahnya adalah uji tabrakan pada model yang sebenarnya.</li>
+<li>Tambah sekat, tutup, ventilasi, atau teks di <b>Detail</b>.</li>
+<li>Di <b>Susun</b>, ketuk tanda + di panggung untuk menempelkan modul, atau ketuk modul untuk menumpuk, mewarnai, dan menghapusnya.</li>
+<li>Cetak kupon uji dari <b>Unduh</b> dulu. Pakai celah yang masuk mulus tanpa goyang, lalu cetak wadahnya.</li></ol>
+<h2>Saran cetak</h2><ul><li>Tanpa penyangga (support), dasar rata di meja cetak. Tutup pasak dan alur sudah diputar ke posisi cetak.</li><li>Lapisan 0,2 mm, 3 garis dinding. PLA atau PETG.</li><li>Pasang modul dengan menggeser dari atas ke bawah.</li></ul>
+<h2>Pintasan</h2><p><kbd>Ctrl Z</kbd> urungkan, <kbd>Ctrl Y</kbd> ulangi, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ganti tampilan, <kbd>F</kbd> pas layar, <kbd>P</kbd> peragakan, <kbd>R</kbd> putar bentuk yang akan dipasang, <kbd>Del</kbd> hapus modul terpilih.</p>
+<button class="pri" id="dlgx">Tutup bantuan</button></dialog>
+<script type="module">/*__APP__*/</script>
+</body></html>
