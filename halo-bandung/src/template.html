@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Halo Bandung!</title>
+<meta name="claude:search" content="Halo Bandung! adalah game 3D dunia terbuka orisinal berlatar kota Bandung dengan peta jalan dan bangunan skala asli. Pemain berjalan kaki, naik motor, mobil, bus wisata, dan menarik angkot 7-5, menjalankan misi, jajan, serta menemukan landmark seperti Gedung Sate, Braga, dan Pasupati. Open-world driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>/*__FONTS__*/
+:root{color-scheme:dark;--hj:#0f5c3f;--or:#f07f1e;--kr:#f4ead2;--tn:#1c1712}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#16211c;color:var(--kr);font:600 18px/1.35 "Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+#hud>*,#bub,#pops{position:fixed}
+#mb,.pan{background:rgba(20,30,25,.8);border-radius:6px}
+#tl{left:14px;top:14px;display:flex;flex-direction:column;gap:8px;width:min(310px,56vw)}
+.money{padding:8px 14px;background:var(--hj);border-radius:6px;border-bottom:5px solid var(--or)}
+.money b{font:400 27px/1.1 Righteous,sans-serif;display:block}.money span{font-size:16px;opacity:.92}
+.bar{height:6px;border-radius:3px;background:rgba(0,0,0,.4);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#ffd23f}
+.obj{padding:9px 14px}.obj b{display:block;color:#ffc36b;font-weight:700}.obj span{font-size:17px}#tm{font:400 26px Righteous,sans-serif;color:#fff}
+#til{padding:5px 12px;background:#1d3a7c;border-radius:6px;display:flex;gap:6px;align-items:center;width:max-content}#til i{width:14px;height:14px;border-radius:50%;background:#ff5340;border:2px solid #fff}
+#mini{right:14px;top:14px;width:190px;height:170px;border-radius:6px;border:4px solid var(--kr);cursor:pointer;background:#e9e0c9}
+#mb{right:14px;top:192px;padding:0 16px;font-size:16px}
+#str{left:50%;bottom:16px;transform:translateX(-50%);background:var(--hj);color:#fff;border:2px solid #fff;border-radius:5px;padding:3px 16px;font-size:20px;font-weight:700;white-space:nowrap;max-width:64vw;overflow:hidden;text-overflow:ellipsis}
+#spd{right:18px;bottom:14px;font:400 58px/1 Righteous,sans-serif;text-shadow:0 2px 8px #000}#spd small{font:600 18px "Barlow Condensed",sans-serif;margin-left:5px}
+#act{left:50%;bottom:76px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px 16px;font-size:19px;white-space:nowrap}#ak{background:var(--or);color:var(--tn);border-radius:4px;padding:1px 10px;font-weight:700}
+#toast{left:50%;top:18%;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:rgba(20,30,25,.88);padding:9px 18px;border-radius:6px;font-size:20px;text-align:center;max-width:80vw;pointer-events:none}#lm.on~#toast{top:max(18%,160px)}#toast.on{opacity:1;transform:translate(-50%,0)}
+#job{left:14px;bottom:14px;padding:10px 14px;width:236px;background:rgba(20,30,25,.85);border-radius:6px;border-top:6px solid var(--or)}#jr{font-weight:700;font-size:20px;display:block}.row{display:flex;gap:4px;margin:5px 0;justify-content:flex-end}.row i{width:25px;height:19px;border-radius:5px 5px 2px 2px;background:#48554d}.row i.on{background:#ffd23f}#job p{display:flex;justify-content:space-between;font-size:17px}
+#lm{left:calc(50vw + 57px);top:14px;transform:translate(-50%,-24px);opacity:0;transition:.4s;pointer-events:none;width:min(420px,calc(100vw - 566px));background:var(--kr);color:var(--tn);border-radius:6px;padding:14px 20px;border-left:0;border-bottom:7px solid var(--hj)}#lm.on{opacity:1;transform:translate(-50%,0)}#lm b{font:400 27px/1.1 Righteous,sans-serif;color:var(--hj)}
+#pops{left:50%;top:44%;pointer-events:none}#pops b{position:absolute;transform:translateX(-50%);white-space:nowrap;font:400 32px Righteous,sans-serif;color:#ffd23f;text-shadow:0 2px 6px #000;animation:up 1.5s forwards}@keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
+#bub{inset:0;pointer-events:none}#bub p{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#1c1712;border-radius:12px 12px 12px 3px;padding:3px 12px;font-size:18px;white-space:nowrap}
+#dlg{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:min(700px,94vw);background:var(--kr);color:var(--tn);border-radius:8px;padding:18px 24px 14px;border-top:9px solid var(--hj);cursor:pointer;font-size:22px;z-index:5}#dlg b{font:400 23px Righteous,sans-serif;color:var(--hj);display:block}#dlg small{display:block;text-align:right;color:#8a4a10;font-size:17px;margin-top:4px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(18px,5vw,64px);background:linear-gradient(0deg,rgba(9,26,18,.86),rgba(9,26,18,.1) 58%);z-index:6;overflow:auto}#menu.p{background:rgba(9,26,18,.8)}
+h1{margin-top:auto;font:400 clamp(52px,11vw,136px)/.92 Righteous,Impact,sans-serif;color:var(--kr);text-shadow:0 4px 0 var(--hj),0 8px 0 var(--or)}
+#menu>p{font-size:21px;max-width:34em;margin:20px 0 16px}.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.btns button{padding:9px 26px;border-radius:6px;background:var(--hj);font-size:21px;font-weight:700}.btns #go{background:var(--or);color:var(--tn);font:400 25px Righteous,sans-serif}.ql button{background:rgba(244,234,210,.15);font-size:18px;padding:6px 16px}.ql button[aria-pressed=true]{background:var(--kr);color:var(--tn)}.ql{margin-top:14px}
+.keys{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:16px;font-size:17px}.keys b{color:#ffc36b}#menu small{margin-top:12px;font-size:15px;opacity:.85}
+#ld{position:fixed;inset:0;background:#123b2a;display:grid;place-content:center;gap:14px;text-align:center;z-index:9}#ld b{font:400 clamp(38px,8vw,72px)/1 Righteous,sans-serif}#ld .bar{width:min(380px,76vw);height:12px;margin:auto}#ld .bar i{background:var(--or);width:4%}
+#map{position:fixed;inset:0;background:#e9e0c9;z-index:7;color:var(--tn)}#mapc{width:100%;height:100%;touch-action:none;cursor:grab}#mbar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--hj);color:#fff;padding:10px 14px;border-radius:6px}#mtip{flex:1 1 240px}#mbar button{background:rgba(255,255,255,.18);padding:4px 16px;border-radius:5px}#mbar #mgo{background:var(--or);color:var(--tn)}
+#tc{display:none}.touch #tc{display:block}#joy{position:fixed;left:22px;bottom:24px;width:124px;height:124px;border-radius:50%;background:rgba(244,234,210,.2);border:3px solid rgba(244,234,210,.5);touch-action:none}#nub{position:absolute;inset:36px;border-radius:50%;background:var(--kr);opacity:.85}
+#tb{position:fixed;right:14px;bottom:20px;display:grid;grid-template-columns:repeat(3,60px);gap:8px}#tb button{height:56px;border-radius:12px;background:rgba(20,30,25,.72);font-size:17px;touch-action:none;padding:0}#tb .m{background:var(--or);color:var(--tn);font-weight:700}
+.touch #job{bottom:160px;width:200px}.touch #spd{bottom:220px;font-size:42px}.touch .keys{display:none}.touch #act{bottom:58px}.touch #act #ak{display:none}
+.foto #hud,.foto #tc,.foto #bub{display:none!important}
+@media(max-width:860px){#lm{left:50%;top:210px;width:90vw}#lm.on~#toast{top:330px}}
+@media(max-width:640px){#mini{width:128px;height:118px}#mb{top:140px}.obj span,.money span{font-size:15px}.money b{font-size:22px}#act{max-width:92vw;white-space:normal}.touch #act{bottom:222px}.touch #str{bottom:auto;top:14px;display:none}}
+@media(max-width:640px){.touch #job{bottom:290px}.touch #spd{bottom:290px}#toast{top:215px;width:max-content;max-width:88vw}}
+@media(max-height:500px){h1{font-size:46px}#menu{padding:16px 28px}#menu>p{margin:12px 0 10px;font-size:18px}.touch #job{left:336px;top:14px;bottom:auto;width:200px;padding:6px 12px}.touch #spd{right:222px;bottom:14px;font-size:36px}#toast{top:150px}#lm{left:50%;top:130px;width:420px}#lm.on~#toast{top:240px}#mini{height:130px}#mb{top:14px;right:212px}.touch #mb{top:150px;right:14px;height:36px}#tb{gap:6px}#tb button{height:50px}}
+@media(prefers-reduced-motion:reduce){#pops b{animation-duration:.01s}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Dunia gim Halo Bandung"></canvas><div id="bub"></div>
+<div id="hud" hidden>
+<div id="tl"><div class="money"><b id="mny">Rp 0</b><span><span id="clk"></span> · <span id="wx"></span></span><div class="bar" title="Tenaga"><i id="sta"></i></div></div><div class="obj pan"><b id="on"></b><span id="ot"></span><div id="tm" hidden></div></div><div id="til" hidden></div></div>
+<canvas id="mini" width="380" height="340" aria-label="Peta mini"></canvas><button id="mb">Menu</button>
+<div id="str" hidden></div><div id="spd" hidden>0<small>km/jam</small></div><div id="act" class="pan" hidden><span id="ak"></span><span id="at"></span></div>
+<div id="job" hidden><b id="jr"></b><div class="row" id="s7"></div><div class="row" id="s5"></div><p><span>Setoran</span><span id="js"></span></p><div class="bar" title="Kepuasan penumpang"><i id="jk"></i></div></div>
+<div id="lm"><b id="lmn"></b><div id="lmf"></div></div><div id="toast" role="status"></div><div id="pops"></div>
+<div id="tc"><div id="joy"><div id="nub"></div></div><div id="tb"><button data-k="KeyV">Lihat</button><button data-k="KeyH">Klakson</button><button data-k="KeyG">Ngetem</button><button data-k="KeyF">F</button><button data-k="KeyE" class="m">E</button><button data-k="run">Lari</button><button data-k="rem">Rem</button><button data-k="Space">Lompat</button><button data-k="gas" class="m">Gas</button></div></div>
+</div>
+<div id="dlg" hidden><b id="dw"></b><span id="dt"></span><small>Ketuk atau Spasi untuk lanjut</small></div>
+<div id="map" hidden><canvas id="mapc"></canvas><div id="mbar"><span id="mtip"></span><button id="mgo" hidden>Naik ojeg, Rp 15.000</button><button id="mz1">Perbesar</button><button id="mz2">Perkecil</button><button id="mc">Hapus tujuan</button><button id="mx">Tutup</button></div></div>
+<div id="menu" hidden><h1>Halo<br>Bandung!</h1><p>Narik angkot, jajan batagor, dan jelajahi kota kembang di peta skala asli, dari Kebon Kalapa sampai Simpang Dago.</p><div class="btns"><button id="go">Mulai</button><button id="new">Mulai dari awal</button></div><div class="btns ql"><span>Grafis</span><button data-q="rendah">Rendah</button><button data-q="sedang">Sedang</button><button data-q="tinggi">Tinggi</button></div>
+<div class="keys"><span><b>WASD</b> jalan, setir</span><span><b>Mouse</b> lihat</span><span><b>Shift</b> lari</span><span><b>E / F</b> naik, bicara</span><span><b>Spasi</b> lompat, rem tangan</span><span><b>V</b> kamera kabin</span><span><b>H</b> klakson</span><span><b>G</b> ngetem</span><span><b>M</b> peta</span><span><b>R</b> radio</span><span><b>P</b> mode foto</span></div>
+<small>Data peta © kontributor OpenStreetMap dan Overture Maps (ODbL). Tokoh, toko, dan misi adalah rekaan.</small></div>
+<div id="ld"><b>Halo Bandung!</b><div class="bar"><i id="ldb"></i></div><span id="ldt">Membuka peta</span></div>
+<script type="module">/*__APP__*/</script></body></html>

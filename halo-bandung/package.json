@@ -1,0 +1,1 @@
+{"name":"halo-bandung","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"three":"0.182.0","esbuild":"^0.25.0","@fontsource/righteous":"^5.0.0","@fontsource/barlow-condensed":"^5.0.0"}}
