@@ -39,7 +39,7 @@
   }
   function tell() { const { L, title } = parse($('txt').value), n = L.length; $('info').textContent = !n ? '' : n === NL ? `Pas, 23 baris${title ? ', judul: ' + title : ''}.` : n < NL ? `Baru ${n} dari 23 baris; adegan sisanya tampil tanpa teks.` : `Ada ${n} baris; hanya 23 pertama yang dipakai.`; }
   const okTimes = S => S.length === NL && S.every((x, i) => Number.isFinite(x) && (i ? x > S[i - 1] : x >= 0));
-  function use(raw, S) { const p = parse(raw); if (!p.L.length) return false; G.lines = p.L.slice(0, NL); G.title = p.title || ' '; G.own = true; const s = p.S.slice(0, NL); G.S = okTimes(s) ? s : S && okTimes(S) ? S.slice() : G.S; if (G.S[0] < 1.5) G.S[0] = 1.5; G.rev++; return true; }
+  function use(raw, S) { const p = parse(raw); if (!p.L.length) return false; G.lines = p.L.slice(0, NL); G.title = p.title || DEMO.fallback || ' '; G.own = true; const s = p.S.slice(0, NL); G.S = okTimes(s) ? s : S && okTimes(S) ? S.slice() : G.S; if (G.S[0] < 1.5) G.S[0] = 1.5; G.rev++; return true; }
   const store = () => ls.set({ raw: G.own ? $('txt').value : '', S: G.S });
   function open() { if (playing) pause(); tell(); $('dlg').showModal(); }
   function begin() { $('dlg').close(); started = true; $('start').hidden = true; $('bar').hidden = false; seek(0); play(); }
@@ -77,5 +77,5 @@
   const sv = ls.get(); if (sv) { $('txt').value = sv.draft || sv.raw || ''; if (sv.raw) use(sv.raw, sv.S); else if (sv.S && okTimes(sv.S)) G.S = sv.S; }
   makeGrain(); resize(); addEventListener('resize', () => { if (!rec) resize(); lastF = -1; });
   window.__film = { render, resize, G, seek };
-  Promise.all([document.fonts.load('40px "Caveat Brush"'), document.fonts.load('700 40px "Amatic SC"'), document.fonts.load('20px "Patrick Hand"')]).finally(() => requestAnimationFrame(frame));
+  Promise.all([...document.fonts].map(f => f.load())).finally(() => requestAnimationFrame(frame));
 }

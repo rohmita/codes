@@ -36,6 +36,7 @@ textarea{width:100%;height:min(42vh,360px);font:18px/1.45 "Patrick Hand",sans-se
 #sync{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));background:var(--ink);color:#fff3d9;border-radius:18px 14px 20px 13px;padding:12px 16px;text-align:center}
 #sync .row{justify-content:center}#sync button:not(.solid){border:2px solid #fff3d9}#next{font-size:24px}
 @media(max-width:560px){#bar{padding:2px 4px}#tools{width:100%;justify-content:space-between}#tools button,#tools .file{padding:4px 7px}#start button{font-size:21px;min-height:50px}}
+
 </style></head><body>
 <canvas id="film" role="img" aria-label="Film kinetic typography gambar tangan"></canvas>
 <div id="start"><button class="solid" id="go"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>Putar film</button><button id="paste">Pakai lirik dan laguku</button></div>
@@ -157,7 +158,7 @@ function paper() {
 }
 
 // Huruf: tiap glif dibuat tiga varian tepi bergerigi, bergantian supaya tampak digambar ulang
-const F = { b: '"Caveat Brush"', a: '"Amatic SC"' }, B0 = 200;
+const F = { b: '"Caveat Brush"', a: '"Amatic SC"', f: '"Fredericka the Great"', c: '"Cabin Sketch"', h: '"Homemade Apple"', r: '"Rock Salt"' }, B0 = 200;
 const NZ = new Float32Array(65536), GR = new Float32Array(65536);
 for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
   const k = 16, X = x / k | 0, Y = y / k | 0, u = (x % k) / k, v = (y % k) / k, h = (a, b) => rnd((a % 16) + (b % 16) * 31 + 3), s = q => q * q * (3 - 2 * q);
@@ -165,16 +166,16 @@ for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
 }
 const mctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 const masks = new Map(), tints = new Map(), adv = new Map();
-const fontOf = (f, s) => `${f === 'a' ? 700 : 400} ${s}px ${F[f]}, cursive`;
+const fontOf = (f, s) => `${f === 'a' || f === 'c' ? 700 : 400} ${s}px ${F[f]}, cursive`;
 function advance(ch, f) { const k = f + ch; if (!adv.has(k)) { mctx.font = fontOf(f, B0); adv.set(k, mctx.measureText(ch).width / B0); } return adv.get(k); }
 function mask(ch, f, v) {
   const k = f + ch + v; if (masks.has(k)) return masks.get(k);
-  const w = Math.ceil(advance(ch, f) * B0) + 60, h = 300, c = mctx.canvas; c.width = w; c.height = h;
-  mctx.font = fontOf(f, B0); mctx.fillText(ch, 30, 215);
-  const s = mctx.getImageData(0, 0, w, h), o = new ImageData(w, h);
+  const w = Math.ceil(advance(ch, f) * B0) + 120, h = 380, c = mctx.canvas; c.width = w; c.height = h;
+  mctx.font = fontOf(f, B0); mctx.fillText(ch, 60, 255);
+  const amp = f === 'f' || f === 'c' ? 4 : 9, s = mctx.getImageData(0, 0, w, h), o = new ImageData(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const n = (((y + v * 61) & 255) << 8) | ((x + v * 97) & 255), m = (((y + 128 + v * 33) & 255) << 8) | ((x + 70) & 255);
-    const X = Math.round(x + NZ[n] * 9), Y = Math.round(y + NZ[m] * 9); if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+    const X = Math.round(x + NZ[n] * amp), Y = Math.round(y + NZ[m] * amp); if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
     const al = s.data[(Y * w + X) * 4 + 3]; if (al) o.data[(y * w + x) * 4 + 3] = al * (NZ[(((y * 2) & 255) << 8) | ((x + v * 9) & 255)] + GR[n] * .7 > .74 ? .55 : 1);
   }
   const r = document.createElement('canvas'); r.width = w; r.height = h; r.getContext('2d').putImageData(o, 0, 0); masks.set(k, r); return r;
@@ -190,7 +191,7 @@ function glyph(ch, f, x, y, size, c, { r = 0, s = 1, sx = 1, al = 1, rev = 1, sh
   if (al <= .01 || rev <= 0 || s <= .01 || ch === ' ') return;
   const v = still ? 0 : (BOIL + id) % 3, im = sprite(ch, f, v, c), k = size / B0 * s;
   g.save(); g.translate(x + (still ? 0 : (rnd(BOIL * 3 + id) - .5) * 2.4), y - size * .32); g.rotate(r + (still ? 0 : (rnd(BOIL * 5 + id + 9) - .5) * .02)); g.scale(k * sx, k); g.globalAlpha = al;
-  const ox = -im.width / 2, oy = -215 + B0 * .32;
+  const ox = -im.width / 2, oy = -255 + B0 * .32;
   if (shard > .01) for (let i = 0; i < 4; i++) {
     const h = im.height / 4, a = rnd(id * 7 + i) * TAU, d = shard * (240 + 500 * rnd(id + i * 3));
     g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate((rnd(id + i * 5) - .5) * 5 * shard); g.drawImage(im, 0, i * h, im.width, h, ox, oy + i * h, im.width, h + .6); g.restore();
@@ -199,9 +200,9 @@ function glyph(ch, f, x, y, size, c, { r = 0, s = 1, sx = 1, al = 1, rev = 1, sh
 }
 
 // Menyusun kata menjadi blok poster yang selalu muat di kotaknya
-function layout(words, box, { f = 'b', max = 170, emph = () => 0, just = true, boost = 1.35 } = {}) {
-  const [bx, by, bw, bh] = box, lh = f === 'a' ? 1.04 : .92, sp = .24;
-  const ww = words.map(w => [...w].reduce((s, c) => s + advance(c, f), 0)), k = words.map(w => emph(w) ? boost : 1);
+function layout(words, box, { f = 'b', max = 170, emph = () => 0, just = true, boost = 1.35, ef = f } = {}) {
+  const [bx, by, bw, bh] = box, lh = Math.max(...[f, ef].map(q => ({ a: 1.04, h: 1.3, r: 1.3, f: 1 })[q] || .92)), sp = f === 'r' ? .6 : f === 'h' ? .42 : .24;
+  const wf = words.map(w => emph(w) ? ef : f), ww = words.map((w, i) => [...w].reduce((s, c) => s + advance(c, wf[i]), 0)), k = words.map(w => emph(w) ? boost : 1);
   let best, score = 0;
   for (let size = max; size > 14; size *= .95) {
     const rows = []; let row = [], x = 0, bad = false;
@@ -214,7 +215,7 @@ function layout(words, box, { f = 'b', max = 170, emph = () => 0, just = true, b
   const out = []; let y = by + (bh - best.th) / 2, id = 0;
   for (const row of best.R) {
     y += row.h; let x = bx + (bw - row.w) / 2; const s = best.size * row.q;
-    for (const i of row.r) { const z = s * k[i]; [...words[i]].forEach((ch, li) => { const a = advance(ch, f) * z; out.push({ ch, x: x + a / 2, y: y - row.h * .2, z, f, w: i, li, n: words[i].length, e: k[i] > 1, id: id++ }); x += a; }); x += sp * s; }
+    for (const i of row.r) { const z = s * k[i]; [...words[i]].forEach((ch, li) => { const a = advance(ch, wf[i]) * z; out.push({ ch, x: x + a / 2, y: y - row.h * .2, z, f: wf[i], w: i, li, n: words[i].length, e: k[i] > 1, id: id++ }); x += a; }); x += sp * s; }
   }
   return out;
 }
@@ -629,7 +630,7 @@ function resize() {
   }
   function tell() { const { L, title } = parse($('txt').value), n = L.length; $('info').textContent = !n ? '' : n === NL ? `Pas, 23 baris${title ? ', judul: ' + title : ''}.` : n < NL ? `Baru ${n} dari 23 baris; adegan sisanya tampil tanpa teks.` : `Ada ${n} baris; hanya 23 pertama yang dipakai.`; }
   const okTimes = S => S.length === NL && S.every((x, i) => Number.isFinite(x) && (i ? x > S[i - 1] : x >= 0));
-  function use(raw, S) { const p = parse(raw); if (!p.L.length) return false; G.lines = p.L.slice(0, NL); G.title = p.title || ' '; G.own = true; const s = p.S.slice(0, NL); G.S = okTimes(s) ? s : S && okTimes(S) ? S.slice() : G.S; if (G.S[0] < 1.5) G.S[0] = 1.5; G.rev++; return true; }
+  function use(raw, S) { const p = parse(raw); if (!p.L.length) return false; G.lines = p.L.slice(0, NL); G.title = p.title || DEMO.fallback || ' '; G.own = true; const s = p.S.slice(0, NL); G.S = okTimes(s) ? s : S && okTimes(S) ? S.slice() : G.S; if (G.S[0] < 1.5) G.S[0] = 1.5; G.rev++; return true; }
   const store = () => ls.set({ raw: G.own ? $('txt').value : '', S: G.S });
   function open() { if (playing) pause(); tell(); $('dlg').showModal(); }
   function begin() { $('dlg').close(); started = true; $('start').hidden = true; $('bar').hidden = false; seek(0); play(); }
@@ -667,7 +668,7 @@ function resize() {
   const sv = ls.get(); if (sv) { $('txt').value = sv.draft || sv.raw || ''; if (sv.raw) use(sv.raw, sv.S); else if (sv.S && okTimes(sv.S)) G.S = sv.S; }
   makeGrain(); resize(); addEventListener('resize', () => { if (!rec) resize(); lastF = -1; });
   window.__film = { render, resize, G, seek };
-  Promise.all([document.fonts.load('40px "Caveat Brush"'), document.fonts.load('700 40px "Amatic SC"'), document.fonts.load('20px "Patrick Hand"')]).finally(() => requestAnimationFrame(frame));
+  Promise.all([...document.fonts].map(f => f.load())).finally(() => requestAnimationFrame(frame));
 }
 
 </script></body></html>
