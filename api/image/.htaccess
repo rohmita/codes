@@ -1,0 +1,8 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Semua permintaan di folder ini diolah index.php (prompt boleh mengandung titik)
+    RewriteRule !^index\.php index.php [L]
+</IfModule>
