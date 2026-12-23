@@ -1,0 +1,30 @@
+title: Panduan Wondelai Skills
+subtitle: 67 kerangka kerja dari buku laris untuk bisnis, desain, pemasaran, dan koding, lengkap dengan contoh yang bisa langsung diketik.
+kicker: Tutorial Praktis
+edition: Edisi Desember 2026
+author: Panduan tidak resmi
+institution: "Sumber: github.com/wondelai/skills"
+lang: id
+theme: edukasi
+page_size: A4
+part_label: Bagian
+footer_text: Panduan Wondelai Skills
+toc: true
+highlight_placeholders: true
+cover:
+  motif: book
+  tagline: Ketik satu kalimat, dapat cara berpikir satu buku.
+  title_lines:
+    - Panduan
+    - Wondelai
+    - {text: Skills, style: accent}
+  chips: [67 Skill, 10 Kategori, Contoh Siap Ketik]
+back_cover:
+  quote: '"Pilih satu masalah hari ini, lalu panggil satu skill."'
+  blurb: Panduan berbahasa Indonesia untuk kumpulan skill wondelai. Disusun dari isi repositori; bukan terbitan resmi Wondel.ai.
+  bullets: [Cara pasang dan cara panggil, Contoh untuk setiap skill, Jalur belajar 7 hari]
+chapters:
+  - chapters/*.md
+output:
+  name: Panduan-Wondelai-Skills
+  formats: [pdf]
