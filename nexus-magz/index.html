@@ -889,7 +889,7 @@ function saveArts(list) {
   try { localStorage.setItem(STORE, JSON.stringify(list)); return true; } catch { return false; }
 }
 
-const DEFAULTS = { topic: '', persona: 'harari', shape: 'grand-historical', strength: 'sedang', open: '', close: '', address: 'auto', reader: 'umum', words: 800, art: 'topik', artSeed: 0, quiz: true };
+const DEFAULTS = { topic: '', persona: 'harari', shape: 'grand-historical', strength: 'sedang', open: '', close: '', address: 'auto', reader: 'umum', words: 800, art: 'topik', artSeed: 0, quizOn: false };
 let form = { ...DEFAULTS };
 try { form = { ...form, ...JSON.parse(localStorage.getItem(FORM)) }; } catch {}
 function checkForm() {
@@ -962,7 +962,7 @@ function drawPreview() {
 function drawForm() {
   checkForm();
   $('topic').value = form.topic; grow();
-  $('words').value = form.words; $('quiz').checked = form.quiz;
+  $('words').value = form.words; $('quiz').checked = form.quizOn;
   $('address').value = form.address; $('reader').value = form.reader;
   document.querySelectorAll('[name=strength]').forEach(r => r.checked = r.value === form.strength);
   $('cont').hidden = !previous; if (previous) $('contTitle').textContent = previous.title;
@@ -1000,7 +1000,7 @@ ${prev.tail}
   const words = f.words + extra;
   return `# TUGAS
 Tulis artikel majalah tentang: "${f.topic.trim()}"
-Panjang: ${words} kata${f.quiz ? ', tidak termasuk soal' : ''}. Kembangkan setiap langkah alur sekitar ${Math.round(words / steps.length)} kata.
+Panjang: ${words} kata${f.quizOn ? ', tidak termasuk soal' : ''}. Kembangkan setiap langkah alur sekitar ${Math.round(words / steps.length)} kata.
 Pembaca: ${READERS[f.reader][1]}.
 Bahasa: Indonesia yang baku tetapi luwes. ${ADDRESS[f.address][1]}
 ${cont}
@@ -1036,7 +1036,7 @@ ${tech('close', 'Penutup')}
 - ${p.heads === false ? 'Biarkan artikel mengalir tanpa subjudul. Pisahkan pergantian bagian dengan --- pada baris sendiri.' : 'Bagi artikel dengan subjudul ## yang spesifik pada isi, bukan label umum seperti "Pendahuluan" atau "Kesimpulan".'}
 - Paling banyak dua blockquote (>) untuk kalimat terkuat dari artikel ini sendiri.
 - Hindari frasa klise seperti "di era digital ini", "tidak dapat dipungkiri", dan "bukan sekadar X, melainkan Y" yang berulang.
-- ${f.quiz ? 'Setelah penutup, tambahkan "## Uji pemahaman" berisi 5 soal esai singkat bernomor. Bagian ini memakai bahasa biasa dan tanpa jawaban.' : 'Berhenti di penutup. Jangan menambah soal atau rangkuman.'}
+- ${f.quizOn ? 'Setelah penutup, tambahkan "## Uji pemahaman" berisi 5 soal esai singkat bernomor. Bagian ini memakai bahasa biasa dan tanpa jawaban.' : 'Berhenti di penutup. Jangan menambah soal atau rangkuman.'}
 - Langsung mulai dari judul, tanpa pengantar atau komentar.`;
 }
 
@@ -1236,7 +1236,7 @@ $('tulis').onchange = e => {
   const t = e.target, key = t.name || t.id;
   if (key === 'persona') { form.persona = t.value; form.shape = form.open = form.close = ''; checkForm(); drawPersona(); }
   else if (['shape', 'strength', 'art', 'open', 'close', 'address', 'reader'].includes(key)) { form[key] = t.value; hints(); if (key === 'art') drawPreview(); }
-  else if (key === 'quiz') form.quiz = t.checked;
+  else if (key === 'quiz') form.quizOn = t.checked;
   else return;
   keepForm();
 };
