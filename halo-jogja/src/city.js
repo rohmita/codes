@@ -70,7 +70,7 @@ export function groundY(x, z, y = 9) {
 // ---------- pembangun ----------
 export function buildCity(scene, q) {
   const R = rng(2025), W = { lamps: [], poi: {}, blocks: [], trees: { broad: [], beringin: [], palm: [], shrub: [] }, rice: [], lights: null, benches: [], stalls: [], parked: [], walks: [], detail: [], props: [], updaters: [] };
-  const wallC = ['#efe6d2', '#e9dcc0', '#dfe6e2', '#f1d9b5', '#cfdccb', '#e6c9b4', '#d8dfe8', '#f4efe2', '#e8d28f', '#c7d6d8', '#d9b9a0', '#eee7da'], bold = ['#3f8f7f', '#d8a033', '#c4583a', '#5078a8', '#8fae5c', '#c97b8a', '#e2c044', '#6f5a8e'], roofC = ['#ffffff', '#e6d2c6', '#cdb5a8', '#fff0e4', '#b9a69c'];
+  const wallC = ['#efe6d2', '#e9dcc0', '#dfe6e2', '#f1d9b5', '#cfdccb', '#e6c9b4', '#d8dfe8', '#f4efe2', '#e8d28f', '#c7d6d8', '#d9b9a0', '#eee7da'], bold = ['#4f8479', '#c7a259', '#b46d59', '#607b9b', '#8ca06a', '#b9858f', '#d0b967', '#6e6083'], roofC = ['#ffffff', '#e6d2c6', '#cdb5a8', '#fff0e4', '#b9a69c'];
   const warm = ['#ffc977', '#ffb458', '#ffe0ad', '#dff0ff', '#ffd08a'], win = () => R() < .55 ? R.pick(warm) : (R() < .3 ? '#3a2a18' : '#000000');
   let B, D; const pushB = () => { B = new Batch(); D = new Batch(); }, both = (x, z, ry) => { B.at(x, z, ry, .18); D.at(x, z, ry, .18); };
   const signUV = i => { const x = i % 4, y = Math.floor(i / 4); return [x / 4 + .003, 1 - (y + 1) / 8 + .003, (x + 1) / 4 - .003, 1 - y / 8 - .003]; };
@@ -88,15 +88,16 @@ export function buildCity(scene, q) {
     const st = o.st ?? R.i(0, 3), col = o.col || (R() < .22 ? R.pick(bold) : R.pick(wallC)), h1 = 3.9, hf = 3.3, H = h1 + (fl - 1) * hf, mat = st === 3 && R() < .5 ? 'brick' : 'plaster', tr = st === 1 ? 0xffffff : R.pick([0xf3eee2, 0x6b5a48, 0xd8d2c4, 0x465a55]);
     const [ax, az] = B.w(-w / 2, 0), [bx, bz] = B.w(w / 2, -d); addCol(ax, az, bx, bz, H + 1);
     B.box(mat, 0, h1, -d / 2, w, H - h1, d, col, 'd'); B.box(mat, 0, 0, -d / 2 - .6, w, h1, d - 1.2, col, 'fud');
+    { const dc = R.pick(['#6d655a', '#4f5b57', '#7a4a38', '#8a8478']); for (const s of [-1, 1]) B.box('plaster', s * (w / 2 + .01), 0, -d / 2, .1, 1.05, d, dc, 'd'); B.box('plaster', 0, 0, -d - .01, w, 1.05, .1, dc, 'd'); for (const s of [-1, 1]) D.box('plaster', s * (w / 2 + .02), h1 - .12, -d / 2, .16, .2, d, tr); }
     for (const s of [-1, 1]) B.box(mat, s * (w / 2 - .22), 0, -.6, .44, h1, 1.2, tr, 'ud'); B.quad('concrete', [-w / 2, h1, -1.2], [w / 2, h1, -1.2], [w / 2, h1, 0], [-w / 2, h1, 0], 0xb8b0a4);
     // lantai dasar: rolling door atau toko terbuka
-    const n = Math.max(1, Math.round((w - .9) / 3.2)), bw = (w - .88) / n;
+    const kind = R.i(0, 7), n = Math.max(1, Math.round((w - .9) / 3.2)), bw = (w - .88) / n;
     for (let i = 0; i < n; i++) {
       const x = -w / 2 + .44 + bw * (i + .5);
       if (i) B.box(mat, x - bw / 2, 0, -1.1, .22, h1, .24, tr, 'ud');
       if (R() < (o.open ?? .62)) {
-        B.quad('neon', [x - bw / 2, 0, -1.19], [x + bw / 2, 0, -1.19], [x + bw / 2, h1, -1.19], [x - bw / 2, h1, -1.19], R.pick(['#5a4630', '#54462f', '#3f4a4a', '#66502c']));
-        for (let s = 0; s < 3; s++) { D.box('wood', x, .3 + s * .85, -1.05, bw * .86, .06, .34, 0xffffff); for (let k = 0; k < 6; k++) if (R() < .85) D.box('cloth', x - bw * .36 + k * bw * .145, .36 + s * .85, -1.03, bw * .11, R.r(.25, .6), .24, R.pick(['#8c2b22', '#d9b36a', '#24425f', '#e9dfc6', '#3c6a4d', '#5b3a24', '#c9762f', '#7d2f4c'])); }
+        B.shop([x - bw / 2, 0, -1.19], [x + bw / 2, 0, -1.19], [x + bw / 2, h1, -1.19], [x - bw / 2, h1, -1.19], kind);
+        if (R() < .35) for (let k = 0; k < 3; k++) D.box('cloth', x - bw * .3 + k * bw * .3, .82, -.38, bw * .2, .14, .4, R.pick(['#8c2b22', '#d9b36a', '#24425f', '#e9dfc6', '#3c6a4d']));
         if (R() < .4) D.box('wood', x, 0, -.35, bw * .7, .82, .6, 0xc79a6a);
       } else B.quad('roller', [x - bw / 2, 0, -1.0], [x + bw / 2, 0, -1.0], [x + bw / 2, h1, -1.0], [x - bw / 2, h1, -1.0], R.pick(['#9fb0b5', '#b9b2a2', '#6f8f87', '#a65a42', '#5c7391', '#cfcac0']));
     }
@@ -130,7 +131,7 @@ export function buildCity(scene, q) {
   function tower(w, d, fl) {
     const H = 5 + fl * 3.4, c = R.pick(['#e8e2d4', '#d3dadd', '#cbb89c', '#f0ece2']), g = R.pick([0x4d6a70, 0x7b5a3c, 0xffffff]); const [ax, az] = B.w(-w / 2, 0), [bx, bz] = B.w(w / 2, -d); addCol(ax, az, bx, bz, H);
     B.box('plaster', 0, 5, -d / 2, w, H - 5, d, c); B.box('plaster', 0, 0, -d / 2 - 1.5, w - 2, 5, d - 3, c, 'ud'); for (let i = 0; i < 5; i++) B.cyl('plaster', -w / 2 + .6 + i * (w - 1.2) / 4, 0, -.7, .38, .38, 5, 10, 0xffffff, false);
-    B.quad('neon', [-w / 2 + 1, 0, -2.95], [w / 2 - 1, 0, -2.95], [w / 2 - 1, 4.6, -2.95], [-w / 2 + 1, 4.6, -2.95], '#6a5236'); B.box('concrete', 0, 4.6, 1.2, w * .5, .35, 5, 0xffffff); sign(D, 0, 5, 3.7, 6, 1.6, 15);
+    B.shop([-w / 2 + 1, 0, -2.95], [w / 2 - 1, 0, -2.95], [w / 2 - 1, 4.6, -2.95], [-w / 2 + 1, 4.6, -2.95], 7); B.box('concrete', 0, 4.6, 1.2, w * .5, .35, 5, 0xffffff); sign(D, 0, 5, 3.7, 6, 1.6, 15);
     const F = (len, fn) => { const n = Math.floor(len / 2.6); for (let f = 0; f < fl; f++) for (let i = 0; i < n; i++) fn(-len / 2 + (i + .5) * len / n, 5.9 + f * 3.4); };
     F(w - 1, (x, y) => { B.quad('win', [x - .85, y, .015], [x + .85, y, .015], [x + .85, y + 1.9, .015], [x - .85, y + 1.9, .015], win()); D.box('plain', x, y - .3, .22, 2.2, .18, .5, g); B.quad('win', [x + .85, y, -d - .015], [x - .85, y, -d - .015], [x - .85, y + 1.9, -d - .015], [x + .85, y + 1.9, -d - .015], win()); });
     F(d - 1, (z, y) => { for (const s of [-1, 1]) { const X = s * (w / 2 + .015); B.quad('win', [X, y, -d / 2 + z + s * .8], [X, y, -d / 2 + z - s * .8], [X, y + 1.9, -d / 2 + z - s * .8], [X, y + 1.9, -d / 2 + z + s * .8], win()); } });
@@ -254,11 +255,11 @@ function crown(seed, n, rx, ry, cy, size, trunk, th, branch) {
 function plantTrees(scene, W, q) {
   const palm = () => { const bk = new Batch(), lf = new Batch(); let x = 0; for (let i = 0; i < 8; i++) { bk.cyl('bark', x, i * 1.1, 0, .2 - i * .011, .19 - i * .011, 1.12, 7, 0xffffff, false); x += .05 * i * .35; } const top = [x, 8.7, 0]; for (let i = 0; i < 6; i++) bk.geo('bark', new THREE.SphereGeometry(.16, 6, 5), new THREE.Matrix4().makeTranslation(x + Math.cos(i) * .3, 8.4, Math.sin(i) * .3), 0x8a9a40); const r = rng(6);
     for (let i = 0; i < 17; i++) { const a = i * 2.4, up = r.r(-.2, 1.0), L = r.r(3, 3.9), c = Math.cos(a), s = Math.sin(a); let py = top[1], pr = 0, an = up; for (let k = 0; k < 6; k++) { const st = L / 6, nr = pr + Math.cos(an) * st, ny = py + Math.sin(an) * st, w = .62; lf.quad('frond', [top[0] + c * pr - s * w, py, s * pr + c * w], [top[0] + c * pr + s * w, py, s * pr - c * w], [top[0] + c * nr + s * w, ny, s * nr - c * w], [top[0] + c * nr - s * w, ny, s * nr + c * w], 0xffffff, [0, k / 6, 1, (k + 1) / 6]); pr = nr; py = ny; an -= .34; } } return { bk, leaf: lf.geometry('frond') }; };
-  const n = q > 1 ? 1 : .6, ber = crown(4, 1300 * n | 0, 8, 4.8, 9, 1.35, 1.1, 6.5, 9); { const r = rng(9); for (let i = 0; i < 46; i++) { const a = r() * TAU, d = r.r(.7, 5.2), y = r.r(4.8, 7.4), l = d < 1.6 ? y : r.r(1.6, 4.6); ber.bk.cyl('bark', Math.cos(a) * d, y - l, Math.sin(a) * d, .035 + (d < 1.6 ? .1 : 0), .05, l, 5); } }
+  const n = q > 1 ? 1 : .6, ber = crown(4, 1500 * n | 0, 8, 4.8, 9, 1.6, 1.1, 6.5, 9); { const r = rng(9); for (let i = 0; i < 46; i++) { const a = r() * TAU, d = r.r(.7, 5.2), y = r.r(4.8, 7.4), l = d < 1.6 ? y : r.r(1.6, 4.6); ber.bk.cyl('bark', Math.cos(a) * d, y - l, Math.sin(a) * d, .035 + (d < 1.6 ? .1 : 0), .05, l, 5); } }
   const def = { broad: [crown(1, 300 * n | 0, 3.6, 2.5, 6, 1.15, .24, 4.6, 6), 'leaf'], beringin: [ber, 'leaf2'], palm: [palm(), 'frond'], shrub: [crown(3, 40, .9, .7, .8, .8, .06, .6, 3), 'leaf'] }, m = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
   for (const t in def) { const [d, mt] = def[t], bg = d.bk.geometry('bark'), cells = {}; for (const a of W.trees[t]) (cells[Math.floor(a[0] / 150) + ',' + Math.floor(a[2] / 150)] ||= []).push(a);
     for (const k in cells) for (const [g, ma] of [[bg, M.bark], [d.leaf, M[mt]]]) { const im = new THREE.InstancedMesh(g, ma, cells[k].length); cells[k].forEach(([x, y, z, s, r], i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), Q.setFromAxisAngle(Y, r), new THREE.Vector3(s, s, s)))); im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); } }
   // rumpun padi
   const tuft = new Batch(); for (let i = 0; i < 3; i++) { tuft.at(0, 0, i * 1.05); tuft.quad('rice', [-.45, 0, 0], [.45, 0, 0], [.6, .85, .08], [-.6, .85, .08], '#b9d070', [0, .1, 1, .55]); } const tg = tuft.geometry('rice'), r = rng(4); W.riceMeshes = [];
-  for (const [a, b, c, d] of W.rice) { const L = []; const st = q > 1 ? 1.15 : 1.9; for (let x = a; x < c; x += st) for (let z = b; z < d; z += st) L.push([x + r() * .4, z + r() * .4]); const im = new THREE.InstancedMesh(tg, M.rice, L.length); L.forEach(([x, z], i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(x, .08, z), Q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(1, r.r(.75, 1.2), 1)))); im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); W.riceMeshes.push({ m: im, x: (a + c) / 2, z: (b + d) / 2 }); }
+  for (const [a, b, c, d] of W.rice) { const L = []; const st = (q > 1 ? 1.15 : 1.9); for (let x = a; x < c; x += st) for (let z = b; z < d; z += st) L.push([x + r() * .4, z + r() * .4]); const im = new THREE.InstancedMesh(tg, M.rice, L.length); L.forEach(([x, z], i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(x, .08, z), Q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(1, r.r(.75, 1.2), 1)))); im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); W.riceMeshes.push({ m: im, x: (a + c) / 2, z: (b + d) / 2 }); }
 }

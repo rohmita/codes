@@ -1,5 +1,5 @@
 {
-  "name": "senja-mataram",
+  "name": "halo-jogja",
   "private": true,
   "type": "module",
   "scripts": { "build": "node build.mjs" },

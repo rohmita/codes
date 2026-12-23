@@ -24,6 +24,8 @@ export class Batch {
     }
     B.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
+  /** Etalase dengan ruang semu; ukuran & jenis dititipkan di warna verteks. */
+  shop(a, b, c, d, id) { const B = this.buf('shop'), w = Math.hypot(b[0] - a[0], b[2] - a[2]), h = d[1] - a[1]; this.quad('shop', a, b, c, d, 0xffffff, [0, 0, w, h]); for (let i = 0; i < 4; i++) B.c.splice(B.c.length - 12 + i * 3, 3, w / 20, h / 10, id / 8); }
   /** Kotak: pusat alas (x,y,z), ukuran w,h,d. faces: 'udlrfb' yang DIBUANG. */
   box(m, x, y, z, w, h, d, color = 0xffffff, skip = '') { this.taper(m, x, y, z, w, d, w, d, h, color, skip); }
   /** Limas terpancung: atap, umpak, candi. */

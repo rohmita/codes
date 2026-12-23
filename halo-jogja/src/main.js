@@ -1,4 +1,4 @@
-// Senja Mataram: perakitan, input, render, dan loop.
+// Halo, Jogja!: perakitan, input, render, dan loop.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -15,7 +15,7 @@ import { Audio, STATIONS } from './audio.js';
 import { Missions } from './missions.js';
 import { UI } from './ui.js';
 
-const $ = s => document.querySelector(s), KEY = 'senja-mataram', store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, set(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { } } };
+const $ = s => document.querySelector(s), KEY = 'halo-jogja', OLD = 'senja-mataram', store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD)) || {}; } catch { return {}; } }, set(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { } } };
 let sv = store.get(); const url = new URLSearchParams(location.search), touch = matchMedia('(pointer:coarse)').matches || url.has('touch'); const Q = +(url.get('q') ?? sv.q ?? (touch ? 0 : 1));
 document.querySelectorAll('#ql button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.q === Q); b.onclick = () => { store.set({ ...store.get(), q: +b.dataset.q }); if (+b.dataset.q !== Q) location.reload(); }; });
 
@@ -39,7 +39,7 @@ function post() {
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .28, .6, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
   grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 }, sp: { value: 0 }, n: { value: 0 }, wet: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t,sp,n,wet;float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
     void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c;if(sp>.02){c=vec3(0.);float j=h(u*931.+t);for(int i=0;i<7;i++){float k=(float(i)+j)/7.;c+=texture2D(tDiffuse,u-d*k*sp*.13*smoothstep(.03,.4,r)).rgb;}c/=7.;}else c=texture2D(tDiffuse,u).rgb;
-    c.r=mix(c.r,texture2D(tDiffuse,u-d*r*.006).r,.6);c.b=mix(c.b,texture2D(tDiffuse,u+d*r*.006).b,.6);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.42-wet*.2);c=mix(c,c*vec3(.97,1.,1.05)+vec3(.0,.004,.012),smoothstep(.45,.0,l)*.7);c=mix(c,c*vec3(1.03,1.,.95),smoothstep(.4,1.,l));c=mix(c,c*c*(3.-2.*c),.42);c*=1.-smoothstep(.14,.62,r)*.42;c+=(h(u*vec2(1920.,1080.)+fract(t)*91.)-.5)*.022;gl_FragColor=vec4(c,1.);}` }); composer.addPass(grade);
+    c.r=mix(c.r,texture2D(tDiffuse,u-d*r*.006).r,.6);c.b=mix(c.b,texture2D(tDiffuse,u+d*r*.006).b,.6);float l=dot(c,vec3(.3,.59,.11));c*=vec3(1.035,1.,.955);c=mix(vec3(l),c,1.4-wet*.2);c=mix(c,c*vec3(.97,1.,1.05)+vec3(.0,.004,.012),smoothstep(.45,.0,l)*.7);c=mix(c,c*vec3(1.03,1.,.95),smoothstep(.4,1.,l));c=mix(c,c*c*(3.-2.*c),.42);c*=1.-smoothstep(.2,.7,r)*.26;c+=(fract(sin(dot(gl_FragCoord.xy+fract(t)*57.,vec2(12.9898,78.233)))*43758.5453)-.5)*.018;gl_FragColor=vec4(c,1.);}` }); composer.addPass(grade);
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); composer?.setPixelRatio(pr); composer?.setSize(w, h); } addEventListener('resize', resize);
 
