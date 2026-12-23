@@ -251,9 +251,10 @@ dialog p{color:var(--mute);overflow-wrap:anywhere}dialog .acts{display:flex;flex
 <script>
 // ============================================================
 // MESIN AI. Yang pertama menjadi pilihan bawaan.
+// extra: tambahan pada target kata, karena Agnes menulis lebih pendek dari yang diminta
 // ============================================================
 const ENGINES = [
-  { name: 'Agnes Flash 2.5', url: 'https://taraka.id/apigate/ag-agnes.php' },
+  { name: 'Agnes Flash 2.5', url: 'https://taraka.id/apigate/ag-agnes.php', extra: 300 },
   { name: 'OpenAI (Pollinations)', url: 'https://taraka.id/apigate/polli-openai.php' },
   { name: 'GPT-OSS 20B (Hugging Face)', url: 'https://taraka.id/apigate/hf.php' },
   { name: 'Gemma', url: 'https://taraka.id/apigate/cr-gemma.php' },
@@ -698,7 +699,7 @@ function choosing(on) {
 // PROMPT. Satu pembangun untuk semua persona; bedanya hanya di data.
 // ============================================================
 const SYSTEM = 'Anda penulis dan editor majalah berbahasa Indonesia. Anda menulis artikel orisinal dengan teknik gaya yang diminta, akurat, hidup, dan enak dibaca. Balas hanya dengan artikel dalam format Markdown.';
-function buildPrompt(f, prev) {
+function buildPrompt(f, prev, extra = 0) {
   const p = PERSONAS[f.persona], li = a => a.map(x => `- ${x}`).join('\n');
   const [, shapeName, steps] = p.shapes.find(s => s[0] === f.shape);
   const tech = (w, name) => {
@@ -714,9 +715,10 @@ Akhir artikel sebelumnya:
 ${prev.tail}
 """
 ` : '';
+  const words = f.words + extra;
   return `# TUGAS
 Tulis artikel majalah tentang: "${f.topic.trim()}"
-Panjang: sekitar ${f.words} kata${f.quiz ? ', tidak termasuk soal' : ''}.
+Panjang: ${words} kata${f.quiz ? ', tidak termasuk soal' : ''}. Kembangkan setiap langkah alur sekitar ${Math.round(words / steps.length)} kata.
 Pembaca: ${READERS[f.reader][1]}.
 Bahasa: Indonesia yang baku tetapi luwes. ${ADDRESS[f.address][1]}
 ${cont}
@@ -733,8 +735,9 @@ ${li(p.moves)}
 Hindari:
 ${li(p.never)}
 
-Contoh rasa bahasa, dengan topik lain. Tiru iramanya, jangan salin kata atau isinya:
+Contoh rasa bahasa, dengan topik lain (kopi pagi):
 "${p.sample}"
+Ambil hanya irama dan sikapnya. Benda, tokoh, dan kejadian dalam contoh itu tidak boleh muncul di artikel; cari detail baru dari topik.
 
 # ALUR: ${shapeName}
 Ikuti urutan ini: ${steps.join(' > ')}.
@@ -802,7 +805,7 @@ async function generate() {
   const clock = setInterval(tick, 1000);
   const limit = setTimeout(() => me.abort('waktu'), 180000);
   try {
-    const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: buildPrompt(f, prev), system: SYSTEM }), signal: me.signal });
+    const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: buildPrompt(f, prev, ENGINES.find(e => e.url === api)?.extra), system: SYSTEM }), signal: me.signal });
     const raw = await r.text();
     if (!r.ok) throw new AIError(`Mesin AI menolak permintaan (kode ${r.status}). Coba lagi sebentar lagi atau ganti mesin.`);
     const box = document.createElement('template'); box.innerHTML = toHtml(readReply(raw));
