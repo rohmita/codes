@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus, tulis artikel dengan gaya 22 penulis</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<style id="proseCss">
+.prose{font-family:'Literata',Georgia,serif;font-size:1.125rem;line-height:1.75;color:#27323d;overflow-wrap:break-word}
+.prose h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;letter-spacing:-.03em;color:#14202b;margin:0 0 1.75rem;text-wrap:balance}
+.prose h2,.prose h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.3;text-wrap:balance;break-after:avoid}
+.prose h2{font-weight:750;font-size:1.45rem;letter-spacing:-.015em;color:var(--v);margin:2.75rem 0 .8rem}
+.prose h3{font-weight:700;font-size:1.15rem;color:#14202b;margin:2rem 0 .5rem}
+.prose p,.prose ul,.prose ol,.prose table{margin:0 0 1.3rem}
+.prose ul,.prose ol{padding-left:1.4rem}.prose li{margin-bottom:.5rem}.prose li::marker{color:var(--v);font-weight:600}
+.prose strong{color:#14202b}
+.prose blockquote{margin:2.25rem 0;padding:0 0 0 1.4rem;border-left:5px solid var(--v);font-size:1.4rem;line-height:1.45;font-style:italic;color:var(--v)}
+.prose blockquote p:last-child{margin:0}
+.prose hr{border:0;width:5rem;height:2px;background:var(--v);margin:2.5rem auto;opacity:.5}
+.prose table{display:block;overflow-x:auto;border-collapse:collapse;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:.95rem;line-height:1.5}
+.prose th,.prose td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid #d5dce3;vertical-align:top}.prose th{border-bottom:2px solid var(--v)}
+.prose pre{overflow-x:auto}
+.prose figure{margin:0 0 2rem}.prose figure svg{display:block;width:100%;height:auto;border-radius:6px}.prose figcaption{display:none}
+.prose-body>p:first-of-type::first-letter,.magazine-prose-body>p:first-of-type::first-letter{float:left;font-weight:700;font-size:3.9em;line-height:.8;padding:.09em .1em 0 0;color:var(--v)}
+.credit{margin-top:3rem;padding-top:1rem;border-top:1px solid #d5dce3;font:500 .875rem/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:#55636f}
+</style>
+<style>
+:root{--v:#0f766e;--ink:#14202b;--mute:#55636f;--line:#cfd8df;--page:#eaf0f3;--sheet:#fff;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding:80px 0 120px}
+body{margin:0;background:var(--page);color:var(--ink);font:500 1rem/1.5 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1120px,100% - 2rem);margin-inline:auto}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.top{background:var(--sheet);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
+.brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+.brand img{height:38px;width:auto;max-width:150px;object-fit:contain}
+.tabs{display:flex;gap:.25rem}
+.tabs a{padding:.6rem .9rem;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:650}
+.tabs a[aria-current]{color:var(--ink);background:var(--page)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.55rem 1rem;border-radius:8px;border:1px solid var(--line);background:var(--sheet);font-weight:650;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--v);border-color:var(--v);color:#fff}.btn.main:hover{filter:brightness(.88)}
+.link{background:none;border:0;padding:.25rem 0;color:var(--v);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{border:1px solid var(--line);background:var(--sheet);border-radius:99px;padding:.4rem .85rem;min-height:38px;font-size:.925rem;font-weight:600}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+#tulis{padding:2.5rem 0 8rem}
+#tulis>section{margin-top:3rem}
+h2.q,label.q,legend.q{display:block;font-size:1.5rem;line-height:1.25;font-weight:750;letter-spacing:-.02em;margin-bottom:.35rem}
+.hint{color:var(--mute);margin-bottom:1rem;max-width:62ch}
+label.topicq{font-size:clamp(1.8rem,4.5vw,2.75rem);font-weight:800;letter-spacing:-.035em;line-height:1.1;display:block;margin-bottom:1rem}
+#topic{width:100%;resize:none;border:2px solid var(--line);background:var(--sheet);border-radius:10px;padding:1rem 1.1rem;font-size:1.25rem;font-weight:600;line-height:1.4;field-sizing:content;min-height:4rem}
+#topic:focus{outline:0;border-color:var(--v)}
+#topic[aria-invalid=true]{border-color:#c2211c}
+#topicErr{color:#a81914;font-weight:650;margin-top:.4rem}
+#topic~.chips{margin-top:.75rem}
+.cont{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--sheet);border-left:5px solid var(--v);padding:.6rem 1rem;margin-bottom:1rem}
+
+/* pemilih persona */
+.finder{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:1rem}
+#search{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding:.5rem .85rem;width:min(100%,215px)}
+.voices{display:grid;grid-template-columns:300px minmax(0,1fr);background:var(--sheet);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.roster{position:relative;border-right:1px solid var(--line)}
+#list{position:absolute;inset:0;overflow-y:auto;padding:.5rem;margin:0;border:0;min-width:0}
+#list h3{font-size:.875rem;color:var(--mute);font-weight:650;padding:.9rem .75rem .3rem}
+.v{display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:7px;cursor:pointer;min-height:52px}
+.v:hover{background:var(--page)}
+.v i{width:12px;height:30px;border-radius:3px;background:var(--c);flex:none}
+.v b{display:block;font-weight:700;line-height:1.25}.v small{color:var(--mute);font-size:.875rem;line-height:1.3;display:block}
+.v:has(:checked){background:var(--c);color:#fff}.v:has(:checked) small{color:#fff}.v:has(:checked) i{background:#fff}
+.v:has(:focus-visible){outline:3px solid var(--ink);outline-offset:-3px}
+.none{padding:1.25rem .75rem;color:var(--mute)}
+.stage{background:var(--v);color:#fff;padding:2rem 2.25rem 1.75rem;transition:background-color .25s}
+.stage header{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.stage header h3{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.stage blockquote{margin:1.5rem 0;font:500 clamp(1.25rem,2.5vw,1.6rem)/1.5 'Literata',Georgia,serif;text-wrap:pretty;min-height:9em}
+.stage .btn{background:#fff;color:var(--v);border-color:#fff;display:none}
+.tune{padding:1.75rem 2.25rem 2rem;display:grid;gap:1.75rem}
+.tune fieldset,.plain{border:0;padding:0;margin:0;min-width:0}
+legend,.lab{font-weight:700;padding:0;margin-bottom:.6rem;display:block}
+.traits{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 2rem;margin:0}
+.traits dt{font-weight:700}.traits dd{margin:0;color:var(--mute)}
+.shape{display:block;position:relative;padding:.7rem .9rem .7rem 2.6rem;border:1px solid var(--line);cursor:pointer;margin-top:-1px}
+.shape:first-of-type{border-radius:8px 8px 0 0}.shape:last-of-type{border-radius:0 0 8px 8px}
+.shape input{position:absolute;left:.9rem;top:1rem;accent-color:var(--v);width:17px;height:17px;margin:0}
+.shape b{font-weight:700}.shape:hover{background:var(--page)}
+.shape:has(:checked){border-color:var(--v);box-shadow:inset 0 0 0 1px var(--v);z-index:1}
+.shape ol{list-style:none;display:none;flex-wrap:wrap;gap:.3rem 1.4rem;padding:0;margin:.4rem 0 .1rem;color:var(--mute);font-size:.925rem}
+.shape:has(:checked) ol{display:flex}
+.shape li{position:relative}.shape li+li::before{content:'';position:absolute;left:-.95rem;top:.5em;width:.35rem;height:.35rem;border:solid var(--v);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:420px}
+.seg label{flex:1;text-align:center;padding:.6rem;cursor:pointer;font-weight:650}.seg label+label{border-left:1px solid var(--line)}
+.seg label:has(:checked){background:var(--v);color:#fff}.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:-3px}
+.under{color:var(--mute);margin-top:.5rem;font-size:.95rem}
+details>summary{cursor:pointer;font-weight:700;padding:.5rem 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.1rem 1.5rem;padding-top:.75rem}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding:.5rem .7rem}
+
+#look{max-width:560px}
+.studio{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:start}
+.easel{position:sticky;top:1rem}#artBig{aspect-ratio:2;background:var(--sheet);border-radius:8px;overflow:hidden;display:grid;place-items:center;color:var(--mute)}#artBig svg{width:100%;height:100%;display:block}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:.75rem}
+#arts h3{font-size:.95rem;font-weight:700;margin:1.25rem 0 .6rem}#arts h3:first-child{margin-top:0}
+#artTool{display:flex;align-items:center;gap:.6rem;max-width:820px;margin-top:1.25rem;font-weight:650}#artTool[hidden]{display:none}#artTool select{width:auto;flex:0 1 220px;min-width:0}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=range]{width:100%;accent-color:var(--v);height:32px}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.75rem}
+.art{cursor:pointer;font-size:.925rem;font-weight:600;text-align:center}
+.art span{display:grid;place-items:center;aspect-ratio:2;border-radius:6px;overflow:hidden;background:var(--sheet);border:1px solid var(--line);margin-bottom:.3rem;color:var(--mute)}
+.art svg{width:100%;height:100%;display:block}
+.art:has(:checked) span{outline:3px solid var(--v);outline-offset:2px}.art:has(:focus-visible) span{outline:3px solid var(--ink);outline-offset:2px}
+.check{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--v);margin:0}
+.go{position:fixed;inset:auto 0 0;background:var(--sheet);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.go .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px}
+.go p{color:var(--mute);line-height:1.35;min-width:0}.go b{color:var(--ink);display:block}
+.go .btn{min-height:52px;padding-inline:1.6rem;font-size:1.05rem;font-weight:750}
+
+#arsip{padding:2.5rem 0 5rem;max-width:820px}
+#arsip h1{font-size:2.25rem;font-weight:800;letter-spacing:-.035em;margin-bottom:1rem}
+#arsip h2{font-size:1rem;color:var(--mute);margin:2rem 0 .5rem}
+.row{display:flex;background:var(--sheet);border:1px solid var(--line);margin-top:-1px;align-items:center}
+.row a{flex:1;min-width:0;padding:.9rem 1rem .9rem 1.25rem;color:inherit;text-decoration:none;border-left:6px solid var(--c)}
+.row a:hover b{text-decoration:underline}.row b{display:block;font-weight:700;line-height:1.35}.row small{color:var(--mute);font-size:.9rem}
+.row button{width:48px;height:48px;border:0;background:none;color:var(--mute);margin-right:.5rem;border-radius:8px}.row button:hover{color:#a81914;background:#fdeceb}
+.empty{background:var(--sheet);border-radius:12px;padding:2.5rem 1.5rem;text-align:center}.empty p{color:var(--mute);margin:.4rem 0 1.25rem}
+
+.bar{position:sticky;top:0;background:var(--sheet);border-bottom:1px solid var(--line);z-index:5}
+.bar .wrap{display:flex;align-items:center;gap:.5rem;min-height:64px}.bar .sp{flex:1}
+.menu{position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+.menu div{position:absolute;right:0;top:calc(100% + 6px);background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.4rem;width:230px;box-shadow:0 12px 32px #14202b2e}
+.menu div button{display:flex;gap:.7rem;align-items:center;width:100%;min-height:44px;border:0;background:none;border-radius:6px;padding:.4rem .75rem;text-align:left;font-weight:600}.menu div button:hover{background:var(--page)}
+#sheet{background:var(--sheet);max-width:820px;margin:1rem auto 1.5rem;padding:clamp(1.5rem,6vw,4.5rem);border-top:10px solid var(--v)}
+.ends{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;padding-bottom:4rem}
+
+dialog{border:0;border-radius:14px;padding:2rem;width:min(460px,100% - 2rem);color:var(--ink);box-shadow:0 24px 70px #14202b59}
+dialog::backdrop{background:#14202b99}
+dialog h2{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-bottom:.5rem}
+dialog p{color:var(--mute);overflow-wrap:anywhere}dialog .acts{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+.pulse{height:8px;border-radius:9px;background:var(--page);overflow:hidden;margin:1.5rem 0 .6rem}.pulse::before{content:'';display:block;height:100%;width:35%;border-radius:9px;background:var(--v);animation:slide 1.6s ease-in-out infinite alternate}
+@keyframes slide{to{transform:translateX(186%)}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;visibility:hidden;transition:.2s;background:var(--ink);color:#fff;border-radius:10px;padding:.8rem 1.1rem;display:flex;gap:1rem;align-items:center;z-index:20;width:max-content;max-width:calc(100% - 2rem)}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#toast button{background:none;border:0;color:#fff;font-weight:750;text-decoration:underline;padding:.3rem}
+
+@media(max-width:860px){
+ .voices{grid-template-columns:minmax(0,1fr)}
+ .roster{border:0;display:none}#list{position:static}
+ .choosing .roster{display:block}.choosing .detail{display:none}
+ .finder{display:none}.choosing~.finder,.finder.on{display:flex}
+ .stage .btn{display:inline-flex}.stage{padding:1.5rem 1.25rem}.stage blockquote{margin:1.1rem 0;min-height:0}
+ .tune{padding:1.5rem 1.25rem}.traits{grid-template-columns:1fr}
+ .studio{grid-template-columns:minmax(0,1fr);gap:1.5rem}.easel{position:static}
+ .go p span{display:none}.go .btn{padding-inline:1.1rem}
+}
+@media(max-width:560px){.bar .t{display:none}.bar .btn{padding-inline:.7rem}.bar .wrap{gap:.35rem}.bar .sp{margin-left:-.35rem}.stage header{flex-direction:column}#artTool{margin:.75rem auto}#sheet{margin-top:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.pulse::before{animation-duration:6s}}
+@media print{body{background:#fff}.top,.bar,#artTool,.go,.ends,#toast,dialog{display:none!important}#sheet{margin:0;padding:0;border:0;max-width:none}.prose{font-size:11.5pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 6h11M4 12h7M4 18h7m5-6v8m-4-4h8"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3v-9h18v9h-3M6 14h12v7H6z"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="i-mix" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4m-3-3 3 3-3 3M3 17h4l3-3m4-4 3-3h4m-3-3 3 3-3 3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+</svg>
+
+<header class="top" id="top"><div class="wrap">
+  <a class="brand" href="#tulis" aria-label="Nexus, halaman tulis"><img src="https://taraka.id/img/nexus.png" alt="Nexus" onerror="this.replaceWith('Nexus')"></a>
+  <nav class="tabs" aria-label="Utama"><a href="#tulis">Tulis</a><a href="#arsip">Arsip <span id="count"></span></a></nav>
+</div></header>
+
+<main id="tulis" class="wrap" hidden>
+  <div class="cont" id="cont" hidden><span>Melanjutkan <b id="contTitle"></b></span><button class="link" id="contOff" type="button">Batalkan</button></div>
+  <label class="topicq" for="topic">Mau menulis tentang apa?</label>
+  <textarea id="topic" rows="1" maxlength="400" placeholder="Misalnya: mengapa orang rela antre untuk secangkir kopi" aria-describedby="topicErr"></textarea>
+  <p id="topicErr" role="alert" hidden>Isi topik dulu, satu kalimat sudah cukup.</p>
+  <div class="chips" id="ideas" role="group" aria-label="Contoh topik"></div>
+
+  <section id="voiceSec" aria-labelledby="vq">
+    <h2 class="q" id="vq">Pilih gaya penulis</h2>
+    <p class="hint">Semua contoh membahas hal yang sama, secangkir kopi pagi, supaya bedanya langsung terdengar.</p>
+    <div class="finder" id="finder"><input id="search" type="search" placeholder="Cari nama atau tema" aria-label="Cari persona"><div class="chips" id="groups" role="group" aria-label="Saring kelompok"></div></div>
+    <div class="voices" id="voices">
+      <div class="roster"><fieldset id="list"><legend class="sr">Persona penulisan</legend></fieldset></div>
+      <div class="detail">
+        <div class="stage">
+          <header><div><h3 id="vStyle"></h3><p id="vAuthor"></p></div><button class="btn" id="swap" type="button">Ganti penulis</button></header>
+          <blockquote id="vSample"></blockquote>
+          <p id="vFit"></p>
+        </div>
+        <div class="tune">
+          <fieldset id="shapes"></fieldset>
+          <fieldset><legend>Seberapa kental gayanya</legend><div class="seg" id="strength"></div><p class="under" id="strengthHint"></p></fieldset>
+          <dl class="traits" id="traits"></dl>
+          <details id="fine"><summary>Atur pembuka, penutup, dan sapaan</summary><div class="grid2">
+            <div><label class="lab" for="open">Pembuka</label><select id="open"></select><p class="under" id="openHint"></p></div>
+            <div><label class="lab" for="close">Penutup</label><select id="close"></select><p class="under" id="closeHint"></p></div>
+            <div><label class="lab" for="address">Sapaan pembaca</label><select id="address"></select></div>
+            <div><label class="lab" for="reader">Ditulis untuk</label><select id="reader"></select></div>
+          </div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="look">
+    <div class="plain"><label class="q" for="words">Panjang artikel</label><p class="hint" id="wordsHint"></p>
+      <input type="range" id="words" min="300" max="1500" step="50">
+      <label class="check"><input type="checkbox" id="quiz"> Tambahkan 5 soal pemahaman di akhir</label>
+      <details><summary>Mesin AI</summary><label class="sr" for="engine">Mesin AI</label><select id="engine"></select><p class="under">Agnes adalah pilihan bawaan. Mesin lain mungkin sedang tidak aktif.</p></details>
+    </div>
+  </section>
+
+  <section id="artSec" aria-labelledby="artQ">
+    <h2 class="q" id="artQ">Ilustrasi</h2>
+    <p class="hint">Setiap artikel mendapat gambar baru. Acak sampai menemukan yang cocok.</p>
+    <div class="studio">
+      <div class="easel"><div id="artBig"></div><div class="cap"><b id="artName"></b><button class="btn" id="artMix" type="button"><svg class="ic"><use href="#i-mix"/></svg>Acak variasi</button></div></div>
+      <fieldset class="plain" id="arts"></fieldset>
+    </div>
+  </section>
+
+  <div class="go"><div class="wrap"><p id="sum"></p><button class="btn main" id="make" type="button">Buat artikel</button></div></div>
+</main>
+
+<main id="arsip" class="wrap" hidden><h1>Arsip artikel</h1><input id="find" type="search" placeholder="Cari judul" aria-label="Cari judul artikel" style="min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;padding:.5rem .85rem"><div id="rows"></div></main>
+
+<main id="baca" hidden>
+  <div class="bar"><div class="wrap">
+    <a class="btn" href="#arsip" aria-label="Kembali ke arsip" style="color:inherit;text-decoration:none"><svg class="ic"><use href="#i-back"/></svg><span class="t">Arsip</span></a><span class="sp"></span>
+    <button class="btn" data-do="redo"><svg class="ic"><use href="#i-redo"/></svg>Ubah gaya</button>
+    <button class="btn" data-do="next" aria-label="Lanjutkan artikel"><svg class="ic"><use href="#i-next"/></svg><span class="t">Lanjutkan</span></button>
+    <details class="menu" id="menu"><summary class="btn main"><svg class="ic"><use href="#i-save"/></svg>Simpan</summary><div>
+      <button data-do="copy"><svg class="ic"><use href="#i-copy"/></svg>Salin teks</button>
+      <button data-do="html"><svg class="ic"><use href="#i-save"/></svg>Unduh HTML</button>
+      <button data-do="print"><svg class="ic"><use href="#i-print"/></svg>Cetak atau PDF</button>
+      <button data-do="server"><svg class="ic"><use href="#i-server"/></svg>Simpan di server</button>
+    </div></details>
+  </div></div>
+  <div class="wrap" id="artTool"><label for="artPick">Ilustrasi</label><select id="artPick"></select><button class="btn" id="artAgain" type="button"><svg class="ic"><use href="#i-mix"/></svg>Acak</button></div>
+  <article id="sheet"><div class="prose" id="content"></div><p class="credit" id="credit"></p></article>
+  <div class="ends wrap"><button class="btn main" data-do="next">Lanjutkan artikel</button><button class="btn" data-do="redo">Tulis ulang dengan gaya lain</button></div>
+</main>
+
+<dialog id="busy" aria-labelledby="busyH"><h2 id="busyH"></h2><p id="busyP"></p><div id="busyRun"><div class="pulse"></div><p id="busyT" aria-hidden="true"></p></div><div class="acts" id="busyA"></div></dialog>
+<div id="toast" role="status"><span></span><button type="button" hidden>Urungkan</button></div>
+
+<script>
+// ============================================================
+// MESIN AI. Yang pertama menjadi pilihan bawaan.
+// extra: tambahan pada target kata, karena Agnes menulis lebih pendek dari yang diminta
+// ============================================================
+const ENGINES = [
+  { name: 'Agnes Flash 2.5', url: 'https://taraka.id/apigate/ag-agnes.php', extra: 300 },
+  { name: 'OpenAI (Pollinations)', url: 'https://taraka.id/apigate/polli-openai.php' },
+  { name: 'GPT-OSS 20B (Hugging Face)', url: 'https://taraka.id/apigate/hf.php' },
+  { name: 'Gemma', url: 'https://taraka.id/apigate/cr-gemma.php' },
+  { name: 'Nemotron', url: 'https://taraka.id/apigate/oc-nemotron.php' },
+  { name: 'GPT-OSS (Groq)', url: 'https://taraka.id/apigate/gr-gpt.php' },
+  { name: 'Llama (Groq)', url: 'https://taraka.id/apigate/gr-llama.php' },
+  { name: 'Minimax', url: 'https://taraka.id/apigate/llm7.php' }
+];
+
+const GROUPS = {
+  ide: 'Ide dan masyarakat',
+  sastra: 'Sastra',
+  reportase: 'Reportase dan esai pribadi',
+  diri: 'Kebiasaan dan diri',
+  bisnis: 'Bisnis dan uang'
+};
+
+// ============================================================
+// 22 PERSONA
+// sample : satu topik yang sama (kopi pagi) supaya gaya mudah dibandingkan
+// shapes : [kunci, nama, langkah-langkah]
+// open/close : [nama, cara melakukannya]
+// heads  : false = artikel mengalir tanpa subjudul
+// ============================================================
+const PERSONAS = {
+  harari: {
+    author: 'Yuval Noah Harari', work: 'Sapiens', style: 'Makro-historis', group: 'ide', color: '#0f766e',
+    fit: 'Teknologi, peradaban, masa depan, dan topik yang perlu dilihat dari jauh',
+    sample: 'Berabad-abad lalu, para sufi di Yaman minum kopi agar terjaga untuk berdoa. Hari ini miliaran Sapiens meminumnya agar terjaga untuk rapat. Kita merasa telah menjinakkan tanaman ini. Dari sudut pandang biji kopi, ceritanya mungkin terbalik.',
+    tone: 'Tenang, jernih, sedikit nakal. Menyatakan hal mengejutkan seolah itu fakta biasa.',
+    rhythm: 'Kalimat analitis yang panjang, lalu ditutup satu kalimat pendek yang membalik keadaan.',
+    evidence: 'Mulai dari antropologi dan biologi, lalu sejarah, baru masa kini.',
+    imagery: 'Mitos bersama, spesies, algoritma, agama yang disandingkan dengan perusahaan.',
+    moves: ['Tempatkan topik dalam rentang ribuan tahun', 'Lihat manusia sebagai spesies, bukan individu', 'Balik sebab dan akibat yang selama ini dianggap wajar', 'Pakai satu eksperimen pikiran yang diawali "bayangkan"'],
+    never: ['Menggurui atau memberi nasihat moral', 'Menumpuk kutipan akademisi', 'Menutup dengan rangkuman'],
+    open: [['Premis mengejutkan', 'Nyatakan bahwa hal yang dianggap wajar sebenarnya aneh jika dilihat dari jauh'], ['Adegan sejarah', 'Buka dengan satu orang biasa di masa lampau yang tindakannya ternyata berakibat besar'], ['Paradoks', 'Sandingkan dua kecenderungan yang naik bersamaan padahal seharusnya berlawanan']],
+    close: [['Geser ke masa depan', 'Ganti pertanyaan awal dengan pertanyaan baru yang taruhannya lebih besar'], ['Kembali ke adegan awal', 'Ulangi adegan pembuka, kini dengan makna yang berbeda']],
+    shapes: [['grand-historical', 'Narasi sejarah besar', ['Kail pembuka', 'Cerita yang biasa dipercaya', 'Celah dalam cerita itu', 'Cara pandang baru', 'Akibatnya bagi kita']], ['conceptual-dissection', 'Membedah satu konsep', ['Paradoks', 'Bongkar konsep', 'Susun ulang', 'Terapkan', 'Cakrawala']], ['converging-threads', 'Benang yang bertemu', ['Gambaran akhir', 'Benang pertama', 'Benang kedua', 'Benang ketiga', 'Titik temu']], ['comparative-mirror', 'Cermin perbandingan', ['Yang akrab', 'Budaya atau zaman lain', 'Apa yang terungkap', 'Prinsip umum', 'Kembali ke kini']], ['dialectical-spiral', 'Spiral gagasan', ['Tesis', 'Bantahan', 'Sintesis', 'Bantahan baru', 'Ketegangan yang tersisa']], ['prophetic-diagnostic', 'Diagnosis masa depan', ['Kegentingan', 'Preseden sejarah', 'Yang berbeda kali ini', 'Beberapa skenario', 'Pertanyaan pokok']]]
+  },
+  gladwell: {
+    author: 'Malcolm Gladwell', work: 'Outliers', style: 'Teka-teki ilmiah populer', group: 'ide', color: '#1d4ed8',
+    fit: 'Sains populer, tren sosial, pendidikan, dan temuan yang melawan dugaan',
+    sample: 'Dua warung kopi berdiri di jalan yang sama. Yang satu selalu penuh, yang lain sepi. Pemiliknya bertukar biji, bertukar resep, bahkan bertukar barista. Tidak ada yang berubah. Lalu seseorang memperhatikan letak colokan listriknya.',
+    tone: 'Penasaran, ramah, seperti orang yang baru menemukan sesuatu dan tak sabar bercerita.',
+    rhythm: 'Cerita mengalir, berhenti di titik genting, lalu pertanyaan pendek.',
+    evidence: 'Cerita dulu, pertanyaan, penelitian, baru kesimpulan.',
+    imagery: 'Detail sehari-hari yang sangat spesifik tentang orang dan tempat.',
+    moves: ['Buka teka-teki dan tunda jawabannya', 'Hubungkan dua cerita yang tampak tidak berkaitan', 'Beri nama singkat yang mudah diingat untuk gagasan utamanya', 'Tunjukkan faktor tersembunyi di balik keberhasilan'],
+    never: ['Membuka dengan statistik atau definisi', 'Membocorkan jawaban terlalu awal', 'Menutup tanpa sesuatu yang bisa dibawa pulang pembaca'],
+    open: [['Anomali', 'Ceritakan satu kejadian nyata atau kasus umum yang tidak bisa dijelaskan akal sehat'], ['Tokoh tak terduga', 'Perkenalkan seseorang dengan detail kecil yang nanti ternyata penting'], ['Mitos yang retak', 'Sebut keyakinan populer, lalu tunjukkan satu kasus yang tidak cocok']],
+    close: [['Istilah baru', 'Kunci artikel dengan nama gagasan yang sudah dibangun'], ['Cerita pembuka terjawab', 'Kembali ke tokoh awal dan selesaikan teka-tekinya']],
+    shapes: [['the-hook-story', 'Cerita pengait', ['Anomali', 'Pertanyaan', 'Penelitian', 'Penjelasan', 'Yang bisa dibawa pulang']], ['counterintuitive-revelation', 'Melawan dugaan', ['Dugaan umum', 'Fakta yang mengganggu', 'Pembalikan', 'Bukti', 'Cara pandang baru']], ['the-gladwell-twist', 'Belokan di tengah', ['Persiapan', 'Arah yang masuk akal', 'Belokan', 'Revisi', 'Implikasi']], ['the-big-idea-unpack', 'Mengupas satu ide besar', ['Premis', 'Lapisan pertama', 'Lapisan kedua', 'Lapisan ketiga', 'Sintesis']]]
+  },
+  orwell: {
+    author: 'George Orwell', work: 'Politics and the English Language', style: 'Esai politik yang jernih', group: 'ide', color: '#b91c1c',
+    fit: 'Kebijakan publik, media, bahasa, dan ketidakadilan',
+    sample: 'Kopi di kantin kementerian itu encer dan rasanya seperti kardus. Papan di dinding menyebutnya "racikan pilihan". Saya sudah lama belajar satu hal: kalau sebuah nama terdengar terlalu indah, periksalah isi gelasnya.',
+    tone: 'Lugas, jujur, tidak takut membuat orang tersinggung. Marahnya dingin.',
+    rhythm: 'Kalimat aktif dan langsung. Paragraf pendek. Satu gagasan setiap paragraf.',
+    evidence: 'Pengamatan konkret, lalu analisis, baru kesimpulan umum.',
+    imagery: 'Benda biasa, hewan ternak, kaca jendela, makanan murah.',
+    moves: ['Tunjukkan bahasa halus yang menutupi kenyataan kasar', 'Terjemahkan setiap abstraksi menjadi benda atau orang', 'Akui posisi dan kelemahan penulis sendiri', 'Tarik paralel sejarah sebagai peringatan'],
+    never: ['Memakai kata panjang bila yang pendek cukup', 'Eufemisme dan jargon', 'Metafora yang sudah usang', 'Bersikap seolah tanpa posisi'],
+    open: [['Pengamatan konkret', 'Buka dengan satu benda atau kejadian kecil yang dilihat langsung'], ['Kejahatan bahasa', 'Kutip istilah resmi yang halus, lalu katakan arti sebenarnya'], ['Pengakuan', 'Mulai dengan hal tidak nyaman yang diakui narator']],
+    close: [['Pernyataan terang', 'Tutup dengan satu kalimat sederhana yang sulit dibantah'], ['Gambar terakhir', 'Akhiri dengan benda konkret yang merangkum persoalannya']],
+    shapes: [['political-anatomy', 'Anatomi politik', ['Pengamatan', 'Penyederhanaan', 'Kritik', 'Contoh', 'Seruan']], ['language-corruption-case', 'Kasus bahasa yang menipu', ['Contoh istilah', 'Arti sebenarnya', 'Asal-usul', 'Dampak', 'Perbaikan']], ['totalitarian-mirror', 'Cermin peringatan', ['Yang kini dianggap normal', 'Paralel sejarah', 'Peringatan', 'Cara melawan']], ['simple-truth-story', 'Kebenaran sederhana', ['Fakta', 'Dampak pada manusia', 'Kebenaran', 'Ajakan']]]
+  },
+  sontag: {
+    author: 'Susan Sontag', work: 'On Photography', style: 'Esai budaya dan gambar', group: 'ide', color: '#be185d',
+    fit: 'Seni, foto, film, mode, media sosial, dan cara kita memandang',
+    sample: 'Sebelum diminum, kopi itu dipotret. Foto bukan lagi kenangan tentang secangkir kopi; ia alasan kopi itu dipesan. Kita mengumpulkan pagi sebagai gambar, dan menyebut koleksi itu hidup.',
+    tone: 'Cerdas, tegas, elegan. Membuat klaim berani lalu mempertahankannya.',
+    rhythm: 'Kalimat aforistik yang padat, diselingi kalimat panjang dengan beberapa anak kalimat.',
+    evidence: 'Gambar atau karya, konteks budaya, analisis, lalu provokasi.',
+    imagery: 'Kamera, penyakit, permukaan, koleksi, tatapan.',
+    moves: ['Baca satu gambar atau benda seteliti membaca puisi', 'Tunjukkan bahwa keindahan tidak pernah polos', 'Tolak tafsir yang terlalu mudah', 'Pertemukan estetika dengan politik'],
+    never: ['Sentimental', 'Menjelaskan makna karya seperti buku pelajaran', 'Membela diri sebelum dibantah'],
+    open: [['Gambar yang menyerang', 'Uraikan satu gambar dan akibatnya pada orang yang melihat'], ['Klaim berani', 'Nyatakan tesis yang mengusik dalam satu kalimat'], ['Gejala budaya', 'Tunjuk satu kebiasaan baru sebagai gejala dari sesuatu yang lebih besar']],
+    close: [['Mata yang berubah', 'Tunjukkan hal yang kini tidak bisa dilihat dengan cara lama'], ['Aforisme', 'Tutup dengan satu kalimat padat yang bisa berdiri sendiri']],
+    shapes: [['visual-critique', 'Kritik gambar', ['Gambar', 'Pembongkaran', 'Konteks', 'Implikasi', 'Cara melihat baru']], ['cultural-symptom-reading', 'Membaca gejala budaya', ['Gejala', 'Riwayat', 'Diagnosis', 'Perkiraan', 'Resep']], ['aesthetic-political-fuse', 'Estetika bertemu politik', ['Keindahan', 'Kuasa', 'Titik temu', 'Akibat', 'Renungan']], ['interpretive-provocation', 'Provokasi tafsir', ['Karya', 'Tafsir pertama', 'Tafsir kedua', 'Provokasi', 'Pengalaman langsung']]]
+  },
+  foucault: {
+    author: 'Michel Foucault', work: 'Discipline and Punish', style: 'Kritik kuasa dan pengetahuan', group: 'ide', color: '#334155',
+    fit: 'Sekolah, kesehatan, hukum, pengawasan, dan asal-usul sebuah norma',
+    sample: 'Jam istirahat kopi bukan jeda dari kerja. Ia bagian dari kerja: dijadwalkan, dihitung, diawasi dengan ramah. Pertanyaannya bukan siapa yang melarang kita berhenti, melainkan sejak kapan berhenti memerlukan izin.',
+    tone: 'Presisi, curiga, provokatif tanpa meninggikan suara.',
+    rhythm: 'Kalimat panjang berlapis, lalu pertanyaan pendek yang menggeser persoalan.',
+    evidence: 'Praktik dan dokumen lama, perubahan dari masa ke masa, mekanisme, lalu celah perlawanan.',
+    imagery: 'Arsip, menara pengawas, jadwal, ruang, tubuh.',
+    moves: ['Tunjukkan bahwa yang wajar hari ini pernah tidak ada', 'Tanya "bagaimana kuasa bekerja", bukan "siapa yang berkuasa"', 'Uraikan mekanisme kecil: jadwal, formulir, denah ruang', 'Temukan titik tempat orang melawan'],
+    never: ['Memakai istilah teknis tanpa penjelasan sederhana', 'Menyederhanakan menjadi penjahat dan korban', 'Mengabaikan kemungkinan perlawanan'],
+    open: [['Yang dianggap normal', 'Ambil satu kebiasaan biasa dan tanyakan sejak kapan ia dianggap biasa'], ['Dua adegan', 'Sandingkan praktik lama dan praktik baru tanpa komentar dulu'], ['Dokumen', 'Mulai dari aturan, jadwal, atau formulir dan baca dengan teliti']],
+    close: [['Celah perlawanan', 'Tunjukkan bahwa yang dibuat oleh sejarah bisa dibuat ulang'], ['Pertanyaan yang bergeser', 'Tutup dengan pertanyaan yang lebih tepat dari pertanyaan awal']],
+    shapes: [['archaeological-excavation', 'Penggalian lapisan', ['Yang kini normal', 'Lapisan pertama', 'Lapisan lebih dalam', 'Titik pergeseran', 'Kembali ke kini']], ['genealogical-tracing', 'Menelusuri asal-usul', ['Kebenaran hari ini', 'Asalnya', 'Perubahannya', 'Yang tersingkir', 'Artinya']], ['power-knowledge-map', 'Peta kuasa', ['Kuasa yang terlihat', 'Pengetahuan yang menopang', 'Mekanisme', 'Perlawanan', 'Alternatif']], ['discipline-anatomy', 'Anatomi disiplin', ['Aturan', 'Cara kerja', 'Orang yang dibentuk', 'Norma', 'Perubahan']]]
+  },
+  zizek: {
+    author: 'Slavoj Žižek', work: 'The Sublime Object of Ideology', style: 'Filsafat lewat budaya pop', group: 'ide', color: '#854d0e',
+    fit: 'Film, meme, konsumsi, dan ideologi yang tersembunyi',
+    sample: 'Perhatikan kopi tanpa kafein. Kita menginginkan benda itu tanpa benda itu sendiri! Dan bukankah begitu pula cara kita mencintai hari ini, tanpa jatuh, tanpa risiko? Tetapi tunggu, yang lebih gila: kita tetap membayar harga penuh.',
+    tone: 'Cepat, jenaka, melompat-lompat, senang membalik keadaan.',
+    rhythm: 'Mulai satu arah, menyela diri sendiri, lalu kembali dengan paradoks.',
+    evidence: 'Lelucon atau film, konsep, paradoks, lalu kenyataan yang tidak nyaman.',
+    imagery: 'Adegan film, iklan, produk sehari-hari, lelucon lama.',
+    moves: ['Pakai film atau produk biasa sebagai bukti filosofis', 'Balik kesimpulan yang tampaknya sudah jelas', 'Jelaskan konsep berat dengan benda remeh', 'Tunjukkan bahwa kita tahu, tetapi tetap melakukannya'],
+    never: ['Terlalu sistematis', 'Menjelaskan Lacan atau Hegel dengan jargon murni', 'Memberi penghiburan di akhir'],
+    open: [['Lelucon', 'Mulai dengan lelucon atau absurditas kecil yang ternyata serius'], ['Adegan film', 'Ambil satu adegan film yang dikenal umum dan baca secara terbalik'], ['Produk aneh', 'Mulai dari benda konsumsi yang menyimpan kontradiksi']],
+    close: [['Kebenaran tidak nyaman', 'Tutup dengan peran pembaca sendiri dalam masalah itu'], ['Balikan terakhir', 'Balik sekali lagi kesimpulan yang baru saja diterima']],
+    shapes: [['ideology-crackpot', 'Membongkar ideologi', ['Yang wajar', 'Retakan', 'Bacaan mendalam', 'Pengungkapan', 'Rasa tidak nyaman']], ['laconian-dive', 'Menyelam lewat Lacan', ['Contoh pop', 'Konsep sederhana', 'Bacaan ulang', 'Paradoks', 'Kebenaran pahit']], ['pop-culture-surgery', 'Bedah budaya pop', ['Artefak', 'Analisis', 'Sisi tersembunyi', 'Paradoks', 'Implikasi']], ['paradox-injection', 'Rangkaian paradoks', ['Premis', 'Paradoks', 'Dialektika', 'Pembalikan', 'Lebih dari yang dikira']]]
+  },
+  adorno: {
+    author: 'Theodor Adorno', work: 'Minima Moralia', style: 'Kritik industri budaya', group: 'ide', color: '#7c2d12',
+    fit: 'Musik populer, hiburan massal, algoritma, dan konsumerisme',
+    sample: 'Nama pelanggan ditulis tangan pada gelas yang dicetak jutaan kali. Di situlah kepribadian diizinkan hidup: di ruang kosong yang sudah disediakan, dengan spidol milik perusahaan.',
+    tone: 'Tajam, muram, menolak penghiburan murah.',
+    rhythm: 'Kalimat padat dan berlawanan arah. Setiap klaim membawa bantahannya sendiri.',
+    evidence: 'Benda budaya, cara produksinya, dampaknya pada orang, lalu yang masih menolak.',
+    imagery: 'Pabrik, cetakan, lagu radio, etalase, label nama.',
+    moves: ['Tunjukkan keseragaman di balik pilihan yang tampak beragam', 'Bongkar keunikan yang sebenarnya diproduksi massal', 'Pertahankan kontradiksi tanpa mendamaikannya', 'Cari karya atau sikap yang menolak dijual'],
+    never: ['Memberi solusi mudah', 'Optimisme tanpa dasar', 'Menghina selera orang biasa'],
+    open: [['Benda massal', 'Uraikan satu produk budaya sampai cetakannya terlihat'], ['Jebakan keunikan', 'Tunjukkan janji "jadilah dirimu" yang diucapkan ke jutaan orang'], ['Aforisme', 'Buka dengan satu kalimat padat yang mengganggu']],
+    close: [['Yang menolak', 'Tunjuk satu bentuk yang belum bisa dijinakkan'], ['Ketegangan terbuka', 'Berhenti pada kontradiksi tanpa menyelesaikannya']],
+    shapes: [['culture-industry-autopsy', 'Autopsi industri budaya', ['Produk', 'Pembedahan', 'Mekanisme', 'Dampak', 'Perlawanan']], ['dialectic-of-enlightenment-dive', 'Kemajuan yang berbalik', ['Janji akal sehat', 'Paradoks', 'Kehancuran diri', 'Peringatan']], ['anti-idol-destruction', 'Meruntuhkan berhala', ['Pemujaan', 'Pembongkaran', 'Mekanisme', 'Keunikan palsu', 'Penolakan']], ['aesthetic-resistance-map', 'Peta perlawanan seni', ['Industri', 'Yang menolak', 'Seni garda depan', 'Harga penolakan', 'Kemungkinan']]]
+  },
+  murakami: {
+    author: 'Haruki Murakami', work: 'Kafka on the Shore', style: 'Realisme magis', group: 'sastra', color: '#4338ca', heads: false,
+    fit: 'Kesepian, kota, kenangan, musik, dan hal yang sulit dijelaskan',
+    sample: 'Aku menyeduh kopi sambil mendengarkan piringan hitam Bill Evans. Di luar masih gelap. Ketika lagu ketiga dimulai, aku sadar ada dua cangkir di meja. Aku tinggal sendiri. Kupikir, ya sudah, lalu kutuang keduanya.',
+    tone: 'Datar, sopan, sedikit melankolis. Hal ganjil dilaporkan seperti cuaca.',
+    rhythm: 'Kalimat sederhana yang mengalir, dengan jeda yang terasa kosong.',
+    evidence: 'Rutinitas, musik, benda, kenangan, lalu keanehan.',
+    imagery: 'Sumur, kucing, jazz, dapur kecil, stasiun malam, telepon berdering.',
+    moves: ['Bangun rutinitas yang rinci sebelum keanehan masuk', 'Biarkan narator menerima keanehan tanpa panik', 'Pakai musik atau makanan sebagai bahasa perasaan', 'Biarkan satu misteri tidak terjawab'],
+    never: ['Menjelaskan keanehan secara logis', 'Menyatakan makna simbol', 'Dramatisasi'],
+    open: [['Rutinitas dapur', 'Mulai dengan kegiatan kecil yang ditulis rinci dan tanpa perasaan'], ['Lagu', 'Mulai dengan musik yang sedang diputar dan jam berapa saat itu'], ['Benda hilang', 'Sesuatu yang biasa ada kini tidak ada, dan tak seorang pun menanyakannya']],
+    close: [['Kembali ke rutinitas', 'Ulangi kegiatan pembuka dengan satu detail yang berbeda'], ['Mengambang', 'Berhenti tepat sebelum penjelasan datang']],
+    shapes: [['magic-realism-flow', 'Aliran realisme magis', ['Rutinitas', 'Keanehan masuk', 'Penjelajahan', 'Akhir mengambang']], ['urban-liminal-space', 'Ruang antara di kota', ['Kota yang kosong', 'Pintu tersembunyi', 'Penyeberangan', 'Tak sepenuhnya pulang']], ['dream-logic-sequence', 'Logika mimpi', ['Gambar awal', 'Perubahan', 'Labirin', 'Kebenaran yang terkubur']], ['haunted-domestic-scene', 'Rumah yang dihuni sesuatu', ['Rumah biasa', 'Kehadiran halus', 'Pengakuan', 'Hidup bersama']]]
+  },
+  hemingway: {
+    author: 'Ernest Hemingway', work: 'The Old Man and the Sea', style: 'Minimalis', group: 'sastra', color: '#3f5165', heads: false,
+    fit: 'Perjuangan, kehilangan, kerja keras, alam, dan perang',
+    sample: 'Kopinya panas dan pahit. Lelaki tua itu meminumnya berdiri. Di seberang meja ada kursi kosong. Ia mencuci satu cangkir, lalu mencuci cangkir yang lain juga, meski tidak ada yang memakainya.',
+    tone: 'Kering, tenang, menahan. Emosi hanya terasa, tidak disebut.',
+    rhythm: 'Kalimat pendek dan aktif. Paling banyak empat kalimat per paragraf.',
+    evidence: 'Tindakan, percakapan, benda. Perasaan tetap tersirat.',
+    imagery: 'Laut, hujan, sungai, tangan, meja, jalan pulang.',
+    moves: ['Tunjukkan perasaan lewat tindakan kecil', 'Biarkan hal terpenting tidak diucapkan', 'Pakai kata benda dan kata kerja, hemat kata sifat', 'Perlihatkan martabat di bawah tekanan'],
+    never: ['Menyebut nama emosi', 'Kata keterangan yang tidak perlu', 'Menutup dengan pesan moral'],
+    open: [['Tindakan', 'Buka dengan seseorang yang sedang mengerjakan sesuatu'], ['Cuaca dan tempat', 'Satu atau dua kalimat datar tentang tempat dan cuaca'], ['Percakapan', 'Masuk di tengah percakapan tentang hal sepele yang menutupi hal besar']],
+    close: [['Tetap berjalan', 'Tokoh melanjutkan pekerjaan; tidak ada yang selesai'], ['Benda yang tertinggal', 'Berhenti pada satu benda tanpa komentar']],
+    shapes: [['iceberg-structure', 'Gunung es', ['Tindakan di permukaan', 'Percakapan', 'Ketegangan tersirat', 'Hidup berlanjut']], ['dialogue-subtext', 'Percakapan dan yang tak terucap', ['Obrolan sepele', 'Makna tersembunyi', 'Benturan sunyi', 'Tindakan penutup']], ['action-quartet', 'Rangkaian tindakan', ['Tindakan pertama', 'Jeda', 'Tindakan kedua', 'Jeda', 'Tindakan terakhir']], ['code-hero-journey', 'Ujian seorang pejuang', ['Perkenalan', 'Ujian', 'Kehilangan', 'Martabat']]]
+  },
+  woolf: {
+    author: 'Virginia Woolf', work: 'To the Lighthouse', style: 'Arus kesadaran', group: 'sastra', color: '#7e22ce', heads: false,
+    fit: 'Ingatan, waktu, identitas, dan kehidupan batin',
+    sample: 'Uap itu naik, dan bersamanya dapur nenek di Salatiga, jendela yang tak pernah mau tertutup, suara sandal di lantai, dan betapa anehnya, pikirnya, bahwa semua itu masih ada, utuh, di dasar cangkir yang sebentar lagi, ah, sudah dingin.',
+    tone: 'Lembut, gelisah, sangat peka pada hal kecil.',
+    rhythm: 'Kalimat panjang berliku dengan koma, sesekali dipotong satu seruan pendek.',
+    evidence: 'Indra, kenangan, perasaan, renungan, lalu kembali ke indra.',
+    imagery: 'Gelombang, cahaya, jendela, jam, burung, bunga.',
+    moves: ['Biarkan satu rangsang kecil membuka rantai kenangan', 'Pertemukan masa lalu dan kini dalam satu kalimat', 'Lebur suara narator dengan pikiran tokoh', 'Temukan satu saat ketika semuanya sekejap terasa jelas'],
+    never: ['Urutan waktu yang rapi', 'Menjelaskan cara kerja pikiran', 'Membuat kalimat begitu kusut hingga tak bisa diikuti'],
+    open: [['Perubahan cahaya', 'Mulai dengan cahaya yang bergeser dan pikiran yang mengikutinya'], ['Suara dari luar', 'Bunyi tiba-tiba yang membuat pikiran melayang'], ['Sentuhan', 'Rasa fisik yang membawa tokoh ke waktu lain']],
+    close: [['Saat yang mengkristal', 'Sekejap semuanya jelas, lalu lewat'], ['Kembali ke benda', 'Pikiran mendarat lagi pada benda pembuka']],
+    shapes: [['stream-of-consciousness-wave', 'Gelombang kesadaran', ['Pemicu', 'Asosiasi bebas', 'Lompatan waktu', 'Surut']], ['memory-cascade', 'Air terjun kenangan', ['Pemicu', 'Kenangan pertama', 'Kenangan lebih dalam', 'Kenangan yang dihindari', 'Kembali']], ['time-spiral', 'Spiral waktu', ['Dulu', 'Kini', 'Nanti', 'Satu momen yang memuat semuanya']], ['sensory-overload', 'Banjir indra', ['Masuknya rangsang', 'Saringan gagal', 'Meluap', 'Pelarian']]]
+  },
+  pramoedya: {
+    author: 'Pramoedya Ananta Toer', work: 'Bumi Manusia', style: 'Realisme perlawanan', group: 'sastra', color: '#166534',
+    fit: 'Sejarah Indonesia, keadilan sosial, buruh, tani, dan pendidikan',
+    sample: 'Kopi itu ditanam oleh tangan yang tak pernah mencicipinya. Berkarung-karung ia pergi ke pelabuhan, dan yang tinggal pada si penanam hanyalah punggung yang bengkok. Maka minumlah, Tuan. Tetapi jangan katakan kopi itu pahit karena bijinya.',
+    tone: 'Bermartabat, hangat pada yang lemah, keras pada yang menindas.',
+    rhythm: 'Kalimat deklaratif berirama, seperti orang bicara di depan orang banyak.',
+    evidence: 'Nasib satu orang, percakapan, benturan dengan kuasa, lalu kesadaran.',
+    imagery: 'Sawah, pelabuhan, tanah, api, surat, pengadilan.',
+    moves: ['Mulai dari nasib satu orang kecil yang punya nama dan harga diri', 'Tunjukkan ketidakadilan sebagai sistem, bukan nasib', 'Pakai diksi Indonesia yang kuat dan sedikit klasik', 'Biarkan pendidikan dan keberanian menjadi jalan melawan'],
+    never: ['Memperindah kemiskinan', 'Memperolok penderitaan', 'Menutup dengan keputusasaan total'],
+    open: [['Potret orang kecil', 'Perkenalkan satu orang lewat pekerjaan dan tubuhnya'], ['Kedatangan', 'Sesuatu atau seseorang tiba dan mengubah tatanan kampung'], ['Pernyataan', 'Buka dengan satu kalimat keyakinan tentang manusia']],
+    close: [['Kalah dengan terhormat', 'Tokoh bisa kalah, tetapi perlawanannya diteruskan orang lain'], ['Benih', 'Tunjukkan kesadaran yang mulai tumbuh pada generasi berikutnya']],
+    shapes: [['hypnotic-realist-arc', 'Dari derita ke harapan', ['Penderitaan', 'Kebangkitan', 'Konflik', 'Harapan dari kekalahan']], ['class-struggle-journey', 'Perjalanan kesadaran', ['Belum tahu', 'Diperas', 'Sadar', 'Melawan', 'Berkorban']], ['colonial-awakening', 'Kebangkitan dari penjajahan', ['Penindasan', 'Percakapan pembuka mata', 'Benturan', 'Akibat']], ['peoples-champion-tragedy', 'Tragedi pembela rakyat', ['Perkenalan', 'Kebaikan', 'Konflik dengan penguasa', 'Pengorbanan', 'Warisan']]]
+  },
+  vonnegut: {
+    author: 'Kurt Vonnegut', work: 'Slaughterhouse-Five', style: 'Satir getir', group: 'sastra', color: '#c2211c',
+    fit: 'Perang, birokrasi, teknologi, dan kebodohan manusia yang menyedihkan',
+    sample: 'Manusia membakar biji, menggilingnya, menyiramnya dengan air panas, lalu meminumnya supaya kuat pergi ke tempat yang tidak mereka sukai. Makhluk dari planet lain mencatat ini dengan teliti. Di kolom "alasan" mereka menulis: belum ditemukan. Begitulah.',
+    tone: 'Polos, jenaka, sedih di bagian bawahnya. Tetap sayang pada manusia.',
+    rhythm: 'Kalimat sangat pendek. Bagian pendek-pendek. Satu ungkapan berulang sebagai refrain.',
+    evidence: 'Pernyataan, contoh konyol, refrain, lalu pernyataan yang menohok.',
+    imagery: 'Makhluk luar angkasa, mesin rusak, burung, formulir, medali.',
+    moves: ['Jelaskan kebiasaan manusia seolah kepada makhluk asing', 'Ciptakan satu refrain sendiri dan ulangi pada saat getir', 'Bercandalah tepat sebelum bagian yang paling sedih', 'Lompat waktu tanpa permisi'],
+    never: ['Menjelaskan leluconnya', 'Sinis tanpa belas kasih', 'Paragraf panjang'],
+    open: [['Pengumuman datar', 'Sampaikan hal mengerikan atau konyol dengan nada pengumuman'], ['Mata makhluk asing', 'Lihat topik dari kacamata pengamat bukan manusia'], ['Bocorkan akhirnya', 'Beri tahu akhir cerita di awal, lalu ceritakan jalannya']],
+    close: [['Refrain terakhir', 'Ulangi refrain untuk terakhir kali dengan beban yang berbeda'], ['Kebaikan kecil', 'Tutup dengan satu tindakan baik yang sederhana']],
+    shapes: [['cosmic-sardine', 'Manusia di semesta', ['Pasrah', 'Pengamatan konyol', 'Tragedi', 'Begitulah adanya']], ['dark-comedy-blueprint', 'Komedi getir', ['Premis lucu', 'Makin parah', 'Puncak yang sedih dan konyol', 'Kebijaksanaan kecil']], ['time-travel-frame', 'Lompatan waktu', ['Nanti', 'Dulu', 'Kini', 'Nanti lagi']], ['moral-of-the-story', 'Rangkaian kisah bermoral sinis', ['Adegan', 'Komentar', 'Moral', 'Adegan berikutnya']]]
+  },
+  didion: {
+    author: 'Joan Didion', work: 'The White Album', style: 'Esai personal-reflektif', group: 'reportase', color: '#9f1239', heads: false,
+    fit: 'Duka, tempat, perubahan zaman, dan kecemasan yang sulit dinamai',
+    sample: 'Saya ingat cangkirnya, bukan percakapannya. Porselen putih, retak tipis di pegangan. Saya ingat angin pagi itu kering, dan saya mencatat harga kopinya, seolah harga adalah hal yang nanti akan saya perlukan.',
+    tone: 'Dingin, teliti, terkendali. Kecemasannya ada di bawah permukaan.',
+    rhythm: 'Kalimat bersih dengan pengulangan yang disengaja. Potongan-potongan, bukan garis lurus.',
+    evidence: 'Tempat, benda, kejadian, reaksi pribadi, lalu akibatnya.',
+    imagery: 'Angin, jalan raya, kamar hotel, daftar barang, cahaya siang.',
+    moves: ['Catat detail yang tampak tidak penting', 'Ulangi satu frasa sampai maknanya berubah', 'Jadikan cuaca dan tempat sebagai keadaan batin', 'Ragukan cerita yang sedang diceritakan sendiri'],
+    never: ['Menyebut perasaan secara langsung', 'Menghibur pembaca', 'Merapikan potongan menjadi pelajaran'],
+    open: [['Benda', 'Mulai dari satu benda yang bertahan dalam ingatan'], ['Cuaca', 'Mulai dari cuaca yang membuat semua orang sedikit berbeda'], ['Kalimat keyakinan', 'Mulai dengan pernyataan umum yang nanti diragukan']],
+    close: [['Gambar beku', 'Berhenti pada satu gambar yang tidak dijelaskan'], ['Penerimaan dingin', 'Akui yang tidak akan pulih, tanpa penghiburan']],
+    shapes: [['fragment-archaeology', 'Menggali pecahan', ['Pecahan awal', 'Konteks', 'Penggalian', 'Disusun kembali']], ['social-diagnosis', 'Diagnosis sosial', ['Gejala pribadi', 'Riwayat budaya', 'Diagnosis', 'Perkiraan']], ['grief-grammar', 'Tata bahasa duka', ['Kehilangan', 'Penyangkalan', 'Penerimaan dingin', 'Yang berlanjut']], ['place-memory', 'Tempat dan ingatan', ['Tempatnya', 'Ingatan yang terpanggil', 'Hubungannya', 'Yang hilang']]]
+  },
+  thompson: {
+    author: 'Hunter S. Thompson', work: 'Fear and Loathing in Las Vegas', style: 'Jurnalisme gonzo', group: 'reportase', color: '#c2410c',
+    fit: 'Politik, konser, festival, olahraga, dan liputan yang kacau',
+    sample: 'Jam enam pagi dan kopi ini rasanya seperti aki truk. BAGUS. Aku butuh sesuatu yang jahat. Di luar, konvoi pejabat meraung lewat, dan pelayan itu menatapku seolah akulah yang gila. Mungkin dia benar. Tapi aku yang memegang buku catatan.',
+    tone: 'Liar, marah, lucu, paranoid. Penulis ada di tengah kekacauan.',
+    rhythm: 'Ledakan pendek, lalu satu kalimat panjang yang hampir lepas kendali. Huruf besar hanya sesekali.',
+    evidence: 'Sensasi pribadi, kejadian di depan mata, lalu kritik.',
+    imagery: 'Mesin meraung, binatang buas, badai, kamar hotel berantakan.',
+    moves: ['Pakai sudut pandang orang pertama dari dalam kejadian', 'Besar-besarkan sampai lucu, tetapi tetap terasa benar', 'Serang kemunafikan orang berkuasa', 'Selipkan satu saat hening yang jujur di tengah kekacauan'],
+    never: ['Berpura-pura netral', 'Struktur yang terlalu rapi', 'Menuduh orang nyata tanpa dasar', 'Menutup dengan nasihat'],
+    open: [['Di tengah kekacauan', 'Mulai saat keadaan sudah tidak terkendali'], ['Tugas mustahil', 'Penulis dikirim meliput sesuatu dan langsung tahu ini akan buruk'], ['Peringatan', 'Beri tahu pembaca bahwa cerita ini tidak akan berjalan baik']],
+    close: [['Kehabisan tenaga', 'Energi habis dan yang tersisa hanya kejujuran'], ['Puncak absurd', 'Berhenti pada kejadian paling konyol yang merangkum semuanya']],
+    shapes: [['gonzo-cascade', 'Arus gonzo', ['Langsung di tengah', 'Penjelajahan liar', 'Kritik', 'Kelelahan']], ['fear-and-loathing-dive', 'Turun ke kegilaan', ['Misi gila', 'Penurunan', 'Konfrontasi', 'Sisa kesuraman']], ['chaos-roadmap', 'Perjalanan kacau', ['Titik berangkat', 'Rentetan kekacauan', 'Puncak', 'Jalan pulang']], ['rage-quit-structure', 'Ledakan amarah', ['Kemarahan kecil', 'Menumpuk', 'Meledak', 'Abu']]]
+  },
+  capote: {
+    author: 'Truman Capote', work: 'In Cold Blood', style: 'Nonfiksi naratif', group: 'reportase', color: '#92400e',
+    fit: 'Peristiwa nyata, profil tokoh, sejarah, dan kasus',
+    sample: 'Pukul lima lewat sepuluh, seperti setiap pagi selama sebelas tahun, lampu dapur Bu Ratna menyala. Ia menakar tiga sendok kopi. Tetangga di seberang jalan kelak mengingat lampu itu dengan jelas, sebab itulah pagi terakhir ia melihatnya.',
+    tone: 'Tenang, sinematik, penuh perhatian. Tegang tanpa berteriak.',
+    rhythm: 'Kalimat deskriptif yang anggun dan terkendali, ditutup satu detail yang membuat merinding.',
+    evidence: 'Tempat, sosok, percakapan, kejadian, lalu dampaknya.',
+    imagery: 'Lampu rumah, jalan kosong, jam dinding, padang, suara kereta.',
+    moves: ['Bangun adegan demi adegan seperti film', 'Tanam detail kecil yang belakangan menjadi penting', 'Pindah di antara beberapa sudut pandang', 'Beri kedalaman batin tanpa menghakimi'],
+    never: ['Mengarang fakta tentang orang atau peristiwa nyata', 'Sensasional', 'Menutup tragedi dengan manis'],
+    open: [['Masuk ke adegan', 'Mulai pada tempat, jam, dan kebiasaan yang tepat'], ['Ingatan saksi', 'Mulai dari apa yang diingat seseorang tentang hari itu'], ['Potret tempat', 'Gambarkan kota atau rumah sampai terasa ada yang akan terjadi']],
+    close: [['Bayangan panjang', 'Tunjukkan bekas peristiwa itu lama sesudahnya'], ['Adegan tenang', 'Tutup dengan pemandangan biasa yang kini terasa lain']],
+    shapes: [['nonfiction-novel-structure', 'Novel nonfiksi', ['Adegan pembuka', 'Awal konflik', 'Rangkaian kejadian', 'Akibat']], ['crime-scene-reconstruction', 'Rekonstruksi peristiwa', ['Fakta awal', 'Rekonstruksi', 'Penyelidikan', 'Akibat']], ['witness-mosaic', 'Mosaik saksi', ['Saksi pertama', 'Saksi kedua', 'Pertentangan', 'Gambaran utuh']], ['psychological-autopsy', 'Bedah kejiwaan', ['Hasil akhir', 'Riwayat', 'Batin', 'Urutan menuju kejadian']]]
+  },
+  clear: {
+    author: 'James Clear', work: 'Atomic Habits', style: 'Sains kebiasaan', group: 'diri', color: '#0369a1',
+    fit: 'Kebiasaan, belajar, kesehatan, dan panduan yang bisa langsung dicoba',
+    sample: 'Anda tidak perlu motivasi untuk membuat kopi setiap pagi. Mesinnya terlihat, langkahnya mudah, hasilnya langsung terasa. Sekarang bayangkan buku diletakkan di sebelah mesin itu. Kebiasaan baru jarang butuh tekad baru. Ia butuh tempat yang tepat.',
+    tone: 'Jernih, sabar, praktis. Setiap bagian ada gunanya.',
+    rhythm: 'Kalimat bersih dan pendek. Satu kalimat ringkas yang layak dikutip di setiap bagian.',
+    evidence: 'Cerita, penjelasan ilmiah, rumus atau tabel, lalu langkah.',
+    imagery: 'Es yang mencair, kompas, bunga majemuk, meja kerja.',
+    moves: ['Utamakan sistem daripada tujuan', 'Kaitkan tindakan dengan jati diri', 'Ringkas konsep dalam satu tabel markdown atau daftar pendek', 'Perkecil langkah sampai bisa dilakukan dalam dua menit'],
+    never: ['Motivasi kosong', 'Data tanpa arti praktis', 'Menutup tanpa langkah untuk hari ini'],
+    open: [['Cerita perubahan kecil', 'Ceritakan perubahan sepele yang hasilnya besar'], ['Hitungan sederhana', 'Tunjukkan lewat hitungan mudah bagaimana hal kecil menumpuk'], ['Pertanyaan jati diri', 'Tanya siapa yang ingin pembaca jadi, bukan apa yang ingin dicapai']],
+    close: [['Langkah dua menit', 'Beri satu tindakan yang bisa selesai sebelum halaman ditutup'], ['Pernyataan jati diri', 'Tutup dengan arti tindakan kecil itu bagi diri pembaca']],
+    shapes: [['four-laws', 'Empat hukum kebiasaan', ['Kasus', 'Buat terlihat', 'Buat menarik', 'Buat mudah', 'Buat memuaskan']], ['one-percent-compounding', 'Satu persen setiap hari', ['Hitungan', 'Masa tanpa hasil', 'Sistem, bukan tujuan', 'Rancangan harian']], ['identity-based-habits', 'Mulai dari jati diri', ['Pendekatan yang biasa', 'Jati diri', 'Bukti kecil harian', 'Diri yang baru']], ['environment-design', 'Merancang lingkungan', ['Diagnosis', 'Pemicu di sekitar', 'Rancang ulang', 'Kesepakatan']]]
+  },
+  briantracy: {
+    author: 'Brian Tracy', work: 'Eat That Frog', style: 'Komando produktivitas', group: 'diri', color: '#3f6212',
+    fit: 'Manajemen waktu, menunda pekerjaan, dan panduan kerja singkat',
+    sample: 'Taruh cangkirnya. Belum waktunya. Tulis satu tugas yang paling Anda hindari hari ini. Itulah katak Anda. Makan katak itu dulu. Tiga puluh menit, tanpa ponsel. Kopinya rasanya lebih enak setelah itu.',
+    tone: 'Tegas, mendesak, seperti pelatih yang percaya Anda mampu.',
+    rhythm: 'Perintah pendek. Paragraf paling banyak empat kalimat. Tiap bagian ditutup dengan tindakan.',
+    evidence: 'Masalah, solusi singkat, perintah, lalu manfaat.',
+    imagery: 'Katak sebagai tugas tersulit, daftar, jam, meja bersih.',
+    moves: ['Pakai kata kerja perintah: tulis, mulai, singkirkan', 'Ulangi "katak" sebagai lambang tugas tersulit', 'Susun dari pikiran, ke lingkungan, ke fokus', 'Langsung ke inti tanpa cerita latar'],
+    never: ['Kata ragu seperti "mungkin" atau "cobalah"', 'Anekdot panjang', 'Kalimat pasif', 'Mengakhiri bagian tanpa tindakan'],
+    open: [['Perintah pertama', 'Minta pembaca melakukan sesuatu pada kalimat pertama'], ['Kebenaran singkat', 'Nyatakan penyebab masalah dalam dua kalimat'], ['Tunjuk kataknya', 'Minta pembaca menamai tugas yang paling dihindari']],
+    close: [['Tindakan sekarang', 'Beri satu perintah dengan jam pelaksanaan'], ['Tantangan 21 hari', 'Beri tantangan harian yang sederhana dan bisa dihitung']],
+    shapes: [['frog-first-sequence', 'Katak lebih dulu', ['Tentukan katak', 'Kenapa ditunda', 'Tiga langkah', 'Kerjakan']], ['micro-chapter-drill', 'Latihan bagian mini', ['Masalah', 'Solusi singkat', 'Tindakan', 'Periksa']], ['tiered-buildup', 'Bertahap', ['Latih pikiran', 'Siapkan tempat', 'Bangun fokus', 'Uji']], ['zero-fluff-directive', 'Langsung ke perintah', ['Inti masalah', 'Kesimpulan', 'Daftar perintah', 'Tantangan']]]
+  },
+  keller: {
+    author: 'Gary Keller', work: 'The ONE Thing', style: 'Fokus pada satu hal', group: 'diri', color: '#be123c',
+    fit: 'Prioritas, tujuan, dan pembaca yang kewalahan',
+    sample: 'Ada dua belas hal di daftar Anda pagi ini. Kopi sudah dingin dan belum satu pun selesai. Coret sebelas. Yang tersisa mungkin terasa terlalu sedikit. Justru itu yang akan merobohkan sisanya.',
+    tone: 'Pelan, yakin, terus menyempitkan.',
+    rhythm: 'Paragraf pendek yang makin menyempit ke satu titik. Satu kutipan besar di tengah.',
+    evidence: 'Mitos, bantahan, pertanyaan fokus, lalu pelaksanaan.',
+    imagery: 'Domino, lensa, kalender yang diblok, satu pintu.',
+    moves: ['Ulangi pertanyaan fokus: satu hal apa yang membuat sisanya lebih mudah atau tidak perlu', 'Bantah mitos kesibukan', 'Tunjukkan efek domino', 'Tonjolkan satu kutipan besar sebagai blockquote'],
+    never: ['Daftar panjang berisi banyak langkah', 'Memuji multitugas', 'Menambah tujuan baru di tengah artikel'],
+    open: [['Pertanyaan fokus', 'Mulai langsung dengan pertanyaan satu hal, sesuai topik'], ['Serang mitos', 'Sebut nasihat populer tentang sibuk, lalu patahkan'], ['Domino', 'Mulai dengan satu dorongan kecil yang berakibat besar']],
+    close: [['Ulangi pertanyaan', 'Kembalikan pertanyaan fokus kepada pembaca'], ['Blok waktu', 'Minta pembaca mengunci satu waktu di kalendernya']],
+    shapes: [['focusing-question', 'Pertanyaan fokus', ['Pertanyaan', 'Mengapa ampuh', 'Terapkan', 'Kunci waktunya']], ['domino-effect', 'Efek domino', ['Domino pertama', 'Rantainya', 'Dorong', 'Momentum']], ['success-lies', 'Kebohongan tentang sukses', ['Mitos', 'Pembongkaran', 'Kebenaran', 'Satu hal']], ['time-block-command', 'Blok waktu', ['Pilih blok', 'Lindungi', 'Kerjakan', 'Jadikan ritme']]]
+  },
+  manson: {
+    author: 'Mark Manson', work: 'The Subtle Art of Not Giving a F*ck', style: 'Jujur blak-blakan', group: 'diri', color: '#a21caf',
+    fit: 'Kecemasan, hubungan, nilai hidup, dan kritik motivasi murahan',
+    sample: 'Kopi seharga makan siang itu tidak akan membuat hidupmu beres. Aku tahu, karena aku juga pernah beli. Tiap hari. Sialan. Masalahnya bukan kopinya. Masalahnya, kamu berharap ada benda yang mau menggantikanmu mengambil keputusan.',
+    tone: 'Kasar tapi peduli, lucu, seperti teman dekat yang bosan basa-basi.',
+    rhythm: 'Kalimat obrolan yang pendek, jeda, lalu pukulan.',
+    evidence: 'Pernyataan keras, pengakuan pribadi, kebenaran pahit, lalu pilihan.',
+    imagery: 'Jatah peduli yang terbatas, tagihan, warung tengah malam, luka lama.',
+    moves: ['Balik nasihat populer yang terdengar manis', 'Akui kebodohan narator lebih dulu', 'Tanyakan penderitaan mana yang layak dipilih', 'Pakai umpatan ringan hanya di titik tekan'],
+    never: ['Umpatan di setiap kalimat', 'Menghina kelompok atau orang yang rentan', 'Ceramah', 'Motivasi manis'],
+    open: [['Kebenaran keras', 'Buka dengan hal yang tidak ingin didengar pembaca'], ['Pengakuan', 'Ceritakan kesalahan memalukan milik narator'], ['Serang nasihat manis', 'Kutip nasihat klise dan tunjukkan kenapa ia menyesatkan']],
+    close: [['Pertanyaan berat', 'Tanya apa yang rela diperjuangkan pembaca'], ['Pilihan dewasa', 'Serahkan keputusan kepada pembaca tanpa menghibur']],
+    shapes: [['counterintuitive-value', 'Membalik nilai', ['Kebohongan manis', 'Nilai yang salah', 'Nilai yang lebih baik', 'Pilihan']], ['the-problem-dance', 'Memilih masalah', ['Menghindar', 'Mengaku', 'Memilih masalah', 'Akibatnya']], ['pain-truth', 'Sakit dan jujur', ['Menghindari sakit', 'Titik patah', 'Kebenaran pahit', 'Membangun lagi']], ['death-prioritization', 'Waktu yang terbatas', ['Hidup berakhir', 'Panik', 'Memilah', 'Yang layak diperjuangkan']]]
+  },
+  sinek: {
+    author: 'Simon Sinek', work: 'Start With Why', style: 'Mulai dari mengapa', group: 'bisnis', color: '#a34a05',
+    fit: 'Kepemimpinan, merek, organisasi, dan pidato yang menggerakkan',
+    sample: 'Setiap kedai tahu apa yang mereka jual: kopi. Sebagian tahu bagaimana membuatnya istimewa. Tetapi hanya sedikit yang tahu mengapa mereka membuka pintu setiap pagi. Dan justru kepada merekalah kita kembali.',
+    tone: 'Hangat, optimistis, mengajak. Seperti pembicara di panggung kecil.',
+    rhythm: 'Paragraf pendek, pola tiga, satu gagasan yang kembali seperti refrain.',
+    evidence: 'Prinsip, kisah, alasan manusiawi, lalu penerapan.',
+    imagery: 'Lingkaran, api, orang yang berjalan bersama.',
+    moves: ['Mulai dari mengapa, lalu bagaimana, baru apa', 'Ulangi gagasan inti dari sudut yang berbeda', 'Bedakan menggerakkan dengan memanipulasi', 'Bicara kepada orang yang percaya hal yang sama'],
+    never: ['Mulai dari produk atau fitur', 'Sarkasme', 'Membanjiri data', 'Membiarkan gagasan inti hilang terlalu lama'],
+    open: [['Pertanyaan mengapa', 'Tanyakan alasan di balik sesuatu yang semua orang kerjakan'], ['Dua kelompok', 'Bandingkan dua pihak yang serupa dengan hasil berbeda'], ['Keyakinan', 'Mulai dengan pernyataan "kami percaya" atau "saya percaya"']],
+    close: [['Ajakan', 'Ajak pembaca bergabung pada tujuan, bukan membeli hasil'], ['Kembali ke mengapa', 'Jawab pertanyaan awal dengan lebih dalam']],
+    shapes: [['golden-circle-spiral', 'Lingkaran emas', ['Mengapa', 'Bagaimana', 'Apa', 'Kembali ke mengapa', 'Ajakan']], ['the-great-divide', 'Dua jalan', ['Dua dunia', 'Cara memanipulasi', 'Cara menginspirasi', 'Pilihan']], ['leaders-manifesto', 'Manifesto pemimpin', ['Keadaan', 'Keyakinan', 'Visi', 'Tindakan', 'Seruan']], ['trust-economics', 'Nilai kepercayaan', ['Krisis percaya', 'Cara kerjanya', 'Keputusan', 'Budaya baru']]]
+  },
+  housel: {
+    author: 'Morgan Housel', work: 'The Psychology of Money', style: 'Cerita tentang uang', group: 'bisnis', color: '#047857',
+    fit: 'Keuangan pribadi, investasi, risiko, dan keputusan hidup',
+    sample: 'Dua orang membeli kopi yang sama dengan harga yang sama. Bagi yang satu, itu pemborosan. Bagi yang lain, itu satu-satunya jam tenang dalam sehari. Lembar hitungan tidak bisa membedakan keduanya. Dan di situlah banyak nasihat keuangan salah alamat.',
+    tone: 'Ramah, rendah hati, bijak tanpa menggurui.',
+    rhythm: 'Cerita pendek, jeda, lalu satu kalimat pelajaran yang sederhana.',
+    evidence: 'Cerita, konteks, perilaku manusia, lalu penerapan.',
+    imagery: 'Ruang untuk salah, pohon yang tumbuh pelan, meja makan keluarga.',
+    moves: ['Buka setiap bagian utama dengan cerita pendek', 'Tunjukkan bahwa perilaku mengalahkan hitungan', 'Beri tempat bagi keberuntungan dan risiko', 'Hargai pilihan yang masuk akal meski tidak optimal'],
+    never: ['Rumus keuangan', 'Menghakimi pilihan pembaca', 'Rekomendasi beli atau jual', 'Janji keuntungan'],
+    open: [['Cerita sejarah pendek', 'Ceritakan satu kejadian yang benar-benar diketahui dan arahkan ke perilaku'], ['Orang biasa', 'Mulai dengan orang biasa yang keputusannya mengajarkan sesuatu'], ['Dua orang', 'Bandingkan dua orang dengan keadaan sama dan hasil berbeda']],
+    close: [['Pelajaran tenang', 'Tutup dengan satu kalimat sederhana yang bisa diingat bertahun-tahun'], ['Pandangan jauh', 'Lihat topik dari jarak puluhan tahun']],
+    shapes: [['cold-open-vignette', 'Cerita lalu pelajaran', ['Cerita', 'Pertanyaan', 'Perilaku', 'Penerapan']], ['behavior-over-math', 'Perilaku di atas hitungan', ['Angkanya', 'Saat angka gagal', 'Perilakunya', 'Pegangan sederhana']], ['wealth-of-the-invisible', 'Kekayaan yang tak terlihat', ['Yang tampak', 'Yang sebenarnya', 'Arti baru', 'Pilihan']], ['long-game-lesson', 'Permainan panjang', ['Kisah lama', 'Kesabaran', 'Bertahan', 'Kapan cukup']]]
+  },
+  cialdini: {
+    author: 'Robert Cialdini', work: 'Influence', style: 'Sains persuasi', group: 'bisnis', color: '#0e6377',
+    fit: 'Pemasaran, penipuan, iklan, dan literasi konsumen',
+    sample: 'Barista itu memberi Anda sepotong kue gratis. "Coba saja," katanya. Dua menit kemudian Anda memesan kopi yang lebih mahal, dan merasa itu ide Anda sendiri. Potongan kue itu bukan keramahan semata. Itu sebuah tombol, dan Anda baru saja menekannya.',
+    tone: 'Setengah akademis, renyah, seperti orang yang membongkar trik sulap.',
+    rhythm: 'Kasus, percobaan, penjelasan, lalu cara melindungi diri.',
+    evidence: 'Kejadian lapangan, penelitian yang benar-benar dikenal, mekanisme, pertahanan.',
+    imagery: 'Tombol, pesulap, etalase, tetangga di depan pintu.',
+    moves: ['Beri nama pada prinsipnya, misalnya balas budi, kelangkaan, atau otoritas', 'Tunjukkan pemicu yang membuat orang bertindak otomatis', 'Akui bahwa penulis juga pernah terkena', 'Akhiri dengan cara bertahan'],
+    never: ['Menyebut penelitian yang tidak pasti ada', 'Mengajarkan cara menipu', 'Teori tanpa kasus'],
+    open: [['Kasus penipuan', 'Ceritakan satu modus yang umum dari sudut korban yang cerdas'], ['Kejadian di toko', 'Mulai dengan keputusan belanja yang tidak masuk akal'], ['Pengakuan', 'Penulis mengaku pernah tertipu dan penasaran kenapa']],
+    close: [['Cara bertahan', 'Beri satu pertanyaan yang bisa diajukan sebelum berkata ya'], ['Prinsip dalam satu kalimat', 'Ringkas prinsipnya sampai mudah diingat']],
+    shapes: [['principle-lab', 'Laboratorium prinsip', ['Kasus lapangan', 'Penelitian', 'Cara kerjanya', 'Pertahanan']], ['tactic-expose', 'Membongkar taktik', ['Skenario', 'Polanya', 'Bukti', 'Cara bertahan']], ['compliance-chronicle', 'Mengapa kita menurut', ['Kejadian', 'Pola sosial', 'Bukti', 'Penawar']], ['defense-guide', 'Panduan bertahan', ['Ancaman', 'Pemicu otomatis', 'Tanda bahaya', 'Kewaspadaan']]]
+  }
+};
+
+const STRENGTHS = {
+  ringan: ['Halus', 'Terasa sedikit, cocok untuk pembaca umum', 'Gunakan gaya ini secara halus: utamakan informasi yang jelas, biarkan gaya terasa hanya pada pembuka, penutup, dan pilihan sudut pandang. Pakai 1 gerakan khas.'],
+  sedang: ['Seimbang', 'Gaya jelas terasa, isi tetap utama', 'Gunakan gaya ini secara jelas dan konsisten di seluruh artikel tanpa mengorbankan kejelasan isi. Pakai 2 gerakan khas.'],
+  kental: ['Kental', 'Gaya penuh dari awal sampai akhir', 'Gunakan gaya ini sepenuhnya: ritme, sudut pandang, dan citraan harus langsung dikenali di setiap paragraf. Pakai minimal 3 gerakan khas, tetapi jangan menjadi parodi.']
+};
+const ADDRESS = { auto: ['Ikuti gaya penulis', ''], anda: ['Anda', 'Sapa pembaca dengan "Anda".'], kamu: ['kamu', 'Sapa pembaca dengan "kamu".'], netral: ['Tanpa sapaan', 'Jangan menyapa pembaca secara langsung.'] };
+const READERS = { umum: ['Umum', 'pembaca umum yang belum mendalami topik'], pelajar: ['Pelajar SMP dan SMA', 'pelajar SMP dan SMA; jelaskan setiap istilah, hindari kata kasar dan konten dewasa'], mahasiswa: ['Mahasiswa', 'mahasiswa; boleh memakai konsep akademis dengan penjelasan singkat'], profesional: ['Profesional', 'pembaca profesional yang sibuk; padat dan relevan dengan pekerjaan'] };
+const IDEAS = ['Masa depan kecerdasan buatan', 'Mengapa kita mudah cemas', 'Sejarah sepiring nasi', 'Menunda pekerjaan', 'Hidup tanpa media sosial'];
+</script>
+<script>
+// ============================================================
+// ILUSTRASI. Semua digambar dengan kode (SVG), tanpa layanan luar.
+// Topik + nomor variasi menentukan hasil, jadi gambar yang sama bisa dibuat ulang.
+// ============================================================
+const ART_GROUPS = {
+  'Algoritmik': { generatif: 'Generatif' },
+  'Mengikuti topik': { topik: 'Benda utama', 'hybrid-fusion': 'Kolase' },
+  'Pemandangan': { gunung: 'Gunung', sawah: 'Sawah', laut: 'Laut', kota: 'Kota malam', wireframe: 'Langit bintang' },
+  'Seni dan motif': { batik: 'Batik kawung', botani: 'Guntingan daun', bauhaus: 'Bauhaus', geometric: 'Komposisi' },
+  'Abstrak': { topographic: 'Lapisan kertas', aliran: 'Aliran', gradient: 'Cahaya' }
+};
+const ARTS = Object.assign({ none: 'Tanpa gambar' }, ...Object.values(ART_GROUPS));
+
+// Setiap palet berurutan dari paling gelap ke warna kertas
+const PALETTES = [
+  ['#2b2350', '#6b3a6e', '#c8556a', '#f08a5d', '#f9c784', '#fdf0d5'],
+  ['#0b2545', '#13507a', '#2a8ca8', '#7cc6c3', '#f2c078', '#fbf1de'],
+  ['#10312b', '#1f5a47', '#4c8b5f', '#a3bf7a', '#eebb4d', '#f7f0d8'],
+  ['#2a2340', '#7a2e3a', '#c8452f', '#e98a3a', '#f2c14e', '#f8ecd6'],
+  ['#1d2a5b', '#3d4fa1', '#7d7fd0', '#e39ac0', '#f7c9b6', '#fdf1ea'],
+  ['#1f2d3d', '#2f5d62', '#d1495b', '#edae49', '#9fc9bd', '#f6f1e3']
+];
+
+// Kata dalam topik menentukan benda yang digambar. Yang pertama cocok dipakai.
+const MOTIF_WORDS = [
+  ['ponsel', /media sosial|ponsel|gawai|hp\b|internet|digital|aplikasi|konten|viral|online|instagram|tiktok/],
+  ['robot', /\bai\b|kecerdasan buatan|robot|teknologi|mesin|algoritma|komputer|otomat/],
+  ['cangkir', /kopi|\bteh\b|kafe|warung|minum/],
+  ['mangkuk', /nasi|makan|kuliner|masak|resep|dapur|mie|bakso|gizi|pangan/],
+  ['koin', /uang|keuangan|investasi|bisnis|ekonomi|harga|gaji|kaya|miskin|utang|menabung|tabungan|saham|pajak|dagang|jual|belanja|konsum/],
+  ['jam', /waktu|menunda|jadwal|produktiv|sibuk|malas|kebiasaan|rutin|tua\b|menunggu|antre/],
+  ['roket', /angkasa|planet|roket|bintang|astronom|\bbulan\b|semesta|masa depan/],
+  ['timbangan', /hukum|adil|politik|demokrasi|korupsi|negara|kebijakan|hak\b|etika/],
+  ['hati', /cinta|jodoh|nikah|hubungan|keluarga|kasih|persahabatan|patah hati|empati/],
+  ['pikiran', /cemas|pikir|mental|psikolog|stres|bahagia|kesepian|otak|emosi|mimpi|takut|sedih|jiwa|filsafat/],
+  ['tanaman', /alam|hutan|tanam|tani|iklim|lingkungan|hijau|pohon|kebun|tumbuh|bumi|sampah/],
+  ['buku', /buku|baca|sekolah|guru|belajar|pendidikan|murid|siswa|kampus|ilmu|sejarah|sastra|bahasa|tulis/],
+  ['musik', /musik|lagu|nyanyi|konser|jazz|band|gamelan|dangdut/],
+  ['kapal', /laut|kapal|pelaut|jalan-jalan|wisata|perjalanan|nelayan|pulau|merantau|petualang/],
+  ['rumah', /rumah|kota|kampung|desa|tetangga|mudik|tinggal|ruang/]
+];
+const motifFor = t => (MOTIF_WORDS.find(([, re]) => re.test(t.toLowerCase())) || ['lampu'])[0];
+
+const MOTIFS = {
+  cangkir: p => `<ellipse cx="0" cy="92" rx="118" ry="17" fill="${p[1]}"/><ellipse cx="0" cy="87" rx="118" ry="16" fill="${p[5]}"/><path d="M68 5c48-10 58 58-6 56" fill="none" stroke="${p[2]}" stroke-width="15"/><path d="M-78-18h156c0 62-22 106-56 106h-44c-34 0-56-44-56-106z" fill="${p[2]}"/><path d="M30-18h48c0 62-22 106-56 106h-14c22-24 24-70 22-106z" fill="${p[0]}" opacity=".2"/><ellipse cy="-18" rx="78" ry="17" fill="${p[5]}"/><ellipse cy="-16" rx="66" ry="12" fill="${p[0]}"/><g fill="none" stroke="${p[5]}" stroke-width="8" stroke-linecap="round"><path d="M-28-50c-18-22 16-32 0-58"/><path d="M4-54c-20-26 20-42 0-76"/><path d="M36-50c-18-22 16-32 0-58"/></g>`,
+  mangkuk: p => `<path d="M-84 0c4-34 30-30 38-52 18-26 40-14 52-24 24-4 34 18 48 26 18 14 24 26 30 50z" fill="${p[5]}"/><g fill="${p[4]}"><ellipse cx="-34" cy="-24" rx="9" ry="4" transform="rotate(-30 -34 -24)"/><ellipse cx="4" cy="-44" rx="9" ry="4" transform="rotate(20 4 -44)"/><ellipse cx="38" cy="-20" rx="9" ry="4" transform="rotate(-15 38 -20)"/><ellipse cx="0" cy="-14" rx="9" ry="4"/></g><path d="M52-36L128-128M66-28L146-114" stroke="${p[1]}" stroke-width="8" stroke-linecap="round"/><path d="M-108-4H108C104 60 62 92 40 96H-40C-62 92-104 60-108-4z" fill="${p[2]}"/><path d="M-102 22C-60 40 60 40 102 22L97 40C60 58-60 58-97 40z" fill="${p[4]}"/><path d="M60-4h48C104 60 62 92 40 96H8C44 78 60 40 60-4z" fill="${p[0]}" opacity=".18"/><rect x="-44" y="92" width="88" height="13" rx="4" fill="${p[1]}"/>`,
+  koin: p => { let o = ''; [[-62, 5], [22, 8], [98, 3]].forEach(([x, n]) => { for (let i = 0; i < n; i++) { const y = 88 - i * 19; o += `<path d="M${x - 40} ${y}v11a40 11 0 0 0 80 0v-11z" fill="${p[i % 2 ? 3 : 2]}"/><ellipse cx="${x}" cy="${y}" rx="40" ry="11" fill="${p[4]}"/>`; } }); return o + `<path d="M-62-14C-66-50-58-66-62-92" stroke="${p[1]}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-62-54c-42 2-50-20-52-36 30-2 48 8 52 36zM-61-74c36-2 46-24 46-42-30 2-46 16-46 42z" fill="${p[1]}"/>`; },
+  jam: p => { let t = ''; for (let i = 0; i < 12; i++) t += `<rect x="-3" y="-76" width="6" height="${i % 3 ? 9 : 17}" rx="2" fill="${p[0]}" transform="rotate(${i * 30})"/>`; return `<path d="M-58 72l-24 34M58 72l24 34" stroke="${p[1]}" stroke-width="13" stroke-linecap="round"/><path d="M-94-54a42 42 0 0 1 58-44zM94-54a42 42 0 0 0-58-44z" fill="${p[3]}"/><path d="M0-98v-20M-15-120h30" stroke="${p[1]}" stroke-width="10" stroke-linecap="round"/><circle r="102" fill="${p[2]}"/><path d="M72-72a102 102 0 0 1-144 144z" fill="${p[0]}" opacity=".18"/><circle r="84" fill="${p[5]}"/>${t}<path d="M0 0L-34-32M0 0L20-60" stroke="${p[0]}" stroke-width="9" stroke-linecap="round"/><path d="M0 14L0-10 42 36" stroke="${p[2]}" stroke-width="4" fill="none"/><circle r="8" fill="${p[2]}"/>`; },
+  buku: p => `<path d="M-132 78C-90 58-38 62 0 84 38 62 90 58 132 78V-46H-132z" fill="${p[1]}"/><path d="M0 72C-36 44-88 42-122 60V-62C-88-80-36-78 0-50z" fill="${p[5]}"/><path d="M0 72C36 44 88 42 122 60V-62C88-80 36-78 0-50z" fill="${p[4]}" opacity=".95"/><g fill="none" stroke="${p[2]}" stroke-width="5" stroke-linecap="round"><path d="M-104-40C-76-50-46-46-20-32M-104-14C-76-24-46-20-20-6M-104 12C-76 2-46 6-20 20"/></g><path d="M58 22C54-20 62-52 58-96" stroke="${p[0]}" stroke-width="6" fill="none"/><path d="M58-18c-32 0-42-18-42-34 26 0 42 12 42 34zM59-38c32 0 44-20 44-38-28 0-44 14-44 38zM58-72c-26-4-32-24-28-40 20 4 30 18 28 40z" fill="${p[1]}"/><circle cx="58" cy="-106" r="13" fill="${p[2]}"/>`,
+  pikiran: p => `<path d="M-58 112c4-30-4-44-22-62C-124 0-94-104 6-106c68 0 98 48 96 88l22 38c4 8-2 12-18 14l-2 30c-2 18-20 20-46 16v32z" fill="${p[1]}"/><circle cx="2" cy="-28" r="60" fill="${p[4]}"/><path d="M-50 6a60 60 0 0 0 104 0C34-12 18 12 0-2-18-14-32 14-50 6z" fill="${p[2]}"/><g fill="none" stroke="${p[0]}" stroke-width="6" stroke-linecap="round"><path d="M2-28c0-10 14-8 14 4 0 16-28 16-30-4-2-26 42-32 46 2"/></g><g fill="${p[5]}"><circle cx="-24" cy="-60" r="5"/><circle cx="28" cy="-66" r="4"/></g>`,
+  ponsel: p => `<g transform="rotate(-9)"><rect x="-60" y="-112" width="124" height="224" rx="20" fill="${p[0]}"/><rect x="-66" y="-116" width="124" height="224" rx="20" fill="${p[1]}"/><rect x="-56" y="-98" width="104" height="184" rx="6" fill="${p[5]}"/><rect x="-46" y="-86" width="84" height="74" rx="5" fill="${p[3]}"/><path d="M-46-12l28-38 18 22 14-14 24 30z" fill="${p[1]}"/><circle cx="18" cy="-64" r="9" fill="${p[5]}"/><path d="M-42 6H34M-42 22H10" stroke="${p[1]}" stroke-width="6" stroke-linecap="round" opacity=".5"/><circle cx="-4" cy="96" r="5" fill="${p[5]}"/></g><path d="M40-86h78a16 16 0 0 1 16 16v32a16 16 0 0 1-16 16H76L56-2v-20H40a16 16 0 0 1-16-16v-32a16 16 0 0 1 16-16z" fill="${p[2]}"/><path d="M79-36c-30-18-20-36-8-34 5 0 8 6 8 6s3-6 8-6c12-2 22 16-8 34z" fill="${p[5]}"/><path d="M-116 30h50a13 13 0 0 1 13 13v20a13 13 0 0 1-13 13h-10l-16 16V76h-24a13 13 0 0 1-13-13V43a13 13 0 0 1 13-13z" fill="${p[4]}"/><g fill="${p[0]}"><circle cx="-108" cy="53" r="5"/><circle cx="-91" cy="53" r="5"/><circle cx="-74" cy="53" r="5"/></g>`,
+  robot: p => `<path d="M0-94v-26" stroke="${p[1]}" stroke-width="8"/><circle cy="-122" r="12" fill="${p[2]}"/><rect x="-112" y="-46" width="22" height="50" rx="9" fill="${p[3]}"/><rect x="90" y="-46" width="22" height="50" rx="9" fill="${p[3]}"/><path d="M-84 112c0-46 34-66 84-66s84 20 84 66z" fill="${p[1]}"/><rect x="-20" y="28" width="40" height="28" fill="${p[0]}"/><rect x="-94" y="-94" width="188" height="130" rx="34" fill="${p[2]}"/><path d="M42-94h18a34 34 0 0 1 34 34V2a34 34 0 0 1-34 34H10C40 14 52-50 42-94z" fill="${p[0]}" opacity=".18"/><rect x="-74" y="-70" width="148" height="76" rx="26" fill="${p[0]}"/><circle cx="-34" cy="-34" r="17" fill="${p[4]}"/><circle cx="34" cy="-34" r="17" fill="${p[4]}"/><circle cx="-29" cy="-39" r="6" fill="${p[5]}"/><circle cx="39" cy="-39" r="6" fill="${p[5]}"/><path d="M-14-12q14 11 28 0" stroke="${p[4]}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 98c-34-20-24-40-9-38 6 0 9 7 9 7s3-7 9-7c15-2 25 18-9 38z" fill="${p[4]}"/>`,
+  tanaman: p => `<path d="M0 40C-4-10 4-50 0-112M0 20C-28 0-50-8-66-34M0 0C26-18 48-26 64-52" stroke="${p[1]}" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="${p[1]}"><path d="M-62-30c-50 0-62-32-58-62 40 2 62 26 58 62z"/><path d="M62-48c50-4 58-38 52-66-38 6-58 30-52 66z"/><path d="M0-60c-36-6-48-36-38-68 34 14 46 36 38 68z"/></g><g fill="${p[2]}"><path d="M0-64c32-10 42-38 30-66-30 16-38 38-30 66z"/><path d="M-6 26c-48 10-72-10-80-36 40-8 70 6 80 36z"/><path d="M6 22c46 8 70-14 76-38-38-6-68 8-76 38z"/></g><path d="M-62 34H62L46 112H-46z" fill="${p[3]}"/><path d="M20 34h42L46 112H4C18 90 22 60 20 34z" fill="${p[0]}" opacity=".2"/><rect x="-72" y="26" width="144" height="22" rx="4" fill="${p[4]}"/>`,
+  hati: p => `<path d="M0 104C-150 14-116-92-54-92-20-92 0-58 0-58S20-92 54-92C116-92 150 14 0 104z" fill="${p[2]}"/><path d="M0 104V-58S20-92 54-92C116-92 150 14 0 104z" fill="${p[0]}" opacity=".2"/><path d="M-78-44c4-14 14-20 26-20" stroke="${p[5]}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 58C2 20-6-6 0-34M0 30c-20-4-34-14-38-32 22 0 36 12 38 32zM0 10C20 6 32-6 34-24 14-22 2-10 0 10z" stroke="${p[4]}" stroke-width="5" fill="${p[4]}" stroke-linecap="round"/>`,
+  roket: p => `<g transform="rotate(28)"><path d="M-22 74C-30 100-8 116 0 142 8 116 30 100 22 74z" fill="${p[4]}"/><path d="M-11 74C-14 92-3 100 0 116 3 100 14 92 11 74z" fill="${p[5]}"/><path d="M-36 18L-76 62V94L-30 70zM36 18L76 62V94L30 70z" fill="${p[1]}"/><path d="M0-124C52-80 52 10 32 76H-32C-52 10-52-80 0-124z" fill="${p[5]}"/><path d="M0-124C52-80 52 10 32 76H6C26 10 28-70 0-124z" fill="${p[0]}" opacity=".16"/><path d="M0-124C22-106 34-82 39-56H-39C-34-82-22-106 0-124z" fill="${p[2]}"/><circle cy="-18" r="22" fill="${p[1]}"/><circle cy="-18" r="14" fill="${p[3]}"/><rect x="-33" y="62" width="66" height="14" fill="${p[2]}"/></g>`,
+  timbangan: p => `<path d="M0-98V92" stroke="${p[1]}" stroke-width="12"/><path d="M-56 108h112l-16-24h-80z" fill="${p[1]}"/><circle cy="-104" r="13" fill="${p[2]}"/><g transform="rotate(-9 0 -80)"><path d="M-112-80H112" stroke="${p[2]}" stroke-width="11" stroke-linecap="round"/></g><g fill="none" stroke="${p[0]}" stroke-width="3"><path d="M-110-62L-150 22M-110-62L-70 22M110-98L70-14M110-98L150-14"/></g><path d="M-158 20h96a48 40 0 0 1-96 0z" fill="${p[4]}"/><path d="M62-16h96a48 40 0 0 1-96 0z" fill="${p[4]}"/><circle cx="-110" cy="2" r="19" fill="${p[2]}"/><path d="M96-16V-40l14-14 14 14v24z" fill="${p[3]}"/>`,
+  musik: p => `<circle r="106" fill="${p[0]}"/><g fill="none" stroke="${p[5]}" opacity=".28"><circle r="94"/><circle r="84"/><circle r="74"/><circle r="64"/><circle r="54"/></g><path d="M0 0L-60-86A106 106 0 0 1-22-103zM0 0L60 86A106 106 0 0 1 22 103z" fill="${p[5]}" opacity=".16"/><circle r="40" fill="${p[2]}"/><circle r="7" fill="${p[5]}"/><path d="M96 54V-92l58-16V34" fill="none" stroke="${p[1]}" stroke-width="10"/><path d="M96-92l58-16v24L96-68z" fill="${p[1]}"/><ellipse cx="80" cy="56" rx="23" ry="17" fill="${p[1]}" transform="rotate(-18 80 56)"/><ellipse cx="138" cy="36" rx="23" ry="17" fill="${p[1]}" transform="rotate(-18 138 36)"/>`,
+  kapal: p => `<path d="M0 44V-124" stroke="${p[0]}" stroke-width="7"/><path d="M8-116C62-70 78-20 84 30H8z" fill="${p[5]}"/><path d="M-8-92C-46-54-66-14-74 30H-8z" fill="${p[2]}"/><path d="M0-126l34 11-34 11z" fill="${p[4]}"/><path d="M-116 44H122C108 78 84 96 60 96H-66C-92 90-108 70-116 44z" fill="${p[1]}"/><path d="M-116 44H122l-6 13H-110z" fill="${p[4]}"/><path d="M-160 92q20-16 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V118H-160z" fill="${p[3]}"/>`,
+  rumah: p => `<rect x="42" y="-88" width="24" height="54" fill="${p[1]}"/><path d="M54-98c-14-14 14-20 2-38" stroke="${p[5]}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-88-22H88V100H-88z" fill="${p[5]}"/><path d="M36-22H88V100H36z" fill="${p[0]}" opacity=".12"/><path d="M-116-14L-74-88Q0-104 74-88L116-14z" fill="${p[2]}"/><path d="M-98-40H98M-86-62H86" stroke="${p[0]}" stroke-width="3" opacity=".25"/><path d="M-22 100V34a22 22 0 0 1 44 0v66z" fill="${p[1]}"/><circle cx="12" cy="64" r="4" fill="${p[4]}"/><g fill="${p[4]}" stroke="${p[1]}" stroke-width="5"><path d="M-70 14h32v36h-32zM38 14h32v36H38z"/><path d="M-54 14v36M54 14v36"/></g><path d="M-128 100H128" stroke="${p[1]}" stroke-width="9" stroke-linecap="round"/>`,
+  lampu: p => `<path d="M-30 58C-32 26-76 10-76-42a76 76 0 0 1 152 0C76 10 32 26 30 58z" fill="${p[4]}"/><path d="M30 58C32 26 76 10 76-42A76 76 0 0 0 20-115C60-60 40 0 4 58z" fill="${p[3]}" opacity=".7"/><path d="M-12 56L-22-22 0-6 22-22 12 56" fill="none" stroke="${p[2]}" stroke-width="6" stroke-linejoin="round"/><path d="M-52-52c2-20 14-34 32-40" stroke="${p[5]}" stroke-width="9" fill="none" stroke-linecap="round"/><rect x="-32" y="60" width="64" height="13" rx="6" fill="${p[1]}"/><rect x="-30" y="77" width="60" height="13" rx="6" fill="${p[1]}"/><path d="M-20 94h40l-10 16h-20z" fill="${p[0]}"/>`
+};
+
+function makeSVG(topic, style, suffix = '', seed = 0) {
+  if (!has(ARTS, style) || style === 'none') return '';
+  let hash = 7; for (const c of `${topic}|${style}|${seed || 0}`) hash = (Math.imul(hash, 31) + c.codePointAt(0)) | 0;
+  let s = hash >>> 0;
+  const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const R = (a, b) => a + rnd() * (b - a), I = (a, b) => Math.floor(R(a, b + 1)), pick = a => a[I(0, a.length - 1)], n = v => Math.round(v * 10) / 10;
+  const W = 800, H = 400, id = `a${(hash >>> 0).toString(36)}${suffix}`, u = k => `url(#${id}${k})`;
+  const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  let base = 0; for (const c of topic + style) base = (base * 31 + c.codePointAt(0)) % 9973;
+  const choices = { kota: [0, 1, 3, 4, 5].map(i => PALETTES[i]), sawah: [PALETTES[2], PALETTES[2], PALETTES[1]], laut: [PALETTES[0], PALETTES[1], PALETTES[3], PALETTES[5]], gunung: PALETTES.slice(0, 5) }[style] || PALETTES;
+  let p = choices[(base + (seed || 0)) % choices.length];   // palet selalu berganti saat diacak
+  let defs = '', o = '';
+  const grad = (k, stops, vert = true) => { defs += `<linearGradient id="${id}${k}" x1="0" y1="0" x2="${vert ? 0 : 1}" y2="1">${stops.map(([at, c, a = 1]) => `<stop offset="${at}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`; return u(k); };
+  const blur = (k, d) => { defs += `<filter id="${id}${k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${d}"/></filter>`; return u(k); };
+  const shadow = (k, d = 5, a = .35) => { defs += `<filter id="${id}${k}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="${d}" stdDeviation="${d}" flood-color="${p[0]}" flood-opacity="${a}"/></filter>`; return u(k); };
+  const rect = (fill, x = 0, y = 0, w = W, h = H, more = '') => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${fill}" ${more}/>`;
+  const circ = (x, y, r, fill, more = '') => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}" ${more}/>`;
+  const path = (d, fill, more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
+  // Derau halus satu dan dua dimensi
+  const tab = Array.from({ length: 256 }, rnd), ease = t => t * t * (3 - 2 * t);
+  const n1 = x => { const i = Math.floor(x), t = ease(x - i); return tab[i & 255] * (1 - t) + tab[(i + 1) & 255] * t; };
+  const at = (x, y) => tab[(x * 57 + y * 131) & 255];
+  const n2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = ease(x - i), b = ease(y - j); return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
+  const line = (f, step = 10) => { let d = ''; for (let x = -20; x <= W + 20; x += step) d += `${d ? 'L' : 'M'}${x} ${n(f(x))}`; return d; };
+  const land = (f, step) => line(f, step) + `V${H + 10}H-20z`;
+  const birds = (x, y, k, c) => { let d = ''; for (let i = 0; i < k; i++) { const a = x + R(-60, 60), b = y + R(-28, 28), w = R(6, 12); d += `M${n(a - w)} ${n(b - w * .4)}q${n(w * .6)} ${n(-w * .3)} ${n(w)} ${n(w * .5)}q${n(w * .4)} ${n(-w * .8)} ${n(w)} ${n(-w * .5)}`; } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`; };
+  const stars = (k, maxY, c) => { let q = ''; for (let i = 0; i < k; i++) q += circ(R(0, W), R(0, maxY), rnd() < .12 ? R(1.8, 2.8) : R(.6, 1.4), c, `opacity="${n(R(.35, 1))}"`); return q; };
+  const pine = (x, y, h, c) => path(`M${n(x)} ${n(y - h)}l${n(h * .16)} ${n(h * .36)}h${n(-h * .07)}l${n(h * .15)} ${n(h * .32)}h${n(-h * .08)}l${n(h * .15)} ${n(h * .4)}h${n(-h * .62)}l${n(h * .15)} ${n(-h * .4)}h${n(-h * .08)}l${n(h * .15)} ${n(-h * .32)}h${n(-h * .07)}z`, c);
+  // Ranting berjari bulat, seperti guntingan kertas
+  const frond = (x, y, len, ang, c, w, side = 1e3) => { let d = `M0 0Q${n(len * .08)} ${n(-len / 2)} 0 ${n(-len)}`; const k = Math.max(4, Math.round(len / (w * 1.75))); for (let i = 0; i < k; i++) { const t = (i + .6) / k, l = Math.min(side, len * .36) * Math.sin(Math.PI * (t * .8 + .16)) + w * .5, yy = -len * t, bx = len * .16 * t * (1 - t); d += `M${n(bx)} ${n(yy)}q${n(l * .7)} ${n(-l * .1)} ${n(l)} ${n(-l * .6)}M${n(bx)} ${n(yy)}q${n(-l * .7)} ${n(-l * .1)} ${n(-l)} ${n(-l * .6)}`; } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${n(w)}" stroke-linecap="round" transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)})"/>`; };
+  const obj = (x, y, k, more = '') => `<g transform="translate(${n(x)} ${n(y)}) scale(${k})" ${more}>${MOTIFS[motifFor(topic)](p)}</g>`;
+
+  const draw = {
+    generatif() {
+      // Palet dihitung dari satu rona acak, jadi warnanya tidak terbatas pada daftar
+      const hex = (h, sat, l) => { const a = sat * Math.min(l, 1 - l), ch = k => { const t = (k + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(t - 3, 9 - t, 1)))).toString(16).padStart(2, '0'); }; return '#' + ch(0) + ch(8) + ch(4); };
+      const h0 = R(0, 360), step = pick([28, 40, -36, 150, 180, 205]), sat = R(.36, .6);
+      p = [hex(h0, sat * .8, .17), hex(h0 + step * .25, sat, .31), hex(h0 + step * .55, sat, .5), hex(h0 + step, sat + .08, .6), hex(h0 + step * 1.15, sat + .1, .74), hex(h0 + step, .45, .94)];
+      const night = rnd() < .4, bg = night ? p[0] : p[5], inks = night ? [p[2], p[3], p[4], p[5], p[1]] : [p[0], p[1], p[2], p[3], p[4]];
+      const ink = () => pick(inks), f2 = (x, y) => `${n(x)} ${n(y)}`;
+      o += rect(grad('bg', [[0, bg], [1, mix(bg, p[2], R(.1, .35))]], rnd() < .5));
+      const tex = I(0, 3);
+      if (tex === 1) { const g = I(22, 36); let d = ''; for (let y = g / 2; y < H; y += g) for (let x = g / 2; x < W; x += g) d += `M${f2(x, y)}h.1`; o += `<path d="${d}" stroke="${inks[1]}" stroke-width="4" stroke-linecap="round" opacity=".3"/>`; }
+      if (tex === 2) { const g = I(14, 28); let d = ''; for (let x = -H; x < W; x += g) d += `M${n(x)} ${H}l${H} ${-H}`; o += `<path d="${d}" stroke="${inks[2]}" stroke-width="1.5" opacity=".25"/>`; }
+      if (tex === 3) for (let i = 0; i < 4; i++) o += circ(R(0, W), R(0, H), R(70, 190), inks[i], 'opacity=".12"');
+      // Bentuk superformula: satu rumus untuk bintang, kelopak, dan kerikil
+      const superShape = (cx, cy, rad, m, a, b, c, rot) => { const pts = [], N = rad < 8 ? 12 : rad < 32 ? 24 : 80; let max = 0; for (let j = 0; j < N; j++) { const t = j / N * 2 * Math.PI, q = (Math.abs(Math.cos(m * t / 4)) ** b + Math.abs(Math.sin(m * t / 4)) ** c) ** (-1 / a); max = Math.max(max, q); pts.push([t, q]); } return 'M' + pts.map(([t, q]) => f2(cx + rad * q / max * Math.cos(t + rot), cy + rad * q / max * Math.sin(t + rot))).join('L') + 'z'; };
+      const ALGO = {
+        spiral() {   // susunan biji bunga matahari (sudut emas)
+          const heads = I(1, 3), kind = I(0, 2);
+          for (let h = 0; h < heads; h++) {
+            const cx = heads === 1 ? R(260, 540) : R(100, 700), cy = R(120, 280), N = I(110, 240), c = R(9, 14) / Math.sqrt(heads) + 2, size = R(.55, 1.05), off = I(0, 4);
+            for (let i = N; i > 0; i--) { const a = i * 2.39996 + h, d = c * Math.sqrt(i) * 1.25, x = cx + d * Math.cos(a), y = cy + d * Math.sin(a), q = (3 + Math.sqrt(i) * 1.3) * size, fill = inks[(Math.floor(i / 21) + off) % 5];
+              o += kind === 0 ? circ(x, y, q, fill) : kind === 1 ? `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(q * 1.7)}" ry="${n(q * .7)}" fill="${fill}" transform="rotate(${n(a * 180 / Math.PI)} ${f2(x, y)})"/>` : path(superShape(x, y, q * 1.4, 4, 1, 1, 1, a), fill); }
+          }
+        },
+        pohon() {    // pohon bercabang rekursif
+          const spread = R(.3, .75), shrink = R(.68, .78), lean = R(-.12, .12), leaf = I(0, 2), trunk = night ? p[5] : p[0]; let leaves = ''; const ds = ['', '', '', '', '', '', ''];
+          const grow = (x, y, a, len, dep) => { const x2 = x + len * Math.cos(a), y2 = y + len * Math.sin(a); ds[dep] += `M${f2(x, y)}L${f2(x2, y2)}`; if (dep === 0) { const c = pick([p[2], p[3], p[4]]), q = R(4, 9); leaves += leaf === 0 ? circ(x2, y2, q, c, 'opacity=".85"') : leaf === 1 ? path(superShape(x2, y2, q * 1.4, 5, .5, 1.2, 1.2, a), c) : `<ellipse cx="${n(x2)}" cy="${n(y2)}" rx="${n(q * 1.5)}" ry="${n(q * .6)}" fill="${c}" transform="rotate(${n(a * 180 / Math.PI)} ${f2(x2, y2)})"/>`; return; } for (const e of [-1, 1]) grow(x2, y2, a + e * spread * R(.6, 1.3) + lean, len * shrink * R(.85, 1.12), dep - 1); };
+          const count = I(1, 3); o += circ(R(100, 700), R(70, 150), R(35, 70), p[3], 'opacity=".8"');
+          for (let i = 0; i < count; i++) grow((i + .5) * W / count + R(-50, 50), 385, -Math.PI / 2 + R(-.1, .1), R(72, 105) * (count > 2 ? .85 : 1), 6);
+          ds.forEach((d, k) => o += `<path d="${d}" fill="none" stroke="${trunk}" stroke-width="${n(1.2 + k * k * .42)}" stroke-linecap="round"/>`);
+          o += leaves + path(land(x => 372 + 14 * n1(x / 120)), p[1]);
+        },
+        truchet() {  // ubin busur yang saling menyambung
+          const g = pick([50, 80, 100]), w = g * R(.12, .34), tri = rnd() < .3, a = ink(); let b; do b = ink(); while (b === a); let d1 = '', d2 = '';
+          for (let y = 0; y < H; y += g) for (let x = 0; x < W; x += g) { const h = g / 2, q = I(0, 1);
+            if (tri) { if (rnd() < .8) o += path([`M${x} ${y}h${g}v${g}z`, `M${x} ${y}h${g}l${-g} ${g}z`, `M${x} ${y}v${g}h${g}z`, `M${x + g} ${y}v${g}h${-g}z`][I(0, 3)], ink()); continue; }
+            const d = q ? `M${x + h} ${y}A${h} ${h} 0 0 1 ${x} ${y + h}M${x + g} ${y + h}A${h} ${h} 0 0 0 ${x + h} ${y + g}` : `M${x + h} ${y}A${h} ${h} 0 0 0 ${x + g} ${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y + g}`;
+            if (n2(x / 190, y / 190) > .5) d1 += d; else d2 += d;
+            if (rnd() < .12) o += circ(x + h, y + h, g * .16, p[3]); }
+          o += `<path d="${d1}" fill="none" stroke="${a}" stroke-width="${n(w)}"/><path d="${d2}" fill="none" stroke="${b}" stroke-width="${n(w)}"/>`;
+        },
+        mekar() {    // cincin superformula bersusun
+          const count = I(1, 4), sh = shadow('m', 4, .3);
+          for (let i = 0; i < count; i++) { const cx = count === 1 ? R(300, 500) : (i + .5) * W / count + R(-60, 60), cy = R(110, 290), rad = R(100, 230) / Math.sqrt(count) * 1.25, m = I(3, 14), a = R(.35, 2.2), b = R(.8, 3), c = R(.8, 3), rings = I(4, 8), twist = R(-.35, .35), off = I(0, 4);
+            for (let k = 0; k < rings; k++) o += path(superShape(cx, cy, rad * (1 - k / rings), m, a, b, c, k * twist), inks[(k + off) % 5], `filter="${sh}"`); }
+          for (let i = 0; i < 24; i++) o += circ(R(0, W), R(0, H), R(2, 7), ink());
+        },
+        pita() {     // lapisan gelombang hasil penjumlahan sinus dan derau
+          const L = I(7, 14), f1 = R(60, 220), f3 = R(25, 90), a1 = R(20, 75), a2 = R(4, 26), ph = R(0, 6), drift = R(.2, .9), lines = rnd() < .35, off = I(0, 4), sh = shadow('w', 3, .3);
+          if (!lines) o += circ(R(150, 650), R(70, 130), R(40, 75), p[3]);
+          for (let i = 0; i < L; i++) { const y = lines ? 30 + i * (340 / L) : 130 + i * (260 / L), f = x => y + a1 * Math.sin(x / f1 + ph + i * drift) * n1(x / 260 + i * .35) * 1.6 + a2 * Math.sin(x / f3 - i);
+            o += lines ? `<path d="${line(f)}" fill="none" stroke="${inks[(i + off) % 5]}" stroke-width="${n(R(3, 14))}" stroke-linecap="round"/>` : path(land(f), inks[(i + off) % 5], `filter="${sh}"`); }
+        },
+        gelembung() { // lingkaran dikemas tanpa tumpang tindih
+          const cs = [], style = I(0, 2), sq = rnd() < .25;
+          for (let t = 0; t < 1400 && cs.length < 120; t++) { const x = R(0, W), y = R(0, H); let rad = R(50, 120) * (1 - t / 1600); for (const [a, b, c] of cs) rad = Math.min(rad, Math.hypot(a - x, b - y) - c - 5); if (rad > 7) cs.push([x, y, rad]); }
+          for (const [x, y, rad] of cs) { const a = ink(); let b; do b = ink(); while (b === a);
+            if (sq) { o += path(superShape(x, y, rad, pick([3, 4, 5, 6]), 1, 1, 1, R(0, 6)), a); continue; }
+            o += circ(x, y, rad, a);
+            if (rad > 16) o += style === 0 ? circ(x, y, rad * .62, b) + circ(x, y, rad * .25, a) : style === 1 ? path(`M${f2(x - rad, y)}a${n(rad)} ${n(rad)} 0 0 0 ${n(rad * 2)} 0z`, b, `transform="rotate(${I(0, 7) * 45} ${f2(x, y)})"`) : path(superShape(x, y, rad * .75, I(5, 9), .6, 1.4, 1.4, R(0, 6)), b); }
+        },
+        petak() {    // bidang dibelah berulang
+          const cells = [], split = (x, y, w, h, d) => { if (d && (w > 130 || h > 130 || rnd() < .55) && Math.max(w, h) > 70) { const t = R(.32, .68); if (w > h) { split(x, y, w * t, h, d - 1); split(x + w * t, y, w * (1 - t), h, d - 1); } else { split(x, y, w, h * t, d - 1); split(x, y + h * t, w, h * (1 - t), d - 1); } } else cells.push([x, y, w, h]); };
+          split(0, 0, W, H, 6); const gap = pick([3, 6, 10]);
+          for (const [x, y, w, h] of cells) { const a = ink(); let b; do b = ink(); while (b === a); const m = Math.min(w, h) - gap, cx = x + w / 2, cy = y + h / 2, k = I(0, 5);
+            o += rect(a, x + gap / 2, y + gap / 2, w - gap, h - gap);
+            if (k === 1) o += circ(cx, cy, m * .36, b);
+            if (k === 2) o += path(`M${f2(x + gap / 2, y + h - gap / 2)}h${n(w - gap)}L${f2(x + w - gap / 2, y + gap / 2)}z`, b);
+            if (k === 3) for (let i = 1; i < 5; i++) o += rect(b, x + gap / 2, y + i * h / 5, w - gap, h / 14);
+            if (k === 4) o += path(superShape(cx, cy, m * .4, I(3, 9), R(.4, 1.5), 1.5, 1.5, R(0, 6)), b);
+            if (k === 5) for (let i = 4; i > 0; i--) o += circ(cx, cy, m * .11 * i, i % 2 ? b : a); }
+        },
+        orbit() {    // busur-busur sepusat
+          const cx = R(180, 620), cy = rnd() < .5 ? R(150, 250) : 400, g = R(13, 30), dash = rnd() < .5;
+          for (let rad = g; rad < 760; rad += g) { let a = R(0, 6); const end = a + 6.28; while (a < end) { const len = R(.25, 1.8), b = Math.min(end, a + len); if (rnd() < .72) o += `<path d="M${f2(cx + rad * Math.cos(a), cy + rad * Math.sin(a))}A${n(rad)} ${n(rad)} 0 ${b - a > Math.PI ? 1 : 0} 1 ${f2(cx + rad * Math.cos(b), cy + rad * Math.sin(b))}" fill="none" stroke="${ink()}" stroke-width="${n(g * R(.3, .8))}" stroke-linecap="round"/>`; if (dash && rnd() < .12) o += circ(cx + rad * Math.cos(b), cy + rad * Math.sin(b), g * .45, p[3]); a = b + R(.1, .5); } }
+          o += circ(cx, cy, g * 2.4, p[3]) + circ(cx, cy, g * 1.2, p[4]);
+        }
+      };
+      // Algoritma dipilih langsung dari benih supaya tombol Acak selalu berpindah
+      const names = Object.keys(ALGO);
+      ALGO[names[(base + (seed || 0)) % names.length]]();
+      if (rnd() < .3) { const x = R(230, 570); o += `<g filter="${shadow('e', 6, .4)}">${circ(x, 200, 122, p[5])}${circ(x, 200, 108, p[4])}</g>` + obj(x, 200, .72); }
+    },
+    topik() {
+      const cx = 400, kind = I(0, 2), back = pick([p[3], mix(p[3], p[4], .5), p[4]]), pale = mix(back, p[5], .45);
+      o += rect(back);
+      if (kind === 0) for (let i = 0; i < 24; i += 2) { const a = i * Math.PI / 12, b = a + Math.PI / 12; o += path(`M${cx} 215L${n(cx + 700 * Math.cos(a))} ${n(215 + 700 * Math.sin(a))}L${n(cx + 700 * Math.cos(b))} ${n(215 + 700 * Math.sin(b))}z`, pale, 'opacity=".75"'); }
+      if (kind === 1) for (let i = 6; i > 0; i--) o += circ(cx, 205, i * 78, i % 2 ? back : pale);
+      if (kind === 2) { let d = ''; for (let y = 0; y < 17; y++) for (let x = 0; x < 33; x++) { const X = x * 25 + (y % 2) * 12.5, r = 9.5 * Math.min(1, Math.abs(X - cx) / 400) ** 1.1; if (r > 1) d += `M${n(X - r)} ${y * 25}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0`; } o += path(d, pale); }
+      o += circ(cx, 200, 158, p[5]) + circ(cx, 200, 158, back, 'opacity=".28"');
+      const g = 318; o += path(land(x => g + 9 * Math.sin(x / 170 + R(0, .001))), p[1]) + path(land(x => g + 34 + 7 * Math.sin(x / 120 + 2)), p[0]);
+const decor = (base + (seed || 0)) % 3;
+      if (decor === 0) for (const side of [-1, 1]) for (let i = 0; i < 3; i++) o += frond(cx + side * (215 + i * 62 + R(-8, 8)), g + 34, R(95, 175) - i * 14, side * R(4, 20), [p[2], p[1], mix(p[1], p[3], .4)][i], R(9, 13));
+      if (decor === 1) for (const side of [-1, 1]) { for (let i = 0; i < 4; i++) { const x = cx + side * (205 + i * 52 + R(-8, 8)), h = R(60, 150), lx = R(17, 25); o += `<path d="M${n(x)} ${g + 30}v${n(-h)}" stroke="${p[0]}" stroke-width="5"/><ellipse cx="${n(x)}" cy="${n(g - h)}" rx="${n(lx)}" ry="${n(lx * 1.7)}" fill="${[p[1], p[2], mix(p[1], p[2], .5), p[1]][i]}"/><path d="M${n(x)} ${n(g - h + lx * 1.7)}v${n(-lx * 2.4)}" stroke="${p[0]}" stroke-width="2.5" opacity=".6"/>`; } }
+      if (decor === 2) for (const side of [-1, 1]) for (let i = 0; i < 2; i++) { const x = cx + side * R(225 + i * 80, 260 + i * 90), y = 80 + i * 85 + R(-22, 22), k = R(.75, 1.15); o += `<g transform="translate(${n(x)} ${n(y)}) scale(${n(k)})" fill="${p[5]}"><path d="M-62 20a20 20 0 0 1 8-38 32 32 0 0 1 58-10 26 26 0 0 1 40 16 17 17 0 0 1 14 32z"/><path d="M-62 20h120" stroke="${p[1]}" stroke-width="4" stroke-linecap="round"/></g>`; }
+      o += `<ellipse cx="${cx}" cy="327" rx="140" ry="11" fill="${p[0]}" opacity=".45"/>` + obj(cx, 205, 1.06);
+    },
+    'hybrid-fusion'() {
+      const sh = shadow('s', 4, .4), flip = rnd() < .5, X = (x, w = 0) => flip ? W - x - w : x;
+      const torn = (x, y, w, h, c) => { let d = ''; const e = 9; for (let i = 0; i <= w; i += 14) d += `${d ? 'L' : 'M'}${n(x + i)} ${n(y + R(-e, e) * .5)}`; for (let i = 0; i <= h; i += 14) d += `L${n(x + w + R(-e, e) * .5)} ${n(y + i)}`; for (let i = w; i >= 0; i -= 14) d += `L${n(x + i)} ${n(y + h + R(-e, e) * .5)}`; for (let i = h; i >= 0; i -= 14) d += `L${n(x + R(-e, e) * .5)} ${n(y + i)}`; return path(d + 'z', c, `filter="${sh}"`); };
+      o += rect(p[5]);
+      o += torn(X(-20, 330), -20, 330, 440, p[1]) + torn(X(270, 250), 40, 250, 400, p[4]) + torn(X(560, 270), -20, 270, 250, p[2]);
+      o += `<g filter="${sh}">${circ(X(330), 150, 118, p[3])}</g>`;
+      let l = ''; for (let i = 0; i < 9; i++) l += `M${X(590)} ${20 + i * 22}h${flip ? -190 : 190}`; o += `<path d="${l}" stroke="${p[5]}" stroke-width="3" opacity=".6"/>`;
+      const ax = X(585, 170); o += `<g filter="${sh}">${path(`M${ax} 420V265a85 85 0 0 1 170 0V420z`, p[5])}${path(`M${ax + 24} 420V268a61 61 0 0 1 122 0V420z`, p[0])}${circ(ax + 85, 262, 24, p[4])}</g>`;
+      for (let i = 0; i < 3; i++) o += `<g filter="${sh}">${frond(X(60 + i * 72), 415, R(200, 310), R(-10, 12), [p[3], p[5], p[2]][i], 15)}</g>`;
+      o += torn(-20, 345, 840, 90, mix(p[0], p[1], .35)) + `<g filter="${sh}">${obj(X(405), 232, 1.12)}</g>`;
+    },
+    gunung() {
+      o += rect(grad('k', [[0, mix(p[2], p[3], .35)], [.45, p[4]], [.8, p[5]]]));
+      const sx = R(200, 600), sy = R(95, 150), r = R(40, 58); o += circ(sx, sy, r * 2.1, p[5], 'opacity=".22"') + circ(sx, sy, r * 1.5, p[5], 'opacity=".3"') + circ(sx, sy, r, p[5]);
+      o += birds(sx + (sx < 400 ? 170 : -170), 90, 6, p[1]);
+      const L = 5; for (let i = 0; i < L; i++) {
+        const t = i / (L - 1), base = 205 + i * 40, amp = 118 - i * 18, fr = 150 - i * 10, q = R(0, 200), rough = 1 - t * .7;
+        const f = x => { const a = 1 - Math.abs(2 * n1(x / fr + q) - 1), b = 1 - Math.abs(2 * n1(x / 48 + q * 2) - 1); return base + 40 - amp * a ** 1.3 - 22 * rough * b - 7 * rough * n1(x / 13 + q); };
+        const c = mix(mix(p[2], p[4], .55), p[0], t); o += path(land(f, 6), grad('m' + i, [[0, c], [1, mix(c, p[4], .55 * (1 - t))]]));
+        if (i >= 3) for (let x = R(0, 14); x < W; x += R(9, 30) * (i === 3 ? .8 : 1.3)) if (n1(x / 90 + q) > .38) o += pine(x, f(x) + 5, R(18, 34) * (i === 3 ? .75 : 1.7), i === 3 ? mix(c, p[0], .35) : p[0]);
+      }
+    },
+    sawah() {
+      const g = p === PALETTES[2] ? [p[3], p[2], p[1], p[0]] : ['#a9c46c', '#5f9a5a', '#26705a', '#10403f'];
+      o += rect(grad('k', [[0, mix(p[4], p[5], .15)], [.55, p[5]]]));
+      const sx = R(120, 680), vx = sx < 400 ? R(500, 620) : R(180, 300); o += circ(sx, 92, 40, mix(p[4], '#e2603a', .45));
+      const v = mix(g[2], p[5], .52); o += path(`M${vx - 330} 210C${vx - 170} 190 ${vx - 80} 100 ${vx - 26} 48Q${vx} 60 ${vx + 24} 46C${vx + 80} 100 ${vx + 170} 190 ${vx + 330} 210z`, grad('v', [[0, v], [1, mix(v, p[5], .7)]]));
+      o += `<path d="M${vx - 2} 46c-10-14 14-20 34-24s34 2 46-10" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".75"/>` + birds(400, 80, 5, g[3]);
+      o += path(land(x => 178 - 26 * n1(x / 34 + 9) - 16 * n1(x / 11)), mix(g[2], p[5], .25));
+      const q = R(0, 6), k = pick([-1, 1]), N = 13;
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1), y = 184 + 225 * t ** 1.35, a = 8 + 26 * t, f = x => y + k * (x - 400) * .05 * (1 - t) + a * Math.sin(x / (150 + 60 * t) + q + i * .33) + a * .4 * Math.sin(x / 67 + i * .7);
+        const c = i % 4 === 2 ? mix(p[4], p[5], .5) : mix(g[0], g[2], Math.min(1, t * .85 + (i % 2) * .16));
+        o += path(land(f), c) + `<path d="${line(f)}" fill="none" stroke="${mix(g[3], g[1], .3)}" stroke-width="${n(2 + 4 * t)}"/>` + `<path d="${line(x => f(x) - 1.5 - t * 2)}" fill="none" stroke="${mix(g[0], '#ffffff', .4)}" stroke-width="${n(1 + 1.6 * t)}"/>`;
+        if (i % 4 !== 2 && i > 2) { let d = ''; const h = 3 + 8 * t; for (let x = R(0, 9); x < W; x += 9 + 13 * t) { const yy = f(x) + 9 + 11 * t; d += `M${n(x)} ${n(yy)}l${n(-h * .35)} ${n(-h)}M${n(x)} ${n(yy)}v${n(-h * 1.1)}M${n(x)} ${n(yy)}l${n(h * .35)} ${n(-h)}`; } o += `<path d="${d}" stroke="${mix(g[0], p[4], .4)}" stroke-width="${n(1 + t)}" fill="none" opacity=".75"/>`; }
+        if (i === 5) { const x = k > 0 ? 250 : 560, yy = f(x) + 3; o += path(`M${x - 24} ${n(yy)}v-24h48v24z`, p[5]) + path(`M${x - 38} ${n(yy - 22)}l22-27h32l22 27z`, '#a4452c') + rect(g[3], x - 6, yy - 16, 12, 16); }
+      }
+      const palm = (x, y, h, dir) => { const tx = x + dir * h * .2, ty = y - h; let q2 = `<path d="M${x} ${y}Q${n(x - dir * h * .04)} ${n(y - h * .6)} ${n(tx)} ${n(ty)}" stroke="${g[3]}" stroke-width="${n(h * .045)}" fill="none"/>`; for (let i = 0; i < 9; i++) { const a = -Math.PI * (i / 8) * 1.24 + .38, l = h * R(.34, .43), ex = tx + l * Math.cos(a), ey = ty + l * Math.sin(a) * .62 + l * .34, mx = tx + l * .55 * Math.cos(a), my = ty + l * .8 * Math.sin(a) - l * .16; q2 += path(`M${n(tx)} ${n(ty)}Q${n(mx)} ${n(my)} ${n(ex)} ${n(ey)}Q${n(mx)} ${n(my + l * .26)} ${n(tx)} ${n(ty)}z`, i % 2 ? g[3] : mix(g[3], g[2], .5)); } return q2; };
+      const px = k > 0 ? 690 : 110; o += palm(px, 415, 300, -k) + palm(px + k * 62, 420, 225, k);
+    },
+    laut() {
+      o += rect(grad('k', [[0, p[2]], [.35, p[3]], [.62, p[4]]]));
+      const sx = R(260, 540), hz = 205; o += circ(sx, hz - 25, 128, p[5], 'opacity=".25"') + circ(sx, hz - 25, 92, p[5]);
+      for (let i = 0; i < 6; i++) { const y = R(28, 120), w = R(90, 240), x = R(-40, 720); o += rect(p[5], x, y, w, R(5, 10), 'rx="5" opacity=".5"') + rect(p[5], x + R(-40, 60), y + 13, w * .6, 6, 'rx="3" opacity=".4"'); }
+      const deep = p[0], mid = p === PALETTES[1] ? p[1] : mix(p[0], '#2a7d8c', .55);
+      o += rect(grad('w', [[0, mix(mid, p[4], .45)], [.4, mid], [1, deep]]), 0, hz, W, H - hz);
+      let d = ''; for (let i = 0; i < 15; i++) { const w = R(30, 88) * (1 + i / 14); d += `M${n(sx - w + R(-14, 14))} ${n(hz + 5 + i * 6)}h${n(w * 2)}`; } o += `<path d="${d}" stroke="${p[5]}" stroke-width="2.6" stroke-linecap="round" opacity=".65"/>`;
+      const bx = sx + pick([-1, 1]) * R(150, 210), by = hz + 38; o += path(`M${n(bx - 44)} ${by}h92l-15 20h-60z`, p[0]) + path(`M${n(bx)} ${by - 5}v-84c32 24 42 54 44 84z`, p[5]) + path(`M${n(bx - 6)} ${by - 5}v-68c-22 20-32 42-34 68z`, p[2]) + birds(sx - (bx - sx) * .9, 90, 5, p[0]);
+      for (let i = 0; i < 5; i++) {  // gulungan ombak bersusun
+        const r = 34 + i * 11, y = 278 + i * 32, off = (i % 2) * r + R(0, 12), c = mix(mid, deep, i / 4);
+        for (let x = -r + off - r * 2; x < W + r * 2; x += r * 2) { o += circ(x, y + r * .5, r, c); for (let k = 1; k < 4; k++) o += circ(x, y + r * .5, r * (1 - k * .26), 'none', `stroke="${k === 1 ? p[5] : mix(p[3], p[5], .3)}" stroke-width="${k === 1 ? 3.4 : 2}" opacity="${k === 1 ? .95 : .55}"`); }
+        o += rect(c, 0, y + r * .75, W, H);
+      }
+    },
+    kota() {
+      o += rect(grad('k', [[0, p[0]], [.6, mix(p[1], p[2], .4)], [1, p[3]]])) + stars(75, 220, p[5]);
+      const mx = R(150, 650); o += circ(mx, 96, 96, p[5], 'opacity=".1"') + circ(mx, 96, 74, p[5], 'opacity=".14"') + circ(mx, 96, 52, mix(p[5], p[4], .2)) + circ(mx - 16, 84, 9, p[4], 'opacity=".45"') + circ(mx + 15, 108, 13, p[4], 'opacity=".4"') + circ(mx + 13, 76, 5, p[4], 'opacity=".45"');
+      for (let k = 0; k < 3; k++) {
+        const c = [mix(p[1], p[3], .32), mix(p[0], p[1], .7), mix(p[0], '#000000', .25)][k];
+        for (let x = R(-40, 0); x < W;) {
+          const w = R(38, 78) + k * 10, h = R(95, 225) - k * 38 + (1 - Math.abs(x + w / 2 - 400) / 400) * 55, y = 372 - h, top = I(0, 4);
+          o += rect(c, x, y, w + 1, H - y);
+          if (top === 0) o += path(`M${n(x)} ${n(y + 1)}l${n(w / 2)} ${n(-w * .4)}l${n(w / 2)} ${n(w * .4)}z`, c);
+          if (top === 1) o += rect(c, x + w * .25, y - 15, w * .5, 16) + rect(c, x + w * .48, y - 42, 3, 30) + circ(x + w * .48 + 1.5, y - 43, 3, p[2]);
+          if (top === 2) o += path(`M${n(x)} ${n(y + 1)}a${n(w / 2)} ${n(w * .38)} 0 0 1 ${n(w)} 0z`, c);
+          if (top === 3 && k) o += path(`M${n(x + 9)} ${n(y)}v-9h3v9zM${n(x + 29)} ${n(y)}v-9h3v9z`, c) + rect(c, x + 6, y - 27, 29, 18, 'rx="3"');
+          if (k) { const st = k === 1 ? 12 : 15, ww = k === 1 ? 5 : 7; let d = '', e = ''; for (let yy = y + 11; yy < 385; yy += st) for (let xx = x + 8; xx < x + w - ww - 3; xx += st) { const z = rnd(); if (z < .4) d += `M${n(xx)} ${n(yy)}h${ww}v${ww + 1}h${-ww}z`; else if (z < .5) e += `M${n(xx)} ${n(yy)}h${ww}v${ww + 1}h${-ww}z`; } o += path(d, p[4], `opacity="${k === 1 ? .65 : .95}"`) + path(e, p[2], 'opacity=".9"'); }
+          x += w + (rnd() < .22 ? R(4, 22) : 0);
+        }
+      }
+      o += rect(p[0], 0, 382, W, 18); let d = ''; for (let x = 20; x < W; x += 62) d += `M${x} 391h28`; o += `<path d="${d}" stroke="${p[4]}" stroke-width="2.5" opacity=".7"/>`;
+    },
+    wireframe() {
+      o += rect(grad('k', [[0, mix(p[0], '#04060f', .5)], [.65, p[0]], [1, mix(p[1], p[2], .5)]]));
+      const b = blur('b', 34); for (let i = 0; i < 9; i++) o += `<ellipse cx="${n(i * 100)}" cy="${n(265 - i * 26 + R(-24, 24))}" rx="${n(R(60, 105))}" ry="${n(R(26, 48))}" fill="${pick([p[2], p[3], p[1]])}" opacity=".34" filter="${b}"/>`;
+      o += stars(190, 330, p[5]);
+      const star = (x, y, r) => circ(x, y, r * 2.4, p[4], 'opacity=".2"') + path(`M${n(x)} ${n(y - r * 2.3)}L${n(x + r * .5)} ${n(y - r * .5)} ${n(x + r * 2.3)} ${n(y)} ${n(x + r * .5)} ${n(y + r * .5)} ${n(x)} ${n(y + r * 2.3)} ${n(x - r * .5)} ${n(y + r * .5)} ${n(x - r * 2.3)} ${n(y)} ${n(x - r * .5)} ${n(y - r * .5)}z`, p[5]);
+      for (let c = 0; c < 3; c++) { const cx = 135 + c * 262, pts = []; let a = R(-.5, .3), x = cx - 85, y = R(75, 180); for (let i = 0; i < 6; i++) { pts.push([x, Math.max(28, Math.min(245, y))]); a = Math.max(-1.1, Math.min(1.1, a + R(-1.2, 1.2))); const l = R(34, 56); x += l * Math.cos(a); y += l * Math.sin(a); } const m = pts[2], ex = [m[0] + R(-22, 22), m[1] + (m[1] > 140 ? -1 : 1) * R(48, 72)]; o += `<path d="M${pts.map(q => q.map(n).join(' ')).join('L')}M${m.map(n).join(' ')}L${ex.map(n).join(' ')}" fill="none" stroke="${p[4]}" stroke-width="1.6" opacity=".75"/>`; [...pts, ex].forEach(q => o += star(q[0], q[1], R(3, 5.6))); }
+      const f = x => 338 - 42 * n1(x / 190 + 3) - 8 * n1(x / 40), g = x => 372 - 26 * n1(x / 130 + 40); o += path(land(f), mix(p[0], p[1], .45)) + path(land(g), mix(p[0], '#000000', .35));
+      for (let x = 10; x < W; x += R(14, 60)) if (Math.abs(x - 400) > 75) o += pine(x, g(x) + 4, R(22, 62), mix(p[0], '#000000', .35));
+      const y = g(400) + 2, k = mix(p[0], '#000000', .5); o += path(`M388 ${n(y)}c-2-20 0-32 9-32s12 12 10 32z`, k) + circ(397, y - 38, 7, k) + path(`M403 ${n(y - 22)}l22-14 3 5-22 16z`, k) + path(`M420 ${n(y - 43)}l28-15 5 9-28 15z`, k) + `<path d="M432 ${n(y - 40)}l-9 42M432 ${n(y - 40)}l11 42" stroke="${k}" stroke-width="3"/>`;
+    },
+    batik() {
+      const dark = rnd() < .6, bg = dark ? p[0] : p[5], a = dark ? p[4] : p[1], b = dark ? p[5] : p[2], T = 100;
+      o += rect(bg); const petal = `M0-4C24-14 27-35 0-48-27-35-24-14 0-4z`, seedP = `M0-14C10-20 11-32 0-39-11-32-10-20 0-14z`;
+      let cell = ''; for (let r = 45; r < 360; r += 90) cell += `<g transform="rotate(${r}) scale(1.24)"><path d="${petal}" fill="${a}"/><path d="${seedP}" fill="${bg}"/><path d="M0-19v14M-3-28h6" stroke="${r % 180 === 45 ? p[2] : b}" stroke-width="3" stroke-linecap="round"/></g>`;
+      cell += circ(0, 0, 6, p[2]) + `<g fill="${b}">${[[0, -40], [40, 0], [0, 40], [-40, 0]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4"/><circle cx="${x * .72}" cy="${y * .72}" r="2.3"/>`).join('')}</g>`;
+      defs += `<pattern id="${id}t" width="${T}" height="${T}" patternUnits="userSpaceOnUse" patternTransform="translate(${I(0, 1) * 50} 0)"><g transform="translate(50 50)">${cell}</g></pattern>`; o += rect(u('t'));
+      const y = 290, tp = W / 14; o += rect(p[2], 0, y - 14, W, H) + rect(p[4], 0, y - 6, W, 4) + rect(p[1], 0, y + 4, W, 110);
+      for (let i = 0; i < 14; i++) { const x = i * tp, m = x + tp / 2; o += path(`M${n(x)} 400L${n(m)} ${y + 12}L${n(x + tp)} 400z`, i % 2 ? p[3] : p[4]) + path(`M${n(x + 12)} 400L${n(m)} ${y + 42}L${n(x + tp - 12)} 400z`, p[0]) + path(`M${n(m)} ${y + 62}c12 14 12 30 0 40-12-10-12-26 0-40z`, p[5]) + circ(x, y + 22, 5, p[5]) + circ(x, y + 40, 3, p[4]); }
+      o += circ(W, y + 22, 5, p[5]);
+    },
+    botani() {
+      const cols = I(4, 5), w = W / cols, c = [p[1], p[4], p[2], p[5], p[3], p[0]], used = []; const sh = shadow('s', 2, .3);
+      for (let i = 0; i < cols; i++) { const sp = R(150, 250); for (let k = 0; k < 2; k++) { let q; do q = pick(c); while (q === used.at(-1) || q === used.at(-2)); used.push(q); o += rect(q, i * w, k ? sp : 0, w + 1, k ? H - sp : sp + 1); } }
+      const lum = q => parseInt(q.substr(1, 2), 16) * .3 + parseInt(q.substr(3, 2), 16) * .59 + parseInt(q.substr(5, 2), 16) * .11;
+const gap = (q, v) => Math.abs(lum(q) - lum(v)); let last = '';
+      for (let i = 0; i < cols; i++) {
+        const lo = used[i * 2 + 1], hi = used[i * 2], rank = c.filter(q => q !== lo && q !== hi && q !== last).sort((x, y) => Math.min(gap(y, lo), gap(y, hi)) - Math.min(gap(x, lo), gap(x, hi)));
+        const col = last = rank[rnd() < .3 ? 1 : 0], x = i * w + w / 2, k = (i + (seed || 0)) % 3, h = R(285, 330);
+        if (k === 0) o += `<g filter="${sh}">${frond(x, 382, h, R(-5, 5), col, R(15, 19), w * .4)}</g>`;
+        else if (k === 1) {   // daun lebar dengan tulang daun
+          const m = w * .4; let v = `M0 8V${n(-h * .9)}`; for (let j = 1; j < 7; j++) { const y = -h * (.1 + j * .11), z = m * .72 * Math.sin(Math.PI * (j / 7 * .8 + .12)); v += `M0 ${n(y)}Q${n(z * .5)} ${n(y - 8)} ${n(z)} ${n(y - 34)}M0 ${n(y)}Q${n(-z * .5)} ${n(y - 8)} ${n(-z)} ${n(y - 34)}`; }
+          o += `<g filter="${sh}" transform="translate(${n(x)} 372) rotate(${n(R(-6, 6))})">${path(`M0 0C${n(m * 1.5)} ${n(-h * .22)} ${n(m * 1.1)} ${n(-h * .72)} 0 ${n(-h)}C${n(-m * 1.1)} ${n(-h * .72)} ${n(-m * 1.5)} ${n(-h * .22)} 0 0z`, col)}<path d="${v}" fill="none" stroke="${lo}" stroke-width="5" stroke-linecap="round"/></g>`;
+        } else {              // tangkai berdaun lonjong
+          let v = `<path d="M0 12V${n(-h + 30)}" stroke="${col}" stroke-width="8" stroke-linecap="round"/>`; for (let j = 0; j < 5; j++) { const y = -h * (.1 + j * .165), z = w * (.4 - j * .035); for (const e of [-1, 1]) v += path(`M0 ${n(y)}C${n(e * z * .3)} ${n(y - 44)} ${n(e * z * .8)} ${n(y - 52)} ${n(e * z)} ${n(y - 40)}C${n(e * z * .9)} ${n(y - 8)} ${n(e * z * .4)} ${n(y + 4)} 0 ${n(y)}z`, col); }
+          o += `<g filter="${sh}" transform="translate(${n(x)} 380) rotate(${n(R(-5, 5))})">${v}${path(`M0 ${n(-h + 50)}c-26-22-22-46 0-64 22 18 26 42 0 64z`, col)}</g>`;
+        }
+      }
+      for (let i = 1; i < cols; i++) if (rnd() < .75) { const x = i * w, y = R(50, 340), r = R(16, 27); let d = ''; for (let k = 0; k <= 40; k++) { const a = k / 40 * 2 * Math.PI, q = r * (1 + .28 * Math.cos(a * 5)); d += `${k ? 'L' : 'M'}${n(x + q * Math.cos(a))} ${n(y + q * Math.sin(a))}`; } o += `<g filter="${sh}">${path(d + 'z', pick([p[2], p[5], p[4]]))}${circ(x, y, r * .3, p[0])}</g>`; }
+    },
+    bauhaus() {
+      const S = 100, c = [p[0], p[2], p[3], p[4], p[1]];
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) {
+        const f = rnd() < .45 ? p[5] : pick(c); let a, b; do a = pick(c); while (a === f); do b = pick([...c, p[5]]); while (b === f || b === a);
+        const k = I(0, 8), g = [`<path d="M0 0h100a100 100 0 0 1-100 100z" fill="${a}"/><path d="M0 0h50a50 50 0 0 1-50 50z" fill="${b}"/>`, `<circle cx="50" cy="50" r="50" fill="${a}"/><circle cx="50" cy="50" r="24" fill="${b}"/>`, `<path d="M0 0h100L0 100z" fill="${a}"/>`, `<path d="M0 50a50 50 0 0 1 100 0z" fill="${a}"/><path d="M0 100a50 50 0 0 1 100 0z" fill="${b}"/>`, `<path d="M0 0h100v14H0zM0 29h100v14H0zM0 58h100v14H0zM0 87h100v13H0z" fill="${a}"/>`, `<path d="M0 0a100 100 0 0 1 100 100A100 100 0 0 1 0 0z" fill="${a}"/>`, `<path d="M0 0h50v50H0zM50 50h50v50H50z" fill="${a}"/><circle cx="75" cy="25" r="15" fill="${b}"/><circle cx="25" cy="75" r="15" fill="${b}"/>`, `<path d="M50 0a50 50 0 0 1 0 100z" fill="${a}"/><path d="M50 0a50 50 0 0 0 0 100z" fill="${b}"/>`, `<g fill="${a}">${[20, 50, 80].map(i => [20, 50, 80].map(j => `<circle cx="${i}" cy="${j}" r="8"/>`).join('')).join('')}</g>`][k];
+        o += `<g transform="translate(${x * S} ${y * S})"><rect width="100.5" height="100.5" fill="${f}"/><g transform="rotate(${I(0, 3) * 90} 50 50)">${g}</g></g>`;
+      }
+    },
+    geometric() {
+      o += rect(grad('k', [[0, p[5]], [1, mix(p[5], p[4], .35)]], false)); const m = 'style="mix-blend-mode:multiply"', fl = rnd() < .5 ? -1 : 1, X = x => 400 + fl * (x - 400);
+      const a = R(215, 265), b = R(155, 190); o += circ(X(a), b, 128, p[4], `opacity=".45" ${m}`) + circ(X(a), b, 98, p[2], m) + circ(X(a), b, 66, p[4]) + circ(X(a), b, 38, p[1]) + circ(X(a), b, 13, p[5]);
+      o += path(`M${X(330)} 372L${X(505)} ${n(R(48, 80))}L${X(640)} 372z`, p[3], `opacity=".82" ${m}`) + path(`M${X(455)} 335a118 118 0 0 1 236 0z`, p[1], `opacity=".9" ${m} ${fl < 0 ? 'transform="translate(-236 0)"' : ''}`);
+      let d = ''; const cx = X(655) - 48, cy = 52; for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++) if ((i + k) % 2) d += `M${cx + i * 17} ${cy + k * 17}h17v17h-17z`; o += `<g transform="rotate(${n(R(8, 24) * fl)} ${cx + 51} ${cy + 51})">${rect(p[5], cx, cy, 102, 102)}${path(d, p[0])}</g>`;
+      o += `<g stroke="${p[0]}" stroke-linecap="round" fill="none"><path d="M${X(50)} 350L${X(730)} ${n(R(92, 150))}" stroke-width="5"/><path d="M${X(95)} 376L${X(560)} 30M${X(118)} 384L${X(583)} 38M${X(141)} 392L${X(606)} 46" stroke-width="1.8"/><path d="M${X(505)} 215q${26 * fl}-42 ${52 * fl} 0t${52 * fl} 0 ${52 * fl} 0 ${52 * fl} 0" stroke-width="5" stroke="${p[2]}"/><path d="M${X(70)} 48a60 60 0 0 1 60 60M${X(70)} 28a80 80 0 0 1 80 80M${X(70)} 8a100 100 0 0 1 100 100" stroke-width="3"/></g>`;
+      for (let i = 0; i < 9; i++) o += circ(X(R(300, 770)), R(25, 375), R(4, 13), pick([p[0], p[2], p[3], p[1]]));
+      o += path(`M${X(90)} 262l${64 * fl} 22 ${-46 * fl} 52z`, p[2]) + circ(X(742), 305, 24, 'none', `stroke="${p[2]}" stroke-width="9"`);
+    },
+    topographic() {
+      const sh = shadow('s', 7, .55), L = 7, rev = rnd() < .5, col = i => mix(...(i < 3.01 ? [p[5], p[rev ? 4 : 3], i / 3] : [p[rev ? 4 : 3], p[0], (i - 3) / (L - 3)]));
+      o += rect(col(L)); const cs = [[R(190, 330), R(150, 250), 1], [R(500, 640), R(150, 250), R(.72, .95)]], ph = Array.from({ length: 6 }, () => R(0, 6.3));
+      if (rnd() < .6) o += circ(cs[0][0], cs[0][1], 26, p[4]);
+      for (let i = L - 1; i >= 0; i--) { let d = ''; cs.forEach(([x, y, k], c) => { const rr = Math.max(26, (250 - i * 32) * k) * (i === 0 ? 1.06 : 1); let q = ''; for (let j = 0; j < 72; j++) { const a = j / 72 * 2 * Math.PI, w = 1 + .13 * Math.sin(3 * a + ph[c] + i * .22) + .09 * Math.sin(5 * a + ph[c + 2] - i * .3) + .05 * Math.sin(8 * a + ph[c + 4] + i * .5); q += `${j ? 'L' : 'M'}${n(x + rr * w * 1.12 * Math.cos(a))} ${n(y + rr * w * .74 * Math.sin(a))}`; } d += q + 'z'; }); defs += `<mask id="${id}h${i}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="860" height="460"><path d="M-30-30h860v460h-860z" fill="#fff"/><path d="${d}"/></mask>`; o += `<g filter="${sh}">${rect(col(i), -30, -30, 860, 460, `mask="${u('h' + i)}"`)}</g>`; }
+    },
+    aliran() {
+      const dark = rnd() < .5; o += rect(dark ? p[0] : p[5]); const c = dark ? [p[2], p[3], p[4], p[5], p[1]] : [p[0], p[1], p[2], p[3], p[4]], used = new Set(), z = R(210, 300), tw = R(4.5, 7);
+      for (let i = 0; i < 900; i++) { let x = R(-30, W + 30), y = R(-20, H + 20), d = `M${Math.round(x)} ${Math.round(y)}`, k = 0; const w = pick([3, 5, 5, 8]), own = []; for (; k < 46; k++) { const a = n2(x / z + 5, y / z + 5) * tw; x += 9 * Math.cos(a); y += 9 * Math.sin(a); const cell = Math.round(x / 11) + ',' + Math.round(y / 11); if (used.has(cell)) break; own.push(cell); d += `L${Math.round(x)} ${Math.round(y)}`; if (x < -40 || x > W + 40 || y < -30 || y > H + 30) break; } if (k < 5) continue; own.forEach(q => used.add(q)); const v = n2(x / 330 + 60, y / 330 + 20); o += `<path d="${d}" fill="none" stroke="${c[Math.min(4, Math.floor((v * .8 + rnd() * .3) * 4.6))]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    },
+    gradient() {
+      const b = blur('b', 58); o += rect(p[1]); [p[0], p[2], p[3], p[4], p[2], p[3]].forEach((c, i) => o += `<ellipse cx="${n((i % 3) * 300 + R(0, 200))}" cy="${n(R(20, 380))}" rx="${n(R(130, 230))}" ry="${n(R(90, 150))}" fill="${c}" opacity=".9" filter="${b}"/>`);
+      const x = R(270, 530), r = R(98, 122); o += circ(x, 200, r, grad('o', [[0, p[5]], [.55, p[4], .85], [1, p[2], .25]])) ;
+      for (let i = 1; i < 7; i++) o += circ(x, 200, r + i * i * 6 + i * 9, 'none', `stroke="${p[5]}" stroke-width="1.3" opacity="${n(.75 - i * .1)}"`);
+      const a = R(0, 6.3), rr = r + 9 * 3 + 54; o += circ(x + rr * Math.cos(a), 200 + rr * Math.sin(a), 11, p[5]) + circ(x + (r + 42) * Math.cos(a + 2.2), 200 + (r + 42) * Math.sin(a + 2.2), 6, p[4]);
+    }
+  };
+  draw[style]();
+  // Butiran kertas tipis; dilewati pada gambar mini supaya ringan
+  if (suffix !== 'mini') { defs += `<filter id="${id}g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="${I(1, 99)}"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.38"/></filter>`; o += `<rect width="${W}" height="${H}" filter="${u('g')}" opacity=".22" style="mix-blend-mode:overlay"/>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${defs}</defs>${o}</svg>`;
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const persona = k => PERSONAS[has(PERSONAS, k) ? k : 'harari'];
+
+// ============================================================
+// PENYIMPANAN. Kunci arsip sama dengan v5, jadi artikel lama tetap terbaca.
+// ============================================================
+const STORE = 'nexus_gen5_articles', FORM = 'nexus_form_v6';
+const loadArts = () => { try { const a = JSON.parse(localStorage.getItem(STORE)); return Array.isArray(a) ? a : []; } catch { return []; } };
+function saveArts(list) {
+  try { localStorage.setItem(STORE, JSON.stringify(list)); return true; } catch { return false; }
+}
+
+const DEFAULTS = { topic: '', persona: 'harari', shape: 'grand-historical', strength: 'sedang', open: '', close: '', address: 'auto', reader: 'umum', words: 800, art: 'generatif', artSeed: 0, quizOn: false };
+let form = { ...DEFAULTS };
+try { form = { ...form, ...JSON.parse(localStorage.getItem(FORM)) }; } catch {}
+function checkForm() {
+  if (!has(PERSONAS, form.persona)) form.persona = 'harari';
+  const p = PERSONAS[form.persona];
+  if (!p.shapes.some(s => s[0] === form.shape)) form.shape = p.shapes[0][0];
+  if (!p.open.some(o => o[0] === form.open)) form.open = '';
+  if (!p.close.some(o => o[0] === form.close)) form.close = '';
+  for (const [k, set] of [['strength', STRENGTHS], ['address', ADDRESS], ['reader', READERS], ['art', ARTS]]) if (!has(set, form[k])) form[k] = DEFAULTS[k];
+  form.artSeed = +form.artSeed || newSeed();
+  if (!form.gen) Object.assign(form, { art: 'generatif', gen: 1 });
+  form.words = Math.min(1500, Math.max(300, +form.words || 800));
+}
+const newSeed = () => 1 + Math.floor(Math.random() * 1e9);
+const keepForm = () => { try { localStorage.setItem(FORM, JSON.stringify(form)); } catch {} };
+let previous = null;   // artikel yang sedang dilanjutkan
+let current = null;    // artikel yang sedang dibaca
+let group = '';
+
+// ============================================================
+// FORMULIR
+// ============================================================
+const opts = (o, i = 0) => Object.entries(o).map(([k, v]) => `<option value="${k}">${esc(Array.isArray(v) ? v[i] : v)}</option>`).join('');
+
+function drawGroups() {
+  $('groups').innerHTML = [['', 'Semua'], ...Object.entries(GROUPS)].map(([k, n]) => `<button class="chip" type="button" data-g="${k}" aria-pressed="${k === group}">${n}</button>`).join('');
+}
+function drawList() {
+  const q = $('search').value.trim().toLowerCase();
+  let html = '';
+  for (const [g, name] of Object.entries(GROUPS)) {
+    if (group && g !== group) continue;
+    const items = Object.entries(PERSONAS).filter(([, p]) => p.group === g && (!q || `${p.author} ${p.style} ${p.work} ${p.fit}`.toLowerCase().includes(q)));
+    if (items.length) html += `<h3>${name}</h3>` + items.map(([k, p]) => `<label class="v" style="--c:${p.color}"><input class="sr" type="radio" name="persona" value="${k}" ${k === form.persona ? 'checked' : ''}><i></i><span><b>${p.author}</b><small>${p.style}</small></span></label>`).join('');
+  }
+  $('list').innerHTML = '<legend class="sr">Persona penulisan</legend>' + (html || '<p class="none">Tidak ada yang cocok. Coba kata lain, misalnya "uang" atau "sejarah".</p>');
+}
+function drawPersona() {
+  const p = PERSONAS[form.persona];
+  document.documentElement.style.setProperty('--v', p.color);
+  $('vStyle').textContent = p.style;
+  $('vAuthor').textContent = `Terinspirasi ${p.author}, ${p.work}`;
+  $('vSample').textContent = p.sample;
+  $('vFit').innerHTML = `<b>Cocok untuk:</b> ${esc(p.fit)}`;
+  $('shapes').innerHTML = '<legend>Alur artikel</legend>' + p.shapes.map(([k, n, st]) => `<label class="shape"><input type="radio" name="shape" value="${k}" ${k === form.shape ? 'checked' : ''}><b>${n}</b><ol>${st.map(s => `<li>${s}</li>`).join('')}</ol></label>`).join('');
+  $('traits').innerHTML = [['Nada', p.tone], ['Irama', p.rhythm], ['Ciri khas', p.moves[0] + '. ' + p.moves[1] + '.'], ['Dihindari', p.never.join('. ') + '.']].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  for (const w of ['open', 'close']) {
+    $(w).innerHTML = '<option value="">Pilihkan yang paling cocok</option>' + p[w].map(o => `<option>${esc(o[0])}</option>`).join('');
+    $(w).value = form[w];
+  }
+  hints();
+}
+function hints() {
+  const p = PERSONAS[form.persona];
+  for (const w of ['open', 'close']) $(w + 'Hint').textContent = p[w].find(o => o[0] === form[w])?.[1] || '';
+  $('strengthHint').textContent = STRENGTHS[form.strength][1] + '.';
+  $('wordsHint').textContent = `Sekitar ${form.words} kata, ${Math.max(1, Math.round(form.words / 200))} menit baca`;
+  $('sum').innerHTML = `<b>${p.author}</b><span>${p.shapes.find(s => s[0] === form.shape)[1]}, gaya ${STRENGTHS[form.strength][0].toLowerCase()}, </span>${form.words} kata`;
+}
+let artTimer;
+const artOption = (k, name, art) => `<label class="art"><input class="sr" type="radio" name="art" value="${k}" ${k === form.art ? 'checked' : ''}><span>${art}</span>${name}</label>`;
+function drawArts() {
+  const t = form.topic.trim() || 'Nexus';
+  $('arts').innerHTML = Object.entries(ART_GROUPS).map(([g, set]) => `<h3>${g}</h3><div class="arts">${Object.entries(set).map(([k, name]) => artOption(k, name, makeSVG(t, k, 'mini', form.artSeed))).join('')}</div>`).join('') + `<h3>Lainnya</h3><div class="arts">${artOption('none', 'Teks saja', 'Tanpa gambar')}</div>`;
+  drawPreview();
+}
+function drawPreview() {
+  const svg = makeSVG(form.topic.trim() || 'Nexus', form.art, 'big', form.artSeed);
+  $('artBig').innerHTML = svg || '<p>Artikel terbit tanpa gambar</p>'; $('artMix').disabled = !svg;
+  $('artName').textContent = ARTS[form.art];
+}
+function drawForm() {
+  checkForm();
+  $('topic').value = form.topic; grow();
+  $('words').value = form.words; $('quiz').checked = form.quizOn;
+  $('address').value = form.address; $('reader').value = form.reader;
+  document.querySelectorAll('[name=strength]').forEach(r => r.checked = r.value === form.strength);
+  $('cont').hidden = !previous; if (previous) $('contTitle').textContent = previous.title;
+  drawList(); drawPersona(); drawArts();
+}
+function grow() { const t = $('topic'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; }
+function setTopic(v) { form.topic = v; $('topic').value = v; grow(); topicOk(true); drawArts(); keepForm(); }
+function topicOk(ok) { $('topicErr').hidden = ok; $('topic').setAttribute('aria-invalid', !ok); }
+function choosing(on) {
+  $('voices').classList.toggle('choosing', on); $('finder').classList.toggle('on', on);
+  if (on) document.querySelector('[name=persona]:checked')?.closest('label').scrollIntoView({ block: 'center' });
+  else $('voiceSec').scrollIntoView();
+}
+
+// ============================================================
+// PROMPT. Satu pembangun untuk semua persona; bedanya hanya di data.
+// ============================================================
+const SYSTEM = 'Anda penulis dan editor majalah berbahasa Indonesia. Anda menulis artikel orisinal dengan teknik gaya yang diminta, akurat, hidup, dan enak dibaca. Balas hanya dengan artikel dalam format Markdown.';
+function buildPrompt(f, prev, extra = 0) {
+  const p = PERSONAS[f.persona], li = a => a.map(x => `- ${x}`).join('\n');
+  const [, shapeName, steps] = p.shapes.find(s => s[0] === f.shape);
+  const tech = (w, name) => {
+    const pick = p[w].find(o => o[0] === f[w]);
+    return pick ? `${name}: ${pick[0]}. ${pick[1]}.` : `${name}: pilih satu yang paling cocok dengan topik.\n${li(p[w].map(o => `${o[0]}: ${o[1]}.`))}`;
+  };
+  const cont = prev ? `
+# LANJUTAN
+Artikel ini melanjutkan "${prev.title}". Jangan mengulang isinya. Kembangkan sudut, bukti, atau akibat yang belum dibahas, dan beri judul baru.
+Bagian yang sudah dibahas: ${prev.heads || 'lihat kutipan'}
+Akhir artikel sebelumnya:
+"""
+${prev.tail}
+"""
+` : '';
+  const words = f.words + extra;
+  return `# TUGAS
+Tulis artikel majalah tentang: "${f.topic.trim()}"
+Panjang: ${words} kata${f.quizOn ? ', tidak termasuk soal' : ''}. Kembangkan setiap langkah alur sekitar ${Math.round(words / steps.length)} kata.
+Pembaca: ${READERS[f.reader][1]}.
+Bahasa: Indonesia yang baku tetapi luwes. ${ADDRESS[f.address][1]}
+${cont}
+# GAYA: ${p.style} (terinspirasi teknik ${p.author})
+${STRENGTHS[f.strength][2]}
+Nada: ${p.tone}
+Irama kalimat: ${p.rhythm}
+Urutan bukti: ${p.evidence}
+Sumber citraan: ${p.imagery} Sesuaikan dengan topik, jangan dipaksakan.
+
+Gerakan khas:
+${li(p.moves)}
+
+Hindari:
+${li(p.never)}
+
+Contoh rasa bahasa, dengan topik lain (kopi pagi):
+"${p.sample}"
+Ambil hanya irama dan sikapnya. Benda, tokoh, dan kejadian dalam contoh itu tidak boleh muncul di artikel; cari detail baru dari topik.
+
+# ALUR: ${shapeName}
+Ikuti urutan ini: ${steps.join(' > ')}.
+Nama langkah hanya panduan untuk Anda. Jangan memakainya sebagai subjudul.
+${tech('open', 'Pembuka')}
+${tech('close', 'Penutup')}
+
+# KEJUJURAN
+- Tulis sebagai penulis orisinal. Jangan mengaku sebagai ${p.author}, jangan menyebut namanya, dan jangan menyalin kalimat dari bukunya.
+- Jangan mengarang data, penelitian, tanggal, kutipan, atau nama orang. Sebut hanya yang benar-benar Anda yakini. Jika tidak yakin, pakai contoh umum atau pengandaian yang jelas terbaca sebagai pengandaian.
+
+# FORMAT
+- Baris pertama: # Judul. Spesifik, memikat, huruf kapital hanya di awal kalimat dan nama diri.
+- ${p.heads === false ? 'Biarkan artikel mengalir tanpa subjudul. Pisahkan pergantian bagian dengan --- pada baris sendiri.' : 'Bagi artikel dengan subjudul ## yang spesifik pada isi, bukan label umum seperti "Pendahuluan" atau "Kesimpulan".'}
+- Paling banyak dua blockquote (>) untuk kalimat terkuat dari artikel ini sendiri.
+- Hindari frasa klise seperti "di era digital ini", "tidak dapat dipungkiri", dan "bukan sekadar X, melainkan Y" yang berulang.
+- ${f.quizOn ? 'Setelah penutup, tambahkan "## Uji pemahaman" berisi 5 soal esai singkat bernomor. Bagian ini memakai bahasa biasa dan tanpa jawaban.' : 'Berhenti di penutup. Jangan menambah soal atau rangkuman.'}
+- Langsung mulai dari judul, tanpa pengantar atau komentar.`;
+}
+
+// ============================================================
+// PANGGILAN AI
+// ============================================================
+class AIError extends Error {}
+function readReply(raw) {
+  let t = raw.trim();
+  if (/^[{[]/.test(t)) {
+    try {
+      const j = JSON.parse(t), e = j.error;
+      if (e) throw new AIError(typeof e === 'string' ? e : e.message || 'Mesin AI melaporkan kesalahan.');
+      const got = j.choices?.[0]?.message?.content ?? j.candidates?.[0]?.content?.parts?.[0]?.text ?? j.response ?? j.text ?? j.content ?? j.output ?? j.result ?? j.message;
+      if (typeof got === 'string') t = got.trim();
+    } catch (e) { if (e instanceof AIError) throw e; }
+  }
+  t = t.replace(/<think>[\s\S]*?<\/think>/gi, '').trim().replace(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n?```$/i, '$1').trim();
+  if (/^<(!doctype|html|br|b>)/i.test(t)) throw new AIError('Mesin AI membalas dengan halaman kesalahan, bukan artikel.');
+  if (t.length < 200) throw new AIError(t ? `Balasan terlalu pendek: "${t.slice(0, 160)}"` : 'Mesin AI membalas kosong.');
+  const h = t.search(/^#\s/m);              // buang basa-basi sebelum judul
+  return h > 0 && h < 400 ? t.slice(h) : t;
+}
+const clean = html => window.DOMPurify ? DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'input', 'button', 'iframe'] }) : null;
+function toHtml(md) {
+  const safe = window.marked && window.DOMPurify && clean(marked.parse(md));
+  // Bila pustaka gagal dimuat, artikel tetap tampil sebagai teks sederhana
+  return safe || md.split(/\n{2,}/).map(b => { const m = b.match(/^(#{1,3})\s+(.*)/); return m ? `<h${m[1].length}>${esc(m[2])}</h${m[1].length}>` : `<p>${esc(b)}</p>`; }).join('');
+}
+
+let job = null;
+function busy(state, msg) {
+  const d = $('busy'), run = state === 'run';
+  $('busyRun').hidden = !run;
+  $('busyH').textContent = run ? 'Sedang menulis' : 'Artikel belum jadi';
+  $('busyP').textContent = msg;
+  $('busyA').innerHTML = run ? '<button class="btn" data-b="stop">Batalkan</button>' : '<button class="btn main" data-b="again">Coba lagi</button><button class="btn" data-b="engine">Ganti mesin AI</button><button class="btn" data-b="shut">Tutup</button>';
+  if (!d.open) d.showModal();
+}
+async function generate() {
+  if (job) return;
+  form.topic = $('topic').value;
+  if (!form.topic.trim()) { topicOk(false); $('topic').focus(); return; }
+  const f = { ...form }, prev = previous, p = PERSONAS[f.persona], api = $('engine').value;
+  const me = job = new AbortController(), t0 = Date.now();
+  busy('run', `"${f.topic.trim()}" dengan gaya ${p.style.toLowerCase()}`);
+  const tick = () => $('busyT').textContent = `${Math.round((Date.now() - t0) / 1000)} detik`; tick();
+  const clock = setInterval(tick, 1000);
+  const limit = setTimeout(() => me.abort('waktu'), 180000);
+  try {
+    const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: buildPrompt(f, prev, ENGINES.find(e => e.url === api)?.extra), system: SYSTEM }), signal: me.signal });
+    const raw = await r.text();
+    if (!r.ok) throw new AIError(`Mesin AI menolak permintaan (kode ${r.status}). Coba lagi sebentar lagi atau ganti mesin.`);
+    const box = document.createElement('template'); box.innerHTML = toHtml(readReply(raw));
+    const h1 = box.content.querySelector('h1'), title = h1?.textContent.trim() || f.topic.trim(); h1?.remove();
+    const now = new Date();
+    const art = { v: 2, id: 'art_' + now.getTime(), title, topic: f.topic.trim(), audience: `${p.style} (${p.author})`, personaKey: f.persona, blueprintKey: f.shape, settings: f, contentHtml: box.innerHTML, date: now.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }), apiUrl: api, wordCount: f.words, illustrationType: f.art, artSeed: f.artSeed };
+    const saved = saveArts([art, ...loadArts()]);
+    previous = null; current = art; form.artSeed = newSeed(); keepForm(); count(); $('busy').close(); location.hash = 'baca/' + art.id;
+    toast(saved ? 'Artikel selesai dan masuk arsip.' : 'Penyimpanan browser penuh. Unduh artikel ini sebelum menutup halaman.');
+  } catch (e) {
+    if (me.signal.aborted && me.signal.reason !== 'waktu') return $('busy').close();
+    console.error(e);
+    busy('fail', me.signal.aborted ? 'Mesin AI tidak menjawab dalam 3 menit. Coba lagi, pendekkan artikelnya, atau ganti mesin.'
+      : e instanceof AIError ? e.message : 'Tidak bisa terhubung ke mesin AI. Periksa koneksi internet, atau ganti mesin bila koneksi Anda baik.');
+  } finally { clearInterval(clock); clearTimeout(limit); job = null; }
+}
+
+// ============================================================
+// BACA, ARSIP, EKSPOR
+// ============================================================
+function artHtml(a) {
+  const body = clean(a.contentHtml || '');
+  if (body === null) return `<h1>${esc(a.title)}</h1><p>Pustaka pembaca gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.</p>`;
+  if (a.v !== 2) return body;                                 // artikel v5: judul dan gambar sudah menyatu
+  const svg = makeSVG(a.topic, a.illustrationType, '', a.artSeed);
+  return `<h1>${esc(a.title)}</h1>${svg ? `<figure>${svg}</figure>` : ''}<div class="prose-body">${body}</div>`;
+}
+function creditText(a) { const p = persona(a.personaKey); return `${a.date || ''}. Ditulis dengan bantuan AI, terinspirasi gaya ${p.author}. Bukan karya penulis tersebut. Periksa kembali fakta sebelum diterbitkan.`; }
+function read(id) {
+  const a = current?.id === id ? current : loadArts().find(x => x.id === id);
+  if (!a) return location.replace('#arsip');
+  current = a;
+  document.documentElement.style.setProperty('--v', persona(a.personaKey).color);
+  $('content').innerHTML = artHtml(a); $('artTool').hidden = a.v !== 2; $('artPick').value = a.illustrationType; $('artAgain').disabled = a.illustrationType === 'none'; $('credit').textContent = creditText(a);
+  document.title = a.title + ' | Nexus';
+}
+// Mengganti gambar artikel yang sudah jadi, tanpa menulis ulang teksnya
+function changeArt(type, seed) {
+  Object.assign(current, { illustrationType: type, artSeed: seed });
+  const list = loadArts(), i = list.findIndex(a => a.id === current.id);
+  if (i >= 0) { list[i] = current; if (!saveArts(list)) toast('Penyimpanan browser penuh. Unduh artikel supaya gambar barunya tersimpan.'); }
+  $('content').innerHTML = artHtml(current); $('artAgain').disabled = type === 'none';
+}
+function drawRows() {
+  const q = $('find').value.trim().toLowerCase(), all = loadArts(), list = all.filter(a => !q || `${a.title} ${a.topic}`.toLowerCase().includes(q));
+  $('find').hidden = all.length < 6;
+  if (!all.length) return $('rows').innerHTML = '<div class="empty"><h2 style="margin:0;color:inherit;font-size:1.25rem">Belum ada artikel</h2><p>Setiap artikel yang Anda buat tersimpan otomatis di browser ini.</p><a class="btn main" href="#tulis" style="text-decoration:none">Tulis artikel pertama</a></div>';
+  if (!list.length) return $('rows').innerHTML = '<p class="none">Tidak ada judul yang cocok.</p>';
+  let day = null, html = '';
+  for (const a of list) {
+    const p = persona(a.personaKey);
+    if (a.date !== day) html += `<h2>${esc(day = a.date) || 'Tanpa tanggal'}</h2>`;
+    html += `<div class="row" style="--c:${p.color}"><a href="#baca/${esc(encodeURIComponent(a.id))}"><b>${esc(a.title || a.topic || 'Tanpa judul')}</b><small>Gaya ${esc(p.author)}</small></a><button data-del="${esc(a.id)}" aria-label="Hapus ${esc(a.title)}"><svg class="ic"><use href="#i-trash"/></svg></button></div>`;
+  }
+  $('rows').innerHTML = html;
+}
+function count() { const n = loadArts().length; $('count').textContent = n ? `(${n})` : ''; }
+function remove(id) {
+  const list = loadArts(), i = list.findIndex(a => a.id === id); if (i < 0) return;
+  const [gone] = list.splice(i, 1); saveArts(list); drawRows(); count();
+  toast('Artikel dihapus.', () => { const l = loadArts(); l.splice(i, 0, gone); saveArts(l); drawRows(); count(); });
+}
+const slug = a => (a.title || a.topic || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80).replace(/-$/, '') || String(a.id).replace(/\W/g, '-');
+function exportDoc(a) {
+  return `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(a.title)} | Nexus</title>
+<link href="${document.querySelector('link[href*="css2"]').href.replace(/&/g, '&amp;')}" rel="stylesheet">
+<style>:root{--v:${persona(a.personaKey).color}}*{box-sizing:border-box}body{margin:0;background:#eaf0f3}article{background:#fff;max-width:820px;margin:2rem auto;padding:clamp(1.5rem,6vw,4.5rem);border-top:10px solid var(--v)}@media(max-width:560px){article{margin:0}}@media print{body{background:#fff}article{margin:0;padding:0;border:0;max-width:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+${$('proseCss').textContent}</style></head><body><article><div class="prose">${artHtml(a)}</div><p class="credit">${esc(creditText(a))}</p></article></body></html>`;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; document.body.append(x); x.select();
+  const ok = document.execCommand('copy'); x.remove(); return ok;
+}
+const actions = {
+  async copy() { toast(await copyText($('content').innerText) ? 'Teks artikel disalin.' : 'Browser menolak menyalin. Blok teksnya, lalu salin manual.'); },
+  html() {
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([exportDoc(current)], { type: 'text/html;charset=utf-8' }));
+    a.href = u; a.download = slug(current) + '.html'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('File HTML diunduh.');
+  },
+  print() { window.print(); },
+  async server(btn) {
+    btn.disabled = true; toast('Menyimpan ke server…');
+    try {
+      const r = await fetch('save.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename: slug(current), content: exportDoc(current) }) });
+      const j = await r.json(); toast(j.success ? 'Artikel disimpan di server.' : `Server menolak: ${j.message || 'tanpa keterangan'}`);
+    } catch { toast('Tidak tersimpan. Pastikan save.php ada di folder yang sama di server.'); }
+    btn.disabled = false;
+  },
+  redo() { previous = null; reuse(); location.hash = 'tulis'; setTimeout(() => $('voiceSec').scrollIntoView(), 60); },
+  next() {
+    const box = document.createElement('div'); box.innerHTML = clean(current.contentHtml || '') || '';
+    const hs = [...box.querySelectorAll('h2')], quiz = hs.find(h => /uji pemahaman|kuis/i.test(h.textContent));
+    while (quiz?.nextSibling) quiz.nextSibling.remove(); quiz?.remove(); box.querySelectorAll('figure,h1').forEach(n => n.remove());
+    const text = box.textContent.replace(/\s+/g, ' ').trim();
+    previous = { title: current.title, heads: hs.filter(h => h !== quiz).map(h => h.textContent.trim()).join('; '), tail: text.slice(-1800) };
+    reuse(); location.hash = 'tulis';
+  }
+};
+function reuse() {
+  const a = current;
+  form = { ...form, ...(a.settings || {}), topic: String(a.topic || a.title || '').replace(/^Lanjutan:\s*/i, ''), persona: a.personaKey, shape: a.blueprintKey, words: a.wordCount, art: a.illustrationType, artSeed: newSeed() };
+  checkForm(); keepForm();
+}
+let toastTimer;
+function toast(msg, undo) {
+  const t = $('toast'), b = t.querySelector('button'); t.querySelector('span').textContent = msg;
+  b.hidden = !undo; b.onclick = () => { undo(); t.classList.remove('on'); };
+  t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), undo ? 8000 : 4500);
+}
+
+// ============================================================
+// NAVIGASI. Memakai hash supaya tombol Kembali browser berfungsi.
+// ============================================================
+function route() {
+  const [view, id] = location.hash.slice(1).split('/'), v = ['arsip', 'baca'].includes(view) ? view : 'tulis';
+  for (const x of ['tulis', 'arsip', 'baca']) $(x).hidden = x !== v;
+  $('top').hidden = v === 'baca'; $('menu').open = false;
+  document.querySelectorAll('.tabs a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.title = 'Nexus, tulis artikel dengan gaya 22 penulis';
+  if (v === 'tulis') drawForm();
+  if (v === 'arsip') { document.documentElement.style.setProperty('--v', PERSONAS[form.persona].color); drawRows(); }
+  if (v === 'baca') read(decodeURIComponent(id || ''));
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// MULAI
+// ============================================================
+$('ideas').innerHTML = IDEAS.map(i => `<button class="chip" type="button">${i}</button>`).join('');
+$('strength').innerHTML = Object.entries(STRENGTHS).map(([k, v]) => `<label><input class="sr" type="radio" name="strength" value="${k}">${v[0]}</label>`).join('');
+$('address').innerHTML = opts(ADDRESS); $('reader').innerHTML = opts(READERS);
+$('engine').innerHTML = ENGINES.map(e => `<option value="${e.url}">${e.name}</option>`).join('');
+drawGroups();
+
+$('ideas').onclick = e => e.target.matches('.chip') && setTopic(e.target.textContent);
+$('topic').oninput = () => { form.topic = $('topic').value; grow(); topicOk(true); keepForm(); clearTimeout(artTimer); artTimer = setTimeout(drawArts, 350); };
+$('topic').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (e.ctrlKey || e.metaKey) generate(); } };
+$('search').oninput = drawList;
+$('groups').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { group = b.dataset.g; drawGroups(); drawList(); $('groups').querySelector('[aria-pressed=true]').focus(); } };
+$('swap').onclick = () => choosing(true);
+$('list').onclick = e => { if ($('voices').matches('.choosing') && e.target.name !== 'persona' && e.target.closest('.v')) setTimeout(() => choosing(false)); };
+$('contOff').onclick = () => { previous = null; $('cont').hidden = true; };
+$('tulis').onchange = e => {
+  const t = e.target, key = t.name || t.id;
+  if (key === 'persona') { form.persona = t.value; form.shape = form.open = form.close = ''; checkForm(); drawPersona(); }
+  else if (['shape', 'strength', 'art', 'open', 'close', 'address', 'reader'].includes(key)) { form[key] = t.value; hints(); if (key === 'art') drawPreview(); }
+  else if (key === 'quiz') form.quizOn = t.checked;
+  else return;
+  keepForm();
+};
+$('artMix').onclick = () => { form.artSeed = newSeed(); drawArts(); keepForm(); };
+$('words').oninput = () => { form.words = +$('words').value; hints(); keepForm(); };
+$('make').onclick = generate;
+$('busy').oncancel = e => { e.preventDefault(); job ? job.abort('batal') : $('busy').close(); };
+$('busyA').onclick = e => {
+  const b = e.target.dataset.b;
+  if (b === 'stop') job?.abort('batal');
+  if (b === 'again') generate();
+  if (b === 'shut' || b === 'engine') $('busy').close();
+  if (b === 'engine') { $('engine').closest('details').open = true; $('engine').focus(); $('engine').scrollIntoView({ block: 'center' }); }
+};
+$('find').oninput = drawRows;
+$('artPick').innerHTML = `<option value="none">Tanpa gambar</option>` + Object.entries(ART_GROUPS).map(([g, set]) => `<optgroup label="${g}">${opts(set)}</optgroup>`).join('');
+$('artPick').onchange = e => changeArt(e.target.value, current.artSeed || newSeed());
+$('artAgain').onclick = () => changeArt(current.illustrationType, newSeed());
+$('rows').onclick = e => { const b = e.target.closest('[data-del]'); if (b) remove(b.dataset.del); };
+$('baca').onclick = e => { const b = e.target.closest('[data-do]'); if (b) { $('menu').open = false; actions[b.dataset.do](b); } };
+document.addEventListener('click', e => { if (!e.target.closest('#menu')) $('menu').open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('menu').open = false; });
+window.addEventListener('hashchange', route);
+count();
+document.addEventListener('DOMContentLoaded', route);   // menunggu pustaka defer
+</script>
+</body>
+</html>
