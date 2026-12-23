@@ -232,7 +232,7 @@ dialog p{color:var(--mute);overflow-wrap:anywhere}dialog .acts{display:flex;flex
 
   <section id="artSec" aria-labelledby="artQ">
     <h2 class="q" id="artQ">Ilustrasi</h2>
-    <p class="hint">Digambar dari topik Anda. Acak sampai menemukan yang cocok.</p>
+    <p class="hint">Setiap artikel mendapat gambar baru. Acak sampai menemukan yang cocok.</p>
     <div class="studio">
       <div class="easel"><div id="artBig"></div><div class="cap"><b id="artName"></b><button class="btn" id="artMix" type="button"><svg class="ic"><use href="#i-mix"/></svg>Acak variasi</button></div></div>
       <fieldset class="plain" id="arts"></fieldset>
@@ -621,6 +621,7 @@ const IDEAS = ['Masa depan kecerdasan buatan', 'Mengapa kita mudah cemas', 'Seja
 // Topik + nomor variasi menentukan hasil, jadi gambar yang sama bisa dibuat ulang.
 // ============================================================
 const ART_GROUPS = {
+  'Algoritmik': { generatif: 'Generatif' },
   'Mengikuti topik': { topik: 'Benda utama', 'hybrid-fusion': 'Kolase' },
   'Pemandangan': { gunung: 'Gunung', sawah: 'Sawah', laut: 'Laut', kota: 'Kota malam', wireframe: 'Langit bintang' },
   'Seni dan motif': { batik: 'Batik kawung', botani: 'Guntingan daun', bauhaus: 'Bauhaus', geometric: 'Komposisi' },
@@ -687,7 +688,7 @@ function makeSVG(topic, style, suffix = '', seed = 0) {
   const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
   let base = 0; for (const c of topic + style) base = (base * 31 + c.codePointAt(0)) % 9973;
   const choices = { kota: [0, 1, 3, 4, 5].map(i => PALETTES[i]), sawah: [PALETTES[2], PALETTES[2], PALETTES[1]], laut: [PALETTES[0], PALETTES[1], PALETTES[3], PALETTES[5]], gunung: PALETTES.slice(0, 5) }[style] || PALETTES;
-  const p = choices[(base + (seed || 0)) % choices.length];   // palet selalu berganti saat diacak
+  let p = choices[(base + (seed || 0)) % choices.length];   // palet selalu berganti saat diacak
   let defs = '', o = '';
   const grad = (k, stops, vert = true) => { defs += `<linearGradient id="${id}${k}" x1="0" y1="0" x2="${vert ? 0 : 1}" y2="1">${stops.map(([at, c, a = 1]) => `<stop offset="${at}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`; return u(k); };
   const blur = (k, d) => { defs += `<filter id="${id}${k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${d}"/></filter>`; return u(k); };
@@ -710,6 +711,88 @@ function makeSVG(topic, style, suffix = '', seed = 0) {
   const obj = (x, y, k, more = '') => `<g transform="translate(${n(x)} ${n(y)}) scale(${k})" ${more}>${MOTIFS[motifFor(topic)](p)}</g>`;
 
   const draw = {
+    generatif() {
+      // Palet dihitung dari satu rona acak, jadi warnanya tidak terbatas pada daftar
+      const hex = (h, sat, l) => { const a = sat * Math.min(l, 1 - l), ch = k => { const t = (k + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(t - 3, 9 - t, 1)))).toString(16).padStart(2, '0'); }; return '#' + ch(0) + ch(8) + ch(4); };
+      const h0 = R(0, 360), step = pick([28, 40, -36, 150, 180, 205]), sat = R(.36, .6);
+      p = [hex(h0, sat * .8, .17), hex(h0 + step * .25, sat, .31), hex(h0 + step * .55, sat, .5), hex(h0 + step, sat + .08, .6), hex(h0 + step * 1.15, sat + .1, .74), hex(h0 + step, .45, .94)];
+      const night = rnd() < .4, bg = night ? p[0] : p[5], inks = night ? [p[2], p[3], p[4], p[5], p[1]] : [p[0], p[1], p[2], p[3], p[4]];
+      const ink = () => pick(inks), f2 = (x, y) => `${n(x)} ${n(y)}`;
+      o += rect(grad('bg', [[0, bg], [1, mix(bg, p[2], R(.1, .35))]], rnd() < .5));
+      const tex = I(0, 3);
+      if (tex === 1) { const g = I(22, 36); let d = ''; for (let y = g / 2; y < H; y += g) for (let x = g / 2; x < W; x += g) d += `M${f2(x, y)}h.1`; o += `<path d="${d}" stroke="${inks[1]}" stroke-width="4" stroke-linecap="round" opacity=".3"/>`; }
+      if (tex === 2) { const g = I(14, 28); let d = ''; for (let x = -H; x < W; x += g) d += `M${n(x)} ${H}l${H} ${-H}`; o += `<path d="${d}" stroke="${inks[2]}" stroke-width="1.5" opacity=".25"/>`; }
+      if (tex === 3) for (let i = 0; i < 4; i++) o += circ(R(0, W), R(0, H), R(70, 190), inks[i], 'opacity=".12"');
+      // Bentuk superformula: satu rumus untuk bintang, kelopak, dan kerikil
+      const superShape = (cx, cy, rad, m, a, b, c, rot) => { const pts = [], N = rad < 8 ? 12 : rad < 32 ? 24 : 80; let max = 0; for (let j = 0; j < N; j++) { const t = j / N * 2 * Math.PI, q = (Math.abs(Math.cos(m * t / 4)) ** b + Math.abs(Math.sin(m * t / 4)) ** c) ** (-1 / a); max = Math.max(max, q); pts.push([t, q]); } return 'M' + pts.map(([t, q]) => f2(cx + rad * q / max * Math.cos(t + rot), cy + rad * q / max * Math.sin(t + rot))).join('L') + 'z'; };
+      const ALGO = {
+        spiral() {   // susunan biji bunga matahari (sudut emas)
+          const heads = I(1, 3), kind = I(0, 2);
+          for (let h = 0; h < heads; h++) {
+            const cx = heads === 1 ? R(260, 540) : R(100, 700), cy = R(120, 280), N = I(110, 240), c = R(9, 14) / Math.sqrt(heads) + 2, size = R(.55, 1.05), off = I(0, 4);
+            for (let i = N; i > 0; i--) { const a = i * 2.39996 + h, d = c * Math.sqrt(i) * 1.25, x = cx + d * Math.cos(a), y = cy + d * Math.sin(a), q = (3 + Math.sqrt(i) * 1.3) * size, fill = inks[(Math.floor(i / 21) + off) % 5];
+              o += kind === 0 ? circ(x, y, q, fill) : kind === 1 ? `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(q * 1.7)}" ry="${n(q * .7)}" fill="${fill}" transform="rotate(${n(a * 180 / Math.PI)} ${f2(x, y)})"/>` : path(superShape(x, y, q * 1.4, 4, 1, 1, 1, a), fill); }
+          }
+        },
+        pohon() {    // pohon bercabang rekursif
+          const spread = R(.3, .75), shrink = R(.68, .78), lean = R(-.12, .12), leaf = I(0, 2), trunk = night ? p[5] : p[0]; let leaves = ''; const ds = ['', '', '', '', '', '', ''];
+          const grow = (x, y, a, len, dep) => { const x2 = x + len * Math.cos(a), y2 = y + len * Math.sin(a); ds[dep] += `M${f2(x, y)}L${f2(x2, y2)}`; if (dep === 0) { const c = pick([p[2], p[3], p[4]]), q = R(4, 9); leaves += leaf === 0 ? circ(x2, y2, q, c, 'opacity=".85"') : leaf === 1 ? path(superShape(x2, y2, q * 1.4, 5, .5, 1.2, 1.2, a), c) : `<ellipse cx="${n(x2)}" cy="${n(y2)}" rx="${n(q * 1.5)}" ry="${n(q * .6)}" fill="${c}" transform="rotate(${n(a * 180 / Math.PI)} ${f2(x2, y2)})"/>`; return; } for (const e of [-1, 1]) grow(x2, y2, a + e * spread * R(.6, 1.3) + lean, len * shrink * R(.85, 1.12), dep - 1); };
+          const count = I(1, 3); o += circ(R(100, 700), R(70, 150), R(35, 70), p[3], 'opacity=".8"');
+          for (let i = 0; i < count; i++) grow((i + .5) * W / count + R(-50, 50), 385, -Math.PI / 2 + R(-.1, .1), R(72, 105) * (count > 2 ? .85 : 1), 6);
+          ds.forEach((d, k) => o += `<path d="${d}" fill="none" stroke="${trunk}" stroke-width="${n(1.2 + k * k * .42)}" stroke-linecap="round"/>`);
+          o += leaves + path(land(x => 372 + 14 * n1(x / 120)), p[1]);
+        },
+        truchet() {  // ubin busur yang saling menyambung
+          const g = pick([50, 80, 100]), w = g * R(.12, .34), tri = rnd() < .3, a = ink(); let b; do b = ink(); while (b === a); let d1 = '', d2 = '';
+          for (let y = 0; y < H; y += g) for (let x = 0; x < W; x += g) { const h = g / 2, q = I(0, 1);
+            if (tri) { if (rnd() < .8) o += path([`M${x} ${y}h${g}v${g}z`, `M${x} ${y}h${g}l${-g} ${g}z`, `M${x} ${y}v${g}h${g}z`, `M${x + g} ${y}v${g}h${-g}z`][I(0, 3)], ink()); continue; }
+            const d = q ? `M${x + h} ${y}A${h} ${h} 0 0 1 ${x} ${y + h}M${x + g} ${y + h}A${h} ${h} 0 0 0 ${x + h} ${y + g}` : `M${x + h} ${y}A${h} ${h} 0 0 0 ${x + g} ${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y + g}`;
+            if (n2(x / 190, y / 190) > .5) d1 += d; else d2 += d;
+            if (rnd() < .12) o += circ(x + h, y + h, g * .16, p[3]); }
+          o += `<path d="${d1}" fill="none" stroke="${a}" stroke-width="${n(w)}"/><path d="${d2}" fill="none" stroke="${b}" stroke-width="${n(w)}"/>`;
+        },
+        mekar() {    // cincin superformula bersusun
+          const count = I(1, 4), sh = shadow('m', 4, .3);
+          for (let i = 0; i < count; i++) { const cx = count === 1 ? R(300, 500) : (i + .5) * W / count + R(-60, 60), cy = R(110, 290), rad = R(100, 230) / Math.sqrt(count) * 1.25, m = I(3, 14), a = R(.35, 2.2), b = R(.8, 3), c = R(.8, 3), rings = I(4, 8), twist = R(-.35, .35), off = I(0, 4);
+            for (let k = 0; k < rings; k++) o += path(superShape(cx, cy, rad * (1 - k / rings), m, a, b, c, k * twist), inks[(k + off) % 5], `filter="${sh}"`); }
+          for (let i = 0; i < 24; i++) o += circ(R(0, W), R(0, H), R(2, 7), ink());
+        },
+        pita() {     // lapisan gelombang hasil penjumlahan sinus dan derau
+          const L = I(7, 14), f1 = R(60, 220), f3 = R(25, 90), a1 = R(20, 75), a2 = R(4, 26), ph = R(0, 6), drift = R(.2, .9), lines = rnd() < .35, off = I(0, 4), sh = shadow('w', 3, .3);
+          if (!lines) o += circ(R(150, 650), R(70, 130), R(40, 75), p[3]);
+          for (let i = 0; i < L; i++) { const y = lines ? 30 + i * (340 / L) : 130 + i * (260 / L), f = x => y + a1 * Math.sin(x / f1 + ph + i * drift) * n1(x / 260 + i * .35) * 1.6 + a2 * Math.sin(x / f3 - i);
+            o += lines ? `<path d="${line(f)}" fill="none" stroke="${inks[(i + off) % 5]}" stroke-width="${n(R(3, 14))}" stroke-linecap="round"/>` : path(land(f), inks[(i + off) % 5], `filter="${sh}"`); }
+        },
+        gelembung() { // lingkaran dikemas tanpa tumpang tindih
+          const cs = [], style = I(0, 2), sq = rnd() < .25;
+          for (let t = 0; t < 1400 && cs.length < 120; t++) { const x = R(0, W), y = R(0, H); let rad = R(50, 120) * (1 - t / 1600); for (const [a, b, c] of cs) rad = Math.min(rad, Math.hypot(a - x, b - y) - c - 5); if (rad > 7) cs.push([x, y, rad]); }
+          for (const [x, y, rad] of cs) { const a = ink(); let b; do b = ink(); while (b === a);
+            if (sq) { o += path(superShape(x, y, rad, pick([3, 4, 5, 6]), 1, 1, 1, R(0, 6)), a); continue; }
+            o += circ(x, y, rad, a);
+            if (rad > 16) o += style === 0 ? circ(x, y, rad * .62, b) + circ(x, y, rad * .25, a) : style === 1 ? path(`M${f2(x - rad, y)}a${n(rad)} ${n(rad)} 0 0 0 ${n(rad * 2)} 0z`, b, `transform="rotate(${I(0, 7) * 45} ${f2(x, y)})"`) : path(superShape(x, y, rad * .75, I(5, 9), .6, 1.4, 1.4, R(0, 6)), b); }
+        },
+        petak() {    // bidang dibelah berulang
+          const cells = [], split = (x, y, w, h, d) => { if (d && (w > 130 || h > 130 || rnd() < .55) && Math.max(w, h) > 70) { const t = R(.32, .68); if (w > h) { split(x, y, w * t, h, d - 1); split(x + w * t, y, w * (1 - t), h, d - 1); } else { split(x, y, w, h * t, d - 1); split(x, y + h * t, w, h * (1 - t), d - 1); } } else cells.push([x, y, w, h]); };
+          split(0, 0, W, H, 6); const gap = pick([3, 6, 10]);
+          for (const [x, y, w, h] of cells) { const a = ink(); let b; do b = ink(); while (b === a); const m = Math.min(w, h) - gap, cx = x + w / 2, cy = y + h / 2, k = I(0, 5);
+            o += rect(a, x + gap / 2, y + gap / 2, w - gap, h - gap);
+            if (k === 1) o += circ(cx, cy, m * .36, b);
+            if (k === 2) o += path(`M${f2(x + gap / 2, y + h - gap / 2)}h${n(w - gap)}L${f2(x + w - gap / 2, y + gap / 2)}z`, b);
+            if (k === 3) for (let i = 1; i < 5; i++) o += rect(b, x + gap / 2, y + i * h / 5, w - gap, h / 14);
+            if (k === 4) o += path(superShape(cx, cy, m * .4, I(3, 9), R(.4, 1.5), 1.5, 1.5, R(0, 6)), b);
+            if (k === 5) for (let i = 4; i > 0; i--) o += circ(cx, cy, m * .11 * i, i % 2 ? b : a); }
+        },
+        orbit() {    // busur-busur sepusat
+          const cx = R(180, 620), cy = rnd() < .5 ? R(150, 250) : 400, g = R(13, 30), dash = rnd() < .5;
+          for (let rad = g; rad < 760; rad += g) { let a = R(0, 6); const end = a + 6.28; while (a < end) { const len = R(.25, 1.8), b = Math.min(end, a + len); if (rnd() < .72) o += `<path d="M${f2(cx + rad * Math.cos(a), cy + rad * Math.sin(a))}A${n(rad)} ${n(rad)} 0 ${b - a > Math.PI ? 1 : 0} 1 ${f2(cx + rad * Math.cos(b), cy + rad * Math.sin(b))}" fill="none" stroke="${ink()}" stroke-width="${n(g * R(.3, .8))}" stroke-linecap="round"/>`; if (dash && rnd() < .12) o += circ(cx + rad * Math.cos(b), cy + rad * Math.sin(b), g * .45, p[3]); a = b + R(.1, .5); } }
+          o += circ(cx, cy, g * 2.4, p[3]) + circ(cx, cy, g * 1.2, p[4]);
+        }
+      };
+      // Algoritma dipilih langsung dari benih supaya tombol Acak selalu berpindah
+      const names = Object.keys(ALGO);
+      ALGO[names[(base + (seed || 0)) % names.length]]();
+      if (rnd() < .3) { const x = R(230, 570); o += `<g filter="${shadow('e', 6, .4)}">${circ(x, 200, 122, p[5])}${circ(x, 200, 108, p[4])}</g>` + obj(x, 200, .72); }
+    },
     topik() {
       const cx = 400, kind = I(0, 2), back = pick([p[3], mix(p[3], p[4], .5), p[4]]), pale = mix(back, p[5], .45);
       o += rect(back);
@@ -889,7 +972,7 @@ function saveArts(list) {
   try { localStorage.setItem(STORE, JSON.stringify(list)); return true; } catch { return false; }
 }
 
-const DEFAULTS = { topic: '', persona: 'harari', shape: 'grand-historical', strength: 'sedang', open: '', close: '', address: 'auto', reader: 'umum', words: 800, art: 'topik', artSeed: 0, quizOn: false };
+const DEFAULTS = { topic: '', persona: 'harari', shape: 'grand-historical', strength: 'sedang', open: '', close: '', address: 'auto', reader: 'umum', words: 800, art: 'generatif', artSeed: 0, quizOn: false };
 let form = { ...DEFAULTS };
 try { form = { ...form, ...JSON.parse(localStorage.getItem(FORM)) }; } catch {}
 function checkForm() {
@@ -899,9 +982,11 @@ function checkForm() {
   if (!p.open.some(o => o[0] === form.open)) form.open = '';
   if (!p.close.some(o => o[0] === form.close)) form.close = '';
   for (const [k, set] of [['strength', STRENGTHS], ['address', ADDRESS], ['reader', READERS], ['art', ARTS]]) if (!has(set, form[k])) form[k] = DEFAULTS[k];
-  form.artSeed = +form.artSeed || 0;
+  form.artSeed = +form.artSeed || newSeed();
+  if (!form.gen) Object.assign(form, { art: 'generatif', gen: 1 });
   form.words = Math.min(1500, Math.max(300, +form.words || 800));
 }
+const newSeed = () => 1 + Math.floor(Math.random() * 1e9);
 const keepForm = () => { try { localStorage.setItem(FORM, JSON.stringify(form)); } catch {} };
 let previous = null;   // artikel yang sedang dilanjutkan
 let current = null;    // artikel yang sedang dibaca
@@ -1095,7 +1180,7 @@ async function generate() {
     const now = new Date();
     const art = { v: 2, id: 'art_' + now.getTime(), title, topic: f.topic.trim(), audience: `${p.style} (${p.author})`, personaKey: f.persona, blueprintKey: f.shape, settings: f, contentHtml: box.innerHTML, date: now.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }), apiUrl: api, wordCount: f.words, illustrationType: f.art, artSeed: f.artSeed };
     const saved = saveArts([art, ...loadArts()]);
-    previous = null; current = art; count(); $('busy').close(); location.hash = 'baca/' + art.id;
+    previous = null; current = art; form.artSeed = newSeed(); keepForm(); count(); $('busy').close(); location.hash = 'baca/' + art.id;
     toast(saved ? 'Artikel selesai dan masuk arsip.' : 'Penyimpanan browser penuh. Unduh artikel ini sebelum menutup halaman.');
   } catch (e) {
     if (me.signal.aborted && me.signal.reason !== 'waktu') return $('busy').close();
@@ -1190,7 +1275,7 @@ const actions = {
 };
 function reuse() {
   const a = current;
-  form = { ...form, ...(a.settings || {}), topic: String(a.topic || a.title || '').replace(/^Lanjutan:\s*/i, ''), persona: a.personaKey, shape: a.blueprintKey, words: a.wordCount, art: a.illustrationType, artSeed: a.artSeed || 0 };
+  form = { ...form, ...(a.settings || {}), topic: String(a.topic || a.title || '').replace(/^Lanjutan:\s*/i, ''), persona: a.personaKey, shape: a.blueprintKey, words: a.wordCount, art: a.illustrationType, artSeed: newSeed() };
   checkForm(); keepForm();
 }
 let toastTimer;
@@ -1240,7 +1325,7 @@ $('tulis').onchange = e => {
   else return;
   keepForm();
 };
-$('artMix').onclick = () => { form.artSeed++; drawArts(); keepForm(); };
+$('artMix').onclick = () => { form.artSeed = newSeed(); drawArts(); keepForm(); };
 $('words').oninput = () => { form.words = +$('words').value; hints(); keepForm(); };
 $('make').onclick = generate;
 $('busy').oncancel = e => { e.preventDefault(); job ? job.abort('batal') : $('busy').close(); };
@@ -1253,8 +1338,8 @@ $('busyA').onclick = e => {
 };
 $('find').oninput = drawRows;
 $('artPick').innerHTML = `<option value="none">Tanpa gambar</option>` + Object.entries(ART_GROUPS).map(([g, set]) => `<optgroup label="${g}">${opts(set)}</optgroup>`).join('');
-$('artPick').onchange = e => changeArt(e.target.value, current.artSeed || 0);
-$('artAgain').onclick = () => changeArt(current.illustrationType, (current.artSeed || 0) + 1);
+$('artPick').onchange = e => changeArt(e.target.value, current.artSeed || newSeed());
+$('artAgain').onclick = () => changeArt(current.illustrationType, newSeed());
 $('rows').onclick = e => { const b = e.target.closest('[data-del]'); if (b) remove(b.dataset.del); };
 $('baca').onclick = e => { const b = e.target.closest('[data-do]'); if (b) { $('menu').open = false; actions[b.dataset.do](b); } };
 document.addEventListener('click', e => { if (!e.target.closest('#menu')) $('menu').open = false; });
