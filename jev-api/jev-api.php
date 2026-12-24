@@ -108,6 +108,7 @@ $PRESETS = [
  * 3. KODE PROGRAM — biasanya tidak perlu diubah
  * ===================================================================== */
 ini_set('display_errors', '0'); // peringatan PHP tidak boleh merusak JSON
+ini_set('serialize_precision', '-1'); // angka desimal ditulis ringkas: 2.36, bukan 2.3599999999...
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

@@ -4,19 +4,7 @@ Panduan ini bisa diberikan langsung kepada agen AI (tempel di system prompt atau
 
 - **Alamat:** `https://taraka.id/api/jev.php`
 - **Isi file di alamat itu:** `jev-api.php`
-- **Token:** jika server memakai `allow_public = false`, kirim header `X-API-Key: <token>`. Jika `true`, header itu tidak perlu.
-
-## Sebelum dipakai (untuk pemilik server)
-
-Pilih salah satu di `jev-api.php` yang ada di hosting:
-
-```php
-'access_tokens' => ['token-acak-panjang-buatan-anda'], // disarankan
-// atau
-'allow_public'  => true, // tanpa token, siapa pun bisa memakai kredit Anda
-```
-
-Jika keduanya belum diatur, semua permintaan dijawab `not_configured`. `api_key` Sumopod juga wajib diisi.
+- **Token:** tidak dipakai (`allow_public = true`). Jika nanti diaktifkan, kirim header `X-API-Key: <token>`.
 
 ## 1. Instruksi untuk agen (salin ke system prompt)
 
@@ -59,27 +47,27 @@ curl https://taraka.id/api/jev.php \
   -d '{"state":"Pelanggan: saldo saya terpotong dua kali, tolong kembalikan hari ini!","questions":{"kategori":{"type":"choice","instructions":"Departemen mana yang menangani?","criteria":{"billing":"Pembayaran dan refund","teknis":"Bug atau error","lainnya":"Selain itu"}},"mendesak":{"type":"noul","instructions":"Harus segera ditangani?","criteria":{"true":"Ada kerugian uang","false":"Bisa antre"}},"urgensi":{"type":"score","instructions":"Seberapa mendesak?","criteria":["Rendah","Sedang","Tinggi","Kritis"]}}}'
 ```
 
-Contoh bentuk balasan (angka ilustrasi, sebagian bidang dipersingkat):
+Balasan asli dari server untuk permintaan di atas (24 Desember 2026, bidang `probabilities`, `data`, dan lainnya dipersingkat):
 
 ```json
 {
   "ok": true,
   "answer": "billing",
-  "confidence": 96,
+  "confidence": 100,
   "needs_review": false,
   "results": {
-    "kategori": { "type": "choice", "value": "billing", "label": "Pembayaran dan refund", "confidence": 96, "needs_review": false },
-    "mendesak": { "type": "noul", "value": true, "label": "Ada kerugian uang", "confidence": 91, "needs_review": false },
-    "urgensi":  { "type": "score", "value": 2.4, "label": "Tinggi", "confidence": 62, "needs_review": true }
+    "kategori": { "type": "choice", "value": "billing", "label": "Pembayaran dan refund", "confidence": 100, "needs_review": false },
+    "mendesak": { "type": "noul", "value": true, "label": "Ada kerugian uang", "confidence": 94, "needs_review": false },
+    "urgensi":  { "type": "score", "value": 2.36, "label": "Tinggi", "confidence": 64, "needs_review": true }
   }
 }
 ```
 
-Untuk `score`, `value` berupa angka dari JEV (bisa pecahan) dan nama tingkatnya ada di `label`.
+Untuk `score`, `value` adalah posisi pada skala yang dihitung dari 0 dan bisa pecahan: 2.36 berarti di antara `Tinggi` (2) dan `Kritis` (3). `label` adalah tingkat dengan probabilitas tertinggi.
 
 ## 3. Agen yang hanya bisa membuka URL
 
-Pakai GET. Semua nilai harus di-URL-encode. Jika server memakai token, tambahkan `&token=<token>` (token ikut tercatat di log server, jadi pakai token khusus untuk agen ini).
+Pakai GET. Semua nilai harus di-URL-encode.
 
 ```
 https://taraka.id/api/jev.php?state=Barang+saya+rusak&choices=komplain,pujian,pertanyaan
