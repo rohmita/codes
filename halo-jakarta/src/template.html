@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Halo, Jakarta</title>
+<style>
+/*__FONTS__*/
+:root { --ink:#1b1410; --cream:#fff6e3; --orange:#ff6b2c; --teal:#0f766e; --pink:#ff2e88; --yellow:#ffc93c; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:#0d1220; color:var(--cream); font:500 14px/1.45 "Plus Jakarta Sans", system-ui, sans-serif; user-select:none; -webkit-user-select:none; }
+#view { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+.hidden { display:none !important; }
+button, select { font:700 14px "Plus Jakarta Sans", system-ui, sans-serif; cursor:pointer; border:2px solid var(--ink); border-radius:10px; background:var(--cream); color:var(--ink); padding:10px 16px; box-shadow:0 3px 0 var(--ink); }
+button:hover { background:#fff; }
+button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+.card { background:rgba(27,20,16,.82); border:1px solid rgba(255,246,227,.18); border-radius:12px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.stripe { height:6px; background:linear-gradient(90deg,var(--orange) 0 34%,var(--yellow) 34% 58%,var(--teal) 58% 84%,var(--pink) 84%); }
+
+/* Title */
+#title { position:fixed; inset:0; display:flex; flex-direction:column; align-items:flex-start; padding:clamp(16px,5vw,64px); background:linear-gradient(180deg,rgba(13,18,32,0) 30%,rgba(13,18,32,.88) 100%); overflow:auto; }
+#title h1 { margin-top:auto; flex:none; font:400 clamp(40px,min(10vw,17vh),118px)/.92 "Bungee", Impact, sans-serif; color:var(--yellow); text-shadow:0 3px 0 var(--orange), 0 7px 0 #b4380f, 0 11px 0 var(--ink); margin-bottom:22px; }
+#title h1 span { display:block; color:var(--cream); }
+#title p { max-width:560px; font-size:15px; text-shadow:0 1px 3px #000; margin-bottom:16px; }
+#title .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+#start { background:var(--orange); color:#fff; font:400 20px "Bungee", sans-serif; padding:13px 30px; }
+#start:hover { background:#ff824d; }
+#loading { font-weight:800; font-size:16px; }
+.keys { margin-top:16px; font-size:12.5px; opacity:.85; max-width:720px; }
+kbd { display:inline-block; min-width:20px; padding:0 6px; border-radius:5px; background:var(--cream); color:var(--ink); font:800 11.5px/18px "Plus Jakarta Sans", sans-serif; text-align:center; }
+
+/* HUD */
+#hud { position:fixed; inset:0; pointer-events:none; }
+#hud button { pointer-events:auto; }
+#objective { position:absolute; top:max(14px,env(safe-area-inset-top)); left:14px; max-width:min(360px,56vw); overflow:hidden; }
+#objective .body { padding:9px 13px 11px; }
+#objective small { display:block; color:var(--yellow); font-weight:800; font-size:10.5px; letter-spacing:.14em; }
+#objective-text { font-weight:700; }
+#objective-timer { display:block; font:400 22px "Bungee", sans-serif; }
+#meter { margin-top:9px; }
+#meter-label { font-size:11px; font-weight:800; }
+.bar { height:8px; background:rgba(255,255,255,.18); border-radius:6px; overflow:hidden; }
+.bar i { display:block; height:100%; width:100%; }
+#status { position:absolute; top:max(14px,env(safe-area-inset-top)); right:14px; text-align:right; text-shadow:0 2px 4px rgba(0,0,0,.8); }
+#money { font:400 clamp(20px,2.6vw,30px) "Bungee", sans-serif; color:var(--yellow); }
+#status .sub { font-weight:800; }
+#heat { font-size:20px; }
+#status .bars { width:150px; margin-left:auto; margin-top:5px; display:grid; gap:4px; }
+#status .bars .bar { height:6px; }
+#topbtns { margin-top:8px; display:flex; gap:8px; justify-content:flex-end; }
+#topbtns button { padding:5px 10px; font-size:12px; }
+#radar { position:absolute; left:14px; bottom:max(14px,env(safe-area-inset-bottom)); width:clamp(130px,17vw,215px); border-radius:22px; overflow:hidden; border:3px solid var(--cream); box-shadow:0 6px 22px rgba(0,0,0,.45); background:#3d4a3c; }
+#minimap { display:block; width:100%; aspect-ratio:1; }
+#place { background:var(--ink); text-align:center; font-weight:800; font-size:12px; padding:4px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#speedo { position:absolute; right:16px; bottom:max(16px,env(safe-area-inset-bottom)); text-align:right; text-shadow:0 2px 6px rgba(0,0,0,.9); }
+#speed { font:400 clamp(38px,5vw,60px)/1 "Bungee", sans-serif; }
+#vehicle-name { font-weight:800; }
+#prompt { position:absolute; left:50%; bottom:25%; transform:translateX(-50%); padding:8px 14px; font-weight:800; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
+#toast { position:absolute; left:50%; top:17%; transform:translateX(-50%); padding:9px 16px; font-weight:700; text-align:center; width:max-content; max-width:min(560px,90vw); }
+#big { position:absolute; left:0; right:0; top:30%; text-align:center; font:400 clamp(28px,6vw,68px)/1.1 "Bungee", sans-serif; color:var(--yellow); text-shadow:0 4px 0 #b4380f, 0 8px 18px rgba(0,0,0,.6); padding:0 16px; }
+#hint { position:absolute; left:50%; bottom:max(12px,env(safe-area-inset-bottom)); transform:translateX(-50%); padding:6px 12px; font-size:12px; width:max-content; max-width:min(640px,54vw); text-align:center; }
+#dialog { position:absolute; left:50%; bottom:max(44px,env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(640px,92vw); pointer-events:auto; cursor:pointer; overflow:hidden; z-index:3; }
+#dialog .body { padding:13px 18px 14px; }
+#dialog-who { color:var(--yellow); font:400 15px "Bungee", sans-serif; }
+#dialog-text { font-size:16px; margin-top:3px; }
+#dialog small { display:block; text-align:right; opacity:.6; font-size:11px; }
+
+/* Screens */
+.screen { position:fixed; inset:0; background:rgba(13,18,32,.78); display:flex; align-items:center; justify-content:center; padding:16px; z-index:5; }
+.panel { width:min(460px,100%); max-height:100%; overflow:auto; background:var(--cream); color:var(--ink); border-radius:16px; border:3px solid var(--ink); }
+.panel .body { padding:18px 20px 22px; display:grid; gap:11px; }
+.panel h2 { font:400 24px "Bungee", sans-serif; }
+.panel label { display:flex; justify-content:space-between; align-items:center; gap:12px; font-weight:700; }
+.panel input[type=range] { flex:1; max-width:220px; accent-color:var(--orange); }
+#mission-list { list-style:none; font-size:13px; font-weight:700; }
+#mission-list .done { opacity:.55; }
+#mapscreen .wrap { position:relative; width:min(900px,100%); height:100%; }
+#bigmap { width:100%; height:100%; border-radius:14px; background:#3d4a3c; cursor:crosshair; touch-action:none; }
+#closemap { position:absolute; top:10px; right:10px; }
+#maphint { position:absolute; left:10px; bottom:10px; padding:6px 10px; font-size:12px; max-width:70%; }
+#fade { position:fixed; inset:0; background:#0d1220; opacity:0; pointer-events:none; transition:opacity .27s; z-index:8; }
+
+/* Touch controls */
+#touch { display:none; }
+body.touch #touch { display:block; }
+body.touch #stick { position:absolute; left:22px; bottom:max(22px,env(safe-area-inset-bottom)); width:124px; height:124px; border-radius:50%; background:rgba(27,20,16,.35); border:2px solid rgba(255,246,227,.5); pointer-events:auto; touch-action:none; }
+#knob { position:absolute; left:36px; top:36px; width:48px; height:48px; border-radius:50%; background:var(--cream); opacity:.85; }
+#pad { position:absolute; right:12px; bottom:max(16px,env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(3,58px); gap:9px; }
+#pad button { height:58px; padding:0; border-radius:50%; font-size:11px; background:rgba(255,246,227,.85); touch-action:none; }
+body.touch #radar { top:96px; bottom:auto; left:10px; width:118px; }
+body.touch #speedo { bottom:215px; }
+body.touch #speed { font-size:32px; }
+body.touch #hint { display:none; }
+body.touch #dialog { left:166px; right:206px; width:auto; transform:none; bottom:max(10px,env(safe-area-inset-bottom)); }
+body.touch #dialog-text { font-size:13.5px; }
+body.touch #big { top:20%; }
+#hud:has(#dialog:not(.hidden)) #speedo { visibility:hidden; }
+@media (pointer:coarse) { .keys { display:none; } }
+@media (orientation:portrait) {
+  body.touch #dialog { left:4vw; right:4vw; bottom:235px; }
+  body.touch #radar { top:118px; width:100px; }
+  body.touch #big { top:37%; }
+  body.touch #toast { top:43%; }
+}
+/* phones held sideways: everything moves to the edges */
+@media (orientation:landscape) and (max-height:500px) {
+  body.touch #radar { top:8px; width:92px; }
+  body.touch #objective { left:112px; top:8px; max-width:230px; font-size:12px; }
+  body.touch #objective-timer { font-size:17px; }
+  body.touch #speedo { right:222px; bottom:10px; }
+  body.touch #toast { top:40%; font-size:12px; max-width:50vw; }
+  body.touch #big { top:26%; font-size:32px; }
+  #status .bars { width:110px; }
+}
+body.touch #prompt { bottom:38%; }
+@media (max-width:560px) { #status .bars { width:100px; } #objective { max-width:58vw; font-size:12px; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="objective" class="card hidden">
+    <div class="stripe"></div>
+    <div class="body">
+      <small>TUJUAN</small>
+      <div id="objective-text"></div>
+      <span id="objective-timer"></span>
+      <div id="meter" class="hidden"><div id="meter-label"></div><div class="bar"><i id="meter-fill"></i></div></div>
+    </div>
+  </div>
+  <div id="status">
+    <div id="money">Rp 0</div>
+    <div class="sub"><span id="hero">Raka</span> · <span id="clock"></span></div>
+    <div id="heat" class="hidden"></div>
+    <div class="bars">
+      <div class="bar" title="Kesehatan"><i id="health" style="background:#4ade80"></i></div>
+      <div class="bar" title="Stamina"><i id="stamina" style="background:#38bdf8"></i></div>
+    </div>
+    <div id="topbtns"><button id="btn-map">Peta (M)</button><button id="btn-pause">Menu (Esc)</button></div>
+  </div>
+  <div id="radar"><canvas id="minimap" width="320" height="320"></canvas><div id="place">Jakarta</div></div>
+  <div id="speedo" class="hidden"><div id="speed">0</div><div>km/jam · <span id="vehicle-name"></span></div></div>
+  <div id="prompt" class="card hidden"><kbd>E</kbd> <span id="prompt-text"></span></div>
+  <div id="toast" class="card hidden"></div>
+  <div id="big" class="hidden"></div>
+  <div id="hint" class="card hidden"></div>
+  <div id="dialog" class="card hidden">
+    <div class="stripe"></div>
+    <div class="body"><div id="dialog-who"></div><div id="dialog-text"></div><small>E / ketuk untuk lanjut</small></div>
+  </div>
+  <div id="touch">
+    <div id="stick"><div id="knob"></div></div>
+    <div id="pad">
+      <button data-key="KeyQ">Ganti</button><button data-key="KeyH">Klakson</button><button data-key="KeyR">Radio</button>
+      <button data-key="KeyE">Aksi</button><button data-key="KeyF">Naik / Turun</button><button data-key="ShiftLeft">Lari / Ngebut</button>
+      <span></span><span></span><button data-key="Space">Lompat / Rem</button>
+    </div>
+  </div>
+</div>
+
+<div id="title">
+  <h1>HALO,<span>JAKARTA</span></h1>
+  <p>Jalan kaki, narik ojek, bajaj, dan angkot di kota yang tidak pernah sepi. Bantu Raka dan Sari menyelamatkan kampung dan sanggar ondel-ondel Babe Jali.</p>
+  <div class="row">
+    <span id="loading">Membangun kota…</span>
+    <button id="start" class="hidden">Mulai Main</button>
+    <label>Grafis
+      <select id="quality"><option value="low">Ringan</option><option value="medium">Sedang</option><option value="high">Tinggi</option></select>
+    </label>
+    <button id="reset" class="hidden">Ulang dari awal</button>
+  </div>
+  <div class="keys">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gerak · <kbd>Shift</kbd> lari / ngebut · <kbd>Spasi</kbd> lompat / rem tangan · <kbd>F</kbd> naik-turun · <kbd>E</kbd> aksi ·
+    <kbd>Q</kbd> ganti tokoh · <kbd>H</kbd> klakson · <kbd>R</kbd> radio · <kbd>M</kbd> peta · <kbd>Esc</kbd> menu · mouse: lihat sekitar
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="panel"><div class="stripe"></div><div class="body">
+    <h2>Jeda</h2>
+    <button id="resume">Lanjut main</button>
+    <button id="abort">Batalkan misi ini</button>
+    <button id="unstuck">Pulang ke rumah (kalau tersangkut)</button>
+    <label>Suara <input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+    <label>Musik <input id="music" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+    <label>Radio <select id="station"></select></label>
+    <ul id="mission-list"></ul>
+  </div></div>
+</div>
+
+<div id="menu" class="screen hidden">
+  <div class="panel"><div class="stripe"></div><div class="body"><h2 id="menu-title"></h2><div id="menu-list" style="display:grid;gap:9px"></div></div></div>
+</div>
+
+<div id="mapscreen" class="screen hidden">
+  <div class="wrap">
+    <canvas id="bigmap"></canvas>
+    <button id="closemap">Tutup</button>
+    <div id="maphint" class="card">Klik untuk memasang tujuan. R = misi Raka, S = misi Sari, titik kuning = kartu pos.</div>
+  </div>
+</div>
+<div id="fade"></div>
+
+<script type="module">/*__APP__*/</script>
+</body>
+</html>
