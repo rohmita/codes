@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Balas Sigap · Meja chat UMKM</title>
+<title>Balas Sigap · Meja chat kafe dan kuliner</title>
 <style>
 :root{
   --page:#f4f3ee; --surface:#ffffff; --surface-2:#f7f6f2; --line:#e2e0d8;
@@ -29,6 +29,7 @@ button.quiet{background:transparent;border-color:transparent;color:var(--muted)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 input,textarea,select{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
 textarea{resize:vertical}
+textarea[aria-label='Draf balasan']{field-sizing:content;min-height:84px;max-height:320px}
 label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 [hidden]{display:none!important}
 header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
@@ -36,6 +37,7 @@ header{background:var(--surface);border-bottom:1px solid var(--line);position:st
 .brand{display:flex;align-items:baseline;gap:10px;padding-top:12px;flex-wrap:wrap}
 .brand h1{font-size:20px;letter-spacing:-.02em;color:var(--brand)}
 .brand span{font-size:13px;color:var(--muted)}
+#preset{width:auto;padding:4px 8px;font-size:13px;align-self:center}
 nav{display:flex;gap:4px;margin-top:6px}
 nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);padding:9px 12px}
 nav button[aria-selected=true]{color:var(--text);border-bottom-color:var(--brand)}
@@ -48,20 +50,22 @@ section{padding-top:14px}
 .filters button{flex:0 0 auto;border-radius:999px;font-size:13px;padding:5px 12px}
 .filters button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}
 .msg{border-left:5px solid var(--calm)}
-.msg.waspada{border-left-color:var(--critical)}
+.msg.waspada,.msg.gawat{border-left-color:var(--critical)}
 .msg.tinggi{border-left-color:var(--serious)}
 .msg.sedang{border-left-color:var(--warning)}
 .msg.done{opacity:.62}
 .who{font-weight:700}
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--surface-2)}
 .badge i{font-style:normal}
-.waspada .prio i{color:var(--critical)} .tinggi .prio i{color:var(--serious)} .sedang .prio i{color:var(--warning)} .rendah .prio i{color:var(--calm)}
+.waspada .prio i,.gawat .prio i{color:var(--critical)} .tinggi .prio i{color:var(--serious)} .sedang .prio i{color:var(--warning)} .rendah .prio i{color:var(--calm)}
 .text{margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border-radius:10px;padding:9px 12px}
 .facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-bottom:9px}
 .facts b{color:var(--text)}
 .alert{border:1px solid var(--critical);border-radius:10px;padding:10px 12px;margin-bottom:9px;font-size:14px}
 .note{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-bottom:9px;font-size:13px}
 .qty{width:74px;padding:4px 8px}
+.order{display:grid;gap:5px;margin-bottom:9px;font-size:14px}
+.order label{font-weight:400;font-size:14px;margin:0}
 .empty{text-align:center;color:var(--muted);padding:34px 10px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
@@ -85,11 +89,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <header>
   <div class="wrap">
-    <div class="brand"><h1>Balas Sigap</h1><span id="storeName"></span></div>
+    <div class="brand"><h1>Balas Sigap</h1><span id="storeName"></span><span class="spacer"></span><select id="preset" aria-label="Jenis usaha"></select></div>
     <nav role="tablist">
       <button role="tab" data-tab="inbox" aria-selected="true">Kotak masuk</button>
       <button role="tab" data-tab="summary" aria-selected="false">Ringkasan</button>
-      <button role="tab" data-tab="store" aria-selected="false">Toko saya</button>
+      <button role="tab" data-tab="store" aria-selected="false">Usaha saya</button>
     </nav>
   </div>
 </header>
@@ -114,7 +118,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <section id="tab-summary" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="card"><h3>Pesan per jenis</h3><div class="bars" id="chart"></div></div>
-    <div class="card"><h3>Produk yang paling sering dibahas</h3><div id="topProducts"></div></div>
+    <div class="card"><h3><span class="itemName">Produk</span> yang paling sering dibahas</h3><div id="topProducts"></div></div>
     <div class="row"><button id="btnCsv">Unduh laporan (CSV)</button></div>
   </section>
 
@@ -130,14 +134,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
     </div>
     <div class="card">
-      <h3>Produk</h3>
-      <p class="hint" style="margin-bottom:8px">Nama, harga (Rp), dan stok. Stok 0 membuat balasan otomatis memberi tahu barang habis.</p>
+      <h3 class="itemName">Produk</h3>
+      <p class="hint" style="margin-bottom:8px">Nama, harga (Rp), dan stok atau ketersediaan. Isi 0 bila habis atau tidak tersedia; draf balasan akan memberi tahu pelanggan.</p>
       <div id="products"></div>
-      <button id="btnAddProduct">Tambah produk</button>
+      <button id="btnAddProduct">Tambah</button>
     </div>
     <div class="card">
       <h3>Templat balasan</h3>
-      <p class="hint" style="margin-bottom:8px">Kata dalam kurung kurawal diisi otomatis: {nama} {toko} {produk} {harga} {rincian} (total pesanan) {daftar} {jam} {rekening}</p>
+      <p class="hint" style="margin-bottom:8px">Kata dalam kurung kurawal diisi otomatis: {nama} {toko} {produk} {harga} {rincian} {pesanan} {total} {daftar} {jam} {rekening}</p>
       <div id="templates"></div>
     </div>
     <div class="card">
@@ -162,7 +166,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 'use strict';
 const KEY = 'balas-sigap-v1';
-const TYPES = {
+const BASE_TYPES = {
   pesan: ['Pesanan', 'Memesan atau ingin membeli'],
   tanya: ['Tanya produk', 'Bertanya produk, harga, stok, jam buka, atau lokasi'],
   tawar: ['Tawar harga', 'Menawar harga atau minta diskon'],
@@ -184,8 +188,14 @@ const DEFAULT_TEMPLATES = {
   komplain: 'Halo Kak {nama}, mohon maaf atas ketidaknyamanannya. Boleh kirim foto barangnya? Kami segera bantu selesaikan.',
   puji: 'Sama-sama Kak {nama}, senang sekali mendengarnya! Ditunggu pesanan berikutnya ya 😊',
   lain: 'Halo Kak {nama}, ada yang bisa kami bantu?',
+  info: 'Halo Kak {nama}! Kami buka {jam}. Untuk pertanyaan lainnya kami cek dulu ya, Kak.',
+  pesanan: 'Halo Kak {nama}, terima kasih sudah memesan di {toko} 🙏\n{pesanan}\nTotal: {total}\nDiambil sendiri atau diantar? Kalau diantar, kirim alamatnya ya.',
+  reservasi: 'Halo Kak {nama}, terima kasih! Kami cek dulu ketersediaannya ya. Mohon konfirmasi nama pemesan, jumlah orang, tanggal, dan jam. Kami buka {jam}.',
+  bahan: 'Halo Kak {nama}, terima kasih sudah bertanya. Kami pastikan dulu bahannya ke dapur supaya jawabannya tepat ya.',
+  gawat: 'Halo Kak {nama}, kami mohon maaf sekali. Bagaimana kondisi Kakak sekarang? Kalau keluhannya berat, mohon segera ke dokter. Boleh kami telepon untuk mendengar kejadiannya?',
 };
-const TEMPLATE_NAMES = { pesan: 'Pesanan', habis: 'Stok habis', tanya: 'Tanya produk', daftar: 'Tanya daftar harga', tawar: 'Tawar harga', bayar: 'Konfirmasi bayar', kiriman: 'Cek kiriman', komplain: 'Komplain', puji: 'Pujian', lain: 'Lainnya' };
+const TEMPLATE_NAMES = { pesan: 'Pesanan', habis: 'Stok habis', tanya: 'Tanya produk', daftar: 'Tanya daftar harga', tawar: 'Tawar harga', bayar: 'Konfirmasi bayar', kiriman: 'Cek kiriman', komplain: 'Komplain', puji: 'Pujian', lain: 'Lainnya', info: 'Tanya hal lain', pesanan: 'Pesanan beberapa menu', reservasi: 'Reservasi', bahan: 'Tanya alergi atau halal', gawat: 'Keluhan keamanan pangan' };
+const FOOD_TEMPLATES = ['pesanan', 'reservasi', 'bahan', 'gawat'];
 const DEMO = [
   'Rina (081234500001): Kak, sambal bawangnya masih ada? Saya mau pesan 3 botol, dikirim hari ini bisa?',
   'Budi (081234500002): Pesanan keripik saya sudah 5 hari belum sampai juga! Gimana sih ini, saya kecewa banget',
@@ -199,33 +209,187 @@ const DEMO = [
   'Tono: buka jam berapa kak? mau ambil sendiri',
 ].join('\n');
 
-const defaults = () => ({
-  store: { name: 'Dapur Bu Wati', field: 'Camilan dan katering rumahan', hours: '08.00 sampai 20.00', bank: 'BCA 1234567890 a.n. Wati', me: 'Dapur Bu Wati' },
-  products: [
-    { name: 'Keripik Singkong 200g', price: 15000, stock: 40 },
-    { name: 'Sambal Bawang botol', price: 25000, stock: 18 },
-    { name: 'Nasi Box Ayam', price: 22000, stock: 100 },
-    { name: 'Kue Kering toples', price: 65000, stock: 0 },
-  ],
-  templates: { ...DEFAULT_TEMPLATES },
-  config: { url: 'https://taraka.id/api/jev.php', token: '', mask: true },
-  messages: [],
-});
+/* ---------- jenis usaha ---------- */
+const PRESETS = {
+  kafe: {
+    label: 'Kafe', name: 'Kopi Senja', field: 'Kafe dan kedai kopi', hours: '10.00 sampai 22.00',
+    item: 'Menu', stock: 'Tersedia', unit: 'porsi', ask: 'Mau pesan berapa?', food: true,
+    products: [['Es Kopi Susu Gula Aren', 18000, 1], ['Matcha Latte', 25000, 1], ['Nasi Goreng', 28000, 1], ['Kentang Goreng', 18000, 1], ['Croissant Cokelat', 22000, 0]],
+    types: {
+      pesan: ['Pesanan', 'Memesan makanan atau minuman untuk diantar atau diambil'],
+      tanya: ['Tanya menu', 'Bertanya menu, harga, bahan, halal, alergi, fasilitas, jam buka, atau lokasi'],
+      kiriman: ['Cek pesanan', 'Menanyakan pesanan yang belum datang atau sampai mana'],
+      komplain: ['Komplain', 'Keluhan makanan, minuman, pelayanan, atau pesanan salah, minta ganti atau uang kembali'],
+      reservasi: ['Reservasi', 'Memesan meja atau tempat, acara, ulang tahun, atau rombongan'],
+    },
+    templates: {
+      pesan: 'Halo Kak {nama}, terima kasih sudah memesan di {toko} 🙏 {produk} harganya {harga}. {rincian} Diambil sendiri atau diantar?',
+      habis: 'Halo Kak {nama}, mohon maaf {produk} sedang habis. Mau kami rekomendasikan menu lain?',
+      tanya: 'Halo Kak {nama}! {produk} harganya {harga}. Kami buka {jam}. Mau sekalian pesan?',
+      daftar: 'Halo Kak {nama}! Ini menu kami:\n{daftar}\nKami buka {jam}.',
+      kiriman: 'Halo Kak {nama}, mohon maaf menunggu. Kami cek pesanannya ke dapur dan kurir sekarang ya.',
+    },
+    demo: [
+      'Rani (081234500051): Kak pesan 2 es kopi susu sama 1 nasi goreng, diantar ke kos ya',
+      'Bimo: Mau reservasi meja buat 8 orang Sabtu jam 7 malam, ada acara ulang tahun',
+      'Sasa: Matcha lattenya pakai susu apa kak? aku alergi kacang',
+      'Gilang: Tadi siang makan nasi goreng di sana, sekarang muntah-muntah sama diare',
+      'Putri: Pesanan saya dari 1 jam lalu belum datang juga kak',
+      'Dimas: Croissant cokelatnya masih ada?',
+      'Nia: Ada colokan sama wifi gak kak? mau nugas',
+      'Nomor Baru: Kak ini bukti transfer pesanan, buka ya Bukti_TF.apk',
+      'Yoga: Tempatnya nyaman, kopinya enak. Bakal balik lagi!',
+      'Vendor: Kami menawarkan mesin kasir murah, bisa cicil tanpa DP',
+    ],
+  },
+  kuliner: {
+    label: 'Kuliner dan katering', name: 'Dapur Bu Wati', field: 'Camilan dan katering rumahan', hours: '08.00 sampai 20.00',
+    item: 'Produk', stock: 'Stok', unit: 'pesanan', ask: 'Mau pesan berapa?', food: true,
+    products: [['Keripik Singkong 200g', 15000, 40], ['Sambal Bawang botol', 25000, 18], ['Nasi Box Ayam', 22000, 100], ['Kue Kering toples', 65000, 0]],
+    types: { reservasi: ['Reservasi / katering', 'Memesan tempat, jadwal katering, atau pesanan acara untuk tanggal tertentu'] },
+    templates: {},
+    demo: DEMO,
+  },
+  fashion: {
+    label: 'Toko baju online', name: 'Butik Melati', field: 'Toko pakaian online', hours: '09.00 sampai 21.00',
+    item: 'Produk', stock: 'Stok', unit: 'potong', ask: 'Ukuran apa dan mau berapa potong?',
+    products: [['Gamis Katun', 175000, 12], ['Kemeja Flanel', 120000, 20], ['Hijab Segi Empat', 35000, 60], ['Tunik Linen', 140000, 0]],
+    types: { komplain: ['Komplain / tukar', 'Keluhan, barang cacat atau salah ukuran, minta tukar atau uang kembali'], tanya: ['Tanya produk', 'Bertanya ukuran, warna, bahan, harga, atau stok'] },
+    templates: {
+      pesan: 'Halo Kak {nama}, terima kasih sudah order di {toko} 🙏 {produk} harganya {harga}. {rincian} Mohon kirim nama, alamat, dan nomor penerima ya.',
+      tanya: 'Halo Kak {nama}! {produk} harganya {harga}, masih ready. Boleh tahu ukuran dan warna yang dicari?',
+      komplain: 'Halo Kak {nama}, mohon maaf ya. Boleh kirim foto barang dan labelnya? Kami cek untuk penukaran.',
+    },
+    demo: [
+      'Dina (081234500011): Kak mau order 2 potong gamis katun ukuran L',
+      'Ratna: Kemeja flanelnya ada warna navy? bahannya tebal gak kak',
+      'Wulan: Kak ukurannya kekecilan, bisa ditukar ke XL?',
+      'Sinta: Paket saya kok belum sampai ya kak, resinya gak bergerak',
+      'Yuni: Kalau ambil hijab 1 lusin bisa harga reseller gak?',
+      'Nomor Baru: Kak cek resi paketnya di sini ya Cek_Resi.apk',
+      'Mega: Tunik linennya ready kak?',
+      'Fitri: Gamisnya adem banget, makasih kak',
+    ],
+  },
+  laundry: {
+    label: 'Laundry', name: 'Laundry Bersih Wangi', field: 'Jasa cuci dan setrika', hours: '07.00 sampai 21.00',
+    item: 'Layanan', stock: 'Tersedia', unit: 'kg', ask: 'Kira-kira berapa kg?',
+    products: [['Cuci Setrika Reguler', 7000, 1], ['Cuci Express 6 Jam', 12000, 1], ['Cuci Bed Cover', 25000, 1], ['Cuci Sepatu', 30000, 0]],
+    types: {
+      pesan: ['Order cucian', 'Ingin mencuci, memesan layanan, atau minta antar-jemput'],
+      kiriman: ['Cek cucian', 'Menanyakan cucian sudah selesai atau kapan diantar'],
+      komplain: ['Komplain', 'Pakaian hilang, tertukar, rusak, luntur, atau masih kotor'],
+      tanya: ['Tanya layanan', 'Bertanya tarif, lama pengerjaan, jam buka, atau lokasi'],
+    },
+    templates: {
+      pesan: 'Halo Kak {nama}, siap! {produk} {harga}. {rincian} Mau dijemput? Kirim alamat dan jam jemputnya ya.',
+      habis: 'Halo Kak {nama}, mohon maaf layanan {produk} sedang tidak tersedia.',
+      tanya: 'Halo Kak {nama}! {produk} tarifnya {harga}. Kami buka {jam}.',
+      kiriman: 'Halo Kak {nama}, kami cek dulu cuciannya ya. Boleh info nomor nota atau tanggal masuknya?',
+      komplain: 'Halo Kak {nama}, mohon maaf sekali. Boleh kirim foto dan nomor notanya? Langsung kami cek.',
+    },
+    demo: [
+      'Ibu Ani (081234500021): Mas mau laundry 5 kg cuci setrika, bisa dijemput?',
+      'Rudi: Cucian saya yang kemarin sudah selesai belum?',
+      'Dewi: Baju putih saya jadi luntur kena warna lain! Gimana ini?',
+      'Hendra: Express 6 jam berapa per kilo?',
+      'Lia: Bisa cuci sepatu gak kak?',
+      'Nomor Baru: Saya sudah transfer 500.000 kelebihan, tolong kembalikan 450.000 sekarang ya',
+      'Tari: Wangi banget cuciannya, makasih ya',
+    ],
+  },
+  salon: {
+    label: 'Salon dan barbershop', name: 'Pangkas Rapi', field: 'Barbershop dan salon', hours: '10.00 sampai 21.00',
+    item: 'Layanan', stock: 'Tersedia', unit: 'orang', ask: 'Untuk berapa orang?',
+    products: [['Potong Rambut', 30000, 1], ['Cukur Jenggot', 15000, 1], ['Creambath', 60000, 1], ['Semir Rambut', 90000, 0]],
+    types: {
+      pesan: ['Booking', 'Ingin memesan jadwal atau datang untuk layanan'],
+      kiriman: ['Ubah jadwal', 'Membatalkan, memindahkan, atau menanyakan jadwal booking dan antrean'],
+      komplain: ['Komplain', 'Tidak puas dengan hasil atau pelayanan, minta perbaikan atau uang kembali'],
+      tanya: ['Tanya layanan', 'Bertanya harga, layanan, jam buka, atau lokasi'],
+    },
+    templates: {
+      pesan: 'Halo Kak {nama}, siap! {produk} {harga}. {rincian} Mau datang hari apa dan jam berapa?',
+      habis: 'Halo Kak {nama}, mohon maaf {produk} belum tersedia saat ini.',
+      tanya: 'Halo Kak {nama}! {produk} {harga}. Kami buka {jam}. Mau sekalian booking?',
+      kiriman: 'Halo Kak {nama}, kami cek jadwalnya ya. Booking atas nama siapa dan jam berapa?',
+      komplain: 'Halo Kak {nama}, mohon maaf hasilnya kurang pas. Silakan mampir lagi, kami rapikan.',
+    },
+    demo: [
+      'Agus (081234500031): Bang mau booking potong rambut jam 4 sore nanti, 2 orang',
+      'Bayu: Bang jadwal saya besok bisa dimundurin ke jam 7 malam?',
+      'Citra: Creambath berapa kak? buka sampai jam berapa?',
+      'Doni: Potongannya gak sesuai contoh, jelek banget. Kecewa saya',
+      'Eka: Bisa semir rambut hari ini?',
+      'Nomor Baru: Selamat Anda dapat hadiah! kirim kode OTP yang masuk untuk klaim',
+      'Fajar: Mantap bang hasilnya rapi, makasih',
+    ],
+  },
+  bengkel: {
+    label: 'Bengkel motor', name: 'Bengkel Jaya Motor', field: 'Bengkel dan suku cadang motor', hours: '08.00 sampai 17.00',
+    item: 'Layanan / suku cadang', stock: 'Stok', unit: 'unit', ask: 'Motornya tipe apa dan tahun berapa?',
+    products: [['Servis Ringan', 55000, 1], ['Ganti Oli', 60000, 30], ['Ban Luar Belakang', 230000, 4], ['Aki Motor', 260000, 0]],
+    types: {
+      pesan: ['Booking / beli', 'Ingin servis, booking jadwal, panggil montir, atau membeli suku cadang'],
+      kiriman: ['Cek servis', 'Menanyakan motor sudah selesai atau kapan bisa diambil'],
+      komplain: ['Komplain', 'Motor masih bermasalah setelah servis atau suku cadang rusak'],
+      tanya: ['Tanya harga', 'Bertanya biaya, ketersediaan suku cadang, jam buka, atau lokasi'],
+    },
+    templates: {
+      pesan: 'Halo Kak {nama}, siap. {produk} {harga}. {rincian} Mau datang jam berapa?',
+      habis: 'Halo Kak {nama}, mohon maaf {produk} sedang kosong. Mau kami pesankan?',
+      tanya: 'Halo Kak {nama}! {produk} {harga}. Kami buka {jam}.',
+      kiriman: 'Halo Kak {nama}, kami cek dulu ke montirnya ya. Boleh info plat nomornya?',
+      komplain: 'Halo Kak {nama}, mohon maaf. Silakan bawa motornya lagi, kami periksa ulang. Keluhannya seperti apa?',
+    },
+    demo: [
+      'Joko (081234500041): Pak besok pagi mau servis ringan sama ganti oli, bisa?',
+      'Slamet: Motor saya sudah selesai belum pak?',
+      'Umar: Habis servis kemarin motornya malah brebet, saya mau komplain',
+      'Wawan: Aki motor beat ada pak? berapa?',
+      'Yanto: Ban belakang bisa kurang gak pak kalau pasang sekalian?',
+      'Nomor Baru: Surat tilang elektronik Anda, buka file Tilang.apk',
+    ],
+  },
+  umum: {
+    label: 'Usaha lain', name: 'Toko Saya', field: 'Usaha kecil', hours: '09.00 sampai 17.00',
+    item: 'Produk / layanan', stock: 'Stok', unit: 'pesanan', ask: 'Mau pesan berapa?',
+    products: [['Produk A', 10000, 10], ['Produk B', 20000, 10]],
+    types: {}, templates: {},
+    demo: ['Andi: Kak Produk A masih ada?', 'Beni: Saya mau pesan 2 Produk B', 'Cici: Pesanan saya belum datang'].join('\n'),
+  },
+};
+const preset = () => PRESETS[db.preset];
+let TYPES = BASE_TYPES;
+const applyTypes = () => (TYPES = { ...BASE_TYPES, ...preset().types });
+
+const defaults = (key = 'kafe') => {
+  const p = PRESETS[key] || PRESETS.kafe;
+  return {
+    preset: PRESETS[key] ? key : 'kafe',
+    store: { name: p.name, field: p.field, hours: p.hours, bank: 'BCA 1234567890 a.n. Wati', me: p.name },
+    products: p.products.map(([name, price, stock]) => ({ name, price, stock })),
+    templates: { ...DEFAULT_TEMPLATES, ...p.templates },
+    config: { url: 'https://taraka.id/api/jev.php', token: '', mask: true },
+    messages: [],
+  };
+};
 
 let db = load();
+applyTypes();
 let filter = 'semua';
 let working = false;
 
 function load() {
-  const base = defaults();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved) return merge(base, saved);
+    if (saved) return merge(defaults(saved.preset || 'kuliner'), saved);
   } catch { /* data rusak: pakai bawaan */ }
-  return base;
+  return defaults();
 }
 function merge(base, saved) {
   return {
+    preset: base.preset,
     store: { ...base.store, ...saved.store },
     products: Array.isArray(saved.products) ? saved.products : base.products,
     templates: { ...base.templates, ...saved.templates },
@@ -312,10 +476,16 @@ function questions() {
       criteria: { true: 'Minta uang kembali, ganti barang, diskon, pesanan khusus, atau pesanan dalam jumlah besar', false: 'Bisa dijawab dengan informasi biasa' },
     },
   };
+  if (preset().food) {
+    q.pangan = {
+      type: 'noul', instructions: 'Apakah pelanggan mengeluhkan masalah keamanan makanan atau minuman?',
+      criteria: { true: 'Sakit atau keracunan setelah makan atau minum, makanan basi atau berjamur, ada benda asing atau serangga', false: 'Tidak ada keluhan keamanan makanan' },
+    };
+  }
   if (db.products.length) {
     const criteria = Object.fromEntries(db.products.slice(0, 40).map((p, i) => [`p${i}`, p.name]));
     criteria.tidak_disebut = 'Tidak membahas produk tertentu';
-    q.produk = { type: 'choice', instructions: 'Produk mana yang dibahas pelanggan?', criteria };
+    q.produk = { type: 'choice', instructions: 'Produk atau layanan mana yang dibahas pelanggan?', criteria };
   }
   return q;
 }
@@ -367,6 +537,7 @@ async function askJev(text) {
         produk: produk && produk !== 'tidak_disebut' ? Number(String(produk).slice(1)) : -1,
         mendesak: Number(r.mendesak?.value ?? 1), emosi: Number(r.emosi?.value ?? 2), minat: Number(r.minat?.value ?? 0),
         penipuan: r.penipuan?.value === true, perluPemilik: r.perlu_pemilik?.value === true,
+        pangan: r.pangan?.value === true,
         source: 'jev',
       };
     } finally {
@@ -384,11 +555,47 @@ function hardRules(text) {
   return { reasons, link };
 }
 
+const FOOD_DANGER = /keracunan|diare|mencret|muntah|sakit perut|\bbasi\b|berlendir|bau (asam|busuk)|berjamur|jamuran|ada (rambut|lalat|kecoa|ulat|semut|serangga|plastik|staples|kaca|belatung)/i;
+const INGREDIENTS = /\b(alergi|halal|vegan|vegetarian|gluten|laktosa|alkohol|babi)\b/i;
+
+/* Pesanan beberapa menu dibaca oleh kode, bukan AI: tiap potongan kalimat dicocokkan ke satu menu. */
+const COMMON_WORDS = new Set(['es', 'ice', 'hot', 'panas', 'dingin', 'botol', 'porsi', 'toples', 'box', 'pcs', 'gula', 'aren']);
+const SLANG = { kopsus: 'kopi susu', nasgor: 'nasi goreng', migor: 'mie goreng' };
+const NUMBERS = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10 };
+const words = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
+  .flatMap((w) => { const base = w.replace(/nya$/, ''); return (SLANG[base] || base).split(' '); });
+
+function parseOrder(text) {
+  const items = [];
+  for (const part of text.split(/[,;\n+&]|\.\s|\b(?:dan|sama|plus|terus)\b/i)) {
+    const have = new Set(words(part));
+    const scored = db.products.map((p, i) => ({
+      i, score: words(p.name).filter((w) => !COMMON_WORDS.has(w) && !/^\d/.test(w) && have.has(w)).length,
+    })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
+    if (!scored.length || scored[1]?.score === scored[0].score) continue; // tidak cocok atau meragukan
+    const clean = part.toLowerCase().replace(/\b(jam|pukul|meja|no)\s*\d+([.:]\d+)?|\d+\s*(ribu|rb|k|orang|ml|gr|gram|g|menit|hari)\b|\d{5,}/g, ' ');
+    const digit = clean.match(/\b(\d{1,3})\s*x?\b/);
+    const word = words(clean).find((w) => NUMBERS[w]);
+    const qty = digit ? Number(digit[1]) : word ? NUMBERS[word] : 0;
+    const found = items.find((x) => x.i === scored[0].i);
+    if (found) found.qty += qty;
+    else items.push({ i: scored[0].i, qty });
+  }
+  return items.map((x) => ({ ...x, qty: x.qty || 1 }));
+}
+const inStock = (x) => db.products[x.i]?.stock > 0;
+const orderTotal = (items) => items.filter(inStock).reduce((sum, x) => sum + db.products[x.i].price * x.qty, 0);
+function orderValue(m) {
+  if (m.items?.length) return orderTotal(m.items);
+  return product(m)?.stock > 0 ? product(m).price * m.qty : 0;
+}
+
 /* ---------- prioritas dan balasan ---------- */
 function priority(m) {
   if (m.fraud) return { level: 'waspada', score: 200, icon: '⚠', label: 'Waspada' };
+  if (m.foodRisk) return { level: 'gawat', score: 190, icon: '✚', label: 'Keamanan pangan' };
   const a = m.ai;
-  const base = { komplain: 55, pesan: 55, bayar: 50, kiriman: 45, tawar: 40, tanya: 35, lain: 20, puji: 10, spam: 0 }[m.type] ?? 20;
+  const base = { komplain: 55, pesan: 55, reservasi: 45, bayar: 50, kiriman: 45, tawar: 40, tanya: 35, lain: 20, puji: 10, spam: 0 }[m.type] ?? 20;
   const score = a.jenis === 'spam' && m.type === 'spam' ? 0 :
     base + a.mendesak * 9 + (a.emosi < 1 ? 18 : a.emosi < 1.6 ? 10 : 0) + (a.minat >= 2.5 ? 8 : 0);
   if (score >= 70) return { level: 'tinggi', score, icon: '▲', label: 'Dahulukan' };
@@ -402,18 +609,27 @@ function draftReply(m) {
   if (m.fraud || m.type === 'spam') return '';
   const p = product(m);
   let key = m.type;
+  const list = m.type === 'pesan' && m.items?.length ? m.items : null;
   if (p && p.stock <= 0 && ['pesan', 'tanya', 'tawar'].includes(key)) key = 'habis';
   else if (!p && ['pesan', 'tanya', 'tawar'].includes(key)) key = 'daftar';
+  if (!p && m.type === 'tanya' && !/menu|harga|(?<!jam )berapa|daftar|apa (aja|saja)|tarif|price|jual apa/i.test(m.text)) key = 'info';
+  if (list && list.some(inStock)) key = 'pesanan';
+  if (preset().food && INGREDIENTS.test(m.text) && ['tanya', 'pesan'].includes(m.type)) key = 'bahan';
+  if (m.foodRisk) key = 'gawat';
   const values = {
     nama: m.name, toko: db.store.name, jam: db.store.hours, rekening: db.store.bank,
     produk: p ? p.name : 'produk kami', harga: p ? rupiah(p.price) : '',
-    rincian: p && m.qtyKnown ? `Untuk ${m.qty} pesanan, totalnya ${rupiah(p.price * m.qty)}.` : 'Mau pesan berapa?',
+    pesanan: (list || []).map((x) => inStock(x)
+      ? `• ${x.qty} ${db.products[x.i].name}: ${rupiah(db.products[x.i].price * x.qty)}`
+      : `• ${db.products[x.i].name}: maaf, sedang habis`).join('\n'),
+    total: rupiah(orderTotal(list || [])),
+    rincian: p && m.qtyKnown ? `Untuk ${m.qty} ${preset().unit}, totalnya ${rupiah(p.price * m.qty)}.` : preset().ask,
     daftar: db.products.filter((x) => x.stock > 0).map((x) => `• ${x.name}: ${rupiah(x.price)}`).join('\n'),
   };
   return (db.templates[key] || db.templates.lain).replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
 }
 function guessQty(text) {
-  const m = text.match(/\b(\d{1,4})\s*(?:x|pcs|biji|buah|botol|box|kotak|porsi|bungkus|toples|pack|pak)\b/i) || text.match(/\b(?:pesan|order|beli)\b[^\d\n]{0,25}\b(\d{1,3})\b(?!\s*(?:ribu|rb|g\b|gram|kg|hari|jam))/i);
+  const m = text.match(/\b(\d{1,4})\s*(?:x|pcs|gelas|cup|piring|mangkok|mangkuk|biji|buah|botol|box|kotak|porsi|bungkus|toples|pack|pak|kg|kilo|potong|helai|pasang|stel|lembar|orang|kepala|unit)\b/i) || text.match(/\b(?:pesan|order|beli)\b[^\d\n]{0,25}\b(\d{1,3})\b(?!\s*(?:ribu|rb|g\b|gram|kg|hari|jam))/i);
   return m ? Number(m[1]) : 0; // 0 = jumlah tidak disebut
 }
 
@@ -431,6 +647,8 @@ async function analyzeOne(item) {
     type: TYPES[ai.jenis] ? ai.jenis : 'lain',
     product: db.products[ai.produk] ? ai.produk : -1,
     fraud: ai.penipuan || rules.reasons.length > 0,
+    foodRisk: preset().food && (ai.pangan || FOOD_DANGER.test(item.text)),
+    items: preset().food ? parseOrder(item.text) : [],
     reasons: rules.reasons, link: rules.link,
     qty: guessQty(item.text) || 1,
     qtyKnown: guessQty(item.text) > 0,
@@ -474,8 +692,9 @@ async function sortMessages() {
 const FILTERS = {
   semua: ['Belum selesai', (m) => !m.done],
   waspada: ['⚠ Waspada', (m) => !m.done && m.fraud],
+  gawat: ['✚ Pangan', (m) => !m.done && !m.fraud && m.foodRisk],
   tinggi: ['▲ Dahulukan', (m) => !m.done && priority(m).level === 'tinggi'],
-  pesan: ['Pesanan', (m) => !m.done && !m.fraud && m.type === 'pesan'],
+  pesan: [() => TYPES.pesan[0], (m) => !m.done && !m.fraud && m.type === 'pesan'],
   komplain: ['Komplain', (m) => !m.done && !m.fraud && m.type === 'komplain'],
   selesai: ['Selesai', (m) => m.done],
 };
@@ -502,22 +721,48 @@ function card(m) {
     node.append(el('div', { class: 'alert', role: 'alert' },
       el('b', {}, '⚠ Kemungkinan penipuan. '),
       (m.reasons.join(' ') || 'Isinya mirip pola penipuan.') + ' Jangan kirim uang atau barang sebelum Anda pastikan sendiri.'));
+  } else if (m.foodRisk) {
+    node.append(el('div', { class: 'alert', role: 'alert' }, el('b', {}, '✚ Keluhan keamanan pangan. '),
+      'Hubungi pelanggan sekarang, sebaiknya lewat telepon. Catat menu dan jam pesannya, sisihkan bahan atau masakan dari waktu yang sama, dan jangan membantah.'));
   } else if (m.link) {
     node.append(el('div', { class: 'note' }, 'Ada tautan di pesan ini. Periksa pengirimnya sebelum dibuka.'));
   }
+  if (!m.fraud && preset().food && INGREDIENTS.test(m.text)) node.append(el('div', { class: 'note' }, 'Soal alergi atau halal: jawab sesuai bahan yang benar-benar dipakai. Jangan menebak.'));
   if (!m.fraud && m.type === 'bayar') node.append(el('div', { class: 'note' }, 'Cek mutasi rekening Anda dulu. Foto bukti transfer bisa dipalsukan.'));
   if (!m.fraud && m.ai.jenisConf < 55) node.append(el('div', { class: 'note' }, 'Jenis pesan kurang pasti. Baca sendiri sebelum membalas.'));
 
   const facts = el('div', { class: 'facts' });
   const fact = (label, value) => facts.append(el('span', {}, label + ' ', el('b', {}, value)));
-  if (prod) fact('Produk', prod.name + (prod.stock <= 0 ? ' (habis)' : ''));
+  const list = !m.fraud && m.type === 'pesan' && m.items?.length ? m.items : null;
+  if (prod && !list) fact(preset().item, prod.name + (prod.stock <= 0 ? ' (kosong)' : ''));
   if (!m.fraud) {
     fact('Suasana', level(m.ai.emosi, ['Marah', 'Kecewa', 'Netral', 'Senang']));
     fact('Peluang beli', level(m.ai.minat, ['Tidak ada', 'Kecil', 'Cukup', 'Besar']));
   }
   if (m.ai.perluPemilik && !m.fraud) facts.append(el('span', { class: 'badge' }, 'Perlu keputusan Anda'));
   if (m.ai.source !== 'jev') facts.append(el('span', { class: 'badge' }, 'Tebakan kata kunci'));
-  if (prod && !m.fraud && m.type === 'pesan' && prod.stock > 0) {
+  let order = null;
+  if (list) {
+    const total = el('b', {}, rupiah(orderTotal(list)));
+    let autoList = m.reply === draftReply(m);
+    order = el('div', { class: 'order' }, ...list.map((x) => el('label', { class: 'row' },
+      inStock(x)
+        ? el('input', {
+          class: 'qty', type: 'number', min: '1', value: x.qty, 'aria-label': `Jumlah ${db.products[x.i].name}`,
+          oninput: (e) => {
+            const box = node.querySelector('textarea');
+            autoList = autoList && box?.value === m.reply && !box.dataset.typed;
+            x.qty = Math.max(1, Number(e.target.value) || 1);
+            total.textContent = rupiah(orderTotal(list));
+            if (autoList) box.value = m.reply = draftReply(m);
+            save();
+          },
+        })
+        : el('span', { class: 'badge' }, 'Habis'),
+      el('span', {}, db.products[x.i].name))),
+      el('div', {}, 'Total ', total, el('span', { class: 'hint' }, ' · cocokkan dengan isi pesan')));
+  }
+  if (!list && prod && !m.fraud && m.type === 'pesan' && prod.stock > 0) {
     const total = el('b', {}, rupiah(prod.price * m.qty));
     let autoDraft = m.reply === draftReply(m); // jangan timpa balasan yang sudah diketik sendiri
     facts.append(el('span', {}, 'Jumlah ', el('input', {
@@ -534,6 +779,7 @@ function card(m) {
     }), ' ≈ ', total));
   }
   node.append(facts);
+  if (order) node.append(order);
 
   const actions = el('div', { class: 'row', style: 'margin-top:8px' });
   if (m.reply) {
@@ -558,8 +804,8 @@ function card(m) {
 }
 
 function renderInbox() {
-  $('#filters').replaceChildren(...Object.entries(FILTERS).map(([key, [label, test]]) =>
-    el('button', { 'aria-pressed': String(filter === key), onclick: () => { filter = key; renderInbox(); } }, `${label} (${db.messages.filter(test).length})`)));
+  $('#filters').replaceChildren(...Object.entries(FILTERS).filter(([k]) => k !== 'gawat' || preset().food).map(([key, [label, test]]) =>
+    el('button', { 'aria-pressed': String(filter === key), onclick: () => { filter = key; renderInbox(); } }, `${typeof label === 'function' ? label() : label} (${db.messages.filter(test).length})`)));
   const items = db.messages.filter(FILTERS[filter][1]).sort((a, b) => priority(b).score - priority(a).score);
   $('#list').replaceChildren(...(items.length ? items.map(card) :
     [el('div', { class: 'empty' }, db.messages.length ? 'Tidak ada pesan di saringan ini.' : 'Belum ada pesan. Tempel chat di atas atau tekan "Isi contoh".')]));
@@ -567,11 +813,12 @@ function renderInbox() {
 
 function renderSummary() {
   const open = db.messages.filter((m) => !m.done);
-  const value = open.filter((m) => !m.fraud && m.type === 'pesan' && product(m)?.stock > 0).reduce((s, m) => s + product(m).price * m.qty, 0);
+  const orders = open.filter((m) => !m.fraud && m.type === 'pesan');
+  const value = orders.reduce((sum, m) => sum + orderValue(m), 0);
   const tile = (label, v) => el('div', { class: 'tile' }, el('span', {}, label), el('b', {}, String(v)));
   $('#tiles').replaceChildren(
     tile('Belum selesai', open.length),
-    tile('Perlu didahulukan', open.filter((m) => priority(m).level === 'tinggi').length),
+    tile('Perlu didahulukan', open.filter((m) => ['tinggi', 'gawat'].includes(priority(m).level)).length),
     tile('Perkiraan nilai pesanan', rupiah(value)),
     tile('⚠ Dicurigai penipuan', open.filter((m) => m.fraud).length));
 
@@ -587,11 +834,14 @@ function renderSummary() {
   ]) : [el('span', { class: 'hint' }, 'Belum ada data')]));
 
   const rows = db.products.map((p, i) => {
-    const about = db.messages.filter((m) => !m.fraud && m.product === i);
-    return [p.name, about.length, about.filter((m) => m.type === 'pesan').length, p.stock];
+    const about = db.messages.filter((m) => !m.fraud && (m.product === i || m.items?.some((x) => x.i === i)));
+    const qty = orders.reduce((sum, m) => sum + (m.items?.length
+      ? m.items.filter((x) => x.i === i).reduce((n, x) => n + x.qty, 0)
+      : m.product === i ? m.qty : 0), 0);
+    return [p.name, about.length, qty, p.stock > 0 ? (preset().stock === 'Stok' ? p.stock : 'Ya') : 'Habis'];
   }).sort((a, b) => b[1] - a[1]);
   $('#topProducts').replaceChildren(el('table', {},
-    el('tr', {}, el('th', {}, 'Produk'), el('th', { class: 'num' }, 'Dibahas'), el('th', { class: 'num' }, 'Pesanan'), el('th', { class: 'num' }, 'Stok')),
+    el('tr', {}, el('th', {}, preset().item), el('th', { class: 'num' }, 'Dibahas'), el('th', { class: 'num' }, 'Dipesan (belum selesai)'), el('th', { class: 'num' }, preset().stock)),
     ...rows.map((r) => el('tr', {}, el('td', {}, r[0]), ...r.slice(1).map((v) => el('td', { class: 'num' }, String(v)))))));
 }
 
@@ -616,12 +866,15 @@ function renderStore() {
       'aria-label': 'Hapus produk', onclick: () => {
         db.products.splice(i, 1);
         // Pesan lama menunjuk produk lewat urutan, jadi urutannya digeser.
-        db.messages.forEach((m) => { m.product = m.product === i ? -1 : m.product > i ? m.product - 1 : m.product; });
+        db.messages.forEach((m) => {
+          m.product = m.product === i ? -1 : m.product > i ? m.product - 1 : m.product;
+          m.items = (m.items || []).filter((x) => x.i !== i).map((x) => ({ ...x, i: x.i > i ? x.i - 1 : x.i }));
+        });
         save(); renderStore();
       },
     }, '✕'))));
 
-  $('#templates').replaceChildren(...Object.entries(TEMPLATE_NAMES).map(([key, label]) => {
+  $('#templates').replaceChildren(...Object.entries(TEMPLATE_NAMES).filter(([k]) => preset().food || !FOOD_TEMPLATES.includes(k)).map(([key, label]) => {
     const box = el('textarea', { rows: 2, id: 't-' + key, oninput: (e) => { db.templates[key] = e.target.value; save(); } });
     box.value = db.templates[key];
     return el('div', { style: 'margin-bottom:8px' }, el('label', { for: 't-' + key }, label), box);
@@ -634,6 +887,8 @@ function privacyNote() {
 }
 function render() {
   $('#storeName').textContent = db.store.name;
+  $('#preset').value = db.preset;
+  document.querySelectorAll('.itemName').forEach((n) => (n.textContent = preset().item));
   renderInbox();
   renderSummary();
 }
@@ -656,8 +911,31 @@ document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click
   if (b.dataset.tab === 'store') renderStore();
   else render();
 }));
+$('#preset').replaceChildren(...Object.entries(PRESETS).map(([k, v]) => el('option', { value: k }, v.label)));
+$('#preset').onchange = (e) => switchPreset(e.target.value);
+function switchPreset(key) {
+  const old = preset();
+  const touched = JSON.stringify([db.products, db.templates]) !== JSON.stringify([defaults(db.preset).products, defaults(db.preset).templates]);
+  if (working || ((db.messages.length || touched) &&
+      !confirm('Ganti jenis usaha? Daftar produk, templat, dan pesan diganti. Cadangkan dulu bila masih perlu.'))) {
+    $('#preset').value = db.preset;
+    return;
+  }
+  const next = defaults(key);
+  // Nama dan jam yang sudah diubah pemilik tetap dipakai.
+  for (const field of ['name', 'hours', 'me']) {
+    const mine = db.store[field] !== (field === 'me' ? old.name : old[field]);
+    if (mine) next.store[field] = db.store[field];
+  }
+  next.store.bank = db.store.bank;
+  next.config = db.config;
+  db = next;
+  applyTypes(); save(); $('#paste').value = ''; $('#progress').textContent = '';
+  filter = 'semua';
+  renderStore(); render();
+}
 $('#btnSort').onclick = sortMessages;
-$('#btnDemo').onclick = () => { $('#paste').value = DEMO; };
+$('#btnDemo').onclick = () => { $('#paste').value = [preset().demo].flat().join('\n'); };
 $('#btnAddProduct').onclick = () => { db.products.push({ name: 'Produk baru', price: 0, stock: 0 }); save(); renderStore(); };
 $('#btnCsv').onclick = () => download('balas-sigap.csv', csv(), 'text/csv;charset=utf-8');
 $('#btnBackup').onclick = () => download('balas-sigap-cadangan.json', JSON.stringify({ ...db, config: { ...db.config, token: '' } }, null, 2), 'application/json');
@@ -667,8 +945,8 @@ $('#fileRestore').onchange = async (e) => {
     const saved = JSON.parse(await e.target.files[0].text());
     if (!saved.store || !Array.isArray(saved.messages)) throw new Error('bentuk');
     // Alamat API dan token tidak diambil dari berkas, supaya pesan tidak bisa dibelokkan.
-    db = merge(defaults(), { ...saved, config: { ...db.config, mask: saved.config?.mask ?? db.config.mask } });
-    save(); renderStore(); render(); privacyNote(); toast('Data dipulihkan');
+    db = merge(defaults(saved.preset), { ...saved, config: { ...db.config, mask: saved.config?.mask ?? db.config.mask } });
+    applyTypes(); save(); renderStore(); render(); privacyNote(); toast('Data dipulihkan');
   } catch { toast('Berkas cadangan tidak dikenali'); }
   e.target.value = '';
 };
