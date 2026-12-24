@@ -1,0 +1,20 @@
+title: 10 Ide Agen untuk Pendidikan
+subtitle: Tim agen untuk produksi media, asesmen, diferensiasi, dan layanan sekolah.
+kicker: Katalog Ide
+edition: Edisi Desember 2026
+author: Disusun untuk repo rohmita/codes
+lang: id
+theme: edukasi
+page_size: A4
+part_label: Ide
+footer_text: 10 Ide Agen Pendidikan
+toc: true
+cover:
+  motif: book
+  title_lines: ["10 Ide Agen", {text: Pendidikan, style: accent}]
+  chips: [10 Ide, Berkas Agen, Siap Salin]
+chapters:
+  - chapters/*.md
+output:
+  name: Ide-Agen-Pendidikan
+  formats: [pdf]

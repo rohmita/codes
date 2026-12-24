@@ -1,0 +1,20 @@
+title: 10 Ide Agen untuk UMKM
+subtitle: Tim agen untuk harga, chat, konten, penjualan, stok, dan modal usaha.
+kicker: Katalog Ide
+edition: Edisi Desember 2026
+author: Disusun untuk repo rohmita/codes
+lang: id
+theme: premium
+page_size: A4
+part_label: Ide
+footer_text: 10 Ide Agen untuk UMKM
+toc: true
+cover:
+  motif: waves
+  title_lines: ["10 Ide Agen", {text: untuk UMKM, style: accent}]
+  chips: [10 Ide, Berkas Agen, Siap Salin]
+chapters:
+  - chapters/*.md
+output:
+  name: Ide-Agen-UMKM
+  formats: [pdf]
