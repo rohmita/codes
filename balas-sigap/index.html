@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Balas Sigap · Meja chat UMKM</title>
+<style>
+:root{
+  --page:#f4f3ee; --surface:#ffffff; --surface-2:#f7f6f2; --line:#e2e0d8;
+  --text:#191919; --muted:#666666;
+  --brand:#0f6b4f; --brand-ink:#ffffff; --brand-soft:#e3f1ea;
+  --series:#257de0;
+  --critical:#dc3c3d; --serious:#f18a59; --warning:#fbb315; --good:#0aac23; --calm:#a9a79f;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#101110; --surface:#191919; --surface-2:#222322; --line:#333431;
+  --text:#efefef; --muted:#9c9c9c;
+  --brand:#4cc39a; --brand-ink:#06241a; --brand-soft:#173127;
+  --series:#338ced; --calm:#6a6a66;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--text);font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-weight:600;font-size:14px}
+button:hover{border-color:var(--brand)}
+button:disabled{opacity:.55;cursor:wait}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.quiet{background:transparent;border-color:transparent;color:var(--muted)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input,textarea,select{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+textarea{resize:vertical}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+[hidden]{display:none!important}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px}
+.brand{display:flex;align-items:baseline;gap:10px;padding-top:12px;flex-wrap:wrap}
+.brand h1{font-size:20px;letter-spacing:-.02em;color:var(--brand)}
+.brand span{font-size:13px;color:var(--muted)}
+nav{display:flex;gap:4px;margin-top:6px}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);padding:9px 12px}
+nav button[aria-selected=true]{color:var(--text);border-bottom-color:var(--brand)}
+section{padding-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.hint{font-size:13px;color:var(--muted)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
+.filters button{flex:0 0 auto;border-radius:999px;font-size:13px;padding:5px 12px}
+.filters button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}
+.msg{border-left:5px solid var(--calm)}
+.msg.waspada{border-left-color:var(--critical)}
+.msg.tinggi{border-left-color:var(--serious)}
+.msg.sedang{border-left-color:var(--warning)}
+.msg.done{opacity:.62}
+.who{font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--surface-2)}
+.badge i{font-style:normal}
+.waspada .prio i{color:var(--critical)} .tinggi .prio i{color:var(--serious)} .sedang .prio i{color:var(--warning)} .rendah .prio i{color:var(--calm)}
+.text{margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border-radius:10px;padding:9px 12px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-bottom:9px}
+.facts b{color:var(--text)}
+.alert{border:1px solid var(--critical);border-radius:10px;padding:10px 12px;margin-bottom:9px;font-size:14px}
+.note{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-bottom:9px;font-size:13px}
+.qty{width:74px;padding:4px 8px}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.tile span{display:block;font-size:13px;color:var(--muted)}
+.tile b{display:block;font-size:28px;letter-spacing:-.02em;margin-top:2px}
+.bars{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;align-items:center;margin-top:10px}
+.bars .name{font-size:13px;color:var(--muted);text-align:right}
+.bars .track{display:flex;align-items:center;gap:8px;min-height:28px;border-left:1px solid var(--line)}
+.bars .bar{height:16px;background:var(--series);border-radius:0 4px 4px 0;min-width:2px}
+.bars .track:hover .bar{filter:brightness(1.15)}
+.bars .val{font-size:13px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod{display:grid;grid-template-columns:1fr 110px 80px 38px;gap:6px;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--text);color:var(--page);border-radius:999px;padding:8px 18px;font-size:14px;z-index:9;max-width:90vw;text-align:center}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}.prod{grid-template-columns:1fr 90px 60px 36px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><h1>Balas Sigap</h1><span id="storeName"></span></div>
+    <nav role="tablist">
+      <button role="tab" data-tab="inbox" aria-selected="true">Kotak masuk</button>
+      <button role="tab" data-tab="summary" aria-selected="false">Ringkasan</button>
+      <button role="tab" data-tab="store" aria-selected="false">Toko saya</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-inbox">
+    <div class="card">
+      <label for="paste">Tempel chat pelanggan</label>
+      <textarea id="paste" rows="4" placeholder="Rina: Kak, keripik singkongnya masih ada?&#10;Budi (081234567890): Pesanan saya kok belum sampai ya?&#10;atau tempel hasil Ekspor Chat WhatsApp"></textarea>
+      <div class="row" style="margin-top:9px">
+        <button class="primary" id="btnSort">Pilah pesan</button>
+        <button id="btnDemo">Isi contoh</button>
+        <span class="spacer"></span>
+        <span class="hint" id="progress" aria-live="polite"></span>
+      </div>
+      <p class="hint" id="privacy" style="margin-top:8px"></p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="tab-summary" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="card"><h3>Pesan per jenis</h3><div class="bars" id="chart"></div></div>
+    <div class="card"><h3>Produk yang paling sering dibahas</h3><div id="topProducts"></div></div>
+    <div class="row"><button id="btnCsv">Unduh laporan (CSV)</button></div>
+  </section>
+
+  <section id="tab-store" hidden>
+    <div class="card">
+      <h3 style="margin-bottom:10px">Identitas toko</h3>
+      <div class="grid2">
+        <div><label for="sName">Nama toko</label><input id="sName"></div>
+        <div><label for="sField">Jenis usaha</label><input id="sField"></div>
+        <div><label for="sHours">Jam buka</label><input id="sHours"></div>
+        <div><label for="sBank">Rekening pembayaran</label><input id="sBank"></div>
+        <div><label for="sMe">Nama Anda di WhatsApp (dilewati saat ekspor chat)</label><input id="sMe"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Produk</h3>
+      <p class="hint" style="margin-bottom:8px">Nama, harga (Rp), dan stok. Stok 0 membuat balasan otomatis memberi tahu barang habis.</p>
+      <div id="products"></div>
+      <button id="btnAddProduct">Tambah produk</button>
+    </div>
+    <div class="card">
+      <h3>Templat balasan</h3>
+      <p class="hint" style="margin-bottom:8px">Kata dalam kurung kurawal diisi otomatis: {nama} {toko} {produk} {harga} {rincian} (total pesanan) {daftar} {jam} {rekening}</p>
+      <div id="templates"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px">Koneksi JEV dan data</h3>
+      <div class="grid2">
+        <div><label for="sUrl">Alamat API</label><input id="sUrl"></div>
+        <div><label for="sToken">Token (kosongkan bila tidak dipakai)</label><input id="sToken" type="password"></div>
+      </div>
+      <p style="margin:10px 0"><label class="row" style="font-weight:400"><input id="sMask" type="checkbox" style="width:auto"> Sembunyikan nomor telepon, rekening, dan email sebelum dikirim ke JEV</label></p>
+      <div class="row">
+        <button id="btnBackup">Cadangkan data</button>
+        <button id="btnRestore">Pulihkan</button>
+        <input type="file" id="fileRestore" accept="application/json" hidden>
+        <span class="spacer"></span>
+        <button id="btnWipe">Hapus semua pesan</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const KEY = 'balas-sigap-v1';
+const TYPES = {
+  pesan: ['Pesanan', 'Memesan atau ingin membeli'],
+  tanya: ['Tanya produk', 'Bertanya produk, harga, stok, jam buka, atau lokasi'],
+  tawar: ['Tawar harga', 'Menawar harga atau minta diskon'],
+  bayar: ['Konfirmasi bayar', 'Memberi tahu sudah membayar atau mengirim bukti transfer'],
+  kiriman: ['Cek kiriman', 'Menanyakan status pesanan atau pengiriman'],
+  komplain: ['Komplain', 'Keluhan, barang rusak atau salah, minta ganti atau uang kembali'],
+  puji: ['Pujian', 'Ucapan terima kasih atau pujian'],
+  spam: ['Spam', 'Promosi, pinjaman, atau penawaran yang tidak terkait toko'],
+  lain: ['Lainnya', 'Tidak termasuk jenis di atas'],
+};
+const DEFAULT_TEMPLATES = {
+  pesan: 'Halo Kak {nama}, terima kasih sudah memesan di {toko} 🙏 {produk} harganya {harga}. {rincian} Dikirim ke alamat mana, Kak?',
+  habis: 'Halo Kak {nama}, mohon maaf {produk} sedang habis. Mau kami kabari begitu sudah ada lagi?',
+  tanya: 'Halo Kak {nama}! {produk} harganya {harga}, stoknya tersedia. Kami buka {jam}. Ada yang mau dipesan?',
+  daftar: 'Halo Kak {nama}! Ini daftar harga kami:\n{daftar}\nKami buka {jam}.',
+  tawar: 'Halo Kak {nama}, harga {produk} {harga} ya. Kalau ambil banyak, kami hitungkan harga khusus. Rencananya berapa?',
+  bayar: 'Terima kasih Kak {nama}. Kami cek dulu di rekening ya. Begitu dana masuk, pesanan langsung diproses.',
+  kiriman: 'Halo Kak {nama}, kami cek dulu status pesanannya ya. Boleh diinfokan nama penerima dan tanggal pesannya?',
+  komplain: 'Halo Kak {nama}, mohon maaf atas ketidaknyamanannya. Boleh kirim foto barangnya? Kami segera bantu selesaikan.',
+  puji: 'Sama-sama Kak {nama}, senang sekali mendengarnya! Ditunggu pesanan berikutnya ya 😊',
+  lain: 'Halo Kak {nama}, ada yang bisa kami bantu?',
+};
+const TEMPLATE_NAMES = { pesan: 'Pesanan', habis: 'Stok habis', tanya: 'Tanya produk', daftar: 'Tanya daftar harga', tawar: 'Tawar harga', bayar: 'Konfirmasi bayar', kiriman: 'Cek kiriman', komplain: 'Komplain', puji: 'Pujian', lain: 'Lainnya' };
+const DEMO = [
+  'Rina (081234500001): Kak, sambal bawangnya masih ada? Saya mau pesan 3 botol, dikirim hari ini bisa?',
+  'Budi (081234500002): Pesanan keripik saya sudah 5 hari belum sampai juga! Gimana sih ini, saya kecewa banget',
+  'Sari: Kue keringnya ready kak? mau buat hantaran',
+  'Pak Dedi: Kalau pesan nasi box 50 buat hari Jumat bisa kurang harganya?',
+  'Maya: Sudah saya transfer 75 ribu ya kak ke rekening BCA, mohon dicek',
+  'Nomor Baru: Undangan pernikahan kami, mohon dibuka ya kak 🙏 Undangan_Nikah.apk',
+  'Anton: Halo kak saya sudah transfer 1.500.000, kelebihan bayar nih. Tolong balikin 1.400.000 sekarang juga ya, saya buru-buru',
+  'Lina: Keripiknya enak banget, anak-anak suka. Makasih kak!',
+  'Promo: DANA CEPAT CAIR tanpa jaminan! Pinjaman hingga 50 juta, hubungi kami sekarang',
+  'Tono: buka jam berapa kak? mau ambil sendiri',
+].join('\n');
+
+const defaults = () => ({
+  store: { name: 'Dapur Bu Wati', field: 'Camilan dan katering rumahan', hours: '08.00 sampai 20.00', bank: 'BCA 1234567890 a.n. Wati', me: 'Dapur Bu Wati' },
+  products: [
+    { name: 'Keripik Singkong 200g', price: 15000, stock: 40 },
+    { name: 'Sambal Bawang botol', price: 25000, stock: 18 },
+    { name: 'Nasi Box Ayam', price: 22000, stock: 100 },
+    { name: 'Kue Kering toples', price: 65000, stock: 0 },
+  ],
+  templates: { ...DEFAULT_TEMPLATES },
+  config: { url: 'https://taraka.id/api/jev.php', token: '', mask: true },
+  messages: [],
+});
+
+let db = load();
+let filter = 'semua';
+let working = false;
+
+function load() {
+  const base = defaults();
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved) return merge(base, saved);
+  } catch { /* data rusak: pakai bawaan */ }
+  return base;
+}
+function merge(base, saved) {
+  return {
+    store: { ...base.store, ...saved.store },
+    products: Array.isArray(saved.products) ? saved.products : base.products,
+    templates: { ...base.templates, ...saved.templates },
+    config: { ...base.config, ...saved.config },
+    messages: Array.isArray(saved.messages) ? saved.messages : [],
+  };
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { toast('Penyimpanan browser penuh'); }
+}
+
+/* ---------- bantuan ---------- */
+const $ = (s) => document.querySelector(s);
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (v !== false && v !== undefined) node.setAttribute(k, v === true ? '' : v);
+  }
+  node.append(...children.filter((c) => c !== false && c !== null && c !== undefined));
+  return node;
+}
+const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+let toastTimer;
+function toast(text) {
+  $('#toast').textContent = text;
+  $('#toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($('#toast').hidden = true), 3200);
+}
+function download(name, content, type) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([content], { type })), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- membaca tempelan chat ---------- */
+function parseChat(raw, me) {
+  const stamp = /^\[?(\d{1,2}\/\d{1,2}\/\d{2,4})[, ]+(\d{1,2}[.:]\d{2}(?:[.:]\d{2})?(?:\s?[AP]M)?)\]?\s*(?:-\s*)?/i;
+  const out = [];
+  let exported = false;
+  for (const line of raw.split(/\r?\n/)) {
+    let text = line.replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
+    if (!text) continue;
+    const time = text.match(stamp);
+    if (time) { exported = true; text = text.slice(time[0].length); }
+    else if (exported && out.length) { out[out.length - 1].text += '\n' + text; continue; }
+    const m = text.match(/^([^:?!]{1,40}?)\s*:\s+(.+)$/);
+    let name = 'Pelanggan', phone = '';
+    if (m && m[1].trim().split(/\s+/).length <= 5) {
+      name = m[1].trim();
+      text = m[2].trim();
+    } else if (time) continue; // baris sistem WhatsApp tanpa pengirim
+    const num = name.match(/\+?\d[\d\s\-()]{7,}\d/);
+    if (num) {
+      phone = num[0].replace(/\D/g, '');
+      name = name.replace(num[0], '').replace(/[()]/g, '').trim() || 'Pelanggan';
+    }
+    if (me && name.toLowerCase() === me.trim().toLowerCase()) { out.push({ skip: true, text: '' }); continue; }
+    out.push({ name, phone, text, time: time ? `${time[1]} ${time[2]}` : '' });
+  }
+  return out.filter((x) => !x.skip && !/^<.*(media|disertakan|omitted).*>$/i.test(x.text));
+}
+
+/* ---------- analisis ---------- */
+function maskPrivate(text) {
+  return text.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\+?\d(?:[ -]?\d){7,}/g, '[nomor]');
+}
+function questions() {
+  const q = {
+    jenis: { type: 'choice', instructions: 'Apa jenis pesan pelanggan ini kepada penjual?', criteria: Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v[1]])) },
+    mendesak: { type: 'score', instructions: 'Seberapa cepat pesan ini harus ditangani penjual?', criteria: ['Bisa besok', 'Hari ini', 'Segera', 'Sangat mendesak'] },
+    emosi: { type: 'score', instructions: 'Bagaimana suasana hati pengirim?', criteria: ['Marah', 'Kecewa', 'Netral', 'Senang'] },
+    minat: { type: 'score', instructions: 'Seberapa besar peluang pesan ini menghasilkan penjualan?', criteria: ['Tidak ada', 'Kecil', 'Cukup besar', 'Siap beli sekarang'] },
+    penipuan: {
+      type: 'noul', instructions: 'Apakah pesan ini menunjukkan ciri penipuan terhadap penjual?',
+      criteria: {
+        true: 'Berisi file APK atau tautan mencurigakan, mengaku kelebihan transfer dan minta dikembalikan, meminta kode OTP, atau hadiah palsu',
+        false: 'Pesan pelanggan biasa atau sekadar iklan',
+      },
+    },
+    perlu_pemilik: {
+      type: 'noul', instructions: 'Apakah pesan ini butuh keputusan pemilik toko?',
+      criteria: { true: 'Minta uang kembali, ganti barang, diskon, pesanan khusus, atau pesanan dalam jumlah besar', false: 'Bisa dijawab dengan informasi biasa' },
+    },
+  };
+  if (db.products.length) {
+    const criteria = Object.fromEntries(db.products.slice(0, 40).map((p, i) => [`p${i}`, p.name]));
+    criteria.tidak_disebut = 'Tidak membahas produk tertentu';
+    q.produk = { type: 'choice', instructions: 'Produk mana yang dibahas pelanggan?', criteria };
+  }
+  return q;
+}
+function localGuess(text) {
+  const has = (re) => re.test(text);
+  const jenis =
+    has(/pinjaman|dana cair|slot|promo gratis/i) ? 'spam' :
+    has(/belum sampai|resi|dikirim kapan|sampai mana/i) ? 'kiriman' :
+    has(/kecewa|rusak|basi|salah kirim|komplain|refund/i) ? 'komplain' :
+    has(/transfer|sudah bayar|bukti/i) ? 'bayar' :
+    has(/kurang|diskon|nego|murah/i) ? 'tawar' :
+    has(/pesan|order|beli/i) ? 'pesan' :
+    has(/makasih|terima kasih|enak|mantap/i) ? 'puji' :
+    has(/\?|berapa|ready|ada|jam|alamat/i) ? 'tanya' : 'lain';
+  const produk = db.products.findIndex((p) => text.toLowerCase().includes(p.name.split(' ')[0].toLowerCase()));
+  return {
+    jenis, jenisConf: 40, produk,
+    mendesak: has(/sekarang|segera|hari ini|buru/i) ? 2.3 : 1,
+    emosi: has(/kecewa|marah|parah|gimana sih/i) ? 0.6 : jenis === 'puji' ? 3 : 2,
+    minat: jenis === 'pesan' ? 2.8 : jenis === 'tanya' || jenis === 'tawar' ? 2 : 0.5,
+    penipuan: false, perluPemilik: jenis === 'komplain' || jenis === 'tawar',
+    source: 'lokal',
+  };
+}
+async function askJev(text) {
+  const state = {
+    toko: `${db.store.name}, ${db.store.field}`,
+    pesan_pelanggan: (db.config.mask ? maskPrivate(text) : text).slice(0, 2000),
+  };
+  const headers = { 'Content-Type': 'text/plain' }; // tanpa preflight CORS
+  if (db.config.token) headers['X-API-Key'] = db.config.token;
+  const body = JSON.stringify({ state, questions: questions() });
+  for (let attempt = 1; ; attempt++) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 20000);
+    try {
+      const res = await fetch(db.config.url, { method: 'POST', headers, body, signal: abort.signal });
+      if (res.status === 429 && attempt === 1) {
+        $('#progress').textContent = 'Batas permintaan tercapai, menunggu 1 menit…';
+        await new Promise((r) => setTimeout(r, 61000));
+        continue;
+      }
+      const json = await res.json();
+      const r = json.results;
+      if (!json.ok || !r?.jenis) throw new Error(json.error || `HTTP ${res.status}`);
+      const produk = r.produk?.value;
+      return {
+        jenis: r.jenis.value, jenisConf: r.jenis.confidence ?? 0,
+        produk: produk && produk !== 'tidak_disebut' ? Number(String(produk).slice(1)) : -1,
+        mendesak: Number(r.mendesak?.value ?? 1), emosi: Number(r.emosi?.value ?? 2), minat: Number(r.minat?.value ?? 0),
+        penipuan: r.penipuan?.value === true, perluPemilik: r.perlu_pemilik?.value === true,
+        source: 'jev',
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+
+/** Aturan pasti yang tidak bergantung pada AI. */
+function hardRules(text) {
+  const reasons = [];
+  if (/\.apk\b/i.test(text)) reasons.push('Ada file .apk. Jangan diunduh atau dipasang.');
+  if (/\b(otp|kode verifikasi)\b/i.test(text)) reasons.push('Menyinggung kode OTP. Jangan berikan kode apa pun.');
+  const link = /(https?:\/\/|www\.|bit\.ly|s\.id\/)/i.test(text);
+  return { reasons, link };
+}
+
+/* ---------- prioritas dan balasan ---------- */
+function priority(m) {
+  if (m.fraud) return { level: 'waspada', score: 200, icon: '⚠', label: 'Waspada' };
+  const a = m.ai;
+  const base = { komplain: 55, pesan: 55, bayar: 50, kiriman: 45, tawar: 40, tanya: 35, lain: 20, puji: 10, spam: 0 }[m.type] ?? 20;
+  const score = a.jenis === 'spam' && m.type === 'spam' ? 0 :
+    base + a.mendesak * 9 + (a.emosi < 1 ? 18 : a.emosi < 1.6 ? 10 : 0) + (a.minat >= 2.5 ? 8 : 0);
+  if (score >= 70) return { level: 'tinggi', score, icon: '▲', label: 'Dahulukan' };
+  if (score >= 48) return { level: 'sedang', score, icon: '●', label: 'Hari ini' };
+  return { level: 'rendah', score, icon: '○', label: 'Santai' };
+}
+function product(m) {
+  return m.product >= 0 ? db.products[m.product] : undefined;
+}
+function draftReply(m) {
+  if (m.fraud || m.type === 'spam') return '';
+  const p = product(m);
+  let key = m.type;
+  if (p && p.stock <= 0 && ['pesan', 'tanya', 'tawar'].includes(key)) key = 'habis';
+  else if (!p && ['pesan', 'tanya', 'tawar'].includes(key)) key = 'daftar';
+  const values = {
+    nama: m.name, toko: db.store.name, jam: db.store.hours, rekening: db.store.bank,
+    produk: p ? p.name : 'produk kami', harga: p ? rupiah(p.price) : '',
+    rincian: p && m.qtyKnown ? `Untuk ${m.qty} pesanan, totalnya ${rupiah(p.price * m.qty)}.` : 'Mau pesan berapa?',
+    daftar: db.products.filter((x) => x.stock > 0).map((x) => `• ${x.name}: ${rupiah(x.price)}`).join('\n'),
+  };
+  return (db.templates[key] || db.templates.lain).replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
+}
+function guessQty(text) {
+  const m = text.match(/\b(\d{1,4})\s*(?:x|pcs|biji|buah|botol|box|kotak|porsi|bungkus|toples|pack|pak)\b/i) || text.match(/\b(?:pesan|order|beli)\b[^\d\n]{0,25}\b(\d{1,3})\b(?!\s*(?:ribu|rb|g\b|gram|kg|hari|jam))/i);
+  return m ? Number(m[1]) : 0; // 0 = jumlah tidak disebut
+}
+
+async function analyzeOne(item) {
+  let ai;
+  try {
+    ai = await askJev(item.text);
+  } catch (error) {
+    ai = { ...localGuess(item.text), error: String(error.message || error) };
+  }
+  const rules = hardRules(item.text);
+  const m = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    ...item, ai,
+    type: TYPES[ai.jenis] ? ai.jenis : 'lain',
+    product: db.products[ai.produk] ? ai.produk : -1,
+    fraud: ai.penipuan || rules.reasons.length > 0,
+    reasons: rules.reasons, link: rules.link,
+    qty: guessQty(item.text) || 1,
+    qtyKnown: guessQty(item.text) > 0,
+    done: false,
+  };
+  m.reply = draftReply(m);
+  return m;
+}
+
+async function sortMessages() {
+  if (working) return;
+  const items = parseChat($('#paste').value, db.store.me);
+  if (!items.length) return toast('Tempel dulu chat pelanggan, atau tekan "Isi contoh"');
+  if (items.length > 100) return toast('Maksimal 100 pesan sekali pilah');
+  working = true;
+  $('#btnSort').disabled = true;
+  let done = 0, offline = 0, next = 0;
+  const show = () => ($('#progress').textContent = `Memilah ${done}/${items.length}…`);
+  show();
+  const worker = async () => {
+    while (next < items.length) {
+      const m = await analyzeOne(items[next++]);
+      if (m.ai.source !== 'jev') offline++;
+      db.messages.push(m);
+      done++;
+      show();
+      save();
+      render();
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  working = false;
+  $('#btnSort').disabled = false;
+  $('#paste').value = '';
+  $('#progress').textContent = offline
+    ? `Selesai. ${offline} pesan hanya ditebak dari kata kunci karena JEV tak terjangkau.`
+    : `Selesai: ${done} pesan dipilah.`;
+}
+
+/* ---------- tampilan ---------- */
+const FILTERS = {
+  semua: ['Belum selesai', (m) => !m.done],
+  waspada: ['⚠ Waspada', (m) => !m.done && m.fraud],
+  tinggi: ['▲ Dahulukan', (m) => !m.done && priority(m).level === 'tinggi'],
+  pesan: ['Pesanan', (m) => !m.done && !m.fraud && m.type === 'pesan'],
+  komplain: ['Komplain', (m) => !m.done && !m.fraud && m.type === 'komplain'],
+  selesai: ['Selesai', (m) => m.done],
+};
+const level = (value, names) => names[Math.max(0, Math.min(names.length - 1, Math.round(value)))];
+
+function card(m) {
+  const p = priority(m);
+  const prod = product(m);
+  const typeSelect = el('select', {
+    'aria-label': 'Jenis pesan', style: 'width:auto;padding:3px 8px;font-size:13px',
+    onchange: (e) => { m.type = e.target.value; m.reply = draftReply(m); save(); render(); },
+  }, ...Object.entries(TYPES).map(([k, v]) => el('option', { value: k, selected: k === m.type }, v[0])));
+
+  const node = el('article', { class: `card msg ${p.level}${m.done ? ' done' : ''}` },
+    el('div', { class: 'row' },
+      el('span', { class: 'who' }, m.name),
+      el('span', { class: 'hint' }, m.time || ''),
+      el('span', { class: 'spacer' }),
+      el('span', { class: 'badge prio' }, el('i', {}, p.icon), p.label),
+      typeSelect),
+    el('div', { class: 'text' }, m.text));
+
+  if (m.fraud) {
+    node.append(el('div', { class: 'alert', role: 'alert' },
+      el('b', {}, '⚠ Kemungkinan penipuan. '),
+      (m.reasons.join(' ') || 'Isinya mirip pola penipuan.') + ' Jangan kirim uang atau barang sebelum Anda pastikan sendiri.'));
+  } else if (m.link) {
+    node.append(el('div', { class: 'note' }, 'Ada tautan di pesan ini. Periksa pengirimnya sebelum dibuka.'));
+  }
+  if (!m.fraud && m.type === 'bayar') node.append(el('div', { class: 'note' }, 'Cek mutasi rekening Anda dulu. Foto bukti transfer bisa dipalsukan.'));
+  if (!m.fraud && m.ai.jenisConf < 55) node.append(el('div', { class: 'note' }, 'Jenis pesan kurang pasti. Baca sendiri sebelum membalas.'));
+
+  const facts = el('div', { class: 'facts' });
+  const fact = (label, value) => facts.append(el('span', {}, label + ' ', el('b', {}, value)));
+  if (prod) fact('Produk', prod.name + (prod.stock <= 0 ? ' (habis)' : ''));
+  if (!m.fraud) {
+    fact('Suasana', level(m.ai.emosi, ['Marah', 'Kecewa', 'Netral', 'Senang']));
+    fact('Peluang beli', level(m.ai.minat, ['Tidak ada', 'Kecil', 'Cukup', 'Besar']));
+  }
+  if (m.ai.perluPemilik && !m.fraud) facts.append(el('span', { class: 'badge' }, 'Perlu keputusan Anda'));
+  if (m.ai.source !== 'jev') facts.append(el('span', { class: 'badge' }, 'Tebakan kata kunci'));
+  if (prod && !m.fraud && m.type === 'pesan' && prod.stock > 0) {
+    const total = el('b', {}, rupiah(prod.price * m.qty));
+    let autoDraft = m.reply === draftReply(m); // jangan timpa balasan yang sudah diketik sendiri
+    facts.append(el('span', {}, 'Jumlah ', el('input', {
+      class: 'qty', type: 'number', min: '1', value: m.qty, 'aria-label': 'Jumlah pesanan',
+      oninput: (e) => {
+        m.qty = Math.max(1, Number(e.target.value) || 1);
+        m.qtyKnown = true;
+        total.textContent = rupiah(prod.price * m.qty);
+        const box = node.querySelector('textarea');
+        autoDraft = autoDraft && box?.value === m.reply && !box.dataset.typed;
+        if (autoDraft) box.value = m.reply = draftReply(m);
+        save();
+      },
+    }), ' ≈ ', total));
+  }
+  node.append(facts);
+
+  const actions = el('div', { class: 'row', style: 'margin-top:8px' });
+  if (m.reply) {
+    const box = el('textarea', { rows: Math.min(8, Math.max(3, m.reply.split('\n').length + 1)), 'aria-label': 'Draf balasan', oninput: (e) => { m.reply = e.target.value; e.target.dataset.typed = '1'; save(); } });
+    box.value = m.reply;
+    node.append(box);
+    actions.append(el('button', {
+      class: 'primary', onclick: async () => {
+        try { await navigator.clipboard.writeText(m.reply); toast('Balasan disalin'); }
+        catch { box.select(); document.execCommand('copy'); toast('Balasan disalin'); }
+      },
+    }, 'Salin balasan'));
+    if (m.phone) actions.append(el('button', {
+      onclick: () => window.open(`https://wa.me/${m.phone.replace(/^0/, '62')}?text=${encodeURIComponent(m.reply)}`, '_blank', 'noopener'),
+    }, 'Buka di WhatsApp'));
+  }
+  actions.append(el('span', { class: 'spacer' }),
+    el('button', { onclick: () => { m.done = !m.done; save(); render(); } }, m.done ? 'Buka lagi' : 'Tandai selesai'),
+    el('button', { class: 'quiet', onclick: () => { db.messages = db.messages.filter((x) => x !== m); save(); render(); } }, 'Hapus'));
+  node.append(actions);
+  return node;
+}
+
+function renderInbox() {
+  $('#filters').replaceChildren(...Object.entries(FILTERS).map(([key, [label, test]]) =>
+    el('button', { 'aria-pressed': String(filter === key), onclick: () => { filter = key; renderInbox(); } }, `${label} (${db.messages.filter(test).length})`)));
+  const items = db.messages.filter(FILTERS[filter][1]).sort((a, b) => priority(b).score - priority(a).score);
+  $('#list').replaceChildren(...(items.length ? items.map(card) :
+    [el('div', { class: 'empty' }, db.messages.length ? 'Tidak ada pesan di saringan ini.' : 'Belum ada pesan. Tempel chat di atas atau tekan "Isi contoh".')]));
+}
+
+function renderSummary() {
+  const open = db.messages.filter((m) => !m.done);
+  const value = open.filter((m) => !m.fraud && m.type === 'pesan' && product(m)?.stock > 0).reduce((s, m) => s + product(m).price * m.qty, 0);
+  const tile = (label, v) => el('div', { class: 'tile' }, el('span', {}, label), el('b', {}, String(v)));
+  $('#tiles').replaceChildren(
+    tile('Belum selesai', open.length),
+    tile('Perlu didahulukan', open.filter((m) => priority(m).level === 'tinggi').length),
+    tile('Perkiraan nilai pesanan', rupiah(value)),
+    tile('⚠ Dicurigai penipuan', open.filter((m) => m.fraud).length));
+
+  const counts = Object.entries(TYPES)
+    .map(([k, v]) => [v[0], db.messages.filter((m) => !m.fraud && m.type === k).length])
+    .concat([['Dicurigai penipuan', db.messages.filter((m) => m.fraud).length]])
+    .filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...counts.map((c) => c[1]));
+  $('#chart').replaceChildren(...(counts.length ? counts.flatMap(([name, n]) => [
+    el('span', { class: 'name' }, name),
+    el('div', { class: 'track', title: `${name}: ${n} pesan (${Math.round((n / db.messages.length) * 100)}%)` },
+      el('div', { class: 'bar', style: `width:${(n / max) * 82}%` }), el('span', { class: 'val' }, String(n))),
+  ]) : [el('span', { class: 'hint' }, 'Belum ada data')]));
+
+  const rows = db.products.map((p, i) => {
+    const about = db.messages.filter((m) => !m.fraud && m.product === i);
+    return [p.name, about.length, about.filter((m) => m.type === 'pesan').length, p.stock];
+  }).sort((a, b) => b[1] - a[1]);
+  $('#topProducts').replaceChildren(el('table', {},
+    el('tr', {}, el('th', {}, 'Produk'), el('th', { class: 'num' }, 'Dibahas'), el('th', { class: 'num' }, 'Pesanan'), el('th', { class: 'num' }, 'Stok')),
+    ...rows.map((r) => el('tr', {}, el('td', {}, r[0]), ...r.slice(1).map((v) => el('td', { class: 'num' }, String(v)))))));
+}
+
+function renderStore() {
+  const map = { sName: 'name', sField: 'field', sHours: 'hours', sBank: 'bank', sMe: 'me' };
+  for (const [id, key] of Object.entries(map)) {
+    $('#' + id).value = db.store[key];
+    $('#' + id).oninput = (e) => { db.store[key] = e.target.value; save(); $('#storeName').textContent = db.store.name; };
+  }
+  $('#sUrl').value = db.config.url;
+  $('#sUrl').oninput = (e) => { db.config.url = e.target.value.trim(); save(); };
+  $('#sToken').value = db.config.token;
+  $('#sToken').oninput = (e) => { db.config.token = e.target.value.trim(); save(); };
+  $('#sMask').checked = db.config.mask;
+  $('#sMask').onchange = (e) => { db.config.mask = e.target.checked; save(); privacyNote(); };
+
+  $('#products').replaceChildren(...db.products.map((p, i) => el('div', { class: 'prod' },
+    el('input', { value: p.name, 'aria-label': 'Nama produk', oninput: (e) => { p.name = e.target.value; save(); } }),
+    el('input', { type: 'number', min: '0', value: p.price, 'aria-label': 'Harga', oninput: (e) => { p.price = Number(e.target.value) || 0; save(); } }),
+    el('input', { type: 'number', min: '0', value: p.stock, 'aria-label': 'Stok', oninput: (e) => { p.stock = Number(e.target.value) || 0; save(); } }),
+    el('button', {
+      'aria-label': 'Hapus produk', onclick: () => {
+        db.products.splice(i, 1);
+        // Pesan lama menunjuk produk lewat urutan, jadi urutannya digeser.
+        db.messages.forEach((m) => { m.product = m.product === i ? -1 : m.product > i ? m.product - 1 : m.product; });
+        save(); renderStore();
+      },
+    }, '✕'))));
+
+  $('#templates').replaceChildren(...Object.entries(TEMPLATE_NAMES).map(([key, label]) => {
+    const box = el('textarea', { rows: 2, id: 't-' + key, oninput: (e) => { db.templates[key] = e.target.value; save(); } });
+    box.value = db.templates[key];
+    return el('div', { style: 'margin-bottom:8px' }, el('label', { for: 't-' + key }, label), box);
+  }));
+}
+
+function privacyNote() {
+  $('#privacy').textContent = 'Isi pesan dikirim ke layanan AI JEV untuk dipilah. Nama pengirim tidak dikirim.' +
+    (db.config.mask ? ' Nomor telepon, rekening, dan email disamarkan.' : '');
+}
+function render() {
+  $('#storeName').textContent = db.store.name;
+  renderInbox();
+  renderSummary();
+}
+
+function csv() {
+  const cell = (v) => {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // cegah rumus berbahaya saat dibuka di Excel
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+  const head = ['Nama', 'Nomor', 'Waktu', 'Pesan', 'Jenis', 'Prioritas', 'Penipuan', 'Produk', 'Jumlah', 'Selesai'];
+  const rows = db.messages.map((m) => [m.name, m.phone, m.time, m.text, TYPES[m.type][0], priority(m).label, m.fraud ? 'ya' : '', product(m)?.name, m.type === 'pesan' ? m.qty : '', m.done ? 'ya' : '']);
+  return '\ufeff' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
+}
+
+/* ---------- tombol ---------- */
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  for (const name of ['inbox', 'summary', 'store']) $('#tab-' + name).hidden = name !== b.dataset.tab;
+  if (b.dataset.tab === 'store') renderStore();
+  else render();
+}));
+$('#btnSort').onclick = sortMessages;
+$('#btnDemo').onclick = () => { $('#paste').value = DEMO; };
+$('#btnAddProduct').onclick = () => { db.products.push({ name: 'Produk baru', price: 0, stock: 0 }); save(); renderStore(); };
+$('#btnCsv').onclick = () => download('balas-sigap.csv', csv(), 'text/csv;charset=utf-8');
+$('#btnBackup').onclick = () => download('balas-sigap-cadangan.json', JSON.stringify({ ...db, config: { ...db.config, token: '' } }, null, 2), 'application/json');
+$('#btnRestore').onclick = () => $('#fileRestore').click();
+$('#fileRestore').onchange = async (e) => {
+  try {
+    const saved = JSON.parse(await e.target.files[0].text());
+    if (!saved.store || !Array.isArray(saved.messages)) throw new Error('bentuk');
+    // Alamat API dan token tidak diambil dari berkas, supaya pesan tidak bisa dibelokkan.
+    db = merge(defaults(), { ...saved, config: { ...db.config, mask: saved.config?.mask ?? db.config.mask } });
+    save(); renderStore(); render(); privacyNote(); toast('Data dipulihkan');
+  } catch { toast('Berkas cadangan tidak dikenali'); }
+  e.target.value = '';
+};
+$('#btnWipe').onclick = () => {
+  if (confirm('Hapus semua pesan? Produk dan templat tetap ada.')) { db.messages = []; save(); render(); toast('Semua pesan dihapus'); }
+};
+
+privacyNote();
+render();
+</script>
+</body>
+</html>
