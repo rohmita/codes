@@ -45,7 +45,7 @@ export const AKSI = {
   siang: ['Mengubah waktu menjadi siang', 'jadi(kan)? siang|buat siang|bikin siang|siang (dong|ya)|matahari terbit', 6, 'Jadikan siang'],
   senja: ['Mengubah waktu menjadi senja atau sore', 'senja|sore|sunset', 6, 'Jadikan senja'],
   malam: ['Mengubah waktu menjadi malam', 'jadi(kan)? malam|buat malam|bikin malam|malam (dong|ya)|gelapkan', 6, 'Jadikan malam'],
-  warna: ['Mengganti warna suatu benda', 'warna|\\bcat\\b|ubah.*jadi (merah|biru|kuning|hijau|ungu|pink|putih|hitam|jingga|oranye)', 5, 'Ganti warna'],
+  warna: ['Mengganti warna suatu benda, misalnya anak ingin baju, jaket, mobil, atau gedung berwarna tertentu', '(baju|jaket|kaus)(ku)?\\b.*(merah|biru|kuning|hijau|ungu|pink|putih|hitam|jingga|oranye|tosca|cokelat|emas)|warna|\\bcat\\b|ubah.*jadi (merah|biru|kuning|hijau|ungu|pink|putih|hitam|jingga|oranye)', 5, 'Ganti warna'],
   perbaiki: ['Memperbaiki mesin, kendaraan, atau benda yang rusak', 'perbaik|betulkan|benerin|rusak|mogok|reparasi', 8, 'Perbaiki mesin'],
   kendaraan: ['Memanggil kendaraan, atau anak lelah berjalan kaki', '(panggil|minta|butuh|mau|naik|pesan).*(mobil|skuter|kendaraan|hover|perahu|motor)|capek jalan', 8, 'Panggil kendaraan'],
   lampu: ['Menyalakan lampu atau senter karena gelap', 'lampu|senter|gelap', 3, 'Nyalakan lampu'],
