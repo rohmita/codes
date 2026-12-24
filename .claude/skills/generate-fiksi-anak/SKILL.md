@@ -64,8 +64,9 @@ Agar tidak boros panggilan:
 - Buat satu gambar dulu dan pastikan bisa diunduh sebelum membuat yang kedua. Bila jaringan menolak host gambarnya, urus izinnya lewat cara yang disediakan sesi, dan kerjakan naskah sementara itu.
 - Tulis prompt dalam bahasa Inggris. Salin deskripsi tokoh **kata demi kata** di setiap prompt (usia, rambut, baju, warna dan bentuk benda), karena model tidak mengingat gambar sebelumnya.
 - Satu adegan sederhana per gambar, paling banyak dua atau tiga subjek. Model kecil sering menggabungkan dua orang menjadi satu atau menggandakan benda. Bila adegan kuncinya rumit, gambarkan bendanya saja dan biarkan teks menceritakan orangnya.
+- Sebut warna hanya untuk benda yang memang berwarna itu. Warna mudah "bocor" ke benda lain: `bright yellow sunlight` pernah membuat air di piring menjadi kuning. Tulis keadaan yang harus terlihat secara gamblang, misalnya `completely empty, clean white inside`.
 - Tambahkan `centered composition with space around the characters, no text, no letters`.
-- Sampul: lanskap `1536x1024` (terpotong menjadi pita lebar, jadi subjek di tengah). Halaman dalam: `1024x1024` (terpotong menjadi agak tegak).
+- Sampul: lanskap `1536x1024` (terpotong sedikit di atas dan bawah, jadi subjek di tengah; judul di bawah 25 huruf memberi ruang gambar terbesar). Halaman dalam: `1024x1024` (terpotong menjadi agak tegak).
 
 Buka setiap gambar dan cocokkan dengan naskah: jumlah tokoh, ciri tokoh, benda yang disebut teks, tangan dan wajah, tulisan palsu. Ini penting karena anak "membaca" gambarnya. Jika gambar sedikit berbeda dari naskah, lebih murah menyesuaikan teks daripada mengulang gambar.
 

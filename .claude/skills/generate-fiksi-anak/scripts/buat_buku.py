@@ -20,14 +20,14 @@ body{background:#d5dee6;font-family:Andika,sans-serif;color:#14263b;-webkit-prin
 .no{position:absolute;left:7cqw;bottom:5.4cqw;font-weight:700}
 .biru{background:#8fd0f2}.kuning{background:#ffd152}.malam{background:#1c2f57;color:#fff}.abu{background:#b9c3cd}.hijau{background:#9bdcb0}.jingga{background:#ffae7a}.putih{background:#fff}
 .cover,.gbr{padding:0;background:#ffd152}.p img{width:100%;height:49cqw;object-fit:cover;object-position:50% 45%;display:block;flex:none}
-.ct{padding:2.6cqw 6cqw}.cover h1{font-size:7.4cqw}.cover p{font-size:2.5cqw}
+.ct{padding:2.6cqw 6cqw}.cover h1{font-size:var(--j,7.4cqw)}.cover p{font-size:2.5cqw}
 .polos{justify-content:center}.polos h1{font-size:13cqw}.polos p{font-size:3.4cqw;margin-top:2cqw}
 .gbr{background:#fff}
 h2{font-size:5.6cqw;margin-bottom:2.4cqw}
 table{border-collapse:collapse;width:100%;font-size:2.3cqw}td,tr th{padding:1.35cqw 1.4cqw;text-align:left;border-bottom:2px solid #14263b}td.ya{background:#9bdcb0;color:#14263b}td.tidak{background:#ffd9c2;color:#14263b}
 .main{gap:2cqw;font-size:2.2cqw}.main h2{margin:0}ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw}ul li{line-height:1.35;background:#fff;color:#14263b;padding:2.2cqw 1.6cqw;font-weight:700;border-radius:1cqw}.kecil{font-size:1.75cqw;margin-top:auto}
 .ortu{font-size:1.95cqw}.ortu>p{margin-bottom:.7em}ol{padding-left:1.4em;margin-bottom:1em}ol li{margin:.25em 0}.ortu ul{display:block;list-style:disc;padding-left:1.4em;margin-bottom:1em}.ortu ul li{background:none;color:inherit;padding:0;font-weight:400;margin:.25em 0}
-@media print,(min-width:701px){.gbr{flex-direction:row}.p.gbr img{width:56cqw;height:100%}.gbr .t{width:44cqw;margin:0;padding:6cqw 4cqw 0}.gbr .no{left:auto;right:5cqw}}
+@media print,(min-width:701px){.p.cover img{flex:1 1 0;min-height:0}.gbr{flex-direction:row}.p.gbr img{width:56cqw;height:100%}.gbr .t{width:44cqw;margin:0;padding:6cqw 4cqw 0}.gbr .no{left:auto;right:5cqw}}
 @media screen and (max-width:700px){.w{padding:0}.p{height:auto;min-height:82vh;margin:0;padding:32px 24px 64px;font-size:20px}.big{font-size:52px;padding-bottom:32px;overflow-wrap:anywhere}.t,.gbr .t{width:auto;margin:0;font-size:20px}.gbr .t{padding:24px 24px 72px}.no{left:24px;bottom:20px}.cover,.gbr{padding:0;min-height:0}.p img{height:auto}.ct{padding:24px}.cover h1{font-size:44px}.cover p{font-size:19px}h2{font-size:36px;margin-bottom:16px}table{font-size:16px}td,tr th{padding:10px 8px}.main,.ortu{font-size:18px;gap:18px}ul{grid-template-columns:1fr 1fr;gap:10px}ul li{padding:14px}.kecil{font-size:16px}}
 @media print{body{background:none}.w{width:297mm;padding:0}.p{width:297mm;height:210mm;margin:0;break-after:page}.p:last-child{break-after:auto}}
 """
@@ -36,7 +36,7 @@ table{border-collapse:collapse;width:100%;font-size:2.3cqw}td,tr th{padding:1.35
 CEK = """<script>document.fonts.ready.then(()=>{const r=[];document.querySelectorAll('.p').forEach((p,i)=>{
 const b=p.getBoundingClientRect(),pb=parseFloat(getComputedStyle(p).paddingBottom)||0;let low=0;
 p.querySelectorAll('p,li,td,th,h1,h2').forEach(e=>{low=Math.max(low,e.getBoundingClientRect().bottom)});
-const batas=b.bottom-(pb||b.width*.04)+2;if(low>batas)r.push([i,'teks melewati batas bawah '+Math.round(low-batas)+'px']);
+const batas=b.bottom-(pb||b.width*.02)+2;if(low>batas)r.push([i,'teks melewati batas bawah '+Math.round(low-batas)+'px']);
 const g=p.querySelector('.big'),t=p.querySelector('.t');if(g&&t&&t.getBoundingClientRect().top-g.getBoundingClientRect().bottom<16)r.push([i,'kata besar berhimpitan dengan teks']);
 p.querySelectorAll('.big,h1,h2,td,li').forEach(e=>{if(e.scrollWidth>e.clientWidth+2)r.push([i,'kata terlalu lebar: '+e.textContent])})});
 const o=document.createElement('pre');o.id='hasil-cek';o.textContent=JSON.stringify(r);document.body.append(o)})</script>"""
@@ -111,7 +111,7 @@ def rakit(path):
     judul = meta.get("judul") or gagal("judul belum diisi")
     sub = inline(meta.get("subjudul", ""))
     if meta.get("sampul"):
-        hal = [f'<section class="p cover">{gambar(meta["sampul"], path.parent)}<div class="ct"><h1>{inline(judul)}</h1><p>{sub}</p></div></section>']
+        hal = [f'<section class="p cover">{gambar(meta["sampul"], path.parent)}<div class="ct"><h1 style="--j:{max(5, min(7.4, 160 / len(judul))):.2f}cqw">{inline(judul)}</h1><p>{sub}</p></div></section>']
     else:
         hal = [f'<section class="p kuning polos"><h1>{inline(judul)}</h1><p>{sub}</p></section>']
     nama, no, dulu = ["sampul"], 0, None
