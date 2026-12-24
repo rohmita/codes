@@ -11,7 +11,6 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
 sys.path.insert(0, str(SRC))
-import bank4, bank5, bank6  # noqa: E402
 
 
 def skill(name):
@@ -132,11 +131,10 @@ const {chromium} = require('playwright'); const jobs = require(process.argv[1]);
 """
 
 
-def main():
+def rakit(daftar, cfg, keluar):
+    """daftar = [(id, kelas, soal)]; cfg = pengaturan aplikasi (lihat main)."""
     hasil, svg_jobs = [], []
-    for kelas, mod in ((4, bank4), (5, bank5), (6, bank6)):
-        for n, q in enumerate(mod.SOAL, 1):
-            tag = f"{kelas}-{n:03d}"
+    for tag, kelas, q in daftar:
             periksa(q, tag)
             rnd = random.Random(tag)
             o = {"id": tag, "k": kelas, "t": q["topik"], "l": q["level"], "tipe": q["tipe"],
@@ -170,17 +168,28 @@ def main():
     for v in IMG.values():
         v["src"] = uri(v.pop("file"))
 
-    data = json.dumps({"soal": hasil, "eq": EQ, "img": IMG}, ensure_ascii=False, separators=(",", ":"))
+    data = json.dumps({"cfg": cfg, "soal": hasil, "eq": EQ, "img": IMG}, ensure_ascii=False, separators=(",", ":"))
     html = (SRC / "template.html").read_text()
     for mark, isi in (("/*STYLE*/", (SRC / "style.css").read_text()),
                       ("/*DATA*/", "const DB=" + data.replace("</", "<\\/") + ";"),
                       ("/*APP*/", (SRC / "app.js").read_text())):
         assert html.count(mark) == 1
         html = html.replace(mark, isi)
-    (ROOT / "index.html").write_text(html)
+    for mark, isi in (("{{JUDUL}}", cfg["judul"]), ("{{MEREK}}", cfg["merek"]), ("{{LOGO}}", cfg["logo"])):
+        html = html.replace(mark, isi, 1)
+    keluar.write_text(html)
     hots = sum(q["l"] == "H" for q in hasil)
     print(f"soal={len(hasil)} HOTS={hots} LOTS={len(hasil)-hots} gambar={len(IMG)} rumus={len(EQ)} "
-          f"ukuran={(ROOT/'index.html').stat().st_size/1e6:.2f} MB")
+          f"ukuran={keluar.stat().st_size/1e6:.2f} MB")
+
+
+def main():
+    import bank4, bank5, bank6
+    daftar = [(f"{k}-{n:03d}", k, q) for k, mod in ((4, bank4), (5, bank5), (6, bank6))
+              for n, q in enumerate(mod.SOAL, 1)]
+    rakit(daftar, {"mapel": "Matematika", "kunci": "tka-mtk-sd.v1", "kelas": True, "berkas": "tka",
+                   "judul": "Latihan TKA Matematika SD Kelas 4–6", "merek": "Latihan TKA <b>Matematika SD</b>",
+                   "logo": "∑", "sapaan": "Siap berlatih Ujian TKA? 🎯"}, ROOT / "index.html")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,11 @@
 "use strict";
 (() => {
-const KUNCI_SIMPAN = "tka-mtk-sd.v1";
+const CFG = DB.cfg;
+const KUNCI_SIMPAN = CFG.kunci;
 const JUMLAH = 20, HOTS = 13, DETIK_UJIAN = 40 * 60;
 const SOAL = new Map(DB.soal.map(s => [s.id, s]));
 const HURUF = "ABCDE";
-const NAMA_KELAS = k => k ? `Kelas ${k}` : "Campuran 4–6";
+const NAMA_KELAS = k => !CFG.kelas ? CFG.mapel : k ? `Kelas ${k}` : "Campuran 4–6";
 const app = document.getElementById("app");
 const dialog = document.getElementById("dialog");
 
@@ -54,10 +55,11 @@ function pilihDari(daftar, n) {
   return hasil;
 }
 function paketSoal(kelas) {
-  const bagian = kelas ? [[kelas, JUMLAH, HOTS]] : [[4, 7, 4], [5, 7, 5], [6, 6, 4]];
+  // k = null berarti seluruh bank
+  const bagian = !CFG.kelas ? [[null, JUMLAH, HOTS]] : kelas ? [[kelas, JUMLAH, HOTS]] : [[4, 7, 4], [5, 7, 5], [6, 6, 4]];
   const hasil = [];
   for (const [k, n, h] of bagian) {
-    const pool = DB.soal.filter(s => s.k === k);
+    const pool = DB.soal.filter(s => k === null || s.k === k);
     hasil.push(...pilihDari(pool.filter(s => s.l === "H"), h), ...pilihDari(pool.filter(s => s.l === "L"), n - h));
   }
   return acak(hasil);
@@ -133,16 +135,21 @@ function tampilBeranda() {
       <span class="pudar">Skor terbaik: ${nilai.length ? Math.max(...nilai) : "–"}</span></button>`;
   }).join("");
   const s = data.sesi;
+  const dicoba = DB.soal.filter(x => data.dilihat[x.id]).length;
+  const skor = data.riwayat.map(r => rekap(r).skor);
+  const pilihKelas = CFG.kelas
+    ? `<h2>1. Pilih kelas</h2><div class="kisi-kelas">${kartuKelas}</div>\n    <h2>2. Pilih cara berlatih</h2>`
+    : `<p class="pudar">Bank soal: <b>${DB.soal.length}</b> · sudah dicoba <b>${dicoba}</b> · skor terbaik <b>${skor.length ? Math.max(...skor) : "–"}</b></p>
+    <div class="bar"><i style="width:${dicoba / DB.soal.length * 100}%"></i></div>\n    <h2>Pilih cara berlatih</h2>`;
   app.innerHTML = `${peringatan()}
   ${s ? `<div class="kartu deret" style="justify-content:space-between;border-color:var(--kuning)">
       <div><b>Latihan belum selesai</b><div class="pudar">${NAMA_KELAS(s.kelas)} · mode ${s.mode} · soal ${s.idx + 1} dari ${s.soal.length}</div></div>
       <div class="deret"><button data-aksi="buang">Buang</button><button class="primer" data-aksi="lanjut">Lanjutkan</button></div></div>` : ""}
   <div class="kartu">
-    <h1>Siap berlatih Ujian TKA? 🎯</h1>
+    <h1>${CFG.sapaan}</h1>
     <p class="pudar">Setiap sesi berisi ${JUMLAH} soal: ${JUMLAH - HOTS} soal dasar (LOTS) dan ${HOTS} soal penalaran (HOTS). Soal yang belum pernah muncul didahulukan.</p>
     <label class="deret">Nama kamu <input type="text" id="nama" maxlength="40" value="${esc(data.nama)}" placeholder="tulis nama"></label>
-    <h2>1. Pilih kelas</h2><div class="kisi-kelas">${kartuKelas}</div>
-    <h2>2. Pilih cara berlatih</h2>
+    ${pilihKelas}
     <div class="kisi-kelas">
       <button class="pilih ${data.mode === "latihan" ? "aktif" : ""}" data-aksi="mode" data-nilai="latihan" aria-pressed="${data.mode === "latihan"}"><strong>📘 Latihan</strong><span class="pudar">Periksa jawaban dan baca pembahasan per soal. Tanpa batas waktu.</span></button>
       <button class="pilih ${data.mode === "ujian" ? "aktif" : ""}" data-aksi="mode" data-nilai="ujian" aria-pressed="${data.mode === "ujian"}"><strong>⏱️ Simulasi ujian</strong><span class="pudar">Waktu ${DETIK_UJIAN / 60} menit. Skor dan pembahasan muncul di akhir.</span></button>
@@ -293,8 +300,8 @@ function tampilRiwayat() {
   app.innerHTML = `${peringatan()}<div class="kartu"><h1>Riwayat latihan</h1>
     ${!r.length ? `<p>Belum ada latihan yang selesai.</p><button class="primer" data-aksi="beranda">Mulai berlatih</button>` : `
     <p class="pudar">Rata-rata skor: <b>${Math.round(r.reduce((a, s) => a + rekap(s).skor, 0) / r.length)}</b> dari ${r.length} sesi (disimpan di peramban ini).</p>
-    <table class="daftar"><tr><th>Waktu</th><th>Kelas</th><th class="sembunyi">Nama / mode</th><th>Skor</th><th></th></tr>
-    ${r.map((s, i) => `<tr><td>${tanggal(s.selesai)}</td><td>${NAMA_KELAS(s.kelas)}</td><td class="sembunyi">${esc(s.nama || "–")} · ${s.mode}</td>
+    <table class="daftar"><tr><th>Waktu</th>${CFG.kelas ? "<th>Kelas</th>" : ""}<th class="sembunyi">Nama / mode</th><th>Skor</th><th></th></tr>
+    ${r.map((s, i) => `<tr><td>${tanggal(s.selesai)}</td>${CFG.kelas ? `<td>${NAMA_KELAS(s.kelas)}</td>` : ""}<td class="sembunyi">${esc(s.nama || "–")} · ${s.mode}</td>
       <td><b>${rekap(s).skor}</b></td><td><button data-aksi="buka" data-nilai="${i}">Lihat</button></td></tr>`).join("")}</table>
     <p><button data-aksi="hapus">Hapus semua riwayat</button></p>`}
   </div>`;
@@ -303,14 +310,14 @@ function tampilUnduh() {
   ganti("unduh");
   app.innerHTML = `<div class="kartu"><h1>Unduh soal</h1>
     <p class="pudar">Untuk dicetak atau dibagikan. Gambar dan rumus ikut tersimpan di dalam file.</p>
-    <p class="deret"><label>Kelas <select id="u-kelas"><option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option><option value="0">Semua kelas</option></select></label>
+    <p class="deret"><label ${CFG.kelas ? "" : "hidden"}>Kelas <select id="u-kelas"><option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option><option value="0">Semua kelas</option></select></label>
     <label>Isi <select id="u-isi"><option value="paket">Paket ${JUMLAH} soal acak</option><option value="bank">Seluruh bank soal</option></select></label></p>
     <p><label><input type="checkbox" id="u-kunci" checked> Sertakan kunci jawaban dan pembahasan</label></p>
     <div class="deret"><button class="primer" data-aksi="unduh-soal" data-nilai="docx">⬇ Word (.docx)</button>
     <button data-aksi="unduh-soal" data-nilai="html">⬇ HTML (bisa dicetak ke PDF)</button>
     <button data-aksi="unduh-soal" data-nilai="zip">⬇ ZIP (Word + HTML + file gambar)</button></div>
     <p class="pudar">Gambar sudah tertanam di dalam file Word dan HTML. Untuk mengedit, pilih Word. File HTML dibuka di peramban, jangan di Word.</p></div>`;
-  document.getElementById("u-kelas").value = data.kelas;
+  document.getElementById("u-kelas").value = CFG.kelas ? data.kelas : 0;
 }
 
 /* ---------------------------------------------------------------- dialog */
@@ -530,16 +537,17 @@ const AKSI = {
   hapus: () => tanya("Hapus semua riwayat?", "Skor dan catatan soal yang sudah dicoba akan dihapus.", () => { data.riwayat = []; data.dilihat = {}; simpan(); tampilRiwayat(); }, "Hapus"),
   "unduh-hasil": v => {
     const s = lihat, r = rekap(s);
-    const judul = `Hasil Latihan TKA Matematika — ${NAMA_KELAS(s.kelas)}`;
+    const judul = CFG.kelas ? `Hasil Latihan TKA ${CFG.mapel} — ${NAMA_KELAS(s.kelas)}` : `Hasil Latihan ${CFG.mapel} SD`;
     const blok = susunDokumen({judul, info: `Nama: ${s.nama || "-"}\nTanggal: ${tanggal(s.selesai)}\nSkor: ${r.skor} (benar ${r.benar} dari ${r.n})`, paket: s.soal, sesi: s, kunci: true});
-    simpanDokumen(`hasil-tka-${s.kelas || "campuran"}-skor-${r.skor}`, judul, blok, v, s.soal);
+    simpanDokumen(`hasil-${CFG.berkas}-${CFG.kelas ? (s.kelas || "campuran") + "-" : ""}skor-${r.skor}`, judul, blok, v, s.soal);
   },
   "unduh-soal": v => {
     const k = +document.getElementById("u-kelas").value, semua = document.getElementById("u-isi").value === "bank";
     const daftar = semua ? DB.soal.filter(s => !k || s.k === k) : paketSoal(k);
-    const judul = `${semua ? "Bank Soal" : "Latihan"} TKA Matematika SD — ${k ? NAMA_KELAS(k) : "Kelas 4–6"}`;
-    const blok = susunDokumen({judul, info: `Nama: ______________________   Kelas: ______\nJumlah soal: ${daftar.length}`, paket: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})), kunci: document.getElementById("u-kunci").checked});
-    simpanDokumen(`soal-tka-${k || "semua"}-${semua ? "bank" : "paket"}`, judul, blok, v, daftar);
+    const jenis = semua ? "Bank Soal" : "Latihan";
+    const judul = CFG.kelas ? `${jenis} TKA ${CFG.mapel} SD — ${k ? NAMA_KELAS(k) : "Kelas 4–6"}` : `${jenis} ${CFG.mapel} SD`;
+    const blok = susunDokumen({judul, info: `Nama: ______________________${CFG.kelas ? "   Kelas: ______" : ""}\nJumlah soal: ${daftar.length}`, paket: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})), kunci: document.getElementById("u-kunci").checked});
+    simpanDokumen(`soal-${CFG.berkas}-${CFG.kelas ? (k || "semua") + "-" : ""}${semua ? "bank" : "paket"}`, judul, blok, v, daftar);
   },
 };
 function fokus(sel) { const el = app.querySelector(sel); if (el) el.focus({preventScroll: true}); }
