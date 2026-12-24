@@ -3,6 +3,8 @@ import * as THREE from 'three';
 
 export const SPOTS = {
   start: [0, 8], bram: [2.3, -7.6], ratna: [-7.1, -0.6], tito: [7.4, 2.2], leaf: [-7, 10.3],
+  karso: [-11, 9.2], sari: [5.6, -3.6], jaka: [7.2, 8.4],
+  cat: [-12, -5], goat: [11.6, -1.6], jejak: [9.6, 3.4], tali: [9.6, 9.4],
 };
 
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, flatShading: true, ...extra });
@@ -61,7 +63,19 @@ export function makeCharacter({ skin = 0xd9a47a, shirt, pants = 0x2b2f3f, hair =
   const mouth = box(0.12, 0.025, 0.02, eye, head, 0, -0.11, 0.285);
   const brows = [-0.1, 0.1].map((x) => box(0.11, 0.025, 0.02, hm, head, x, 0.13, 0.285));
 
-  if (kind === 'bram') {
+  if (kind === 'karso') {
+    cyl(0.31, 0.33, 0.17, M.woodDark, head, 0, 0.23, 0);
+    mesh(new THREE.ConeGeometry(0.2, 0.42, 8), mat(0xe8e4da), head, 0, -0.3, 0.2).rotation.x = Math.PI;
+    cyl(0.035, 0.035, 1.3, M.wood, arms[1], 0.06, -0.75, 0.12);
+  } else if (kind === 'sari') {
+    ball(0.17, hm, head, 0, 0.27, -0.14);
+    cyl(0.34, 0.46, 0.55, mat(0x394a7a), torso, 0, -0.1, 0, 10);
+    box(0.36, 0.5, 0.04, M.canvas, torso, 0, 0.22, 0.34);
+  } else if (kind === 'jaka') {
+    mesh(new THREE.SphereGeometry(0.32, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), M.roof, head, 0, 0.04, 0);
+    const sarong = mesh(new THREE.TorusGeometry(0.33, 0.07, 6, 16), M.canvas, torso, 0, 0.45, 0);
+    sarong.rotation.set(Math.PI / 2, 0.5, 0);
+  } else if (kind === 'bram') {
     cyl(0.33, 0.33, 0.2, M.stoneDark, head, 0, 0.22, 0);
     cyl(0.03, 0.14, 0.2, M.stone, head, 0, 0.42, 0);
     box(0.22, 0.07, 0.05, hm, head, 0, -0.06, 0.29);
@@ -238,7 +252,7 @@ export function buildWorld(scene) {
 
   // Beringin dan daun sambiloto
   tree(scene, -8.4, 8, 2);
-  [[-13, 3], [-12, -6], [12, -5], [11, 7], [13, 2], [-4, 13], [5, 12], [-13, 11], [9, 11]].forEach(([x, z], i) => tree(scene, x, z, 0.9 + (i % 3) * 0.2));
+  [[-13, 3], [-12, -6], [12, -5], [13, 6], [13, 2], [-4, 13.8], [3.5, 14], [-14.5, 12.5], [13.5, 12]].forEach(([x, z], i) => tree(scene, x, z, 0.9 + (i % 3) * 0.2));
 
   const herb = new THREE.Group();
   herb.position.set(SPOTS.leaf[0], 0, SPOTS.leaf[1]);
@@ -265,6 +279,78 @@ export function buildWorld(scene) {
     flames.push({ flame, light, seed: x * 3 + z });
   });
 
+  const at = (name) => {
+    const g = new THREE.Group();
+    g.position.set(SPOTS[name][0], 0, SPOTS[name][1]);
+    scene.add(g);
+    return g;
+  };
+
+  // Warung wedang Bu Sari
+  const stall = new THREE.Group();
+  stall.position.set(5.6, 0, -5);
+  scene.add(stall);
+  box(2, 0.8, 0.8, M.wood, stall, 0, 0.4, 0);
+  [-0.95, 0.95].forEach((x) => cyl(0.05, 0.05, 2.1, M.woodDark, stall, x, 1.05, -0.3, 6));
+  box(2.4, 0.12, 1.1, M.roof, stall, 0, 2.15, -0.15);
+  cyl(0.2, 0.24, 0.35, M.stoneDark, stall, -0.5, 0.98, 0, 9);
+  [0.15, 0.45, 0.75].forEach((x) => cyl(0.08, 0.06, 0.18, M.canvas, stall, x, 0.89, 0.15, 8));
+  ball(0.14, M.glow, stall, 0.9, 1.75, 0.2);
+
+  // Pos ronda Jaka
+  const post = new THREE.Group();
+  post.position.set(8.6, 0, 7.4);
+  scene.add(post);
+  box(1.8, 0.45, 1.4, M.wood, post, 0, 0.45, 0);
+  [[-0.85, -0.65], [0.85, -0.65], [-0.85, 0.65], [0.85, 0.65]].forEach(([x, z]) => cyl(0.07, 0.07, 2.1, M.woodDark, post, x, 1.05, z, 6));
+  mesh(new THREE.ConeGeometry(1.6, 0.8, 4), M.leaf, post, 0, 2.5, 0).rotation.y = Math.PI / 4;
+  ball(0.14, M.glow, post, -0.85, 1.7, 0.75);
+
+  // Jejak kaki dan tali putus (bukti)
+  const jejak = at('jejak');
+  const print = mat(0x1a1410);
+  for (let i = 0; i < 6; i++) [-0.06, 0.06].forEach((dx) => {
+    const hoof = mesh(new THREE.CircleGeometry(0.07, 8), print, jejak, dx + (i % 2) * 0.22 + i * 0.2 - 0.5, 0.03, -i * 0.25 + 0.6);
+    hoof.rotation.x = -Math.PI / 2;
+    hoof.scale.y = 1.6;
+  });
+  const tali = at('tali');
+  const rope = mat(0xd9b36c, { emissive: 0x6b4a10 });
+  mesh(new THREE.TorusGeometry(0.28, 0.045, 6, 18, 4.6), rope, tali, 0, 0.06, 0).rotation.x = -Math.PI / 2;
+  cyl(0.045, 0.045, 0.5, rope, tali, 0.45, 0.06, 0.15, 6).rotation.z = Math.PI / 2;
+
+  // Kambing dan kentongan
+  const goat = at('goat');
+  const fur = mat(0xd8cfc0);
+  box(0.9, 0.45, 0.42, fur, goat, 0, 0.62, 0);
+  [[-0.3, -0.14], [0.3, -0.14], [-0.3, 0.14], [0.3, 0.14]].forEach(([x, z]) => box(0.11, 0.42, 0.11, fur, goat, x, 0.21, z));
+  const goatHead = new THREE.Group();
+  goatHead.position.set(-0.55, 0.92, 0);
+  goat.add(goatHead);
+  box(0.34, 0.3, 0.28, fur, goatHead, 0, 0, 0);
+  [-0.09, 0.09].forEach((z) => mesh(new THREE.ConeGeometry(0.05, 0.22, 5), M.woodDark, goatHead, 0.05, 0.24, z));
+  [-0.15, 0.15].forEach((z) => ball(0.03, print, goatHead, -0.13, 0.05, z));
+  const kentongan = new THREE.Group();
+  kentongan.position.set(SPOTS.goat[0] - 0.4, 0, SPOTS.goat[1] + 1.1);
+  scene.add(kentongan);
+  cyl(0.2, 0.2, 0.9, M.wood, kentongan, 0, 0.22, 0, 10).rotation.z = Math.PI / 2;
+  box(0.6, 0.06, 0.1, M.woodDark, kentongan, 0, 0.42, 0);
+  kentongan.visible = false;
+
+  // Belang, kucing Bu Sari
+  const cat = at('cat');
+  const orange = mat(0xd9822b, { emissive: 0x3a1c04 }), stripe = mat(0x6b3a10);
+  box(0.46, 0.26, 0.24, orange, cat, 0, 0.26, 0);
+  ball(0.16, orange, cat, 0, 0.5, 0.2);
+  [-0.09, 0.09].forEach((x) => mesh(new THREE.ConeGeometry(0.05, 0.12, 4), stripe, cat, x, 0.67, 0.2));
+  [-0.06, 0.06].forEach((x) => ball(0.025, M.herb, cat, x, 0.53, 0.35));
+  [-0.12, 0.05].forEach((z) => box(0.47, 0.27, 0.05, stripe, cat, 0, 0.26, z));
+  cyl(0.035, 0.045, 0.45, orange, cat, 0, 0.47, -0.24, 6).rotation.x = -0.6;
+  const catLight = new THREE.PointLight(0xffc27a, 3, 3.5);
+  catLight.position.set(0, 1, 0.6);
+  cat.add(catLight);
+  cat.visible = false;
+
   const points = (count, spread, y0, y1, color, size) => {
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) pos.set([(rnd() - 0.5) * spread, y0 + rnd() * (y1 - y0), (rnd() - 0.5) * spread], i * 3);
@@ -282,12 +368,13 @@ export function buildWorld(scene) {
 
   const obstacles = [
     [-9.4, -2.4, 1.6], [8.8, 1.2, 1.15], [-8.4, 8, 0.8], [2.7, -10, 1.15], [-2.7, -10, 1.15],
-    [-13, 3, 0.5], [-12, -6, 0.5], [12, -5, 0.5], [11, 7, 0.5], [13, 2, 0.5], [-4, 13, 0.5], [5, 12, 0.5], [9, 11, 0.5],
+    [-13, 3, 0.5], [-12, -6, 0.5], [12, -5, 0.5], [13, 6, 0.5], [13, 2, 0.5],
+    [5.6, -5, 1], [8.6, 7.4, 1], [11.6, -1.6, 0.6],
   ];
 
   let open = 0;
   return {
-    herb, obstacles,
+    herb, obstacles, cat, jejak, tali, goat, kentongan,
     gate: { opening: false },
     update(t, dt) {
       flames.forEach(({ flame, light, seed: s }) => {
@@ -298,6 +385,7 @@ export function buildWorld(scene) {
       fireflies.position.set(Math.sin(t * 0.25) * 0.8, Math.sin(t * 0.7) * 0.25, Math.cos(t * 0.2) * 0.8);
       fireflies.material.opacity = 0.65 + Math.sin(t * 3) * 0.3;
       herb.rotation.y = t * 0.5;
+      goatHead.rotation.z = Math.sin(t * 2.3) > 0 ? Math.sin(t * 12) * 0.08 : 0.3;
       if (this.gate.opening) open = Math.min(1, open + dt * 0.5);
       else open = 0;
       doors.forEach(({ hinge, side }) => (hinge.rotation.y = side * open * 1.7));

@@ -28,6 +28,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #quest h2{font-size:15px;color:var(--amber)}
 #objective{font-weight:700;margin:2px 0 8px}
 #inventory,#turns{font-size:12px;color:var(--muted)}
+#missions{list-style:none;margin-top:8px;border-top:1px solid var(--edge);padding-top:6px;font-size:12px}
+#missions li::before{content:"○ ";color:var(--amber)}
+#missions li.done{color:var(--muted);text-decoration:line-through}
+#missions li.done::before{content:"✓ "}
 .meter{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0}
 .meter div{height:100%;background:var(--amber);border-radius:9px;transition:width .4s}
 #tools{position:fixed;top:12px;right:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;font-size:13px}
@@ -62,6 +66,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #end{background:rgba(9,13,30,.45)}
 @media (max-width:640px){
   #quest{font-size:13px;padding:9px 11px}
+  #missions{font-size:11px}
   #mind{width:200px;font-size:12px}
   #log{max-height:18vh}
 }
@@ -78,6 +83,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
     <div class="meter" title="Sisa malam"><div id="night"></div></div>
     <div id="turns"></div>
     <div id="inventory"></div>
+    <ul id="missions"></ul>
   </div>
   <div id="tools">
     <button id="mindBtn" type="button">Pikiran NPC</button>
@@ -101,6 +107,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
   <div class="card">
     <h1>Gerbang Lentera</h1>
     <p>Adikmu demam tinggi. Obatnya ada di balik gerbang desa, dan gerbang itu ditutup sampai fajar.</p>
+    <p>Di luar gerbang ada warga lain yang juga sedang susah. Menolong mereka bisa membuka jalan lain.</p>
     <p>Tidak ada pilihan jawaban. <b>Ketik kalimatmu sendiri.</b> Warga desa membaca niat dan ketulusanmu, mengingat sikapmu, dan bereaksi.</p>
     <p class="small">Jalan: WASD, tombol panah, atau ketuk tanah. Bicara: E atau ketuk orangnya. Geser layar untuk memutar pandangan.<br>Ucapanmu dikirim ke layanan AI JEV untuk dibaca. Jangan ketik data pribadi.</p>
     <button id="startBtn" type="button">Masuk ke malam</button>

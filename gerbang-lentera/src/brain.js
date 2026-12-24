@@ -32,6 +32,9 @@ export const QUESTIONS = {
       surat: 'Surat keterangan tabib',
       daun: 'Daun sambiloto atau tanaman obat dan tempatnya',
       npc: 'Tentang lawan bicara itu sendiri',
+      kucing: 'Kucing yang hilang',
+      kentongan: 'Kentongan ronda yang hilang, pencurinya, atau apa yang dilihat',
+      teka_teki: 'Teka-teki atau jawabannya',
       lain: 'Hal lain',
     },
   },
@@ -80,7 +83,7 @@ export function localAnalyze(text) {
   return {
     niat,
     niatConf: 70,
-    topik: has(text, 'daun|sambiloto|tanaman') ? 'daun' : has(text, 'surat') ? 'surat' :
+    topik: has(text, 'kentongan') ? 'kentongan' : has(text, 'kucing|belang') ? 'kucing' : has(text, 'daun|sambiloto|tanaman') ? 'daun' : has(text, 'surat') ? 'surat' :
       sakit ? 'sakit' : has(text, 'gerbang|masuk|lewat') ? 'gerbang' : has(text, 'kamu|anda|bapak|ibu') ? 'npc' : 'lain',
     tulus: ['ancam', 'hina', 'suap'].includes(niat) ? 0.4 : has(text, 'tolong|mohon|maaf|adik|terima kasih') ? 2.3 : 1.7,
     sakit,
@@ -91,7 +94,19 @@ export function localAnalyze(text) {
   };
 }
 
-export async function analyze({ url, token, state, fetchImpl = fetch, timeoutMs = 9000 }) {
+/** Perkiraan cadangan untuk pertanyaan tambahan misi. */
+function localExtra(text, extra, accepted) {
+  const out = {};
+  if (extra.jawaban_benar) out.jawabanBenar = !!accepted && has(text, accepted);
+  if (extra.empati) out.empati = has(text, 'sabar|semoga|tenang|bantu|kasihan|prihatin|ikut sedih|ada apa|cemas') ? 2.5 : 1.2;
+  if (extra.tertuduh) {
+    out.tertuduh = ['kambing', 'tito', 'karso', 'sari', 'bram', 'ratna'].find((n) => has(text, n)) || 'tidak_menuduh';
+    out.adaBukti = has(text, 'jejak|tali|lihat|bukti|karena|saksi');
+  }
+  return out;
+}
+
+export async function analyze({ url, token, state, extra = {}, accepted, fetchImpl = fetch, timeoutMs = 9000 }) {
   const started = Date.now();
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), timeoutMs);
@@ -101,7 +116,7 @@ export async function analyze({ url, token, state, fetchImpl = fetch, timeoutMs 
     if (token) headers['X-API-Key'] = token;
     const res = await fetchImpl(url, {
       method: 'POST', headers, signal: abort.signal,
-      body: JSON.stringify({ state, questions: QUESTIONS }),
+      body: JSON.stringify({ state, questions: { ...QUESTIONS, ...extra } }),
     });
     const json = await res.json();
     const r = json.results;
@@ -115,11 +130,16 @@ export async function analyze({ url, token, state, fetchImpl = fetch, timeoutMs 
       gejala: r.gejala?.value === true,
       klaimPalsu: r.klaim_palsu?.value === true && r.klaim_palsu.confidence >= 65,
       bermakna: r.bermakna?.value !== false,
+      ...(r.jawaban_benar && { jawabanBenar: r.jawaban_benar.value === true && r.jawaban_benar.confidence >= 60 }),
+      ...(r.empati && { empati: Number(r.empati.value) }),
+      ...(r.tertuduh && { tertuduh: r.tertuduh.value }),
+      ...(r.ada_bukti && { adaBukti: r.ada_bukti.value === true }),
       source: 'jev',
       latency: Date.now() - started,
     };
   } catch (error) {
-    return { ...localAnalyze(state.ucapan_pemain_sekarang), latency: Date.now() - started, error: String(error.message || error) };
+    const text = state.ucapan_pemain_sekarang;
+    return { ...localAnalyze(text), ...localExtra(text, extra, accepted), latency: Date.now() - started, error: String(error.message || error) };
   } finally {
     clearTimeout(timer);
   }

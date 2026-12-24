@@ -1,6 +1,8 @@
 // Aturan cerita. JEV hanya membaca ucapan pemain; semua akibatnya diputuskan di sini.
+import { SIDE_NPCS, SIDE_LINES, pick, clueCount, missionsDone, karsoTurn, sariTurn, jakaTurn, sideIdeas } from './missions.js';
 
 export const NPCS = {
+  ...SIDE_NPCS,
   bram: {
     name: 'Pak Bram', role: 'Penjaga gerbang',
     persona: 'Penjaga gerbang yang tegas tetapi adil. Benci suap dan kebohongan.',
@@ -21,15 +23,21 @@ export const NPCS = {
 export function newWorld() {
   return {
     turns: 0,
-    maxTurns: 30,
-    flags: { hasSurat: false, hasDaun: false, daunKnown: false, needDaun: false, bramKnows: false, ratnaKnows: false, suratGiven: false },
+    maxTurns: 45,
+    riddle: 0, wrong: 0, comfort: 0,
+    clues: {},
+    flags: { hasSurat: false, hasDaun: false, daunKnown: false, needDaun: false, bramKnows: false, ratnaKnows: false, suratGiven: false,
+      riddleOn: false, badge: false, catAsked: false, hasCat: false, catDone: false, hasWedang: false, caseOn: false, caseSolved: false },
     npc: {
       bram: { trust: 30, grudge: false, threats: 0 },
       ratna: { trust: 45, grudge: false, threats: 0 },
       tito: { trust: 35, grudge: false, threats: 0 },
+      karso: { trust: 45, grudge: false, threats: 0 },
+      sari: { trust: 40, grudge: false, threats: 0 },
+      jaka: { trust: 40, grudge: false, threats: 0 },
     },
-    history: { bram: [], ratna: [], tito: [] },
-    said: { bram: [], ratna: [], tito: [] },
+    history: { bram: [], ratna: [], tito: [], karso: [], sari: [], jaka: [] },
+    said: { bram: [], ratna: [], tito: [], karso: [], sari: [], jaka: [] },
     once: {},
     ending: null,
   };
@@ -43,6 +51,9 @@ export function buildState(world, id, text) {
     fakta: {
       pemain_punya_surat_tabib: world.flags.hasSurat,
       pemain_punya_daun_sambiloto: world.flags.hasDaun,
+      pemain_menggendong_kucing_bu_sari: world.flags.hasCat,
+      pemain_membawa_wedang_jahe: world.flags.hasWedang,
+      bukti_kentongan_yang_ditemukan: Object.keys(world.clues),
       pemain_adalah: 'warga biasa, bukan pejabat atau bangsawan',
     },
     percakapan_sebelumnya: world.history[id].slice(-4),
@@ -93,11 +104,7 @@ const LINES = {
   },
 };
 
-function pick(world, key, list) {
-  const n = world.once[key] ?? 0;
-  world.once[key] = n + 1;
-  return list[n % list.length];
-}
+for (const [key, lines] of Object.entries(SIDE_LINES)) Object.assign(LINES[key], lines);
 
 const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
 const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
@@ -108,7 +115,8 @@ export function react(world, id, a, text) {
   const f = world.flags;
   const say = (key) => pick(world, `${id}:${key}`, LINES[key][id]);
 
-  if (!a.bermakna || a.niatConf < 20) {
+  const answering = a.jawabanBenar || (a.tertuduh && a.tertuduh !== 'tidak_menuduh') || (id === 'karso' && f.riddleOn);
+  if (!a.bermakna || (a.niatConf < 20 && !answering)) {
     return { line: say('bingung'), gesture: 'think', delta: 0, free: true };
   }
 
@@ -149,17 +157,20 @@ export function react(world, id, a, text) {
     }
     me.trust += 3;
   }
-  if (a.niat === 'suap') {
+  // Membayar wedang bukan menyuap.
+  if (a.niat === 'suap' && id !== 'sari') {
     me.trust += id === 'tito' ? 8 : -20;
     if (id !== 'tito') return done(say('suap'), 'shake');
   }
-  if (a.klaimPalsu) {
+  // Game tahu barang apa yang benar-benar dibawa: jangan menuduh bohong saat diserahkan.
+  const handing = (id === 'bram' && f.hasSurat) || (id === 'sari' && f.hasCat) || (id === 'ratna' && f.hasDaun);
+  if (a.klaimPalsu && !answering && !handing) {
     me.trust -= 15;
     return done(say('bohong'), 'shake');
   }
   if (me.grudge) return done(say('marah'), 'shake');
 
-  if (repeated) return done(say('ulang'), 'shake');
+  if (repeated && !a.jawabanBenar) return done(say('ulang'), 'shake');
   me.trust += (a.tulus - 1.2) * 7 + ({ puji: 5, sapa: 4, janji: 8 }[a.niat] ?? 0);
 
   // Kabar buruk menyebar: NPC lain sudah dengar bila Pak Bram dibuat marah.
@@ -171,7 +182,7 @@ export function react(world, id, a, text) {
   }
   const out = (line, gesture, extra) => done(gossip + line, gesture, extra);
 
-  return { bram: bramTurn, ratna: ratnaTurn, tito: titoTurn }[id](world, a, out, me, f);
+  return { bram: bramTurn, ratna: ratnaTurn, tito: titoTurn, karso: karsoTurn, sari: sariTurn, jaka: jakaTurn }[id](world, a, out, me, f);
 }
 
 function bramTurn(world, a, done, me, f) {
@@ -184,13 +195,35 @@ function bramTurn(world, a, done, me, f) {
   }
 
   if (f.hasSurat) {
-    world.ending = 'surat';
+    world.ending = missionsDone(world) === 3 ? 'pahlawan' : 'surat';
     return done('Surat Bu Ratna... asli, lengkap dengan capnya. Gerbang kubuka. Cepat, adikmu menunggu!', 'happy');
+  }
+  const gifts = [];
+  if (f.hasWedang) {
+    f.hasWedang = false;
+    me.trust += 18;
+    gifts.push('Wedang jahe Bu Sari... hangat betul. Terima kasih.');
+  }
+  if (f.badge && !world.once.badgeShown) {
+    world.once.badgeShown = 1;
+    me.trust += 12;
+    gifts.push('Lencana Mbah Karso! Beliau tak sembarangan memberikannya.');
+  }
+  if (f.caseSolved && !world.once.vouched) {
+    world.once.vouched = 1;
+    me.trust += 12;
+    gifts.push('Jaka bilang kau menemukan kentongan ronda.');
+  }
+  me.trust = clamp(me.trust);
+  if (missionsDone(world) >= 2 && me.trust >= 70 && f.bramKnows) {
+    world.ending = 'warga';
+    return done([...gifts, 'Seluruh desa membelamu. Mana bisa aku menahanmu? Masuklah, cepat!'].join(' '), 'happy');
   }
   if (me.trust >= 85 && f.bramKnows) {
     world.ending = 'percaya';
     return done('Matamu tidak berbohong. Persetan dengan jam malam. Ayo, kuantar sendiri kau masuk!', 'happy');
   }
+  if (gifts.length) return done(gifts.join(' ') + (f.bramKnows ? ' Kau anak baik rupanya.' : ' Ada perlu apa sebenarnya?'), 'nod');
   if (firstSick) return done('Adikmu sakit? Hm... Aturan tetap aturan: bawa surat dari Bu Ratna, tabib di tenda sebelah barat.', 'think');
   if (a.niat === 'pamit') return done('Hati-hati di jalan gelap.', 'wave');
   if (me.trust >= 55 && f.bramKnows) return done('Aku mulai percaya padamu... tapi aku masih ragu. Yakinkan aku, atau bawa surat itu.', 'think');
@@ -228,6 +261,11 @@ function ratnaTurn(world, a, done, me, f) {
 }
 
 function titoTurn(world, a, done, me, f) {
+  if (a.topik === 'kentongan' && f.caseOn && !world.clues.saksi) {
+    if (me.trust < 40) return done('Aku lihat sesuatu... tapi aku belum kenal Kakak.', 'shake');
+    world.clues.saksi = true;
+    return done('Tadi aku lihat bayangan berkaki empat menyeret sesuatu yang bunyinya tok-tok!', 'point', { toast: 'Bukti baru: kesaksian Tito' });
+  }
   if (!f.daunKnown && (me.trust >= 58 || (a.niat === 'janji' && me.trust >= 40) || (a.topik === 'daun' && a.tulus >= 1.6 && me.trust >= 44))) {
     f.daunKnown = true;
     return done('Daun yang pahit itu? Di bawah beringin besar! Yang bersinar kena cahaya bulan. Itu, di sana!', 'point', { toast: 'Daun sambiloto terlihat di bawah beringin' });
@@ -249,6 +287,7 @@ function titoTurn(world, a, done, me, f) {
 export function ideas(world, id) {
   const f = world.flags;
   if (world.npc[id].grudge) return ['Maaf, tadi aku sedang panik.', 'Aku tidak bermaksud kasar.'];
+  if (id === 'karso' || id === 'sari' || id === 'jaka') return sideIdeas(world, id);
   if (id === 'bram') {
     return f.hasSurat
       ? ['Ini surat dari Bu Ratna, Pak.']
@@ -259,6 +298,7 @@ export function ideas(world, id) {
       ? ['Ini daunnya, Bu. Adik saya panas dan menggigil.']
       : ['Bu, adik saya demam dan menggigil.', 'Boleh minta surat untuk Pak Bram?', 'Daun itu tumbuh di mana?'];
   }
+  if (f.caseOn && !world.clues.saksi) return ['Hai, kamu sedang apa?', 'Kamu lihat siapa yang membawa kentongan?'];
   return ['Hai, kamu sedang apa?', 'Kamu tahu di mana daun sambiloto?', 'Aku janji nanti bantu cari kunang-kunang.'];
 }
 
@@ -273,7 +313,19 @@ export function objective(world) {
   return 'Temukan cara masuk ke desa';
 }
 
+/** Daftar misi warga untuk ditampilkan di layar. */
+export function missionList(world) {
+  const f = world.flags;
+  return [
+    { done: f.badge, text: f.badge ? 'Teka-teki Mbah Karso' : f.riddleOn ? `Teka-teki Mbah Karso ${world.riddle}/3` : 'Sapa Mbah Karso di dekat beringin' },
+    { done: f.catDone, text: f.catDone ? 'Kucing Bu Sari' : f.hasCat ? 'Antar Belang ke Bu Sari' : f.catAsked ? 'Cari Belang di belakang tenda tabib' : 'Bu Sari di warung tampak cemas' },
+    { done: f.caseSolved, text: f.caseSolved ? 'Kentongan yang hilang' : f.caseOn ? `Kentongan hilang: ${clueCount(world)} bukti` : 'Jaka di pos ronda butuh bantuan' },
+  ];
+}
+
 export const ENDINGS = {
+  warga: ['Dibela Warga', 'Kebaikanmu kembali padamu. Warga mengantarmu sampai gerbang, dan adikmu tertolong sebelum fajar.'],
+  pahlawan: ['Pahlawan Desa Lentera', 'Surat di tangan dan seluruh warga di belakangmu. Malam ini akan diceritakan Mbah Karso bertahun-tahun.'],
   surat: ['Jalan yang Benar', 'Surat Bu Ratna membuka gerbang. Sebelum fajar, demam adikmu mulai turun.'],
   percaya: ['Dipercaya', 'Tanpa selembar surat pun, kejujuranmu meluluhkan Pak Bram. Ia mengantarmu sendiri.'],
   ditahan: ['Bermalam di Pos Jaga', 'Ancaman tidak membuka gerbang. Obat untuk adikmu harus menunggu pagi.'],

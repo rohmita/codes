@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { analyze } from './brain.js';
-import { NPCS, ENDINGS, newWorld, buildState, react, ideas, objective } from './story.js';
+import { NPCS, ENDINGS, newWorld, buildState, react, ideas, objective, missionList } from './story.js';
+import { RIDDLES, CLUES, extraQuestions, missionsDone } from './missions.js';
 import { SPOTS, buildWorld, makeCharacter, animateCharacter, setGesture } from './world3d.js';
 
 const CONFIG = window.JEV_CONFIG;
@@ -31,6 +32,9 @@ const npcs = {
   bram: makeCharacter({ shirt: 0x8a3b32, hair: 0x2a211c, scale: 1.15, kind: 'bram' }),
   ratna: makeCharacter({ shirt: 0x5b7f5f, hair: 0x9a9690, kind: 'ratna' }),
   tito: makeCharacter({ shirt: 0xd39b35, skin: 0xc68e66, scale: 0.72, kind: 'tito' }),
+  karso: makeCharacter({ shirt: 0x6d5a8c, hair: 0xd8d4cc, scale: 0.95, kind: 'karso' }),
+  sari: makeCharacter({ shirt: 0xb9566f, skin: 0xc99470, kind: 'sari' }),
+  jaka: makeCharacter({ shirt: 0x3d7a6a, scale: 1.05, kind: 'jaka' }),
 };
 scene.add(player.root);
 for (const [id, c] of Object.entries(npcs)) {
@@ -53,7 +57,14 @@ function reset() {
   player.root.position.set(SPOTS.start[0], 0, SPOTS.start[1]);
   player.root.rotation.y = Math.PI;
   player.gestureT = 0;
-  Object.values(npcs).forEach((c) => (c.gestureT = 0));
+  for (const [id, c] of Object.entries(npcs)) {
+    c.gestureT = 0;
+    c.root.position.set(SPOTS[id][0], 0, SPOTS[id][1]);
+    c.root.rotation.y = 0;
+  }
+  env.cat.position.set(SPOTS.cat[0], 0, SPOTS.cat[1]);
+  env.kentongan.visible = false;
+  syncItems();
   env.gate.opening = false;
   env.herb.visible = false;
   yaw = 0;
@@ -77,7 +88,7 @@ function tone(freq, dur = 0.09, type = 'triangle', gain = 0.05, delay = 0) {
   o.start(t);
   o.stop(t + dur);
 }
-const voice = { bram: 150, ratna: 330, tito: 520 };
+const voice = { bram: 150, ratna: 330, tito: 520, karso: 190, sari: 300, jaka: 240 };
 function babble(id, text) {
   for (let i = 0; i < Math.min(9, Math.ceil(text.length / 8)); i++) tone(voice[id] * (1 + (i % 3) * 0.08), 0.06, 'square', 0.018, i * 0.085);
 }
@@ -119,7 +130,10 @@ function updateHud() {
   $('#objective').textContent = objective(world);
   $('#night').style.width = `${Math.max(0, 100 - (world.turns / world.maxTurns) * 100)}%`;
   $('#turns').textContent = `${world.maxTurns - world.turns} ucapan sebelum fajar`;
-  const inv = [world.flags.hasDaun && 'Daun sambiloto', world.flags.hasSurat && 'Surat tabib'].filter(Boolean);
+  const f = world.flags;
+  const inv = [f.hasDaun && 'Daun sambiloto', f.hasSurat && 'Surat tabib', f.hasCat && 'Si Belang', f.hasWedang && 'Wedang jahe', f.badge && 'Lencana dongeng'].filter(Boolean);
+  $('#missions').textContent = '';
+  missionList(world).forEach((m) => $('#missions').append(el('li', m.done ? 'done' : '', m.text)));
   $('#inventory').textContent = inv.length ? inv.join(' · ') : 'Tas kosong';
   for (const id of Object.keys(npcs)) {
     const bar = bubbles[id].tag.querySelector('s');
@@ -149,6 +163,9 @@ function showMind(id, a, delta) {
   row('Topik', a.topik);
   const flags = [a.sakit && 'ada yang sakit', a.gejala && 'menyebut gejala', a.klaimPalsu && 'klaim palsu', !a.bermakna && 'tidak bermakna'].filter(Boolean);
   row('Catatan', flags.join(', ') || '-');
+  if (a.jawabanBenar !== undefined) row('Jawaban teka-teki', a.jawabanBenar ? 'benar' : 'belum');
+  if (a.empati !== undefined) row('Empati', `${a.empati.toFixed(1)} / 3`, (a.empati / 3) * 100);
+  if (a.tertuduh && a.tertuduh !== 'tidak_menuduh') row('Tuduhan', `${a.tertuduh}${a.adaBukti ? ', dengan alasan' : ', tanpa alasan'}`);
   row(`Kepercayaan ${NPCS[id].name}`, `${world.npc[id].trust} (${delta >= 0 ? '+' : ''}${delta})`, world.npc[id].trust);
   row('Sumber', a.source === 'jev' ? `JEV · ${(a.latency / 1000).toFixed(1)} dtk` : 'Otak cadangan (JEV tak terjangkau)');
 }
@@ -216,7 +233,10 @@ async function send(text) {
   say(id, '…', 30);
   const pending = line(NPCS[id].name, 'sedang menimbang…', 'them pending');
   const current = world;
-  const a = await analyze({ url: CONFIG.url, token: CONFIG.token, state: buildState(world, id, text) });
+  const a = await analyze({
+    url: CONFIG.url, token: CONFIG.token, state: buildState(world, id, text),
+    extra: extraQuestions(world, id), accepted: id === 'karso' ? RIDDLES[world.riddle]?.words : undefined,
+  });
   pending.remove();
   if (world !== current) return; // permainan sudah diulang
   if (a.source === 'jev') { stats.jev++; stats.latency += a.latency; } else {
@@ -233,7 +253,7 @@ async function send(text) {
   if (r.delta >= 8) chime([660, 880]);
   if (r.delta <= -8) chime([220, 160]);
   if (r.toast) { toast(r.toast); chime([523, 659, 784]); }
-  env.herb.visible = world.flags.daunKnown && !world.flags.hasDaun && !world.flags.suratGiven;
+  syncItems();
   updateHud();
   renderIdeas();
   busy = false;
@@ -242,9 +262,16 @@ async function send(text) {
 }
 
 function finish() {
-  const good = world.ending === 'surat' || world.ending === 'percaya';
+  const good = !['ditahan', 'terlambat'].includes(world.ending);
   if (good) {
     env.gate.opening = true;
+    // Warga yang dibantu ikut berkumpul di gerbang.
+    const helpers = [world.flags.badge && 'karso', world.flags.catDone && 'sari', world.flags.caseSolved && 'jaka'].filter(Boolean);
+    helpers.forEach((id, i) => {
+      npcs[id].root.position.set([-2.4, -3.6, 4][i], 0, -6.8);
+      npcs[id].root.rotation.y = 0;
+      setGesture(npcs[id], 'happy', 8);
+    });
     setGesture(player, 'happy', 6);
     chime([523, 659, 784, 1047]);
   }
@@ -256,7 +283,7 @@ function finish() {
     $('#endTitle').textContent = title;
     $('#endText').textContent = text;
     const avg = stats.jev ? (stats.latency / stats.jev / 1000).toFixed(1) : '-';
-    $('#endStats').textContent = `${world.turns} ucapan · ${stats.jev} dibaca JEV (rata-rata ${avg} dtk) · ${stats.local} otak cadangan`;
+    $('#endStats').textContent = `${missionsDone(world)} dari 3 misi warga · ${world.turns} ucapan · ${stats.jev} dibaca JEV (rata-rata ${avg} dtk) · ${stats.local} otak cadangan`;
     $('#end').hidden = false;
   }, good ? 4200 : 2600);
 }
@@ -270,15 +297,33 @@ function nearest() {
   }
   return best;
 }
-const herbNear = () => env.herb.visible && env.herb.position.distanceTo(player.root.position) < 1.8;
+const found = (clue) => () => {
+  world.clues[clue] = true;
+  toast(`Bukti: ${CLUES[clue]}`);
+};
+const ITEMS = [
+  { node: env.herb, label: 'Petik daun sambiloto', ready: () => env.herb.visible, take: () => { world.flags.hasDaun = true; toast('Kamu memetik daun sambiloto'); } },
+  { node: env.cat, label: 'Gendong si Belang', ready: () => env.cat.visible && !world.flags.hasCat, take: () => { world.flags.hasCat = true; toast('Belang ikut bersamamu. Antar ke Bu Sari'); } },
+  { node: env.jejak, label: 'Periksa jejak', ready: () => world.flags.caseOn && !world.clues.jejak, take: found('jejak') },
+  { node: env.tali, label: 'Periksa tali', ready: () => env.tali.visible && !world.clues.tali, take: found('tali') },
+  { node: env.goat, label: 'Perhatikan kambing', ready: () => world.flags.caseOn && !world.clues.kambing, take: found('kambing') },
+];
+const itemNear = () => ITEMS.find((i) => i.ready() && i.node.position.distanceTo(player.root.position) < 1.8);
+function syncItems() {
+  const f = world.flags;
+  env.herb.visible = f.daunKnown && !f.hasDaun && !f.suratGiven;
+  env.cat.visible = f.catAsked && !f.catDone;
+  env.tali.visible = f.caseOn && !f.caseSolved;
+  env.kentongan.visible = f.caseSolved;
+}
 function act() {
   if (!playing || talking || world.ending) return;
-  if (herbNear()) {
-    world.flags.hasDaun = true;
-    env.herb.visible = false;
+  const item = itemNear();
+  if (item) {
+    item.take();
     setGesture(player, 'give', 1);
-    toast('Kamu memetik daun sambiloto');
     chime([587, 880]);
+    syncItems();
     updateHud();
     return;
   }
@@ -384,6 +429,13 @@ function frame(now) {
   animateCharacter(player, t, dt, moving);
   Object.values(npcs).forEach((c) => animateCharacter(c, t, dt, false));
   env.update(t, dt);
+  if (world.flags.hasCat) {
+    // Belang mengikuti di belakang pemain.
+    const heading = player.root.rotation.y;
+    v.set(player.root.position.x - Math.sin(heading) * 0.9, 0, player.root.position.z - Math.cos(heading) * 0.9);
+    env.cat.position.lerp(v, 1 - Math.exp(-dt * 5));
+    env.cat.rotation.y = heading;
+  }
 
   const w = canvas.clientWidth, h = canvas.clientHeight;
   const size = renderer.getSize(new THREE.Vector2());
@@ -423,7 +475,7 @@ function frame(now) {
     place(bubbles[id].tag, c, 2.35, playing && (!talking || talking === id));
     place(bubbles[id].bubble, c, 2.75, playing && talking !== id && now < bubbles[id].until);
   }
-  const near = playing && !talking && !world.ending ? (herbNear() ? 'Petik daun sambiloto' : nearest() && `Bicara dengan ${NPCS[nearest()].name}`) : null;
+  const near = playing && !talking && !world.ending ? (itemNear()?.label ?? (nearest() && `Bicara dengan ${NPCS[nearest()].name}`)) : null;
   $('#prompt').hidden = !near;
   if (near) $('#prompt').textContent = `${near}  (E)`;
   renderer.render(scene, camera);

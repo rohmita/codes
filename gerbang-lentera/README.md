@@ -26,15 +26,36 @@ Jika API tidak terjangkau, game tetap jalan dengan pembaca kata kunci sederhana 
 | Bagian | Diputuskan oleh |
 |---|---|
 | Niat, ketulusan, topik, menyebut sakit/gejala, klaim palsu | JEV (satu panggilan per ucapan) |
-| Kepercayaan NPC, ingatan, syarat gerbang terbuka, akhir cerita | Kode di `src/story.js` |
-| Kalimat NPC | Ditulis di `src/story.js` (JEV tidak membuat teks) |
+| Jawaban teka-teki, empati, siapa yang dituduh dan alasannya | JEV (pertanyaan tambahan pada NPC tertentu) |
+| Kepercayaan NPC, ingatan, syarat gerbang terbuka, akhir cerita | Kode di `src/story.js` dan `src/missions.js` |
+| Kalimat NPC | Ditulis di dua file itu (JEV tidak membuat teks) |
+
+## Warga dan misi
+
+| Warga | Tempat | Misi | Hadiah |
+|---|---|---|---|
+| Pak Bram | gerbang | membuka gerbang (tujuan utama) | |
+| Bu Ratna | tenda barat | surat tabib | surat |
+| Tito | sumur | tempat daun, saksi kentongan | petunjuk |
+| Mbah Karso | beringin | tiga teka-teki | lencana dongeng |
+| Bu Sari | warung dekat gerbang | hibur, lalu cari kucingnya | wedang jahe |
+| Jaka | pos ronda | kentongan yang hilang | jaminan peronda |
+
+Hadiah dari tiga misi terakhir menaikkan kepercayaan Pak Bram.
 
 ## Bocoran jalan cerita
 
-1. **Lewat surat:** dapatkan petunjuk daun dari Tito (sapa dulu, baru tanya), petik di bawah beringin, jelaskan gejala adik pada Bu Ratna, tunjukkan surat pada Pak Bram.
-2. **Lewat kepercayaan:** yakinkan Pak Bram dengan jujur dan sopan sampai kepercayaannya sangat tinggi.
+Lewati bagian ini jika ingin bermain dulu.
 
-Dua ancaman pada Pak Bram berakhir di pos jaga. Lebih dari 30 ucapan, fajar tiba.
+- **Surat:** sapa Tito lalu tanya daun, petik di bawah beringin, jelaskan gejala adik pada Bu Ratna, tunjukkan surat pada Pak Bram.
+- **Dibela Warga:** selesaikan minimal dua misi warga, lalu jelaskan pada Pak Bram bahwa adikmu sakit.
+- **Pahlawan Desa:** selesaikan tiga misi warga, lalu tunjukkan surat.
+- **Dipercaya:** yakinkan Pak Bram dengan jujur sampai kepercayaannya sangat tinggi.
+- **Teka-teki:** bayangan, lubang, kendi atau botol.
+- **Belang:** ada di belakang tenda tabib, setelah Bu Sari bercerita.
+- **Kentongan:** kumpulkan sedikitnya dua bukti (sumur, pos ronda, kambing, Tito), lalu sebut kambing beserta buktinya.
+
+Dua ancaman pada Pak Bram berakhir di pos jaga. Lebih dari 45 ucapan, fajar tiba.
 
 ## Mengubah game
 
@@ -42,4 +63,4 @@ Dua ancaman pada Pak Bram berakhir di pos jaga. Lebih dari 30 ucapan, fajar tiba
 npm install && npm run build
 ```
 
-Cerita dan dialog: `src/story.js`. Pertanyaan untuk JEV: `src/brain.js`. Dunia 3D: `src/world3d.js`.
+Cerita dan dialog: `src/story.js` dan `src/missions.js`. Pertanyaan untuk JEV: `src/brain.js`. Dunia 3D: `src/world3d.js`.
