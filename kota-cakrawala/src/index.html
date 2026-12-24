@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Cakrawala: Kota Pintar</title>
+<meta name="description" content="Jelajahi kota 3D, pecahkan misi matematika, logika, IPA, dan STEM, lalu mengobrol dengan tokoh AI.">
+<meta name="author" content="@mtamim">
+<meta name="theme-color" content="#1d1238">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="dunia" aria-label="Kota Cakrawala"></canvas>
+<div id="gel"></div>
+<div id="hud">
+  <div id="tujuan" role="status" hidden></div>
+  <button id="mini" type="button" aria-label="Buka peta"><canvas width="300" height="300"></canvas><span id="lokasi"></span></button>
+  <div id="kanan"><div class="atas"><span id="jam"></span><button id="bnadi" class="bulat" type="button" data-i="robot" aria-label="Mengobrol dengan NADI" title="Mengobrol dengan NADI (T)"></button><button id="bhp" class="bulat" type="button" data-i="hp" aria-label="Buka ponsel" title="Ponsel (Esc)"></button></div><span id="koin"></span><div id="bintang" role="img" hidden></div></div>
+  <div id="kabar"></div>
+  <div id="laju" hidden><b>0</b><span>km/jam</span><em>60</em></div>
+  <div id="sentuh"><div id="stik"><i></i></div>
+    <div class="tbl">
+      <button type="button" class="kk" data-t="kamera" data-i="kamera" aria-label="Jarak kamera"></button><button type="button" class="kk" data-t="mobil" data-i="mobil">Mobil</button>
+      <button type="button" class="kk" data-t="aksi" data-i="bicara">Bicara</button><button type="button" class="kk gd" data-t="lompat" data-i="lompat">Lompat</button>
+      <button type="button" class="nk" data-t="kamera" data-i="kamera" aria-label="Jarak kamera"></button><button type="button" class="nk" data-t="mobil" data-i="keluar">Turun</button>
+      <button type="button" class="nk" data-t="mundur" data-i="mundur">Rem</button><button type="button" class="nk gd" data-t="gas" data-i="gas">Gas</button>
+    </div></div>
+  <button id="aksi" type="button" hidden></button>
+</div>
+<div id="spanduk"></div>
+<div id="menu" hidden></div>
+<div id="muat">Membangun kota</div>
+<noscript>Permainan ini membutuhkan JavaScript.</noscript>
+<script>/*JS*/</script>
+</body>
+</html>

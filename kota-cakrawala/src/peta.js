@@ -1,0 +1,6 @@
+import { sdfPulau, nodeX, MERCU } from './city.js';
+export { sdfPulau, nodeX };
+export const sdfMercuUI = (x, z) => Math.hypot(x - MERCU.x, z - MERCU.z) - MERCU.r;
+export const JENIS_BLOK = [['energi', 'turbin', 'gudang', 'bengkel', 'pelabuhan', 'gudang'], ['rumah', 'rumah', 'kantor', 'menara', 'kantor', 'gudang'], ['sekolah', 'rumah', 'kantor', 'menara', 'menara', 'rs'], ['rumah', 'sains', 'balai', 'menara', 'perpus', 'kantor'], ['kebun', 'rumah', 'pasar', 'toko', 'toko', 'taman'], ['kebun2', 'toko', 'hotel', 'plaza', 'hotel', 'parkir']];
+export const KAWASAN = { energi: 'Ladang Energi', turbin: 'Bukit Angin', gudang: 'Kawasan Industri', bengkel: 'Bengkel Robot', pelabuhan: 'Pelabuhan', rumah: 'Kampung Teduh', kantor: 'Pusat Kota', menara: 'Pusat Kota', sekolah: 'Sekolah Cakrawala', rs: 'Rumah Sakit', sains: 'Taman Sains', balai: 'Balai Kota', perpus: 'Perpustakaan', kebun: 'Kebun Kota', kebun2: 'Sawah Kota', pasar: 'Pasar Rejeki', toko: 'Jalan Toko', taman: 'Taman Danau', hotel: 'Tepi Pantai', plaza: 'Plaza Senja', parkir: 'Tepi Pantai' };
+export const kawasan = (x, z) => x > 206 ? (x > 262 ? 'Pulau Mercusuar' : 'Jembatan Damar') : z > 199 ? 'Pantai Cakrawala' : Math.abs(x) < 192 && Math.abs(z) < 192 ? KAWASAN[JENIS_BLOK[Math.floor((z + 192) / 64)][Math.floor((x + 192) / 64)]] : 'Jalan Lingkar';
