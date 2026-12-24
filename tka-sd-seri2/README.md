@@ -5,8 +5,8 @@ Soal baru, tidak mengulang Seri 1. Buka `index.html` di peramban, satu file, tan
 | Mata pelajaran | Soal |
 |---|---|
 | Matematika | 117 |
-| Bahasa Indonesia | 110 (16 bacaan) |
-| IPA | 109 |
+| Bahasa Indonesia | 117 (16 bacaan) |
+| IPA | 112 |
 
 Fiturnya sama dengan versi 1 (`../tka-sd/README.md`). Data disimpan terpisah dari Seri 1:
 `tka-seri2-mtk.v1`, `tka-seri2-bindo.v1`, `tka-seri2-ipa.v1`, dan `tka-seri2.v1`.

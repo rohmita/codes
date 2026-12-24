@@ -239,4 +239,12 @@ LEPAS = [
     t("H", "Tentukan benar atau salah penggunaan kata depan berikut (pilih Benar bila sudah tepat).", [("Ibu pergi ke pasar.", True), ("Buku itu disimpan di lemari.", True), ("Kami berasal darisana.", False)], "Seharusnya ditulis dari sana."),
     p("H", "\"Pertama, siapkan air hangat. ... , masukkan teh ke dalam teko.\" Kata yang tepat adalah ....", ["Kemudian", "Namun", "Padahal", "Sebab"], "Kemudian menunjukkan urutan langkah."),
     p("H", "Ringkasan yang tepat untuk kalimat \"Setiap Jumat, warga Desa Sari bersama-sama menyapu jalan, membersihkan selokan, dan memangkas rumput.\" adalah ....", ["Warga Desa Sari rutin bekerja bakti setiap Jumat.", "Desa Sari memiliki banyak rumput.", "Selokan Desa Sari sangat panjang.", "Warga menyapu jalan pada hari Minggu."], "Ringkasan memuat pokok: siapa, apa, dan kapan."),
+    # soal mudah tambahan
+    p("L", 'Sinonim kata "sukar" adalah ....', ['sulit', 'mudah', 'ringan', 'lancar'], 'Sukar sama artinya dengan sulit.'),
+    p("L", 'Antonim kata "panjang" adalah ....', ['pendek', 'lebar', 'tinggi', 'luas'], 'Lawan kata panjang adalah pendek.'),
+    p("L", '"... kita akan berkunjung ke museum?" Kata tanya yang tepat untuk menanyakan waktu adalah ....', ['Kapan', 'Siapa', 'Di mana', 'Apa'], 'Kapan dipakai untuk menanyakan waktu.'),
+    p("L", '"Ina suka membaca. ... sering meminjam buku di perpustakaan." Kata ganti yang tepat adalah ....', ['Ia', 'Kami', 'Kamu', 'Aku'], 'Ia menggantikan orang yang dibicarakan.'),
+    p("L", 'Penulisan nama orang yang tepat terdapat pada kalimat ....', ['Paman saya bernama Budi Santoso.', 'Paman saya bernama budi santoso.', 'Paman saya bernama Budi santoso.', 'Paman saya bernama budi Santoso.'], 'Setiap kata pada nama orang diawali huruf kapital.'),
+    p("L", 'Ucapan yang tepat saat akan lewat di depan orang yang lebih tua adalah ....', ['Permisi, Pak.', 'Terima kasih, Pak.', 'Selamat tidur, Pak.', 'Sampai jumpa, Pak.'], 'Permisi diucapkan untuk meminta izin lewat.'),
+    p("L", 'Kata berimbuhan yang berarti "orang yang menulis" adalah ....', ['penulis', 'tulisan', 'menulis', 'tertulis'], 'Awalan pe- dapat bermakna orang yang melakukan.'),
 ]

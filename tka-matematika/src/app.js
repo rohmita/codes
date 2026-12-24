@@ -5,6 +5,14 @@ const BANYAK = MAPEL.length > 1;
 const KUNCI_UMUM = DB.kunci || "tka-sd.v1";   // mapel terakhir dan nama, khusus aplikasi gabungan
 const SERI = DB.seri ? ` ${DB.seri}` : "";
 const JUMLAH = 20, HOTS = 13, DETIK_UJIAN = 40 * 60;
+// Mudah = soal LOTS saja, Sulit = soal HOTS saja, Campuran = keduanya
+const TINGKAT = {
+  mudah:    {nama: "Mudah",    ikon: "🟢", ket: `${JUMLAH} soal dasar (LOTS)`, bacaan: "6 bacaan (2 soal tiap bacaan) dan 8 soal kebahasaan"},
+  sulit:    {nama: "Sulit",    ikon: "🔴", ket: `${JUMLAH} soal penalaran (HOTS)`, bacaan: "5 bacaan (3 soal tiap bacaan) dan 5 soal kebahasaan"},
+  campuran: {nama: "Campuran", ikon: "🟡", ket: `${JUMLAH - HOTS} mudah dan ${HOTS} sulit`, bacaan: "3 bacaan (5 soal tiap bacaan) dan 5 soal kebahasaan"},
+};
+const LEVEL = {mudah: "L", sulit: "H"};
+const tingkatSesi = s => s.jenis === "ulang" ? "" : TINGKAT[s.tingkat || "campuran"].nama;   // sesi lama = campuran
 const SOAL = new Map(MAPEL.flatMap(m => m.soal).map(s => [s.id, s]));
 const BACAAN = Object.assign({}, ...MAPEL.map(m => m.bacaan));
 const HURUF = "ABCDE";
@@ -15,13 +23,14 @@ const dialog = document.getElementById("dialog");
 
 /* ---------------------------------------------------------------- penyimpanan */
 // skema: naikkan bila bentuk data berubah, lalu ubah data lama di muat()
-const kosong = () => ({skema: 1, nama: "", kelas: 4, mode: "latihan", sesi: null, riwayat: [], dilihat: {}, aktivitas: []});
+const kosong = () => ({skema: 1, nama: "", kelas: 4, mode: "latihan", tingkat: "campuran", sesi: null, riwayat: [], dilihat: {}, aktivitas: []});
 let simpanGagal = false;
 function muat(m) {
   try {
     const d = Object.assign(kosong(), JSON.parse(localStorage.getItem(m.cfg.kunci) || "{}"));
     const sah = s => s && Array.isArray(s.soal) && s.soal.length && s.soal.every(x => SOAL.has(x.id));
     if (!sah(d.sesi)) d.sesi = null;
+    if (!TINGKAT[d.tingkat]) d.tingkat = "campuran";
     d.riwayat = d.riwayat.filter(sah);
     if (!d.status) {                          // data lama belum punya tanda: hitung dari riwayat
       d.status = {};
@@ -89,25 +98,32 @@ function pilihDari(daftar, n) {
     for (const a of antre) if (a.length && hasil.length < n) hasil.push(a.shift());
   return hasil;
 }
-function paketBacaan() {
+function paketBacaan(tingkat) {
+  const saring = LEVEL[tingkat];
   const lihatnya = s => data.dilihat[s.id] || 0;
   const grup = new Map();
-  for (const s of M.soal) if (s.bc) { if (!grup.has(s.bc)) grup.set(s.bc, []); grup.get(s.bc).push(s); }
+  for (const s of M.soal) if (s.bc && (!saring || s.l === saring)) { if (!grup.has(s.bc)) grup.set(s.bc, []); grup.get(s.bc).push(s); }
   const urut = acak([...grup.values()]).sort((a, b) => a.reduce((n, s) => n + lihatnya(s), 0) - b.reduce((n, s) => n + lihatnya(s), 0));
+  const [banyak, lepasH, lepasL] = {mudah: [6, 0, 8], sulit: [5, 5, 0], campuran: [3, 4, 1]}[tingkat];
   const pilih = [urut.find(g => g[0].t === "Teks Informasi"), urut.find(g => g[0].t === "Teks Sastra")];
-  pilih.push(urut.find(g => !pilih.includes(g)));
+  while (pilih.length < banyak) {             // jaga teks informasi dan sastra tetap seimbang
+    const sisa = urut.filter(g => !pilih.includes(g));
+    const n = jenis => pilih.filter(g => g[0].t === jenis).length;
+    pilih.push(sisa.find(g => n(g[0].t) <= n(g[0].t === "Teks Sastra" ? "Teks Informasi" : "Teks Sastra")) || sisa[0]);
+  }
   const lepas = M.soal.filter(s => !s.bc);
   return [...acak(pilih).flat(),
-          ...acak([...pilihDari(lepas.filter(s => s.l === "H"), 4), ...pilihDari(lepas.filter(s => s.l === "L"), 1)])];
+          ...acak([...pilihDari(lepas.filter(s => s.l === "H"), lepasH), ...pilihDari(lepas.filter(s => s.l === "L"), lepasL)])];
 }
-function paketSoal(kelas) {
-  if (CFG.bacaan) return paketBacaan();
+function paketSoal(kelas, tingkat) {
+  if (CFG.bacaan) return paketBacaan(tingkat);
   // k = null berarti seluruh bank
   const bagian = !CFG.kelas ? [[null, JUMLAH, HOTS]] : kelas ? [[kelas, JUMLAH, HOTS]] : [[4, 7, 4], [5, 7, 5], [6, 6, 4]];
   const hasil = [];
   for (const [k, n, h] of bagian) {
     const pool = M.soal.filter(s => k === null || s.k === k);
-    hasil.push(...pilihDari(pool.filter(s => s.l === "H"), h), ...pilihDari(pool.filter(s => s.l === "L"), n - h));
+    const sulit = tingkat === "mudah" ? 0 : tingkat === "sulit" ? n : h;
+    hasil.push(...pilihDari(pool.filter(s => s.l === "H"), sulit), ...pilihDari(pool.filter(s => s.l === "L"), n - sulit));
   }
   return acak(hasil);
 }
@@ -123,10 +139,10 @@ function isiHitung() {
   const n = MAPEL.reduce((a, _, i) => a + jumlahPerlu(i), 0), el = document.getElementById("hitung");
   el.textContent = n; el.hidden = !n;
 }
-function mulai(daftar, kelas, mode, jenis = "baru") {
+function mulai(daftar, kelas, mode, tingkat, jenis = "baru") {
   if (data.sesi) catatAktivitas("buang");
-  catatAktivitas("mulai", {n: daftar.length, mode, ulang: jenis === "ulang"});
-  data.sesi = {id: Date.now(), kelas, mode, jenis, soal: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})),
+  catatAktivitas("mulai", {n: daftar.length, mode, tingkat, ulang: jenis === "ulang"});
+  data.sesi = {id: Date.now(), kelas, mode, tingkat, jenis, soal: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})),
                jawab: {}, ragu: {}, cek: {}, idx: 0, detik: 0};
   for (const s of daftar) data.dilihat[s.id] = (data.dilihat[s.id] || 0) + 1;
   simpan();
@@ -164,7 +180,7 @@ function selesaikan() {
   s.nama = data.nama;
   s.soal.forEach((x, i) => { if (!s.cek[i]) catat(data, x.id, betul(SOAL.get(x.id), s.jawab[i]), s.selesai); });
   const r = rekap(s);
-  catatAktivitas("selesai", {n: r.n, benar: r.benar, skor: r.skor, mode: s.mode, ulang: s.jenis === "ulang"});
+  catatAktivitas("selesai", {n: r.n, benar: r.benar, skor: r.skor, mode: s.mode, tingkat: s.tingkat, ulang: s.jenis === "ulang"});
   data.riwayat.unshift(s);
   data.riwayat.length = Math.min(data.riwayat.length, 100);
   data.sesi = null;
@@ -189,14 +205,15 @@ function tampilBeranda() {
   const hitung = k => M.soal.filter(s => !k || s.k === k);
   const kartuKelas = [4, 5, 6, 0].map(k => {
     const pool = hitung(k), sudah = pool.filter(s => data.dilihat[s.id]).length;
-    const nilai = sesiBaru(data).filter(r => r.kelas === k).map(r => rekap(r).skor);
+    const nilai = sesiBaru(data).filter(r => r.kelas === k && (r.tingkat || "campuran") === data.tingkat).map(r => rekap(r).skor);
     return `<button class="pilih ${data.kelas === k ? "aktif" : ""}" data-aksi="kelas" data-nilai="${k}" aria-pressed="${data.kelas === k}">
       <strong>${NAMA_KELAS(k)}</strong><span class="pudar">${pool.length} soal · sudah dicoba ${sudah}</span>
       <span class="bar"><i style="width:${sudah / pool.length * 100}%"></i></span>
-      <span class="pudar">Skor terbaik: ${nilai.length ? Math.max(...nilai) : "–"}</span></button>`;
+      <span class="pudar">Skor terbaik (${TINGKAT[data.tingkat].nama}): ${nilai.length ? Math.max(...nilai) : "–"}</span></button>`;
   }).join("");
   const s = data.sesi;
-  const skor = sesiBaru(data).map(r => rekap(r).skor);
+  const terbaik = d => sesiBaru(d).filter(r => (r.tingkat || "campuran") === data.tingkat).map(r => rekap(r).skor);
+  const skor = terbaik(data), namaTingkat = TINGKAT[data.tingkat].nama;
   const kemajuan = i => {
     const n = MAPEL[i].soal.length, k = jumlahKuasai(i), p = jumlahPerlu(i);
     return `<span class="pudar">✅ ${k} benar · 🔁 ${p} perlu dipelajari</span>
@@ -204,27 +221,29 @@ function tampilBeranda() {
   };
   const kartuMapel = !BANYAK ? "" : MAPEL.map((m, i) => {
     const d = SIMPANAN[i];
-    const nilai = sesiBaru(d).map(r => rekap(r).skor);
+    const nilai = terbaik(d);
     return `<button class="pilih ${m === M ? "aktif" : ""}" data-aksi="mapel" data-nilai="${i}" aria-pressed="${m === M}">
       <strong>${m.cfg.logo} ${m.cfg.mapel}</strong><span class="pudar">${m.soal.length} soal</span>
       ${kemajuan(i)}
-      <span class="pudar">Skor terbaik: ${nilai.length ? Math.max(...nilai) : "–"}</span>${d.sesi ? `<span class="label H">Belum selesai</span>` : ""}</button>`;
+      <span class="pudar">Skor terbaik (${namaTingkat}): ${nilai.length ? Math.max(...nilai) : "–"}</span>${d.sesi ? `<span class="label H">Belum selesai</span>` : ""}</button>`;
   }).join("");
   const langkah = [];
   const judulLangkah = t => `<h2>${BANYAK || CFG.kelas ? `${langkah.push(t)}. ` : ""}${t}</h2>`;
   let pilihan = "";
   if (BANYAK) pilihan += `${judulLangkah("Pilih mata pelajaran")}<div class="kisi-kelas">${kartuMapel}</div>`;
   if (CFG.kelas) pilihan += `${judulLangkah("Pilih kelas")}<div class="kisi-kelas">${kartuKelas}</div>`;
-  else if (!BANYAK) pilihan += `<p class="pudar">Bank soal: <b>${M.soal.length}</b> · skor terbaik <b>${skor.length ? Math.max(...skor) : "–"}</b></p>
+  else if (!BANYAK) pilihan += `<p class="pudar">Bank soal: <b>${M.soal.length}</b> · skor terbaik (${namaTingkat}) <b>${skor.length ? Math.max(...skor) : "–"}</b></p>
     <p>${kemajuan(0)}</p>`;
+  pilihan += `${judulLangkah("Pilih tingkat soal")}<div class="kisi-kelas">${Object.entries(TINGKAT).map(([k, t]) =>
+    `<button class="pilih ${data.tingkat === k ? "aktif" : ""}" data-aksi="tingkat" data-nilai="${k}" aria-pressed="${data.tingkat === k}"><strong>${t.ikon} ${t.nama}</strong><span class="pudar">${CFG.bacaan ? t.bacaan : t.ket}</span></button>`).join("")}</div>`;
   pilihan += judulLangkah("Pilih cara berlatih");
   app.innerHTML = `${peringatan()}
   ${s ? `<div class="kartu deret" style="justify-content:space-between;border-color:var(--kuning)">
-      <div><b>Latihan belum selesai</b><div class="pudar">${sebutan(s.kelas)} · mode ${s.mode} · soal ${s.idx + 1} dari ${s.soal.length}</div></div>
+      <div><b>Latihan belum selesai</b><div class="pudar">${[sebutan(s.kelas), tingkatSesi(s), `mode ${s.mode}`].filter(Boolean).join(" · ")} · soal ${s.idx + 1} dari ${s.soal.length}</div></div>
       <div class="deret"><button data-aksi="buang">Buang</button><button class="primer" data-aksi="lanjut">Lanjutkan</button></div></div>` : ""}
   <div class="kartu">
     <h1>${BANYAK ? "Siap berlatih? 🎯" : CFG.sapaan}</h1>
-    <p class="pudar">Setiap sesi berisi ${JUMLAH} soal: ${JUMLAH - HOTS} soal dasar (LOTS) dan ${HOTS} soal penalaran (HOTS).${CFG.bacaan ? " Terdiri atas 3 bacaan (15 soal) dan 5 soal kebahasaan." : ""} Soal yang belum pernah muncul didahulukan.</p>
+    <p class="pudar">Setiap sesi berisi ${JUMLAH} soal sesuai tingkat yang kamu pilih. Soal yang belum pernah muncul didahulukan.</p>
     <label class="deret">Nama kamu <input type="text" id="nama" maxlength="40" value="${esc(data.nama)}" placeholder="tulis nama"></label>
     ${pilihan}
     <div class="kisi-kelas">
@@ -344,7 +363,7 @@ function tampilHasil(sesi, dariRiwayat) {
   <div class="kartu deret" style="gap:1.5rem">
     <div class="skor" style="--p:${r.skor}" role="img" aria-label="Skor ${r.skor}"><b>${r.skor}</b></div>
     <div><h1>${pesan}</h1>
-      <div>${sesi.nama ? `<b>${esc(sesi.nama)}</b> · ` : ""}${sebutan(sesi.kelas)} · ${tanggal(sesi.selesai)}</div>
+      <div>${sesi.nama ? `<b>${esc(sesi.nama)}</b> · ` : ""}${sebutan(sesi.kelas)}${tingkatSesi(sesi) ? ` · Tingkat ${tingkatSesi(sesi)}` : ""} · ${tanggal(sesi.selesai)}</div>
       <div>✅ Benar <b>${r.benar}</b> · ❌ Salah <b>${r.salah}</b> · ⬜ Kosong <b>${r.kosong}</b> · ⏱️ ${jamTeks(sesi.detik)}</div>
     </div>
   </div>
@@ -379,8 +398,9 @@ function isiTinjau() {
   }));
 }
 function teksAktivitas(a) {
-  if (a.jenis === "mulai") return `Mulai ${a.ulang ? "mempelajari ulang" : "latihan"} ${a.n} soal (${a.mode})`;
-  if (a.jenis === "selesai") return `Selesai${a.ulang ? " mempelajari ulang" : ""}: skor ${a.skor} (benar ${a.benar} dari ${a.n})`;
+  const t = a.ulang || !TINGKAT[a.tingkat] ? "" : `, ${TINGKAT[a.tingkat].nama.toLowerCase()}`;
+  if (a.jenis === "mulai") return `Mulai ${a.ulang ? "mempelajari ulang" : "latihan"} ${a.n} soal (${a.mode}${t})`;
+  if (a.jenis === "selesai") return `Selesai${a.ulang ? " mempelajari ulang" : t && ` tingkat ${t.slice(2)}`}: skor ${a.skor} (benar ${a.benar} dari ${a.n})`;
   if (a.jenis === "unduh") return `Mengunduh ${a.file}`;
   return "Membuang sesi yang belum selesai";
 }
@@ -390,7 +410,8 @@ function tampilRiwayat() {
     .sort((a, b) => b.s.selesai - a.s.selesai);
   const log = MAPEL.flatMap((m, i) => SIMPANAN[i].aktivitas.map(a => ({c: m.cfg, a}))).sort((a, b) => b.a.t - a.a.t);
   const rata = d => Math.round(d.reduce((a, x) => a + x.skor, 0) / d.length);
-  const perMapel = MAPEL.map((m, i) => [m.cfg.mapel, r.filter(x => x.i === i && x.s.jenis !== "ulang")]).filter(([, d]) => d.length);
+  const perMapel = MAPEL.flatMap((m, i) => Object.entries(TINGKAT).map(([k, t]) =>
+    [`${BANYAK ? m.cfg.mapel + " " : ""}${t.nama}`, r.filter(x => x.i === i && x.s.jenis !== "ulang" && (x.s.tingkat || "campuran") === k)])).filter(([, d]) => d.length);
   const kolom = BANYAK ? "Mapel" : CFG.kelas ? "Kelas" : "";
   const dikerjakan = r.reduce((a, {s}) => a + s.soal.filter((x, i) => terjawab(SOAL.get(x.id), s.jawab[i])).length, 0);
   const menit = Math.round(r.reduce((a, x) => a + x.s.detik, 0) / 60);
@@ -399,10 +420,10 @@ function tampilRiwayat() {
   app.innerHTML = `${peringatan()}<div class="kartu"><h1>Riwayat latihan</h1>
     ${!r.length && !log.length ? `<p>Belum ada latihan.</p><button class="primer" data-aksi="beranda">Mulai berlatih</button>` : `
     <div class="angka">${angka.map(([t, v]) => `<div><b>${v}</b><span class="pudar">${t}</span></div>`).join("")}</div>
-    ${perMapel.length ? `<p class="pudar">Rata-rata skor: ${perMapel.map(([nama, d]) => `${BANYAK ? nama + " " : ""}<b>${rata(d)}</b> (${d.length} sesi)`).join(" · ")}. Latihan ulang tidak dihitung.</p>` : ""}
+    ${perMapel.length ? `<p class="pudar">Rata-rata skor: ${perMapel.map(([nama, d]) => `${nama} <b>${rata(d)}</b> (${d.length} sesi)`).join(" · ")}. Latihan ulang tidak dihitung.</p>` : ""}
     ${r.length ? `<table class="daftar"><tr><th>Waktu</th>${kolom ? `<th>${kolom}</th>` : ""}<th class="sembunyi">Nama / mode</th><th>Skor</th><th></th></tr>
     ${r.map(({c, i, n, s, skor}) => `<tr><td>${tanggal(s.selesai)}</td>${kolom ? `<td>${BANYAK ? sebutan(s.kelas, c) : NAMA_KELAS(s.kelas, c)}</td>` : ""}<td class="sembunyi">${esc(s.nama || "–")} · ${s.mode}${s.jenis === "ulang" ? " · pelajari lagi" : ""}</td>
-      <td><b>${skor}</b></td><td><button data-aksi="buka" data-nilai="${i}:${n}">Lihat</button></td></tr>`).join("")}</table>` : ""}
+      <td><b>${skor}</b><div class="pudar">${tingkatSesi(s) || "Ulang"}</div></td><td><button data-aksi="buka" data-nilai="${i}:${n}">Lihat</button></td></tr>`).join("")}</table>` : ""}
     <details class="log"><summary>Catatan aktivitas (${log.length})</summary>
       <ul>${log.slice(0, 100).map(({c, a}) => `<li><span class="pudar">${tanggal(a.t)}</span> ${BANYAK ? `<b>${c.mapel}</b> · ` : ""}${esc(teksAktivitas(a))}</li>`).join("")}</ul></details>
     <p><button data-aksi="hapus">Hapus semua riwayat</button></p>`}
@@ -435,6 +456,7 @@ function tampilUnduh() {
     <p class="pudar">Untuk dicetak atau dibagikan. Gambar dan rumus ikut tersimpan di dalam file.</p>
     <p class="deret">${BANYAK ? `<label>Mata pelajaran <select id="u-mapel">${MAPEL.map((m, i) => `<option value="${i}" ${m === M ? "selected" : ""}>${m.cfg.mapel}</option>`).join("")}</select></label>` : ""}
     <label ${CFG.kelas ? "" : "hidden"}>Kelas <select id="u-kelas"><option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option><option value="0">Semua kelas</option></select></label>
+    <label>Tingkat <select id="u-tingkat">${Object.entries(TINGKAT).reverse().map(([k, t]) => `<option value="${k}">${t.nama}</option>`).join("")}</select></label>
     <label>Isi <select id="u-isi"><option value="paket">Paket ${JUMLAH} soal acak</option><option value="bank">Seluruh bank soal</option></select></label></p>
     <p><label><input type="checkbox" id="u-kunci" checked> Sertakan kunci jawaban dan pembahasan</label></p>
     <div class="deret"><button class="primer" data-aksi="unduh-soal" data-nilai="docx">⬇ Word (.docx)</button>
@@ -442,6 +464,7 @@ function tampilUnduh() {
     <button data-aksi="unduh-soal" data-nilai="zip">⬇ ZIP (Word + HTML + file gambar)</button></div>
     <p class="pudar">Gambar sudah tertanam di dalam file Word dan HTML. Untuk mengedit, pilih Word. File HTML dibuka di peramban, jangan di Word.</p></div>`;
   document.getElementById("u-kelas").value = CFG.kelas ? data.kelas : 0;
+  document.getElementById("u-tingkat").value = data.tingkat;
   if (BANYAK) document.getElementById("u-mapel").addEventListener("change", e => {
     const isi = document.getElementById("u-isi").value, kunci = document.getElementById("u-kunci").checked;
     pilihMapel(+e.target.value);
@@ -639,14 +662,15 @@ const AKSI = {
     // yang paling lama tidak dikerjakan didahulukan; soal sebacaan tetap berdampingan
     const daftar = M.soal.filter(s => perlu(data, s.id)).sort((a, b) => data.status[a.id].t - data.status[b.id].t)
       .slice(0, JUMLAH).sort((a, b) => (a.bc || "").localeCompare(b.bc || ""));
-    const go = () => mulai(daftar, data.kelas, "latihan", "ulang");
+    const go = () => mulai(daftar, data.kelas, "latihan", undefined, "ulang");
     data.sesi ? tanya("Mulai sesi ulang?", "Latihan yang belum selesai akan dibuang.", go, "Mulai") : go();
   },
   mapel: v => { pilihMapel(+v); tampilBeranda(); fokus(`[data-aksi=mapel][data-nilai="${v}"]`); },
   kelas: v => { data.kelas = +v; simpan(); tampilBeranda(); },
-  mode: v => { data.mode = v; simpan(); tampilBeranda(); },
+  mode: v => { data.mode = v; simpan(); tampilBeranda(); fokus(`[data-aksi=mode][data-nilai="${v}"]`); },
+  tingkat: v => { data.tingkat = v; simpan(); tampilBeranda(); fokus(`[data-aksi=tingkat][data-nilai="${v}"]`); },
   mulai: () => {
-    const go = () => mulai(paketSoal(data.kelas), data.kelas, data.mode);
+    const go = () => mulai(paketSoal(data.kelas, data.tingkat), data.kelas, data.mode, data.tingkat);
     data.sesi ? tanya("Mulai sesi baru?", "Latihan yang belum selesai akan dibuang.", go, "Mulai baru") : go();
   },
   buang: () => tanya("Buang latihan?", "Jawaban pada sesi ini akan hilang.", () => { catatAktivitas("buang"); data.sesi = null; simpan(); tampilBeranda(); }, "Buang"),
@@ -684,14 +708,14 @@ const AKSI = {
     tanya("Kumpulkan jawaban?", isi, selesaikan, "Kumpulkan");
   },
   baru: () => {
-    const k = lihat.kelas, mode = lihat.mode;
-    const go = () => mulai(paketSoal(k), k, mode);
+    const k = lihat.kelas, mode = lihat.mode, t = lihat.tingkat || data.tingkat;
+    const go = () => mulai(paketSoal(k, t), k, mode, t);
     data.sesi ? tanya("Mulai sesi baru?", "Latihan yang belum selesai akan dibuang.", go, "Mulai baru") : go();
   },
   ulang: () => {
     const sesi = lihat;
     const salah = sesi.soal.filter((x, i) => !betul(SOAL.get(x.id), sesi.jawab[i])).map(x => SOAL.get(x.id));
-    const go = () => mulai(salah, sesi.kelas, "latihan", "ulang");
+    const go = () => mulai(salah, sesi.kelas, "latihan", undefined, "ulang");
     data.sesi ? tanya("Mulai sesi ulang?", "Latihan yang belum selesai akan dibuang.", go, "Mulai") : go();
   },
   saring: (v, el) => {
@@ -712,19 +736,21 @@ const AKSI = {
   "unduh-hasil": v => {
     const s = lihat, r = rekap(s);
     const judul = CFG.kelas ? `Hasil Latihan TKA ${CFG.mapel} — ${NAMA_KELAS(s.kelas)}` : `Hasil Latihan ${CFG.mapel} SD${SERI}`;
-    const blok = susunDokumen({judul, info: `Nama: ${s.nama || "-"}\nTanggal: ${tanggal(s.selesai)}\nSkor: ${r.skor} (benar ${r.benar} dari ${r.n})`, paket: s.soal, sesi: s, kunci: true});
+    const blok = susunDokumen({judul, info: `Nama: ${s.nama || "-"}${tingkatSesi(s) ? `\nTingkat: ${tingkatSesi(s)}` : ""}\nTanggal: ${tanggal(s.selesai)}\nSkor: ${r.skor} (benar ${r.benar} dari ${r.n})`, paket: s.soal, sesi: s, kunci: true});
     const nama = `hasil-${CFG.berkas}-${CFG.kelas ? (s.kelas || "campuran") + "-" : ""}skor-${r.skor}`;
     simpanDokumen(nama, judul, blok, v, s.soal);
     catatAktivitas("unduh", {file: `${nama}.${v}`}); simpan();
   },
   "unduh-soal": v => {
     const k = +document.getElementById("u-kelas").value, semua = document.getElementById("u-isi").value === "bank";
-    const daftar = semua ? M.soal.filter(s => !k || s.k === k) : paketSoal(k);
+    const t = document.getElementById("u-tingkat").value;
+    const daftar = semua ? M.soal.filter(s => (!k || s.k === k) && (!LEVEL[t] || s.l === LEVEL[t])) : paketSoal(k, t);
     const jenis = semua ? "Bank Soal" : "Latihan";
     const judul = CFG.kelas ? `${jenis} TKA ${CFG.mapel} SD — ${k ? NAMA_KELAS(k) : "Kelas 4–6"}` : `${jenis} ${CFG.mapel} SD${SERI}`;
-    const blok = susunDokumen({judul, info: `Nama: ______________________${CFG.kelas ? "   Kelas: ______" : ""}\nJumlah soal: ${daftar.length}`, paket: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})), kunci: document.getElementById("u-kunci").checked});
-    const nama = `soal-${CFG.berkas}-${CFG.kelas ? (k || "semua") + "-" : ""}${semua ? "bank" : "paket"}`;
-    simpanDokumen(nama, judul, blok, v, daftar);
+    const tambahan = LEVEL[t] ? ` (${TINGKAT[t].nama})` : "";
+    const blok = susunDokumen({judul: judul + tambahan, info: `Nama: ______________________${CFG.kelas ? "   Kelas: ______" : ""}\nJumlah soal: ${daftar.length}`, paket: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})), kunci: document.getElementById("u-kunci").checked});
+    const nama = `soal-${CFG.berkas}-${CFG.kelas ? (k || "semua") + "-" : ""}${semua ? "bank" : "paket"}${LEVEL[t] ? `-${t}` : ""}`;
+    simpanDokumen(nama, judul + tambahan, blok, v, daftar);
     catatAktivitas("unduh", {file: `${nama}.${v}`}); simpan();
   },
 };

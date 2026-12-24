@@ -78,7 +78,7 @@ def susun(seri, db, halaman):
 
     def soal(n, s):
         b = [f'<div class="soal"><div class="kepala"><span class="no">Soal {n}</span>'
-             f'<span class="tag">{html.escape(s["t"])} · {"HOTS" if s["l"] == "H" else "LOTS"}</span></div>',
+             f'<span class="tag">{html.escape(s["t"])} · {"HOTS (sulit)" if s["l"] == "H" else "LOTS (mudah)"}</span></div>',
              f'<div class="stem">{teks(s["q"])}</div>']
         if s.get("tabel"):
             b.append(tabel(s["tabel"]))
@@ -98,8 +98,12 @@ def susun(seri, db, halaman):
         return "".join(b)
 
     mapel = db["mapel"]
+    for m in mapel:            # tanpa bacaan: kumpulkan per topik, soal tambahan ikut topiknya
+        if not m["cfg"].get("bacaan"):
+            topik_urut = list(dict.fromkeys(s["t"] for s in m["soal"]))
+            m["soal"] = sorted(m["soal"], key=lambda s: topik_urut.index(s["t"]))
     baris = "".join(f'<tr><td>{m["cfg"]["mapel"]}</td><td>{len(m["soal"])} soal</td>'
-                    f'<td>{sum(s["l"] == "H" for s in m["soal"])} HOTS</td></tr>' for m in mapel)
+                    f'<td>{sum(s["l"] == "L" for s in m["soal"])} mudah</td><td>{sum(s["l"] == "H" for s in m["soal"])} sulit</td></tr>' for m in mapel)
     judul_bagian = [f'{m["cfg"]["mapel"]}: {b}' for m in mapel for b in ("Kunci Jawaban Ringkas", "Soal dan Pembahasan")]
     out = [f'<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>Pegangan Guru Latihan TKA SD Seri {seri}</title><style>{CSS}</style><body>',
            f'<div class="sampul"><h1>Pegangan Guru</h1><div class="seri">Latihan TKA SD · Seri {seri}</div>'
@@ -109,9 +113,10 @@ def susun(seri, db, halaman):
            'Periksa kembali sebelum dipakai untuk penilaian.</p></div>',
            '<div class="baru"><h1>Daftar Isi</h1><table class="isi">' + "".join(
                f'<tr><td>{j}</td><td>{halaman.get(j, "")}</td></tr>' for j in judul_bagian) +
-           '</table><p>Nomor soal mengikuti urutan bank soal. Saat berlatih di aplikasi, urutan soal dan pilihan jawaban dapat diacak, '
+           '</table><p>Nomor soal di buku ini dikelompokkan per topik atau bacaan. Saat berlatih di aplikasi, urutan soal dan pilihan jawaban dapat diacak, '
            'jadi cocokkan jawaban berdasarkan isinya, bukan hurufnya.</p>'
-           '<p>HOTS dan LOTS adalah penggolongan dari penyusun soal.</p></div>']
+           '<p>Di aplikasi, pilihan Mudah memuat soal LOTS, Sulit memuat soal HOTS, dan Campuran memuat keduanya. '
+           'Penggolongan ini dibuat oleh penyusun soal.</p></div>']
     for m in mapel:
         nama = m["cfg"]["mapel"]
         out.append(f'<h1 class="baru">{nama}: Kunci Jawaban Ringkas</h1><div class="ringkas">' + "".join(

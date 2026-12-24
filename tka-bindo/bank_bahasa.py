@@ -31,4 +31,13 @@ LEPAS = [
     p("H", "Judul yang paling tepat untuk paragraf tentang cara merawat kucing agar sehat, mulai dari makanan, kebersihan, hingga vaksinasi, adalah ....", ["Cara Merawat Kucing agar Tetap Sehat", "Kucingku Berwarna Putih", "Sejarah Hewan di Dunia", "Harga Makanan Kucing"], "Judul harus mencakup seluruh isi paragraf."),
     p("H", "\"Rina rajin berlatih. ... , ia berhasil menjadi juara lomba pidato.\" Kata penghubung antarkalimat yang tepat adalah ....", ["Oleh karena itu", "Sebaliknya", "Akan tetapi", "Padahal"], "Kalimat kedua merupakan akibat dari kalimat pertama."),
     p("H", "Pengumuman yang paling lengkap adalah ....", ["Kerja bakti diadakan Minggu, 7 Maret, pukul 07.00 di lapangan RT 02. Harap membawa sapu.", "Kerja bakti akan diadakan. Harap datang.", "Jangan lupa membawa sapu pada hari itu.", "Lapangan akan dibersihkan oleh warga nanti."], "Pengumuman lengkap memuat kegiatan, hari/tanggal, waktu, tempat, dan keterangan."),
+    # soal mudah tambahan
+    p("L", 'Penulisan huruf kapital yang tepat terdapat pada kalimat ....', ['Kami akan pergi ke Surabaya.', 'kami akan pergi ke Surabaya.', 'Kami akan pergi ke surabaya.', 'Kami akan Pergi ke Surabaya.'], 'Awal kalimat dan nama kota memakai huruf kapital.'),
+    p("L", 'Sinonim kata "letih" adalah ....', ['lelah', 'segar', 'giat', 'kuat'], 'Letih sama artinya dengan lelah.'),
+    p("L", 'Antonim kata "gelap" adalah ....', ['terang', 'suram', 'hitam', 'malam'], 'Lawan kata gelap adalah terang.'),
+    p("L", '"... kamu menyimpan buku ceritaku?" Kata tanya yang tepat untuk menanyakan tempat adalah ....', ['Di mana', 'Siapa', 'Kapan', 'Mengapa'], 'Di mana dipakai untuk menanyakan tempat.'),
+    p("L", 'Penulisan kata ulang yang tepat adalah ....', ['anak-anak', 'anak anak', 'anak2', 'anak-Anak'], 'Kata ulang ditulis dengan tanda hubung.'),
+    p("L", 'Kalimat berikut yang merupakan kalimat perintah adalah ....', ['Rapikan tempat tidurmu!', 'Tempat tidurku sudah rapi.', 'Apakah tempat tidurmu rapi?', 'Adik sedang tidur.'], 'Kalimat perintah meminta seseorang melakukan sesuatu.'),
+    p("L", 'Kalimat yang tepat untuk meminta bantuan teman adalah ....', ['Maukah kamu membantuku mengangkat kursi ini?', 'Angkat kursi itu sekarang juga!', 'Kursi ini memang berat sekali bagimu.', 'Aku tidak mau mengangkat kursi.'], 'Permintaan bantuan disampaikan dengan santun.'),
+    p("L", 'Kata dasar "ajar" diberi awalan ber- menjadi ....', ['belajar', 'berajar', 'beajar', 'pelajar'], 'Ber- yang bertemu kata ajar berubah menjadi bel-.'),
 ]

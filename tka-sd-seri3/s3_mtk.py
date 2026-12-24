@@ -305,4 +305,6 @@ SOAL = [
        ["Jumlah anak seluruhnya 44.", "Pemilih biru tiga kali pemilih hijau."],
        ["Pemilih merah lebih banyak daripada kuning.", "Lebih dari separuh anak memilih biru."],
        "Jumlah 9 + 18 + 6 + 11 = 44. Biru 18 kurang dari 22.", hit=[9 + 18 + 6 + 11 == 44, 18 == 3 * 6, 9 > 11, 18 > 22], img=_warna()),
+    # soal mudah tambahan
+    pg(BIL, "L", "Hasil dari 9.000 − 3.458 adalah ....", ["5.542", "5.642", "6.542", "5.552"], "9.000 − 3.458 = 5.542.", hit=9000 - 3458),
 ]

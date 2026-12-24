@@ -238,4 +238,12 @@ LEPAS = [
     t("H", "Tentukan benar atau salah pasangan sinonim berikut.", [("pandai – pintar", True), ("luas – lebar", True), ("jujur – dusta", False)], "Jujur dan dusta berlawanan makna."),
     t("H", "Tentukan benar atau salah penulisan berikut (pilih Benar bila sudah tepat).", [("Kami tinggal di Jalan Melati.", True), ("Dia lahir pada hari Senin.", True), ("saya suka membaca buku.", False)], "Awal kalimat harus huruf kapital."),
     p("H", "\"Perpustakaan sekolah kini buka sampai sore. ... , murid dapat membaca setelah jam pelajaran.\" Kata penghubung yang tepat adalah ....", ["Dengan demikian", "Namun", "Sebaliknya", "Padahal"], "Kalimat kedua adalah akibat dari kalimat pertama."),
+    # soal mudah tambahan
+    p("L", 'Sinonim kata "mahir" adalah ....', ['terampil', 'canggung', 'lambat', 'ragu'], 'Mahir berarti cakap atau terampil.'),
+    p("L", 'Antonim kata "tebal" adalah ....', ['tipis', 'besar', 'berat', 'padat'], 'Lawan kata tebal adalah tipis.'),
+    p("L", 'Tanda baca yang tepat untuk mengakhiri kalimat "Siapa nama wali kelasmu" adalah ....', ['tanda tanya (?)', 'tanda titik (.)', 'tanda seru (!)', 'tanda koma (,)'], 'Kalimat tanya diakhiri tanda tanya.'),
+    p("L", 'Penulisan nama hari dan bulan yang tepat adalah ....', ['Lomba diadakan hari Senin pada bulan Mei.', 'Lomba diadakan hari senin pada bulan Mei.', 'Lomba diadakan hari Senin pada bulan mei.', 'Lomba diadakan Hari senin pada Bulan mei.'], 'Nama hari dan bulan diawali huruf kapital.'),
+    p("L", 'Ucapan yang paling tepat saat menerima hadiah dari teman adalah ....', ['Terima kasih atas hadiahnya.', 'Maaf, aku datang terlambat.', 'Permisi, aku mau lewat.', 'Sampai jumpa besok.'], 'Terima kasih disampaikan saat menerima sesuatu.'),
+    p("L", 'Kata depan "ke" ditulis dengan benar pada kalimat ....', ['Ayah berangkat ke kantor.', 'Ayah berangkat kekantor.', 'Ayah berangkat ke-kantor.', 'Ayah berangkat Ke kantor.'], 'Kata depan ke ditulis terpisah dari kata tempat.'),
+    p("L", 'Kata dasar "tulis" diberi awalan me- menjadi ....', ['menulis', 'mentulis', 'metulis', 'meulis'], 'Huruf t luluh menjadi n.'),
 ]

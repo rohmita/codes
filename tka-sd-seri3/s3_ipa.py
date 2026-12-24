@@ -292,4 +292,18 @@ SOAL = [
     bs(BA, "H", "Tentukan benar atau salah pernyataan tentang tata surya.",
        [("Bumi adalah planet ketiga dari Matahari.", True), ("Neptunus lebih jauh dari Matahari daripada Uranus.", True), ("Bulan memancarkan cahayanya sendiri.", False)],
        "Bulan hanya memantulkan cahaya Matahari."),
+    # soal mudah tambahan
+    pg(MH, "L", 'Bagian bunga yang menghasilkan serbuk sari adalah ....', ['benang sari', 'putik', 'kelopak', 'mahkota'], 'Serbuk sari dibentuk di kepala sari.'),
+    pg(MH, "L", 'Hewan berikut yang mengalami metamorfosis sempurna adalah ....', ['kupu-kupu', 'belalang', 'kecoak', 'jangkrik'], 'Kupu-kupu melalui tahap telur, larva, pupa, dan dewasa.'),
+    pg(MH, "L", 'Hewan yang makanan utamanya daging disebut ....', ['karnivor', 'herbivor', 'omnivor', 'ovipar'], 'Contohnya harimau.'),
+    pg(TM, "L", 'Organ pernapasan utama pada manusia adalah ....', ['paru-paru', 'jantung', 'lambung', 'ginjal'], 'Pertukaran gas terjadi di paru-paru.'),
+    pg(TM, "L", 'Alat indra yang digunakan untuk mendengar adalah ....', ['telinga', 'hidung', 'mata', 'kulit'], 'Telinga menangkap getaran bunyi.'),
+    pg(TM, "L", 'Bagian rangka yang melindungi otak adalah ....', ['tengkorak', 'tulang rusuk', 'tulang belakang', 'tulang paha'], 'Otak berada di dalam tengkorak.'),
+    pg(EK, "L", 'Dalam rantai makanan, tumbuhan hijau berperan sebagai ....', ['produsen', 'konsumen tingkat I', 'konsumen tingkat II', 'pengurai'], 'Tumbuhan hijau membuat makanannya sendiri.'),
+    pg(ZT, "L", 'Perubahan wujud benda padat menjadi cair disebut ....', ['mencair', 'membeku', 'menguap', 'menyublim'], 'Contohnya es menjadi air.'),
+    pg(ZT, "L", "Alat yang digunakan untuk mengamati benda yang sangat kecil adalah ....", ["mikroskop", "teleskop", "periskop", "termometer"], "Mikroskop memperbesar benda yang sangat kecil."),
+    pg(GE, "L", 'Gaya yang timbul ketika dua permukaan benda saling bergesekan disebut gaya ....', ['gesek', 'magnet', 'gravitasi', 'pegas'], 'Gaya gesek menghambat gerak benda.'),
+    pg(GE, "L", 'Benda berikut yang merupakan sumber cahaya adalah ....', ['lilin yang menyala', 'cermin', 'Bulan', 'kaca jendela'], 'Lilin yang menyala memancarkan cahaya sendiri.'),
+    pg(GE, "L", 'Jika dua kutub magnet yang senama didekatkan, keduanya akan ....', ['tolak-menolak', 'tarik-menarik', 'menempel kuat', 'kehilangan sifat magnet'], 'Kutub senama saling menolak.'),
+    pg(BA, "L", "Bintang yang paling dekat dengan Bumi adalah ....", ["Matahari", "Bulan", "Venus", "Sirius"], "Matahari adalah bintang pusat tata surya."),
 ]

@@ -302,4 +302,8 @@ SOAL = [
     bs(BA, "H", "Tentukan benar atau salah pernyataan tentang Matahari.",
        [("Matahari termasuk bintang.", True), ("Matahari memancarkan cahayanya sendiri.", True), ("Matahari mengelilingi Bumi setiap 24 jam.", False)],
        "Bumilah yang berotasi setiap sekitar 24 jam."),
+    # soal mudah tambahan
+    pg(MH, "L", 'Bagian tumbuhan yang berfungsi menyerap air dari dalam tanah adalah ....', ['akar', 'bunga', 'buah', 'daun'], 'Akar menyerap air dan zat hara.'),
+    pg(TM, "L", "Alat indra yang digunakan untuk mencium bau adalah ....", ["hidung", "lidah", "telinga", "mata"], "Hidung memiliki ujung saraf pembau."),
+    pg(GE, "L", 'Benda berikut yang dapat ditarik oleh magnet adalah ....', ['paku besi', 'penghapus karet', 'sendok plastik', 'pensil kayu'], 'Magnet menarik benda dari besi.'),
 ]
