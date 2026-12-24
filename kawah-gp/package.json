@@ -1,0 +1,13 @@
+{
+  "name": "kawah-gp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "@fontsource/saira-extra-condensed": "^5.1.0",
+    "@fontsource/saira-semi-condensed": "^5.1.0",
+    "esbuild": "^0.24.0",
+    "three": "0.170.0"
+  }
+}

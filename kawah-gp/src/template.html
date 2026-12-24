@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Kawah GP</title>
+<meta name="claude:search" content="Kawah GP is a 3D car racing game that runs in the browser, set on a volcanic island circuit at sunset, day or night, with wet-road reflections and rain. The player picks one of three supercars, then races seven computer drivers or chases a ghost lap, with drifting and nitro. Interface in Indonesian; keyboard, gamepad and touch controls. Also known as an arcade racer or balapan mobil.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+/*__FONTS__*/
+:root{color-scheme:dark;--ink:#fff8ef;--dim:#e3d3c4;--hot:#ff4a1c;--nos:#4fe3d4;--slab:rgba(24,14,14,.74);--big:"Saira Extra Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#1d1214;color:var(--ink);font:500 16px/1.4 "Saira Semi Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px}
+button:focus-visible{outline:3px solid var(--nos);outline-offset:2px}
+h1,h2,b.n{font-family:var(--big);font-weight:700;margin:0;line-height:.9}
+.scr{position:fixed;inset:0;z-index:5;padding:max(20px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+#load{display:grid;place-content:center;justify-items:center;gap:18px;background:#1d1214;z-index:20;text-align:center}
+#load h1{font-size:clamp(64px,14vw,150px)}#load i{display:block;width:min(420px,70vw);height:6px;background:#4a2a25}#load i b{display:block;height:100%;width:4%;background:var(--hot);transition:width .25s}
+#menu{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:14px;background:linear-gradient(0deg,rgba(24,12,14,.85),transparent 42%),linear-gradient(90deg,rgba(24,12,14,.72),rgba(24,12,14,.25) 40%,transparent 58%)}
+#menu h1{font-size:clamp(56px,9vw,124px)}#menu header p{margin:6px 0 0;font-size:18px;color:var(--dim)}
+#opts{align-self:center;display:grid;gap:10px;max-width:496px;overflow-y:auto;max-height:100%;touch-action:pan-y;scrollbar-width:thin}
+#set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 26px;max-width:1080px}#set .row{grid-template-columns:58px minmax(0,1fr)}#set .seg button{padding:0 8px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px}
+.row>span{color:var(--dim)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{flex:1 1 auto;background:var(--slab);padding:0 12px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:#1d1214;font-weight:700}
+#paint button{flex:0 0 44px;width:44px;padding:0;border:3px solid transparent;background-clip:padding-box}#paint button[aria-pressed=true]{border-color:var(--ink)}
+#car{display:grid;gap:8px}#car h2{font-size:clamp(34px,4.4vw,54px)}#car p{margin:0;color:var(--dim)}
+.st{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 10px;align-items:center}.st i{height:7px;background:rgba(255,248,239,.22)}.st i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+footer{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center}
+.go{background:var(--hot);color:#1a0b07;font:700 34px/1 var(--big);min-height:66px;padding:0 44px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)}.go:hover,.go:focus-visible{background:#ff6a3f}
+#keys{color:var(--dim);font-size:15px;max-width:62ch;margin:0}kbd{font:700 14px/1 inherit;font-family:inherit;color:var(--ink);background:var(--slab);padding:3px 7px}
+#hud{pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+#pos{position:absolute;left:max(4vw,16px);top:max(18px,env(safe-area-inset-top));display:flex;gap:22px;align-items:flex-end}
+#pos b.n{font-size:clamp(56px,8vw,104px)}#pos small{font:700 clamp(22px,3vw,36px)/1 var(--big);opacity:.85}#pos div{padding-bottom:6px;font-size:17px;line-height:1.3;font-variant-numeric:tabular-nums}
+#rank{position:absolute;left:max(4vw,16px);top:clamp(116px,17vh,150px);margin:0;padding:0;list-style:none;width:176px;font-variant-numeric:tabular-nums}
+#rank li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;padding:2px 8px;background:var(--slab);margin-bottom:2px;font-size:15px}#rank li.me{background:var(--ink);color:#1d1214;font-weight:700;text-shadow:none}
+#map{position:absolute;right:max(3vw,12px);top:max(14px,env(safe-area-inset-top));width:clamp(110px,15vw,190px);aspect-ratio:1}
+#gauge{position:absolute;right:max(3vw,12px);bottom:max(14px,env(safe-area-inset-bottom));width:clamp(190px,23vw,300px)}#gauge svg{display:block;width:100%;overflow:visible}
+#msg{position:absolute;left:0;right:0;top:24%;text-align:center;font:700 clamp(60px,13vw,170px)/.9 var(--big);opacity:0}#msg.s{font-size:clamp(34px,5vw,62px);top:19%}
+#msg.on{animation:pop .9s ease-out}@keyframes pop{0%{opacity:0;transform:scale(1.35)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+#drift{position:absolute;left:0;right:0;bottom:23%;text-align:center;font:700 34px/1 var(--big);opacity:0;transition:opacity .25s}
+#touch{position:absolute;inset:0}#touch button{position:absolute;pointer-events:auto;background:var(--slab);border-radius:50%;width:78px;height:78px;padding:0;font-weight:700;font-size:15px;touch-action:none}#touch button.on{background:var(--ink);color:#1d1214}
+#tL{left:16px;bottom:24px}#tR{left:108px;bottom:24px}#tG{right:16px;bottom:120px}#tB{right:104px;bottom:76px}#tN{right:16px;bottom:210px}#tD{right:104px;bottom:166px}
+#tP{left:calc(50% - 32px);top:12px;width:64px!important;height:44px!important;border-radius:0!important}
+#touch svg{width:34px;display:block;margin:auto}
+.touch #gauge{right:auto;left:calc(50% - 95px);width:190px}.touch #tG,.touch #tB{bottom:24px}.touch #tN,.touch #tD{bottom:114px}
+.dlg{display:grid;place-content:center;gap:16px;background:rgba(24,12,14,.72);overflow:auto;touch-action:pan-y}
+.dlg h2{font-size:clamp(48px,8vw,92px)}.dlg .bt{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dlg .bt button:not(.go){background:var(--slab);min-height:52px;padding:0 22px}
+#res table{border-collapse:collapse;width:min(620px,100%);font-variant-numeric:tabular-nums}#res td,#res th{padding:5px 12px;text-align:left}#res th{color:var(--dim);font-weight:500}#res td:nth-child(n+3),#res th:nth-child(n+3){text-align:right}#res tr.me{background:var(--ink);color:#1d1214;font-weight:700}
+#res p{margin:0;font-size:18px}
+@media(max-width:760px){#rank{display:none}#keys{display:none}#menu{background:linear-gradient(0deg,rgba(24,12,14,.9) 48%,transparent 78%)}#menu{overflow-y:auto;touch-action:pan-y;grid-template-rows:auto minmax(170px,1fr) auto auto auto}#opts{align-self:end;max-width:none;overflow:visible;max-height:none;grid-row:3}#set{grid-row:4;grid-template-columns:minmax(0,1fr)}#set .row{grid-template-columns:74px minmax(0,1fr)}#menu footer{grid-row:5;position:sticky;bottom:-20px;padding:10px 0 20px;background:#1d1214}#gauge,.touch #gauge{left:12px;right:auto;bottom:130px;width:150px}#tP{top:92px}.go{width:100%}#car .st{display:none}.row,.st{grid-template-columns:74px minmax(0,1fr)}#res td,#res th{padding:4px 6px;font-size:14px}}
+@media(max-height:760px){#car .st{display:none}#menu h1{font-size:72px}}
+@media(max-height:560px) and (min-width:561px){#car{display:none}#menu{overflow-y:auto;touch-action:pan-y;grid-template-rows:auto auto auto auto}#opts{overflow:visible;max-height:none}#set{grid-template-columns:repeat(2,minmax(0,1fr))}#menu footer{position:fixed;top:12px;right:4vw}#menu h1{font-size:46px}#menu header p,.st{display:none}#opts{gap:6px}#rank{display:none}.go{min-height:52px;font-size:28px}#keys{display:none}#menu{gap:6px}}
+@media(prefers-reduced-motion:reduce){#msg.on{animation-timing-function:steps(1)}}
+</style></head><body>
+<canvas id="c" tabindex="-1" aria-label="Arena balap 3D"></canvas>
+<section id="load" class="scr"><h1>Kawah GP</h1><i><b id="lb"></b></i><div id="lt">Menyiapkan pulau…</div></section>
+<section id="menu" class="scr" hidden>
+ <header><h1>Kawah GP</h1><p>Satu sirkuit mengitari gunung api. Delapan mobil.</p></header>
+ <div id="opts">
+  <div id="car"><h2 id="cn"></h2><p id="cd"></p><div class="st"><span>Laju</span><i><b id="s1"></b></i><span>Akselerasi</span><i><b id="s2"></b></i><span>Cengkeraman</span><i><b id="s3"></b></i></div></div>
+  <div class="row"><span>Mobil</span><div class="seg" data-k="car"></div></div>
+  <div class="row"><span>Cat</span><div class="seg" id="paint" data-k="paint"></div></div>
+  <div class="row"><span>Mode</span><div class="seg" data-k="mode"></div></div>
+ </div>
+ <div id="set">
+  <div class="row"><span>Waktu</span><div class="seg" data-k="time"></div></div>
+  <div class="row"><span>Cuaca</span><div class="seg" data-k="wx"></div></div>
+  <div class="row"><span>Lap</span><div class="seg" data-k="laps"></div></div>
+  <div class="row"><span>Lawan</span><div class="seg" data-k="lvl"></div></div>
+  <div class="row"><span>Grafis</span><div class="seg" data-k="q"></div></div>
+  <div class="row"><span>Musik</span><div class="seg" data-k="mus"></div></div>
+ </div>
+ <footer><button class="go" id="go">Mulai balapan</button><p id="keys"><kbd>W A S D</kbd> atau panah: mengemudi. <kbd>Spasi</kbd> rem tangan untuk drift. <kbd>Shift</kbd> nitro. <kbd>C</kbd> kamera. <kbd>R</kbd> kembali ke aspal. <kbd>Esc</kbd> jeda. Stik gamepad juga bisa dipakai.</p></footer>
+</section>
+<section id="hud" class="scr" hidden>
+ <div id="pos"><b class="n"><span id="pn">8</span><small id="pt">/8</small></b><div><span id="lap">Lap 1/3</span><br><span id="tm">0:00.000</span><br><span id="bt"></span></div></div>
+ <ol id="rank"></ol><canvas id="map"></canvas>
+ <div id="gauge"><svg viewBox="0 0 300 190" aria-hidden="true"><path d="M24 168A126 126 0 0 1 276 168" fill="none" stroke="rgba(24,14,14,.7)" stroke-width="20"/><path id="ga" d="M24 168A126 126 0 0 1 276 168" fill="none" stroke="#fff8ef" stroke-width="20" pathLength="100" stroke-dasharray="0 100"/><path d="M239 79A126 126 0 0 1 276 168" fill="none" stroke="#ff4a1c" stroke-width="4" transform="translate(-19 5) scale(1.085)"/><text id="sp" x="150" y="140" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="700" font-size="92" fill="#fff8ef">0</text><text x="150" y="164" text-anchor="middle" font-size="17" fill="#fff8ef">km/jam</text><text id="gr" x="218" y="150" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="700" font-size="46" fill="#ff4a1c">1</text><rect x="24" y="177" width="252" height="11" fill="rgba(24,14,14,.7)"/><rect id="nb" x="24" y="177" width="0" height="11" fill="#4fe3d4"/></svg></div>
+ <div id="drift"></div><div id="msg" role="status"></div>
+ <div id="touch" hidden><button id="tL" aria-label="Kiri"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z" fill="currentColor"/></svg></button><button id="tR" aria-label="Kanan"><svg viewBox="0 0 24 24"><path d="m8 3 10 9L8 21z" fill="currentColor"/></svg></button><button id="tG">Gas</button><button id="tB">Rem</button><button id="tN">Nitro</button><button id="tD">Drift</button><button id="tP">Jeda</button></div>
+</section>
+<section id="pause" class="scr dlg" hidden><h2>Jeda</h2><div class="bt"><button class="go" id="pr">Lanjutkan</button><button id="px">Ulangi</button><button id="pm">Ke menu</button></div></section>
+<section id="res" class="scr dlg" hidden><h2 id="rh"></h2><p id="rp"></p><table><thead><tr><th>#</th><th>Pembalap</th><th>Waktu</th><th>Lap terbaik</th></tr></thead><tbody id="rb"></tbody></table><div class="bt"><button class="go" id="ra">Balapan lagi</button><button id="rm">Ke menu</button></div></section>
+<script>
+/*__APP__*/
+</script></body></html>
