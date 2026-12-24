@@ -131,9 +131,9 @@ const {chromium} = require('playwright'); const jobs = require(process.argv[1]);
 """
 
 
-def rakit(daftar, cfg, keluar, bacaan=()):
-    """daftar = [(id, kelas, soal)]; cfg = pengaturan aplikasi (lihat main)."""
-    hasil, svg_jobs, teks_baca = [], [], {}
+def susun_soal(daftar, bacaan, svg_jobs):
+    """daftar = [(id, kelas, soal)] -> (soal siap pakai, teks bacaan)."""
+    hasil, teks_baca = [], {}
     for b in bacaan:
         o = {"judul": b["judul"], "isi": b["isi"]}
         if b.get("tabel"):
@@ -142,35 +142,46 @@ def rakit(daftar, cfg, keluar, bacaan=()):
             o["img"] = gambar(b["img"], svg_jobs)
         teks_baca[b["id"]] = o
     for tag, kelas, q in daftar:
-            periksa(q, tag)
-            rnd = random.Random(tag)
-            o = {"id": tag, "k": kelas, "t": q["topik"], "l": q["level"], "tipe": q["tipe"],
-                 "q": token(q["soal"]), "b": token(q["bahas"])}
-            if q["tipe"] == "pg":
-                opsi = q["opsi"]
-                angka = all(re.fullmatch(r"(Rp)?[−-]?[\d.,]+ ?[^\d]*|\$\d*\\frac\{\d+\}\{\d+\}\$", x) for x in opsi)
-                urut = sorted(range(4), key=lambda i: nilai(opsi[i])) if angka else rnd.sample(range(4), 4)
-                o["o"] = [token(opsi[i]) for i in urut]
-                o["kunci"] = urut.index(0)
-                o["acak"] = not angka
-            elif q["tipe"] == "mc":
-                semua = q["benar"] + q["salah"]
-                urut = rnd.sample(range(len(semua)), len(semua))
-                o["o"] = [token(semua[i]) for i in urut]
-                o["kunci"] = sorted(urut.index(i) for i in range(len(q["benar"])))
-                o["acak"] = True
-            else:
-                o["o"] = [token(p) for p, _ in q["pernyataan"]]
-                o["kunci"] = [k for _, k in q["pernyataan"]]
-                o["acak"] = False
-            if q.get("bacaan"):
-                assert q["bacaan"] in teks_baca, f"{tag}: bacaan tidak ada"
-                o["bc"] = q["bacaan"]
-            if q["tabel"]:
-                o["tabel"] = [[token(c) for c in row] for row in q["tabel"]]
-            if q["img"]:
-                o["img"] = gambar(q["img"], svg_jobs)
-            hasil.append(o)
+        periksa(q, tag)
+        rnd = random.Random(tag)
+        o = {"id": tag, "k": kelas, "t": q["topik"], "l": q["level"], "tipe": q["tipe"],
+             "q": token(q["soal"]), "b": token(q["bahas"])}
+        if q["tipe"] == "pg":
+            opsi = q["opsi"]
+            angka = all(re.fullmatch(r"(Rp)?[−-]?[\d.,]+ ?[^\d]*|\$\d*\\frac\{\d+\}\{\d+\}\$", x) for x in opsi)
+            urut = sorted(range(4), key=lambda i: nilai(opsi[i])) if angka else rnd.sample(range(4), 4)
+            o["o"] = [token(opsi[i]) for i in urut]
+            o["kunci"] = urut.index(0)
+            o["acak"] = not angka
+        elif q["tipe"] == "mc":
+            semua = q["benar"] + q["salah"]
+            urut = rnd.sample(range(len(semua)), len(semua))
+            o["o"] = [token(semua[i]) for i in urut]
+            o["kunci"] = sorted(urut.index(i) for i in range(len(q["benar"])))
+            o["acak"] = True
+        else:
+            o["o"] = [token(p) for p, _ in q["pernyataan"]]
+            o["kunci"] = [k for _, k in q["pernyataan"]]
+            o["acak"] = False
+        if q.get("bacaan"):
+            assert q["bacaan"] in teks_baca, f"{tag}: bacaan tidak ada"
+            o["bc"] = q["bacaan"]
+        if q["tabel"]:
+            o["tabel"] = [[token(c) for c in row] for row in q["tabel"]]
+        if q["img"]:
+            o["img"] = gambar(q["img"], svg_jobs)
+        hasil.append(o)
+    return hasil, teks_baca
+
+
+def rakit_banyak(daftar_mapel, halaman, keluar):
+    """daftar_mapel = [(cfg, daftar, bacaan)]; halaman = judul, merek, dan logo aplikasi."""
+    svg_jobs, mapel = [], []
+    for cfg, daftar, bacaan in daftar_mapel:
+        hasil, teks_baca = susun_soal(daftar, bacaan, svg_jobs)
+        mapel.append({"cfg": cfg, "soal": hasil, "bacaan": teks_baca})
+    ids = [q["id"] for m in mapel for q in m["soal"]]
+    assert len(ids) == len(set(ids)), "id soal bentrok antar mata pelajaran"
 
     jobs = TMP / "svg.json"
     jobs.write_text(json.dumps(svg_jobs))
@@ -178,28 +189,42 @@ def rakit(daftar, cfg, keluar, bacaan=()):
     for v in IMG.values():
         v["src"] = uri(v.pop("file"))
 
-    data = json.dumps({"cfg": cfg, "bacaan": teks_baca, "soal": hasil, "eq": EQ, "img": IMG}, ensure_ascii=False, separators=(",", ":"))
+    data = json.dumps({"mapel": mapel, "eq": EQ, "img": IMG}, ensure_ascii=False, separators=(",", ":"))
     html = (SRC / "template.html").read_text()
     for mark, isi in (("/*STYLE*/", (SRC / "style.css").read_text()),
                       ("/*DATA*/", "const DB=" + data.replace("</", "<\\/") + ";"),
                       ("/*APP*/", (SRC / "app.js").read_text())):
         assert html.count(mark) == 1
         html = html.replace(mark, isi)
-    for mark, isi in (("{{JUDUL}}", cfg["judul"]), ("{{MEREK}}", cfg["merek"]), ("{{LOGO}}", cfg["logo"])):
+    for mark, isi in (("{{JUDUL}}", halaman["judul"]), ("{{MEREK}}", halaman["merek"]), ("{{LOGO}}", halaman["logo"])):
         html = html.replace(mark, isi, 1)
     keluar.write_text(html)
-    hots = sum(q["l"] == "H" for q in hasil)
-    print(f"soal={len(hasil)} HOTS={hots} LOTS={len(hasil)-hots} gambar={len(IMG)} rumus={len(EQ)} "
-          f"ukuran={keluar.stat().st_size/1e6:.2f} MB")
+    for m in mapel:
+        hots = sum(q["l"] == "H" for q in m["soal"])
+        print(f"{m['cfg']['mapel']}: soal={len(m['soal'])} HOTS={hots} LOTS={len(m['soal'])-hots}")
+    print(f"gambar={len(IMG)} rumus={len(EQ)} ukuran={keluar.stat().st_size/1e6:.2f} MB")
 
 
-def main():
+def rakit(daftar, cfg, keluar, bacaan=()):
+    """Aplikasi dengan satu mata pelajaran."""
+    rakit_banyak([(cfg, daftar, bacaan)], cfg, keluar)
+
+
+CFG_MTK = {"mapel": "Matematika", "kunci": "tka-mtk-sd.v1", "kelas": True, "berkas": "tka",
+           "judul": "Latihan TKA Matematika SD Kelas 4–6", "merek": "Latihan TKA <b>Matematika SD</b>",
+           "logo": "∑", "sapaan": "Siap berlatih Ujian TKA? 🎯"}
+
+
+def mapel():
     import bank4, bank5, bank6
     daftar = [(f"{k}-{n:03d}", k, q) for k, mod in ((4, bank4), (5, bank5), (6, bank6))
               for n, q in enumerate(mod.SOAL, 1)]
-    rakit(daftar, {"mapel": "Matematika", "kunci": "tka-mtk-sd.v1", "kelas": True, "berkas": "tka",
-                   "judul": "Latihan TKA Matematika SD Kelas 4–6", "merek": "Latihan TKA <b>Matematika SD</b>",
-                   "logo": "∑", "sapaan": "Siap berlatih Ujian TKA? 🎯"}, ROOT / "index.html")
+    return CFG_MTK, daftar, ()
+
+
+def main():
+    cfg, daftar, _ = mapel()
+    rakit(daftar, cfg, ROOT / "index.html")
 
 
 if __name__ == "__main__":

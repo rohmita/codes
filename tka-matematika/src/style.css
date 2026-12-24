@@ -93,3 +93,8 @@ dialog::backdrop{background:#11182780}
 }
 .bacaan{background:#fffdf5;border:1px solid #f3e8c0;border-radius:12px;padding:.4rem 1.1rem;margin:.8rem 0;line-height:1.7}
 .bacaan h3{text-align:center;margin:.6rem 0;font-size:1.1rem}
+@media(max-width:520px){
+  .kisi-kelas{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .pilih{padding:.6rem .7rem}
+  .pilih strong{font-size:1.05rem}
+}
