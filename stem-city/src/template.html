@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STEM City: Petualangan Zetta</title>
+<meta name="claude:search" content="Gim edukasi 3D dunia terbuka untuk anak berbahasa Indonesia. Raka atau Dina menjelajahi STEM City bersama robot Zetta yang memahami perintah bebas lewat JEV: membuat hujan, malam, mengganti warna, memperbaiki mesin, memanggil kendaraan, dan menjawab pertanyaan sains. Delapan misi berisi teka-teki matematika, IPA, dan teknologi. Kata kunci: alat peraga digital, game edukasi, open world ramah anak.">
+<style>
+/*__FONTS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1" aria-label="Dunia 3D STEM City"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-kirim" viewBox="0 0 24 24"><path d="M4 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-mik" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-peta" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol><symbol id="i-buku" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3"/></symbol><symbol id="i-atur" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-lompat" viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></symbol><symbol id="i-lari" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></symbol><symbol id="i-mobil" viewBox="0 0 24 24"><path d="M3 14l2-6h14l2 6v4H3zM3 14h18"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></symbol><symbol id="i-tangan" viewBox="0 0 24 24"><path d="M8 12V5.500a1.5 1.5 0 0 1 3 0V11V4.500a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6 6 6 0 0 1-5-3l-3-5a1.5 1.5 0 0 1 2.5-1.500z"/></symbol>
+<symbol id="i-bintang" viewBox="0 0 24 24"><path d="M12 3l2.7 5.9 6.3.8-4.6 4.4 1.2 6.400L12 17.4 6.4 20.500l1.2-6.400L3 9.700l6.3-.8z"/></symbol><symbol id="i-turun" viewBox="0 0 24 24"><path d="M12 5v13M6 12l6 6 6-6"/></symbol>
+</defs></svg>
+
+<div id="hud" hidden>
+  <section class="misi" id="misi" aria-live="polite"></section>
+  <section class="kanan">
+    <button class="mini" id="bPeta" aria-label="Buka peta besar"><canvas id="mini" width="320" height="320"></canvas></button>
+    <p class="jam" id="jam"></p>
+    <div class="ikon"><button id="bJurnal" aria-label="Jurnal"><svg><use href="#i-buku"/></svg></button><button id="bAtur" aria-label="Pengaturan"><svg><use href="#i-atur"/></svg></button></div>
+  </section>
+  <div id="waktu" hidden></div>
+  <div id="ajak" hidden></div>
+  <div id="laju" hidden></div>
+  <section class="zetta" id="zetta">
+    <div class="kata" id="kata" hidden><p id="kataT"></p><div id="chip"></div><small id="via"></small></div>
+    <form id="tanya" autocomplete="off">
+      <button type="button" class="muka" id="muka" aria-label="Saran untuk Zetta"><canvas id="wajah" width="128" height="88"></canvas><svg viewBox="0 0 72 72" class="cincin"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="32" id="energi" pathLength="100"/></svg></button>
+      <input id="teks" maxlength="200" placeholder="Bicara dengan Zetta (T)" aria-label="Bicara dengan Zetta" enterkeyhint="send">
+      <button type="button" id="mik" aria-label="Bicara lewat mikrofon" hidden><svg><use href="#i-mik"/></svg></button>
+      <button type="submit" id="kirim" aria-label="Kirim"><svg><use href="#i-kirim"/></svg></button>
+    </form>
+  </section>
+  <div id="stik" hidden><i></i></div>
+  <div id="tombol" hidden><button data-k="aksi" aria-label="Interaksi"><svg><use href="#i-tangan"/></svg></button><button data-k="naik" aria-label="Naik atau turun kendaraan"><svg><use href="#i-mobil"/></svg></button><button data-k="lari" aria-label="Lari"><svg><use href="#i-lari"/></svg></button><button data-k="turun" aria-label="Terbang turun" hidden><svg><use href="#i-turun"/></svg></button><button data-k="lompat" aria-label="Lompat"><svg><use href="#i-lompat"/></svg></button></div>
+</div>
+<div id="gelembung"></div>
+<div id="kabar" role="status"></div>
+<section id="dialog" hidden><b id="dNama"></b><p id="dTeks"></p><button id="dLanjut" class="utama">Lanjut</button></section>
+<div id="modal" hidden></div>
+
+<main id="menu">
+  <div class="judul"><h1>STEM City</h1><p>Petualangan Zetta</p></div>
+  <div class="mulai" id="mulai"></div>
+</main>
+<noscript>Gim ini memerlukan JavaScript.</noscript>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
