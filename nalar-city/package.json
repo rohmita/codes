@@ -1,0 +1,18 @@
+{
+  "name": "nalar-city",
+  "version": "1.0.0",
+  "description": "Game dunia terbuka 3D untuk belajar matematika, logika, dan berpikir komputasional",
+  "author": "@mtamim",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
