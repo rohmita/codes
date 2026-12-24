@@ -6,7 +6,7 @@ const { buka, a, masuk, keJelas3, ajar, log, balas3, kirim, cek, akhir } = requi
   await masuk(p, 'Budi'); cek('nama ditolak', await p.$('.galat')); await masuk(p, ' r 08'); cek('kode dirapikan', (await p.innerText('.peta')).includes('R08'));
   await keJelas3(p, ['botol2', 'mi', 'sendok', 'daun']);
   let u = await ajar(p, 'data ragam'); cek('potongan kata tidak dikirim', n === 0 && u.includes('kalimat utuh'));
-  jawab = (r) => kirim(r, balas3({ sebab: ['data_terbatas', 1] })); u = await ajar(p, 'kamu salah karena "kantin" <b>saja</b>'); cek('ragu: minta diperjelas, bukan dianggap paham', await p.evaluate(() => S().paham[0] === 0.5) && (await p.innerText('.paham')).includes('belum yakin'), u);
+  jawab = (r) => kirim(r, balas3({ sebab: ['data_terbatas', 1] })); u = await ajar(p, 'kamu salah karena "kantin" <b>saja</b>'); cek('ragu: minta diperjelas, bukan dianggap paham', await p.evaluate(() => S().paham[0] === 0.5) && (await p.innerText('.paham')).includes('Hampir'), u);
   cek('kode tidak terkirim ke JEV', !badan.includes('R08') && JSON.parse(badan).state.includes('<b>saja</b>')); cek('HTML siswa tidak dijalankan', !(await p.$('.kerja b')));
   jawab = (r) => kirim(r, balas3({ miskonsepsi: 'seperti_manusia' })); u = await ajar(p, 'kamu malas dan sedih sekali'); cek('miskonsepsi ditanggapi', u.includes('tidak punya perasaan')); cek('boleh lanjut setelah 3 percobaan', await p.$('[data-aksi=uji]'));
   jawab = (r) => kirim(r, balas3({ miskonsepsi: ['seperti_manusia', 1] })); u = await ajar(p, 'mungkin kamu bingung saja'); cek('miskonsepsi ragu tidak dituduhkan', !u.includes('perasaan'), u);

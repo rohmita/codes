@@ -1,6 +1,6 @@
 # Ajari Robo
 
-Prototipe media belajar cara kerja AI untuk SMP. Siswa menjadi guru bagi Robo. Bab yang tersedia: 3 (bias data) dan 5 (halusinasi).
+Prototipe media belajar cara kerja AI untuk SMP. Siswa menjadi guru bagi Robo. Ada dua misi: Misi 1, Robo memilah sampah (bias data), dan Misi 2, Robo menjawab pertanyaan (halusinasi). Di dalam kode dan kolom `bab` pada JSON, keduanya bernomor 3 dan 5.
 
 - `ajari-robo.html`: aplikasi jadi, satu file. Buka langsung di browser. Internet diperlukan untuk JEV.
 - `app/`: kode sumber. Ubah di sini, lalu jalankan `python3 app/bangun.py`.
@@ -20,7 +20,9 @@ Pakai browser dan lokasi file yang sama selama riset: localStorage terikat pada 
 | JEV | membaca penjelasan siswa | rubrik bias v3, halusinasi v2 |
 | Aturan pedagogis | memilih tanggapan Robo | `tanggapi()` di `aplikasi.js`; semua kalimat Robo ditulis lebih dulu |
 
-Ciri benda di Bab 3 (kilap, basah, tipis, kaku) ditetapkan perancang, bukan diukur dari foto. Sebutkan ini di makalah.
+Ciri benda di Misi 1 (kilap, basah, tipis, kaku) ditetapkan perancang, bukan diukur dari foto. Sebutkan ini di makalah.
+
+Di Misi 2, tiga orang menanyakan hal yang sama. Kata sesudah "pukul" diambil acak dari bigram, tanpa mengulang kata yang sudah dipakai, sehingga tepat satu dari tiga jawaban benar. Ini rancangan agar halusinasi pasti terlihat, bukan sifat bigram murni.
 
 ## Aturan keputusan
 - Kurang dari 3 kata: tidak dikirim ke JEV, Robo meminta kalimat utuh.
@@ -32,6 +34,9 @@ Ciri benda di Bab 3 (kilap, basah, tipis, kaku) ditetapkan perancang, bukan diuk
 ## Data
 CSV: satu baris per penjelasan. JSON: semua kejadian (tebakan, contoh yang dipilih, kata, durasi, balasan mentah JEV, kegagalan) beserta rubriknya. Yang dikirim ke JEV hanya tulisan siswa di langkah Jelaskan, tanpa kode peserta.
 Untuk uji kesepakatan dengan guru, pakai baris `sumber = jev` saja.
+
+## Perubahan
+- 1.1.0: nomor bab diganti misi; siswa memasukkan sendiri kartu dan bacaan awal; alasan keputusan Robo ditampilkan; Misi 2 menjadi tanya jawab; setiap layar punya satu tugas; daftar gagasan ditampilkan sebagai pertanyaan Robo. Rubrik tidak berubah. Jangan menggabungkan data 1.0.0 dan 1.1.0: petunjuk yang dilihat siswa berbeda (lihat kolom `versi_aplikasi`).
 
 ## Uji
 ```

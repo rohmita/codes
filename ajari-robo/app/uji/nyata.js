@@ -1,15 +1,15 @@
 // Alur penuh memakai JEV sungguhan (6 panggilan)
-const { buka, a, masuk, keJelas3, ajar, log, cek, akhir } = require('./bantu'), fs = require('fs');
+const { buka, a, masuk, beriSemua, keJelas3, ajar, log, cek, akhir } = require('./bantu'), fs = require('fs');
 (async () => {
   const { br, p, galat } = await buka({ acceptDownloads: true });
   await masuk(p, 'r07'); await keJelas3(p);
   for (const t of ['Fotonya kurang banyak, tambah terus saja sampai seribu', 'Kamu cuma belajar dari sampah kantin, jadi daun taman tidak kamu kenal', 'Karena contohmu hanya dari kantin, aku tambah contoh dari taman dan rumah supaya beragam']) console.log('  B3 >', t, '\n     =', await ajar(p, t), await p.evaluate(() => P.bab[3].paham));
   let l = (await log(p)).filter((x) => x.jenis === 'penjelasan'); cek('JEV menjawab di bab 3', l.length === 3 && l.every((x) => x.sumber === 'jev' && x.model), JSON.stringify((await log(p)).filter((x) => x.jenis === 'jev_gagal')));
   cek('bab 3 paham lengkap', await p.evaluate(() => P.bab[3].paham.every((v) => v === 1)));
-  await a(p, 'uji'); cek('uji 6 dari 6', (await p.innerText('h1')).startsWith('6')); await a(p, 'ke', 'perbaiki'); await a(p, 'selesai');
-  await a(p, 'buka', 5); await a(p, 'tebak', 2); await a(p, 'kirimTebak'); for (const k of ['kantin', 'menjual', 'buku', 'cerita']) await a(p, 'kata', k); await a(p, 'simpanKalimat');
-  while (await p.$('[data-aksi=acak]')) await a(p, 'acak'); await a(p, 'simpanKalimat');
-  const jw = await p.evaluate(() => [...S().simpanan, SENDIRI].map((k) => +MADING.includes(k))); for (let i = 0; i < 3; i++) await a(p, 'cek', `${i},${jw[i]}`); await a(p, 'ke', 'jelas');
+  await a(p, 'uji'); cek('uji 6 dari 6', (await p.innerText('h1')).includes('benar 6 dari 6')); await a(p, 'ke', 'perbaiki'); await a(p, 'selesai');
+  await a(p, 'buka', 5); await beriSemua(p); await a(p, 'ke', 'tanya'); await a(p, 'duga', 0); for (let i = 0; i < 3; i++) await a(p, 'jawab');
+  const jw = await p.evaluate(() => S().jawab.map((w) => +MADING.includes(jawaban(w)))); cek('tiga jawaban, tepat satu benar', jw.length === 3 && jw.reduce((x, y) => x + y) === 1, jw);
+  await a(p, 'ke', 'periksa'); for (let i = 0; i < 3; i++) await a(p, 'cek', `${i},${jw[i]}`); await a(p, 'ke', 'jelas');
   for (const t of ['Kamu sengaja bohong supaya kami tertipu', 'Kamu cuma menebak kata berikutnya dari pola di mading', 'Kalimat yang lancar belum tentu benar, jadi pembaca harus mengecek ke mading atau guru']) console.log('  B5 >', t, '\n     =', await ajar(p, t), await p.evaluate(() => P.bab[5].paham));
   cek('bab 5 boleh lanjut', !!(await p.$('[data-aksi=uji]'))); await a(p, 'uji'); await p.fill('#label', 'Cek dulu ke mading'); await a(p, 'selesai');
   cek('dua bab selesai', (await p.$$('.rak .tepat')).length === 2);
