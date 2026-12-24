@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klinik Nalar</title>
+<meta name="description" content="Jawab soal gaya dan gerak, jelaskan alasanmu, lalu perbaiki salah paham lewat simulasi mini.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:light-dark(#e4eef0,#0b1d24);--card:light-dark(#fff,#142b34);--ink:light-dark(#10262e,#e6f1f3);--mute:light-dark(#4c656e,#9db6be);--line:light-dark(#c3d5d9,#2b4650);
+--main:light-dark(#0b5d78,#5cc3e0);--mainink:light-dark(#fff,#06202a);--pilih:light-dark(#d9eef4,#1b4250);--soft:light-dark(#edf4f5,#1a343e);--ok:#1f9d74;--awas:#f0b429;--fokus:#e0447c;--r:10px;
+--band:#0a4258;--map:light-dark(#f0cf7d,#b38f3a);--mapink:#3a2a05;--film:#071a22;--sinar:#a5e4fb;--cap:light-dark(#c42a45,#ff8398);--duga:#e0447c;--nyata:light-dark(#0b7fa5,#4cc7ee)}
+/*@sisip dasar.css*/
+body{font:17px/1.55 "Albert Sans",system-ui,sans-serif}
+.lebar{max-width:1060px;margin:0 auto;padding-inline:20px}
+header{background:var(--band);color:#fff}
+header .lebar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.merek{background:none;border:0;color:#fff;font-weight:800;font-size:21px;padding:8px 0;letter-spacing:-.01em}
+.alur{display:flex;list-style:none;margin:0;padding:0;gap:4px;font-size:15px}
+.alur li{padding:6px 12px;border-radius:99px;opacity:.65}.alur li.kini{background:#fff;color:var(--band);opacity:1;font-weight:700}.alur li.lewat{opacity:1}
+main{padding:28px 0 72px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.06;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+/* beranda */
+.tunggu{background:var(--band);color:#fff;margin-top:-28px;padding:30px 0 88px}
+.tunggu .lebar{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:end}
+.tunggu p{max-width:46ch;margin-top:14px;font-size:18px;color:#d3e8ef}
+.tunggu svg{width:100%;max-height:270px;display:block}
+.rak{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px;margin-top:-56px}
+.map{position:relative;background:var(--map);color:var(--mapink);border:0;border-radius:4px 12px 12px 12px;text-align:left;padding:22px 20px 20px;margin-top:22px;min-height:206px;display:flex;flex-direction:column;box-shadow:0 10px 22px -14px #04202b}
+.map::before{content:attr(data-tab);position:absolute;left:0;bottom:calc(100% - 1px);background:var(--map);font-size:14px;font-weight:600;padding:4px 16px 3px;border-radius:9px 9px 0 0}
+.map b{font-size:23px;line-height:1.15;font-weight:800;letter-spacing:-.01em}.map span{margin-top:8px;line-height:1.4}
+.map em{margin-top:auto;padding-top:14px;font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.map:hover{transform:translateY(-4px)}.map{transition:transform .15s}
+.cap{align-self:flex-start;margin-top:auto;border:3px solid #a51d36;color:#a51d36;font-weight:800;font-size:17px;padding:3px 12px;border-radius:6px;transform:rotate(-4deg)}
+.bawah{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+/* lembar kerja */
+.lembar{background:var(--card);border-radius:12px;padding:clamp(18px,3.5vw,34px)}
+.lembar>*+*{margin-top:18px}
+.belah{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:34px;align-items:start}
+.gambar{background:var(--soft);border-radius:10px;overflow:hidden}.gambar svg{display:block;width:100%}
+/* film rontgen */
+.film{background:var(--film);color:#dff5fd;border-radius:14px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;border:10px solid light-dark(#cfdde0,#24404a)}
+.film svg{width:100%;max-height:330px;display:block}
+.film h2{color:#fff;margin:6px 0 12px}.film .yakin{color:var(--sinar);font-size:15px;margin-top:14px}
+.kutip{font-family:Kalam,cursive;font-size:21px;line-height:1.35;overflow-wrap:anywhere}
+.nyala{animation:nyala .9s steps(5)}@keyframes nyala{0%,40%{opacity:.15}20%,60%{opacity:.8}}
+.catat{background:color-mix(in srgb,var(--awas) 24%,var(--card));padding:12px 16px;border-radius:10px}
+/* simulasi */
+.sim{background:var(--soft);border-radius:12px;padding:16px}
+.sim svg{display:block;width:100%;height:auto;border-radius:8px}
+.kendali{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+.tugas{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
+.tugas li{display:flex;gap:9px;align-items:center;font-weight:500}.tugas li::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);flex:none}
+.tugas li.sudah::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l4 4 7-8' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E") center/cover;border-color:var(--ok)}
+.hasil{margin-top:12px;font-weight:600;min-height:1.55em}
+.gulir{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}th,td{padding:8px 6px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}thead th{border:0;font-weight:600;color:var(--mute);vertical-align:bottom}
+.resep{border:2px dashed var(--main);border-radius:12px;padding:18px 20px;font-size:21px;font-weight:700;line-height:1.3}
+.rekam{display:grid;gap:16px}.rekam article{background:var(--card);border-radius:12px;padding:20px 22px}.rekam dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:12px 0 0}.rekam dt{color:var(--mute)}.rekam dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:760px){table{font-size:13px}th,td{padding-inline:4px}.lembar{padding-inline:14px}.sim{padding:12px;margin-inline:-6px}.belah,.film,.tunggu .lebar{grid-template-columns:minmax(0,1fr)}.tunggu svg{max-height:200px}.alur li{padding:5px 9px}.alur{font-size:14px;margin-left:-9px;padding-bottom:10px}.rekam dl{grid-template-columns:1fr;gap:0}.rekam dd{margin-bottom:8px}.film svg{max-height:230px}}
+</style>
+</head>
+<body>
+<header><div class="lebar"><button class="merek" id="pulang">Klinik Nalar</button><ol class="alur" id="alur" aria-label="Tahap pemeriksaan"></ol></div></header>
+<main id="m"></main>
+<script>
+{
+/*@sisip jev.js*/
+/*@sisip klinik-nalar.data.js*/
+const KUNCI='klinik-nalar-v1',M=$('#m');let S=muat(KUNCI)||{};
+const TAHAP=['Periksa','Diagnosis','Terapi','Kontrol'];
+const tahap=i=>{$('#alur').innerHTML=i<0?'':TAHAP.map((t,j)=>`<li class="${j===i?'kini':j<i?'lewat':''}"${j===i?' aria-current="step"':''}>${t}</li>`).join('')};
+const tampil=(i,h)=>{berhenti();tahap(i);M.innerHTML=h;scrollTo(0,0);const t=$('h1,h2',M);if(t){t.tabIndex=-1;t.focus({preventScroll:true});t.style.outline='none'}};
+const CAP={sehat:'Nalar sehat',sembuh:'Lulus kontrol',rujuk:'Bahas dengan guru'};
+
+/* ---------- gambar ---------- */
+const DOKTER=`<svg viewBox="0 0 420 270" role="img" aria-label="dr. Jev duduk di meja periksa"><path d="M20 270V60a14 14 0 0 1 14-14h120a14 14 0 0 1 14 14v210z" fill="#0f5670"/><g fill="#a5e4fb" font-weight="800" text-anchor="middle"><text x="94" y="98" font-size="42">F</text><text x="94" y="134" font-size="28">v m a</text><text x="94" y="162" font-size="19">N kg m s</text><text x="94" y="183" font-size="13">g h t x v m</text></g>
+<path d="M205 270c0-62 32-88 78-88s78 26 78 88z" fill="#fff"/><path d="M262 184l21 44 21-44z" fill="#5cc3e0"/><path d="M247 190c-6 34 6 52 22 52M319 190c6 28 0 40-8 48" fill="none" stroke="#10262e" stroke-width="5" stroke-linecap="round"/><circle cx="273" cy="243" r="8" fill="#f0cf7d" stroke="#10262e" stroke-width="4"/>
+<rect x="272" y="160" width="22" height="30" fill="#c98f66"/><ellipse cx="283" cy="118" rx="50" ry="55" fill="#dca57a"/><path d="M231 112c-6-50 24-70 54-70 34 0 58 24 50 70-8-22-22-32-52-32s-44 12-52 32z" fill="#26343a"/><g fill="#fff" stroke="#10262e" stroke-width="4"><circle cx="263" cy="118" r="16"/><circle cx="304" cy="118" r="16"/></g><path d="M279 118h9" stroke="#10262e" stroke-width="4"/><g fill="#10262e"><circle cx="265" cy="119" r="5"/><circle cx="302" cy="119" r="5"/></g><path d="M268 149c10 9 21 9 31 0" fill="none" stroke="#7a3f22" stroke-width="4" stroke-linecap="round"/>
+<path d="M186 256h234v14H186z" fill="#f0cf7d"/></svg>`;
+const GAMBAR={
+ luncur:`<svg viewBox="0 0 360 230" role="img" aria-label="Keping hoki meluncur di atas es"><rect y="150" width="360" height="80" fill="#a9d9ea"/><path d="M0 172h210M60 200h170" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><g stroke="var(--nyata)" stroke-width="5" stroke-linecap="round"><path d="M90 118h46M70 134h62"/></g><path d="M152 122v22c0 20 84 20 84 0v-22z" fill="#16323c"/><ellipse cx="194" cy="122" rx="42" ry="13" fill="#2f5868"/><text x="288" y="134" font-size="54" font-weight="800" fill="var(--duga)">?</text></svg>`,
+ jatuh:`<svg viewBox="0 0 360 230" role="img" aria-label="Dua bola besi jatuh dari menara"><path d="M40 230V40h70v190z" fill="#c8b58a"/><path d="M28 40h94v-14H28z" fill="#a08c5d"/><path d="M58 70h16v26H58zM80 120h16v26H80zM58 170h16v26H58z" fill="#6d5d38"/><rect y="216" width="360" height="14" fill="#7c9a64"/><circle cx="180" cy="80" r="26" fill="#8fa5ad"/><circle cx="270" cy="80" r="26" fill="#2c444d"/><g fill="#fff" font-weight="700" font-size="15" text-anchor="middle"><text x="180" y="85">1 kg</text><text x="270" y="85">10 kg</text></g><path d="M180 120v62m-10-12 10 14 10-14M270 120v62m-10-12 10 14 10-14" fill="none" stroke="var(--duga)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ tabrak:`<svg viewBox="0 0 360 230" role="img" aria-label="Truk melaju ke arah mobil kecil yang diam"><rect y="168" width="360" height="62" fill="#5d6f76"/><path d="M0 199h360" stroke="#f0cf7d" stroke-width="4" stroke-dasharray="24 18"/><rect x="16" y="66" width="122" height="88" rx="6" fill="#f0b429"/><path d="M144 92h34l20 30v32h-54z" fill="#0b5d78"/><path d="M152 100h22l12 20h-34z" fill="#cfeefa"/><path d="M254 154v-22l18-4 14-22h38l12 26 10 4v18z" fill="var(--duga)"/><path d="M282 126l8-13h26l7 13z" fill="#cfeefa"/><g fill="#10262e"><circle cx="50" cy="156" r="16"/><circle cx="104" cy="156" r="16"/><circle cx="174" cy="156" r="16"/><circle cx="276" cy="156" r="13"/><circle cx="324" cy="156" r="13"/></g></svg>`};
+const OTAK={
+ gaya_habis:`<path d="M96 122h58m-14-12 16 12-16 12" class="o"/><path d="M90 146h40" class="o" opacity=".6"/><path d="M90 166h20" class="o" opacity=".3"/>`,
+ gerak_butuh_gaya:`<path d="M84 142h34m-10-9 12 9-12 9" class="o"/><rect x="126" y="124" width="40" height="34" rx="5" class="o"/>`,
+ berat_cepat:`<circle cx="104" cy="112" r="9" class="o"/><path d="M104 126v14" class="o"/><circle cx="146" cy="120" r="19" class="o"/><path d="M146 146v32m-8-9 8 10 8-10" class="o"/>`,
+ gaya_sama:`<circle cx="100" cy="114" r="9" class="o"/><circle cx="146" cy="114" r="18" class="o"/><path d="M100 130v36m-7-8 7 9 7-9M146 138v28m-7-8 7 9 7-9M114 154h18M114 162h18" class="o"/>`,
+ ringan_cepat:`<circle cx="104" cy="112" r="9" class="o"/><path d="M104 126v48m-8-9 8 10 8-10" class="o"/><circle cx="148" cy="120" r="19" class="o"/><path d="M148 146v10" class="o"/>`,
+ besar_kuat:`<rect x="80" y="112" width="40" height="44" rx="4" class="o"/><path d="M124 134h30m-10-9 12 9-12 9" class="o"/><rect x="160" y="138" width="16" height="16" rx="3" class="o"/>`,
+ aktif_kuat:`<path d="M80 120h16M76 134h20M80 148h16" class="o"/><rect x="102" y="118" width="32" height="32" rx="4" class="o"/><rect x="146" y="118" width="30" height="32" rx="4" class="o"/>`,
+ rusak_gaya:`<rect x="82" y="116" width="34" height="38" rx="4" class="o"/><path d="M130 116l12 12 8-14 6 18 16-4-12 14 10 14-18-4-8 14-4-18-14 0 10-12z" class="o"/>`};
+const rontgen=k=>`<svg class="nyala" viewBox="0 0 260 300" role="img" aria-label="Foto rontgen kepala dengan gambaran cara berpikirmu"><style>.o{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}</style><defs><radialGradient id="g" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#a5e4fb" stop-opacity=".5"/><stop offset="1" stop-color="#a5e4fb" stop-opacity=".1"/></radialGradient></defs><path d="M72 296v-44c-32-20-50-54-50-98C22 78 70 30 134 30s102 44 104 100l16 36c3 8-2 12-10 12h-8v32c0 18-10 26-26 26h-26v60z" fill="url(#g)" stroke="#a5e4fb" stroke-width="3" stroke-opacity=".7"/><path d="M60 142c-6-46 28-78 70-78s74 30 72 70c-2 36-30 56-68 56s-68-14-74-48z" fill="#a5e4fb" fill-opacity=".2" stroke="#a5e4fb" stroke-opacity=".6" stroke-width="2"/><path d="M96 262h60M92 276h66M98 290h60" stroke="#a5e4fb" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>${OTAK[k]||''}</svg>`;
+
+/* ---------- alur ---------- */
+function beranda(){
+  tampil(-1,`<section class="tunggu"><div class="lebar"><div><h1>Ceritakan caramu berpikir, bukan hanya jawabanmu</h1><p>Pilih satu kasus gaya dan gerak. dr. Jev membaca alasanmu, mencari letak salah pahamnya, lalu memberi simulasi yang cocok.</p></div>${DOKTER}</div></section>
+   <div class="lebar"><div class="rak">${KASUS.map((k,i)=>`<button class="map" data-i="${i}" data-tab="Kasus ${i+1}"><b>${k.judul}</b><span>${k.keluhan}</span>${S[k.id]?`<i class="cap">${CAP[S[k.id].status]}</i>`:'<em>Mulai periksa</em>'}</button>`).join('')}</div>
+   ${Object.keys(S).length?'<div class="bawah"><button class="btn" id="rm">Buka rekam medis</button><button class="btn dua" id="ulang">Hapus hasil dan mulai lagi</button></div>':''}</div>`);
+  $$('.map',M).forEach(b=>b.onclick=()=>periksa(KASUS[b.dataset.i]));
+  const r=$('#rm');if(r){r.onclick=rekam;$('#ulang').onclick=e=>{if(e.target.dataset.y){S={};simpan(KUNCI,S);beranda()}else{e.target.dataset.y=1;e.target.textContent='Yakin? Klik sekali lagi untuk menghapus'}}}
+}
+function periksa(k){
+  tampil(0,`<div class="lebar"><div class="lembar"><h2>${k.judul}</h2><div class="belah"><div id="t"></div><div class="gambar">${GAMBAR[k.id]}</div></div></div></div>`);
+  tanyaAlasan($('#t'),k.tanya,h=>diagnosis(k,h));
+}
+function diagnosis(k,h){
+  const tepat=h.pilih===k.tanya.benar,d=DIAG[h.kode],yakin=h.cara==='jev'?`Dibaca oleh JEV, keyakinan ${h.yakin}%.`:'Berdasarkan kalimat yang kamu pilih sendiri.';
+  if(!d){
+    const ok=tepat;S[k.id]={status:'sehat',pilih:h.pilih,alasan:h.alasan,cara:h.cara};simpan(KUNCI,S);
+    tampil(1,`<div class="lebar"><div class="lembar"><h2>${ok?'Nalarmu sehat':'Cara berpikirmu sudah tepat'}</h2><p class="kutip">“${esc(h.alasan)}”</p><p>${ok?'Jawaban dan alasanmu sejalan dengan konsepnya.':'Kalimat yang kamu pilih benar, walaupun pilihan jawabanmu tadi berbeda.'} ${k.tanya.kunci}</p><small>${yakin}</small><div class="bawah"><button class="btn" id="b">Kembali ke daftar kasus</button><button class="btn dua" id="s">Coba simulasinya</button></div></div></div>`);
+    $('#b').onclick=beranda;$('#s').onclick=()=>terapi(k,Object.keys(k.tanya.diag)[1],h,true);return;
+  }
+  tampil(1,`<div class="lebar"><div class="film">${rontgen(h.kode)}<div><p>Alasanmu:</p><p class="kutip">“${esc(h.alasan)}”</p><h2 style="margin-top:20px">${d.nama}</h2><p>${d.jelas}</p><p class="yakin">${yakin}</p></div></div>
+   ${tepat?'<p class="catat" style="margin-top:18px"><b>Pilihan jawabanmu benar,</b> tetapi alasannya belum. Kalau dibiarkan, soal berikutnya bisa meleset.</p>':''}
+   <div class="bawah"><button class="btn" id="b">Mulai terapi</button><button class="btn dua" id="x">Bukan itu maksudku</button></div></div>`);
+  $('#b').onclick=()=>terapi(k,h.kode,h);$('#x').onclick=()=>periksa(k);
+}
+function terapi(k,kode,h,bebas){
+  const d=DIAG[kode];
+  tampil(2,`<div class="lebar"><div class="lembar"><h2>Buktikan sendiri</h2><p>${d.buka}</p><div class="sim" id="sim"></div><div id="tm"></div><div id="lj"></div></div></div>`);
+  SIM[d.sim]($('#sim'),()=>{
+    if($('#tm').innerHTML)return;
+    pilihanGanda($('#tm'),d.temuan,()=>{
+      $('#lj').innerHTML=`<p class="resep">${d.resep}</p><div class="bawah"><button class="btn">${bebas?'Kembali ke daftar kasus':'Lanjut ke kontrol ulang'}</button></div>`;
+      $('#lj .btn').onclick=()=>bebas?beranda():kontrol(k,kode,h,1);
+    });
+    $('#tm').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+}
+function kontrol(k,kode,h,ke){
+  const q=KONTROL[DIAG[kode].kontrol];
+  tampil(3,`<div class="lebar"><div class="lembar"><h2>${ke>1?'Kontrol sekali lagi':'Kontrol ulang dengan kasus baru'}</h2><div id="t"></div></div></div>`);
+  tanyaAlasan($('#t'),q,c=>{
+    const lulus=c.kode==='paham'&&c.pilih===q.benar,habis=!lulus&&ke>1;
+    if(lulus||habis){S[k.id]={status:lulus?'sembuh':'rujuk',pilih:h.pilih,alasan:h.alasan,cara:h.cara,yakin:h.yakin,diag:kode,ke,akhir:c.alasan,sisa:lulus?null:c.kode};simpan(KUNCI,S)}
+    const sisa=DIAG[c.kode];
+    tampil(3,`<div class="lebar"><div class="lembar"><h2>${lulus?'Lulus kontrol':habis?'Kasus ini layak dibahas bersama gurumu':'Salah pahamnya belum hilang'}</h2><p class="kutip">“${esc(c.alasan)}”</p>
+     <p>${lulus?q.kunci:(sisa?sisa.jelas:c.kode==='paham'?'Alasanmu sudah tepat, tetapi pilihan jawabanmu belum sejalan.':'')+` <b>Jawaban yang tepat:</b> ${q.kunci}`}</p>
+     ${lulus?`<p class="resep">${DIAG[kode].resep}</p>`:habis?'<p>Tunjukkan rekam medis ini supaya gurumu tahu persis bagian mana yang masih membingungkan.</p>':''}
+     <div class="bawah">${lulus?'<button class="btn" id="b">Pilih kasus lain</button><button class="btn dua" id="r">Buka rekam medis</button>':habis?'<button class="btn" id="r">Buka rekam medis</button><button class="btn dua" id="b">Pilih kasus lain</button>':'<button class="btn" id="u">Ulangi terapi</button><button class="btn dua" id="c">Coba kontrol lagi</button>'}</div></div></div>`);
+    const on=(s,g)=>{const e=$(s,M);if(e)e.onclick=g};
+    on('#b',beranda);on('#r',rekam);on('#u',()=>{const kd=sisa?c.kode:kode;terapiLagi(k,kd,h)});on('#c',()=>kontrol(k,kode,h,ke+1));
+  });
+}
+/* terapi kedua -> kontrol kedua */
+function terapiLagi(k,kode,h){
+  terapi(k,kode,h);
+  const lj=$('#lj');new MutationObserver(()=>{const b=$('.btn',lj);if(b)b.onclick=()=>kontrol(k,kode,h,2)}).observe(lj,{childList:true});
+}
+function rekam(){
+  const baris=KASUS.filter(k=>S[k.id]).map(k=>{const r=S[k.id],o=x=>k.tanya.opsi.find(y=>y.k===x)?.t||'';
+    return{j:k.judul,c:CAP[r.status],d:[['Jawaban awal',o(r.pilih)],['Alasan',r.alasan],['Diagnosis',r.diag?`${DIAG[r.diag].nama} (${r.cara==='jev'?`JEV ${r.yakin}%`:'dipilih sendiri'})`:'Tidak ada salah paham'],...(r.akhir?[['Saat kontrol',r.akhir],['Hasil',r.sisa?`Masih ada: ${DIAG[r.sisa]?.nama||'jawaban dan alasan belum sejalan'}`:`Lulus pada kontrol ke-${r.ke}`]]:[])]}});
+  tampil(-1,`<div class="lebar"><h1>Rekam medis nalar</h1><p style="margin:12px 0 22px;max-width:60ch">Tersimpan hanya di perangkat ini. Diagnosis dari JEV bisa keliru, jadi gunakan sebagai bahan diskusi, bukan nilai.</p><div class="rekam">${baris.map(b=>`<article><h2>${b.j}</h2><i class="cap" style="display:inline-block;margin-top:10px;color:var(--cap);border-color:var(--cap)">${b.c}</i><dl>${b.d.map(([a,x])=>`<dt>${a}</dt><dd>${esc(x)}</dd>`).join('')}</dl></article>`).join('')}</div>
+   <div class="bawah"><button class="btn" id="sl">Salin untuk guru</button><button class="btn dua" id="b">Kembali ke daftar kasus</button></div></div>`);
+  $('#b').onclick=beranda;
+  $('#sl').onclick=async e=>{const t=baris.map(b=>`${b.j}: ${b.c}\n`+b.d.map(x=>'- '+x.join(': ')).join('\n')).join('\n\n');let ok=true;
+    try{await navigator.clipboard.writeText(t)}catch(x){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+    e.target.textContent=ok?'Tersalin':'Tidak bisa menyalin di peramban ini'};
+}
+$('#pulang').onclick=beranda;
+
+/* ---------- simulasi: semua angka dihitung dari model ---------- */
+const G=9.8;
+const daftar=(host,xs)=>{const u=document.createElement('ul');u.className='tugas';u.innerHTML=xs.map(x=>`<li>${x}</li>`).join('');host.append(u);const s=new Set;return i=>{s.add(i);u.children[i].classList.add('sudah');return s.size===xs.length}};
+const seg=(host,xs,pilih)=>{host.innerHTML=xs.map((x,i)=>`<button type="button" aria-pressed="${!i}">${x}</button>`).join('');const b=$$('button',host);b.forEach((e,i)=>e.onclick=()=>{b.forEach(x=>x.setAttribute('aria-pressed',x===e));pilih(i)});return on=>b.forEach(x=>x.disabled=on)};
+const panah=(x,y,dx,dy,w,t='',s=5)=>{const L=Math.hypot(dx,dy);if(L<2)return'';const u=dx/L,v=dy/L,X=x+dx,Y=y+dy,a=Math.min(13,L*.7);return`<path d="M${x} ${y}L${X-u*a*.6} ${Y-v*a*.6}" stroke="${w}" stroke-width="${s}"/><path d="M${X} ${Y}l${-u*a-v*a*.6} ${-v*a+u*a*.6}l${v*a*1.2} ${-u*a*1.2}z" fill="${w}"/>${t}`};
+const teks=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o.includes('font-size')?'':`font-size="${hp()?20:16}"`} fill="var(--ink)" ${o}>${t}</text>`;
+
+const SIM={
+licin(h,ok){
+  const P=[['Karpet',.3,'#b98a6a'],['Lantai',.1,'#cdb98c'],['Es',.02,'#a9d9ea'],['Licin sempurna',0,'#d6e6ec']],V0=3,PJG=20,H=hp(),W=H?480:720,X=m=>H?34+m*20.6:50+m*32,FS=H?19:14;let i=0;
+  h.innerHTML='<div class="kendali"><div class="seg"></div><button class="btn">Dorong keping</button></div><svg role="img" aria-label="Dua lintasan: dunia dugaan dan dunia nyata"></svg><p class="hasil" role="status">Pilih permukaan, lalu dorong.</p>';
+  const v=$('svg',h),out=$('.hasil',h),b=$('.btn',h),cek=daftar(h,['Karpet','Es','Licin sempurna']);v.setAttribute('viewBox',`0 0 ${W} 268`);
+  const gambar=(d,n)=>{const[,mu,w]=P[i],lane=(y,warna,label,o)=>`${teks(8,y-58,label,'font-weight="700"')}<rect y="${y}" width="${W}" height="24" fill="${w}"/>${[0,5,10,15,20].map(m=>`<path d="M${X(m)} ${y}v7" stroke="#16323c" stroke-width="2"/><text x="${X(m)}" y="${y+20}" font-size="${H?18:13}" text-anchor="middle" fill="#16323c">${m} m</text>`).join('')}${o.x<=PJG?`<rect x="${X(o.x)-17}" y="${y-18}" width="34" height="18" rx="5" fill="${warna}"/>`:''}${teks(W-8,y-58,`${f(o.v,1)} m/s`,'text-anchor="end" font-weight="700"')}`;
+    const sisa=d.v/V0*70;
+    v.innerHTML=lane(84,'var(--duga)',H?'Dugaan: dorongan habis':'Menurut dugaan: dorongan terbawa lalu habis',d)+(d.x<=PJG&&d.v>0?panah(X(d.x)+18,75,sisa,0,'var(--duga)',teks(X(d.x)+24+sisa,81,'sisa dorongan',`font-size="${FS}"`)):'')
+     +lane(216,'var(--nyata)','Kenyataan',n)+(n.x<=PJG&&n.v>0&&mu>0?panah(X(n.x)-18,207,-Math.max(12,mu*230),0,'var(--ink)',teks(n.x>(H?10:6)?X(n.x)-24:X(n.x)+22,n.x>(H?10:6)?192:206,`gesekan ${f(mu*G,1)} N`,`font-size="${FS}" text-anchor="${n.x>(H?10:6)?'end':'start'}"`)):'')};
+  const nol={x:0,v:0};gambar(nol,nol);
+  const kunci=seg($('.seg',h),P.map(p=>p[0]),k=>{i=k;gambar(nol,nol);out.textContent='Pilih permukaan, lalu dorong.'});
+  b.onclick=()=>{const mu=P[i][1],a=mu*G,d={x:0,v:V0},n={x:0,v:V0};kunci(b.disabled=true);
+    putar(dt=>{dt*=1.5;const maju=(o,a)=>{if(o.v<=0||o.x>PJG)return;const t=Math.min(dt,a?o.v/a:dt);o.x+=o.v*t-.5*a*t*t;o.v=a?Math.max(0,o.v-a*dt):o.v};maju(d,V0*V0/10);maju(n,a);gambar(d,n);
+      if((d.v<=0||d.x>PJG)&&(n.v<=0||n.x>PJG)){kunci(b.disabled=false);
+        out.textContent=`${P[i][0]}: dugaan berhenti di ${f(d.x,1)} m. Kenyataannya ${n.v>0?`keping keluar lintasan, masih melaju ${f(n.v,1)} m/s`:`berhenti di ${f(n.x,1)} m`}.`;
+        const j=[0,,1,2][i];if(j!==undefined&&cek(j))ok();return false}})};
+},
+kapal(h,ok){
+  h.innerHTML=`<div class="kendali"><button class="btn" data-a="1">Nyalakan mesin maju 1 detik</button><button class="btn dua" data-a="-1">Nyalakan mesin mundur 1 detik</button></div><svg viewBox="0 0 ${hp()?480:720} 290" role="img" aria-label="Kapal dugaan dan kapal nyata"></svg><p class="hasil" role="status">Nyalakan mesin maju untuk berangkat.</p>`;const W=hp()?480:720;
+  const v=$('svg',h),out=$('.hasil',h),B=$$('.btn',h),cek=daftar(h,['Capai 15 m/s','Biarkan mesin mati 3 detik','Hentikan kapal nyata']);
+  const B0=Array.from({length:46},(_,i)=>[(i*197)%720,(i*83)%118,1+i%3*.8]);let x=0,xd=0,u=0,arah=0,sisa=0,mati=0,t1=0,t2=0;
+  const roket=(y,w,api)=>`<g transform="translate(${W/2-40} ${y})">${api?`<path d="${api>0?'M-6 8l-34 10 34 10z':'M86 10l26 8-26 8z'}" fill="#ffb02e"/>`:''}<path d="M0 0h52c18 4 28 12 34 18-6 6-16 14-34 18H0z" fill="${w}"/><path d="M0 0l-14-12v18zM0 36l-14 12V30z" fill="${w}"/><circle cx="48" cy="18" r="9" fill="#dff5fd"/></g>`;
+  const lane=(y,g,w,l,k)=>`<rect y="${y}" width="${W}" height="138" fill="#071a22"/>${B0.map(([a,b,r])=>`<circle cx="${((a-g*9*r)%720+720)%720}" cy="${y+8+b}" r="${r}" fill="#dff5fd" opacity="${.35+r*.2}"/>`).join('')}<text x="14" y="${y+26}" font-size="${W<700?19:16}" font-weight="700" fill="#fff">${l}</text><text x="${W-12}" y="${y+30}" font-size="24" font-weight="800" text-anchor="end" fill="#fff">${f(k)} m/s</text>${roket(y+54,w,arah)}`;
+  B.forEach(b=>b.onclick=()=>{arah=+b.dataset.a;sisa=1;mati=0;B.forEach(z=>z.disabled=true)});
+  putar(dt=>{if(!h.isConnected)return false;
+    if(sisa>0){const t=Math.min(dt,sisa);sisa-=t;u+=5*arah*t;if(sisa<=1e-9){sisa=0;arah=0;u=Math.round(u/5)*5;B[0].disabled=u>=30;B[1].disabled=u<=-30;out.textContent=u?`Mesin mati. Kapal dugaan langsung berhenti, kapal nyata tetap ${f(Math.abs(u))} m/s.`:'Kapal nyata berhenti. Kamu butuh gaya untuk menghentikannya.';
+      if(u>=15){t1=1;cek(0)}if(t1&&t2&&u===0&&cek(2))ok()}}
+    else if(u&&t1&&!t2){mati+=dt;if(mati>=3){t2=1;cek(1);out.textContent=`Tiga detik tanpa mesin, kecepatan tetap ${f(Math.abs(u))} m/s. Sekarang hentikan kapal nyata.`}}
+    const ud=arah*5;x+=u*dt;xd+=ud*dt;v.innerHTML=lane(0,xd,'#e0447c','Dugaan: tanpa dorongan, berhenti',Math.abs(ud))+lane(150,x,'#4cc7ee','Kapal nyata',Math.abs(u))});
+},
+jatuh(h,ok){
+  /* k = ½·ρ·Cd·A */
+  const O={b1:{n:'Bola 1 kg',m:1,k:.0089,r:20,w:'#8fa5ad'},b10:{n:'Bola 10 kg',m:10,k:.0089,r:20,w:'#2f4d58'},bl:{n:'Bulu 3 gram',m:.003,k:.0036,bulu:1}},PS=[['b1','b10'],['bl','b1']],H=hp(),W=H?480:720;let p=0,udara=true;
+  h.innerHTML='<div class="kendali"><div class="seg" id="ps"></div><div class="seg" id="ud"></div><button class="btn">Jatuhkan</button></div><svg viewBox="0 0 '+W+' 340" role="img" aria-label="Dua benda jatuh dari 10 meter"></svg><p class="hasil" role="status">Tebak dulu mana yang lebih dulu sampai, lalu jatuhkan.</p>';
+  const v=$('svg',h),out=$('.hasil',h),b=$('.btn',h),cek=daftar(h,['Dua bola, ada udara','Bulu dan bola, ada udara','Bulu dan bola, tanpa udara']);
+  const N=x=>x<1?f(x,2):f(x,1).replace(',0','');
+  const gambar=(s,t)=>{v.innerHTML=`<rect width="${W}" height="340" fill="${udara?'light-dark(#cfe8f1,#17404e)':'#071a22'}"/><rect y="312" width="${W}" height="28" fill="${udara?'#7c9a64':'#6b7479'}"/>${[0,2,4,6,8,10].map(m=>`<path d="M${H?6:30} ${312-m*26}h12" stroke="${udara?'var(--ink)':'#dff5fd'}" stroke-width="2"/><text x="${H?22:48}" y="${317-m*26}" font-size="${H?18:14}" fill="${udara?'var(--ink)':'#dff5fd'}">${m} m</text>`).join('')}<text x="${W-14}" y="34" text-anchor="end" font-size="26" font-weight="800" fill="${udara?'var(--ink)':'#fff'}">${f(t,2)} s</text>`+
+    s.map((o,j)=>{const cx=H?140+j*185:260+j*250,cy=292-o.y*26+ (o.o.bulu?4:0),F=o.o.m*G,c=udara?'var(--ink)':'#dff5fd';return(o.o.bulu?`<path d="M${cx-24} ${cy+12}C${cx-14} ${cy-18} ${cx+16} ${cy-16} ${cx+26} ${cy-10}C${cx+18} ${cy+12} ${cx-6} ${cy+14} ${cx-24} ${cy+12}z" fill="#f6efe0" stroke="#a08c5d" stroke-width="2"/><path d="M${cx-32} ${cy+18}L${cx+20} ${cy-7}" stroke="#a08c5d" stroke-width="2"/>`:`<circle cx="${cx}" cy="${cy}" r="20" fill="${o.o.w}" stroke="#fff" stroke-width="2"/>`)
+      +(o.y>.0?panah(cx,cy+(o.o.bulu?16:22),0,Math.max(8,Math.min(74,F*.75)),'var(--duga)','',6):'')+`<g fill="${c}" font-size="${H?19:15}"><text x="${cx+(H?28:40)}" y="${cy-2}" font-weight="700">${o.o.n}</text><text x="${cx+(H?28:40)}" y="${cy+(H?19:17)}">${H?'':'gaya gravitasi '}${N(F)} N</text></g>${o.t?`<text x="${cx}" y="332" text-anchor="middle" font-size="${H?20:16}" font-weight="700" fill="${udara?'#10262e':'#fff'}">${f(o.t,2)} detik</text>`:''}`}).join('')};
+  const awal=()=>PS[p].map(k=>({o:O[k],y:10,v:0,t:0})),ulang=()=>{gambar(awal(),0);out.textContent='Tebak dulu mana yang lebih dulu sampai, lalu jatuhkan.'};ulang();
+  const k1=seg($('#ps'),['Bola 1 kg dan 10 kg','Bulu dan bola 1 kg'],i=>{p=i;ulang()}),k2=seg($('#ud'),['Ada udara','Tanpa udara'],i=>{udara=!i;ulang()});
+  b.onclick=()=>{const s=awal();let t=0;const kunci=on=>{b.disabled=on;k1(on);k2(on)};kunci(true);
+    putar(dt=>{const n=Math.max(1,Math.round(dt/.001)),e=dt/n;for(let i=0;i<n;i++){t+=e;for(const o of s)if(!o.t){o.v+=(G-(udara?o.o.k*o.v*o.v/o.o.m:0))*e;o.y-=o.v*e;if(o.y<=0){o.y=0;o.t=t}}}
+      gambar(s,s.every(o=>o.t)?Math.max(s[0].t,s[1].t):t);
+      if(s.every(o=>o.t)){kunci(false);const d=Math.abs(s[0].t-s[1].t);
+        out.textContent=p===0?`Selisihnya hanya ${f(d,2)} detik, padahal massanya beda 10 kali. ${N(98)} N : 10 kg = 9,8 N : 1 kg = 9,8 m/s².`:udara?`Bulu tertinggal ${f(d,1)} detik karena udara menahannya.`:`Selisih ${f(d,2)} detik. Tanpa udara, bulu 3 gram secepat bola 1 kg.`;
+        const j=p===0?(udara?0:-1):udara?1:2;if(j>=0&&cek(j))ok();return false}})};
+},
+tabrak(h,ok){
+  const MT=8000,MM=1000,TK=.1,U=[['Truk menabrak mobil diam',10,0],['Mobil menabrak truk diam',0,-10],['Keduanya bergerak',10,-10]];let i=0;
+  h.innerHTML='<div class="kendali"><div class="seg"></div><button class="btn">Jalankan uji</button></div><svg viewBox="'+(hp()?'120 0 480':'0 0 720')+' 230" role="img" aria-label="Uji tabrak truk dan mobil"></svg><p class="hasil" role="status">Pilih uji, lalu jalankan.</p><div class="gulir"><table><thead><tr><th>Uji</th><th>Gaya pada truk</th><th>Gaya pada mobil</th><th>Laju truk berubah</th><th>Laju mobil berubah</th></tr></thead><tbody></tbody></table></div>';
+  const v=$('svg',h),out=$('.hasil',h),b=$('.btn',h),tb=$('tbody',h),cek=daftar(h,U.map(x=>x[0])),baris={};h.insertBefore($('.tugas',h),$('.gulir',h));
+  const gambar=(xt,xm,F)=>{v.innerHTML=`<rect width="720" height="230" fill="light-dark(#dcebee,#17343f)"/><rect y="176" width="720" height="54" fill="#5d6f76"/><path d="M0 203h720" stroke="#f0cf7d" stroke-width="4" stroke-dasharray="26 20"/>
+    <g transform="translate(${xt} 0)"><rect x="-190" y="84" width="124" height="78" rx="6" fill="#f0b429"/><text x="-128" y="130" text-anchor="middle" font-size="18" font-weight="700" fill="#3a2a05">8.000 kg</text><path d="M-62 104h38l24 30v28h-62z" fill="#0b5d78"/><path d="M-54 112h24l14 20h-38z" fill="#cfeefa"/><g fill="#10262e"><circle cx="-156" cy="164" r="15"/><circle cx="-102" cy="164" r="15"/><circle cx="-30" cy="164" r="15"/></g></g>
+    <g transform="translate(${xm} 0)"><path d="M0 162v-20l20-5 16-22h44l14 25 12 4v18z" fill="var(--duga)"/><path d="M30 136l12-15h30l9 15z" fill="#cfeefa"/><text x="56" y="106" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">1.000 kg</text><g fill="#10262e"><circle cx="24" cy="164" r="12"/><circle cx="84" cy="164" r="12"/></g></g>
+    ${F?panah(xt-6,54,-130,0,'var(--ink)',teks(xt-14,34,`truk didorong ${f(F/1000)} kN`,'text-anchor="end" font-weight="700"'),8)+panah(xm+6,54,130,0,'var(--ink)',teks(xm+14,34,`mobil didorong ${f(F/1000)} kN`,'font-weight="700"'),8):''}`};
+  const mulai=()=>{const[,a,c]=U[i];gambar(a?230:360,c?500:380)};mulai();
+  const kunci=seg($('.seg',h),U.map(x=>x[0]),k=>{i=k;mulai();out.textContent='Pilih uji, lalu jalankan.'});
+  b.onclick=()=>{const[n,a,c]=U[i],vf=(MT*a+MM*c)/(MT+MM),dT=vf-a,dM=vf-c,F=MM*Math.abs(dM)/TK;let xt=a?230:360,xm=c?500:380,fase=0,t=0;kunci(b.disabled=true);
+    putar(dt=>{t+=dt;if(!fase){xt+=a*14*dt;xm+=c*14*dt;if(xt>=xm){xt=xm=(xt+xm)/2;fase=1;t=0}gambar(xt,xm,fase?F:0)}
+      else if(fase===1){gambar(xt,xm,F);if(t>1.8){fase=2;t=0}}
+      else{xt+=vf*9*dt;xm+=vf*9*dt;gambar(xt,xm);if(t>1.1){kunci(b.disabled=false);out.textContent=`Kedua gaya ${f(F/1000)} kN. Kecepatan truk berubah ${f(Math.abs(dT),1)} m/s, mobil ${f(Math.abs(dM),1)} m/s.`;
+        baris[i]=`<tr><td>${n}</td><td>${f(F/1000)} kN</td><td>${f(F/1000)} kN</td><td>${f(Math.abs(dT),1)} m/s</td><td>${f(Math.abs(dM),1)} m/s</td></tr>`;tb.innerHTML=Object.values(baris).join('');if(cek(i))ok();return false}}})};
+}};
+beranda();
+}
+</script>
+</body>
+</html>

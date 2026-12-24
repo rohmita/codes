@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dokter Muda</title>
+<meta name="description" content="Game matematika: temukan salah paham pasien, lalu sembuhkan dengan penjelasanmu sendiri.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:light-dark(#ffd9c7,#2a1420);--card:light-dark(#fff,#3a1f2e);--ink:light-dark(#3a1428,#fdeae2);--mute:light-dark(#80526a,#d3a9b6);--line:light-dark(#f0c3b3,#5e3749);
+--main:light-dark(#b3204f,#ff8fab);--mainink:light-dark(#fff,#3a0a1c);--pilih:light-dark(#ffe6ec,#5a2a3d);--soft:light-dark(#fff1ea,#472838);--ok:#1b9e8a;--awas:#ffc83d;--fokus:#1a6fd0;--r:16px;
+--dinding:light-dark(#ff9d7e,#7a3344);--lantai:light-dark(#8c2f4e,#4a1a30);--kuning:#ffd23f}
+/*@sisip dasar.css*/
+body{font:500 18px/1.45 "Baloo 2",system-ui,sans-serif}
+small{font-size:15px}
+.lebar{max-width:1080px;margin:0 auto;padding-inline:18px}
+h1{font-size:clamp(38px,7vw,64px);line-height:.98;font-weight:800;letter-spacing:-.01em}
+h2{font-size:27px;line-height:1.1;font-weight:800}
+.btn{font-weight:700;font-size:18px;box-shadow:0 4px 0 color-mix(in srgb,var(--main) 65%,#000)}.btn:active:not(:disabled){transform:translateY(4px);box-shadow:none}.btn.dua{box-shadow:inset 0 0 0 2px var(--line)}
+/* ruang tunggu */
+.depan{background:var(--dinding);color:#3a1428;overflow:hidden}
+:root[data-theme=dark] .depan{color:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .depan{color:#fff}}
+.depan .lebar{padding-top:34px}.depan p{max-width:44ch;margin-top:12px;font-size:20px;line-height:1.35}
+.kursi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px;align-items:end}
+.pasien{background:none;border:0;padding:0;color:inherit;position:relative;display:block;text-align:center}
+.pasien svg{width:100%;display:block;transition:transform .2s}.pasien:hover svg{transform:translateY(-8px)}
+.lobi{display:flex;flex-direction:column;min-height:100vh}.papan{background:var(--lantai);padding:18px 0 40px;flex:1}.papan .lebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.papan button{border:0;background:var(--card);border-radius:18px;padding:14px 16px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:148px}
+.papan b{font-size:23px;line-height:1.1}.papan span{color:var(--mute)}.papan em{margin-top:auto;font-style:normal;font-weight:700;color:var(--main)}
+.bintang{display:inline-flex;gap:3px;margin-top:auto}.bintang svg{width:26px;height:26px}
+/* ruang periksa */
+.atas{background:var(--lantai);color:#fff}.atas .lebar{display:flex;align-items:center;gap:8px 22px;min-height:60px;flex-wrap:wrap}
+.atas button{background:none;border:0;color:#fff;font-weight:700;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.atas .nama{font-weight:800;font-size:21px;margin-right:auto}
+.jatah{display:flex;align-items:center;gap:6px}.jatah i{width:15px;height:20px;border-radius:4px;background:var(--kuning)}.jatah i.habis{background:#ffffff33}
+.ruang{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px;padding-block:20px 60px;align-items:start}
+.panggung{background:var(--dinding);border-radius:24px;overflow:hidden;position:sticky;top:16px}
+.panggung svg{display:block;width:100%}
+.paham{padding:12px 18px 16px;background:var(--card)}.paham div{height:16px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:4px}.paham div i{display:block;height:100%;border-radius:9px;background:var(--ok);transition:width .6s}
+.obrol{display:grid;gap:10px;align-content:start}
+.pesan{max-width:88%;padding:11px 17px;border-radius:20px;background:var(--card);border-bottom-left-radius:5px;overflow-wrap:anywhere;font-size:19px;line-height:1.35}
+.pesan.aku{justify-self:end;background:var(--main);color:var(--mainink);border-radius:20px 20px 5px 20px}.pesan.aku svg{display:block;width:min(100%,340px);background:#fff;border-radius:10px;margin-top:8px}
+.pesan.baru{animation:muncul .25s}@keyframes muncul{from{opacity:0;transform:scale(.94)}}
+.meja{background:var(--card);border-radius:24px;padding:20px;margin-top:16px}.meja>*+*{margin-top:12px}
+.tanyaan{display:flex;flex-wrap:wrap;gap:8px}.tanyaan button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;min-height:44px}.tanyaan button:disabled{opacity:.4}
+.alat{background:var(--soft);border-radius:16px;padding:14px 16px}.alat summary{font-weight:700;cursor:pointer;min-height:32px}.alat svg{display:block;width:100%;background:#fff;border-radius:10px;margin:10px 0}
+.alat label{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center}.alat .cek{display:flex;gap:10px;font-weight:700;min-height:44px}.cek input{width:24px;height:24px;accent-color:var(--main);flex:none}
+.akhir{text-align:center}.akhir .bintang{margin:4px auto 0}.akhir .bintang svg{width:62px;height:62px}.akhir .bawah{justify-content:center}
+.bawah{display:flex;flex-wrap:wrap;gap:12px}
+.resep{background:var(--soft);border-radius:16px;padding:14px 18px;text-align:left}
+@media(max-width:640px){.alat svg text,.pesan svg text{font-size:29px}}
+@media(max-width:800px){.ruang{grid-template-columns:minmax(0,1fr)}.panggung{position:static;display:grid;grid-template-columns:150px 1fr;align-items:center}.paham{height:100%;display:flex;flex-direction:column;justify-content:center}
+.kursi{gap:4px}.papan .lebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body><div id="m"></div>
+<script>
+{
+/*@sisip jev.js*/
+/*@sisip dokter-muda.data.js*/
+const KUNCI='dokter-muda-v1',M=$('#m'),JATAH=6;let S=muat(KUNCI)||{};
+const bintang=n=>`<span class="bintang" role="img" aria-label="${n} dari 3 bintang">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${i<=n?'#ffc021':'transparent'}" stroke="${i<=n?'#c98a00':'currentColor'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`).join('')}</span>`;
+
+/* wajah: bingung | ragu | paham | kesal */
+function tokoh(r,rasa,latar){
+  const{kulit:k,rambut:h,baju:b,gaya}=r,ink='#2a1018';
+  const belakang={pendek:'',kuncir:`<circle cx="58" cy="112" r="24" fill="${h}"/><circle cx="182" cy="112" r="24" fill="${h}"/>`,keriting:`<g fill="${h}"><circle cx="78" cy="84" r="27"/><circle cx="104" cy="58" r="29"/><circle cx="140" cy="58" r="29"/><circle cx="164" cy="86" r="27"/></g>`,kerudung:`<path d="M120 34c-56 0-74 44-70 92 2 34-8 58-16 74h172c-8-16-18-40-16-74 4-48-14-92-70-92z" fill="${b}"/>`}[gaya];
+  const depan={pendek:`<path d="M66 112c-6-52 24-70 56-70s60 16 54 70c-8-14-14-24-20-32-24 8-54 8-70 0-8 8-14 18-20 32z" fill="${h}"/>`,kuncir:`<path d="M66 112c-6-52 24-70 54-70s60 18 54 70c-6-20-22-34-54-40-30 6-48 20-54 40z" fill="${h}"/>`,keriting:`<g fill="${h}"><circle cx="86" cy="80" r="18"/><circle cx="108" cy="68" r="18"/><circle cx="134" cy="68" r="18"/><circle cx="156" cy="80" r="18"/></g>`,kerudung:`<path d="M120 48c-40 0-58 30-54 72 2-26 18-46 54-46s52 20 54 46c4-42-14-72-54-72z" fill="${b}"/><path d="M68 140c8 30 28 42 52 42s44-12 52-42l10 44c-18 22-106 22-124 0z" fill="${b}"/><path d="M66 118c4-28 22-44 54-44s50 16 54 44" fill="none" stroke="#0003" stroke-width="3"/>`}[gaya];
+  const alis={bingung:'M88 100l20-8M152 100l-20-8',ragu:'M86 96h20M134 90l20 4',paham:'M86 94q11-9 22 0M132 94q11-9 22 0',kesal:'M88 92l20 8M152 92l-20 8'}[rasa];
+  const mulut={bingung:'M106 156q14-12 28 0',ragu:'M108 154q8-5 14 0t14 0',paham:'M100 146q20 26 40 0z',kesal:'M108 156q12-7 24 0'}[rasa];
+  const mata=rasa==='paham'?`<path d="M88 114q9-11 18 0M134 114q9-11 18 0" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`:`<g fill="${ink}"><circle cx="${rasa==='ragu'?101:97}" cy="114" r="6.5"/><circle cx="${rasa==='ragu'?147:143}" cy="114" r="6.5"/></g>`;
+  const tanda={bingung:`<text x="186" y="66" font-size="54" font-weight="800" fill="#fff">?</text>`,ragu:`<g fill="#fff"><circle cx="190" cy="62" r="7"/><circle cx="208" cy="48" r="10"/></g>`,paham:`<g stroke="#ffd23f" stroke-width="7" stroke-linecap="round"><path d="M194 70l16-12M184 50l6-18M200 92l20 0"/></g>`,kesal:`<text x="186" y="66" font-size="54" font-weight="800" fill="#fff">?!</text>`}[rasa];
+  return`<svg viewBox="0 0 240 ${latar?300:236}" role="img" aria-label="${latar?'Wajah pasien: '+rasa:''}">${latar?`<rect x="18" y="26" width="46" height="66" rx="4" fill="#fff"/><g fill="#3a1428" text-anchor="middle" font-weight="800"><text x="41" y="50" font-size="19">+ −</text><text x="41" y="68" font-size="13">× : =</text><text x="41" y="82" font-size="9">½ ¼ % π</text></g><rect y="262" width="240" height="38" fill="#8c2f4e"/><path d="M34 236h172v26H34z" fill="#fff"/><path d="M52 262v30M188 262v30" stroke="#fff" stroke-width="10"/>`:''}
+  ${belakang}<path d="M46 240c0-46 30-60 74-60s74 14 74 60z" fill="${b}"/><path d="M104 160h32v26q-16 14-32 0z" fill="${k}"/><ellipse cx="120" cy="120" rx="52" ry="54" fill="${k}"/>${gaya==='kerudung'?'':`<circle cx="68" cy="124" r="9" fill="${k}"/><circle cx="172" cy="124" r="9" fill="${k}"/>`}${depan}
+  <path d="${alis}" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>${mata}<g fill="#e8505b" opacity=".35"><circle cx="84" cy="134" r="9"/><circle cx="156" cy="134" r="9"/></g><path d="${mulut}" fill="${rasa==='paham'?'#fff':'none'}" stroke="${ink}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${tanda}</svg>`;
+}
+
+/* ---------- alat peraga ---------- */
+const kotakPita=(y,n,isi,w,l)=>`<text x="12" y="${y+31}" font-size="22" font-weight="800" fill="#3a1428">${l}</text>${Array.from({length:n},(_,i)=>`<rect x="${92+i*400/n}" y="${y}" width="${400/n}" height="46" fill="${i<isi?w:'#fff'}" stroke="#3a1428" stroke-opacity="${n>40&&i%10?.18:.8}" stroke-width="${n>40?1:2}"/>`).join('')}<rect x="92" y="${y}" width="400" height="46" fill="none" stroke="#3a1428" stroke-width="2"/>`;
+const ALAT={
+ desimal:{n:'Pita perseratusan',s:[['Pita atas',0,100,45],['Pita bawah',0,100,60]],g:([a,b])=>`<svg viewBox="0 0 504 142">${kotakPita(16,100,a,'#ff8f6b',f(a/100,2))}${kotakPita(80,100,b,'#3aa7d8',f(b/100,2))}</svg>`,d:([a,b])=>`dua pita sama panjang yang masing-masing dibagi 100 kotak; ${f(a/100,2)} diarsir ${a} kotak dan ${f(b/100,2)} diarsir ${b} kotak`},
+ pecahan:{n:'Martabak panjang',s:[['Potongan atas',2,12,8],['Diambil atas',1,12,1],['Potongan bawah',2,12,4],['Diambil bawah',1,12,1]],g:([a,x,b,y])=>`<svg viewBox="0 0 504 142">${kotakPita(16,a,Math.min(x,a),'#f0a92e',Math.min(x,a)+'/'+a)}${kotakPita(80,b,Math.min(y,b),'#d9603b',Math.min(y,b)+'/'+b)}</svg>`,d:([a,x,b,y])=>`dua martabak sama besar; yang atas dipotong ${a} dan diambil ${Math.min(x,a)} (${Math.min(x,a)}/${a}), yang bawah dipotong ${b} dan diambil ${Math.min(y,b)} (${Math.min(y,b)}/${b})`},
+ kali:{n:'Pita yang ditarik',s:[['Pengali',1,20,5]],g:([k])=>{const p=k/10,h=8*p,u=25;return`<svg viewBox="0 0 504 150"><text x="12" y="30" font-size="20" font-weight="800" fill="#3a1428">8</text><rect x="60" y="10" width="${8*u}" height="34" fill="#3aa7d8"/><text x="12" y="82" font-size="20" font-weight="800" fill="#3a1428">8 × ${f(p,1)} = ${f(h,1).replace(',0','')}</text><rect x="60" y="94" width="${h*u}" height="34" fill="#ff8f6b"/>${Array.from({length:17},(_,i)=>`<path d="M${60+i*u} 128v8" stroke="#3a1428" stroke-width="2"/>`).join('')}<path d="M${60+8*u} 6v130" stroke="#3a1428" stroke-width="2" stroke-dasharray="5 5"/></svg>`},d:([k])=>`pita sepanjang 8 dibandingkan dengan pita 8 × ${f(k/10,1)} yang panjangnya ${f(.8*k,1)}`},
+ luas:{n:'Pagar 20 meter',s:[['Panjang',5,9,9]],g:([p])=>{const l=10-p,u=26;return`<svg viewBox="0 0 504 176"><g transform="translate(20 18)">${Array.from({length:p*l},(_,i)=>`<rect x="${i%p*u}" y="${Math.floor(i/p)*u}" width="${u}" height="${u}" fill="#bfe3b0" stroke="#fff" stroke-width="2"/>`).join('')}<rect width="${p*u}" height="${l*u}" fill="none" stroke="#8a4b1f" stroke-width="6"/></g><g fill="#3a1428" font-weight="800" font-size="20"><text x="290" y="46">${p} m × ${l} m</text><text x="290" y="80">pagar 20 m</text><text x="290" y="114">luas ${p*l} m²</text></g></svg>`},d:([p])=>`kandang ${p} × ${10-p} meter dengan keliling 20 meter dan luas ${p*(10-p)} meter persegi`}
+};
+
+/* ---------- layar ---------- */
+function lobi(){
+  M.innerHTML=`<div class="lobi"><section class="depan"><div class="lebar"><h1>Dokter Muda</h1><p>Hari ini kamu dokternya. Empat pasien datang dengan salah paham matematika. Sembuhkan mereka dengan penjelasanmu sendiri.</p>
+   <div class="kursi">${PASIEN.map((p,i)=>`<button class="pasien" data-i="${i}" tabindex="-1" aria-hidden="true">${tokoh(p.rupa,S[p.id]?'paham':'bingung')}</button>`).join('')}</div></div></section>
+   <section class="papan"><div class="lebar">${PASIEN.map((p,i)=>`<button data-i="${i}"><b>${p.nama}</b><span>${p.kelas}</span><span>${p.topik}</span>${S[p.id]?bintang(S[p.id].b):'<em>Panggil pasien</em>'}</button>`).join('')}</div></section></div>`;
+  $$('[data-i]',M).forEach(b=>b.onclick=()=>periksa(PASIEN[b.dataset.i]));scrollTo(0,0);
+}
+function periksa(p){
+  let tahap=0,jatah=JATAH,dipakai=0,aturan=0,isi=0,rasa='bingung',log=[],A=ALAT[p.alat],nilai=A.s.map(s=>s[3]),ctl=null;
+  M.innerHTML=`<div class="atas"><div class="lebar"><span class="nama">${p.nama}, ${p.kelas}</span><span class="jatah" id="jt"></span><button id="kl">Ruang tunggu</button></div></div>
+   <div class="lebar ruang"><div class="panggung"><div id="wj"></div><div class="paham"><b>Pemahaman ${p.nama}</b><div role="progressbar" aria-label="Pemahaman ${p.nama}" aria-valuemin="0" aria-valuemax="100"><i></i></div></div></div>
+   <div><div class="obrol" id="ob" aria-live="polite"></div><div class="meja" id="mj"></div></div></div>`;
+  scrollTo(0,0);$('#kl').onclick=()=>{ctl?.abort();lobi()};
+  const mj=$('#mj'),hidup=()=>mj.isConnected;
+  const wajah=(r,x)=>{rasa=r;isi=x??isi;$('#wj').innerHTML=tokoh(p.rupa,rasa,true);const b=$('.paham div');b.setAttribute('aria-valuenow',isi);b.firstElementChild.style.width=isi+'%'};
+  const kartu=()=>{$('#jt').innerHTML=`<span>Kesempatan</span>${Array.from({length:JATAH},(_,i)=>`<i class="${i<jatah?'':'habis'}"></i>`).join('')}`;$('#jt').setAttribute('aria-label',`Sisa kesempatan ${jatah}`)};
+  const kata=(t,aku,gbr)=>{const d=document.createElement('div');d.className='pesan baru'+(aku?' aku':'');d.textContent=t;if(gbr)d.insertAdjacentHTML('beforeend',gbr);$('#ob').append(d);d.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  wajah('bingung',5);kartu();kata(p.kata);
+
+  /* 1. wawancara lalu tentukan salah pahamnya */
+  mj.innerHTML=`<h2>Cari tahu cara ${p.nama} berpikir</h2><div class="tanyaan">${p.tanya.map((t,i)=>`<button data-i="${i}">${t[0]}</button>`).join('')}</div><div id="dx"></div>`;
+  let tanya=0;
+  $$('.tanyaan button',mj).forEach(b=>b.onclick=()=>{b.disabled=true;const t=p.tanya[b.dataset.i];kata(t[0],true);setTimeout(()=>{if(!hidup())return;kata(t[1]);if(++tanya===1)diagnosa()},450)});
+  function diagnosa(){
+    const h=$('#dx');h.innerHTML=`<p class="soal" style="margin-top:8px">Apa salah pahamnya?</p><div class="opsi">${p.diagnosa.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+    $$('.opt',h).forEach(b=>b.onclick=()=>{if(+b.dataset.i===p.diagnosa.b){wajah('ragu',20);kata('Iya, Dok, kurang lebih begitu cara pikirku. Memangnya salah?');obati()}else{b.disabled=true;b.classList.add('salah');kata(p.diagnosa.no)}});
+  }
+
+  /* 2. menjelaskan; JEV menilai jenis penjelasannya */
+  function obati(){
+    mj.innerHTML=`<h2>Jelaskan ke ${p.nama} dengan kata-katamu</h2>
+     <details class="alat"><summary>Alat peraga: ${A.n}</summary><div id="gb"></div>${A.s.map((s,i)=>`<label><span>${s[0]}</span><input type="range" id="al${i}" min="${s[1]}" max="${s[2]}" value="${nilai[i]}" data-i="${i}"></label>`).join('')}<label class="cek"><input type="checkbox" id="tj"> Tunjukkan gambar ini bersama penjelasanku</label></details>
+     <label class="lab" for="jl" style="margin-top:14px">Penjelasanmu</label><textarea id="jl" rows="3" maxlength="500" placeholder="Jangan cuma bilang salah. Beri tahu kenapa."></textarea>
+     <div class="aksi"><button class="btn" id="kr">Jelaskan</button><small>Dinilai oleh layanan JEV di taraka.id. Jangan tulis nama atau data pribadi.</small></div><div class="kabar" role="status"></div>`;
+    const gb=()=>$('#gb').innerHTML=A.g(nilai);gb();
+    $$('.alat input[type=range]',mj).forEach(r=>r.oninput=()=>{nilai[r.dataset.i]=+r.value;gb();$('#tj').checked=true});
+    $('#kr').onclick=kirim;
+  }
+  async function kirim(){
+    const ta=$('#jl'),t=ta.value.trim(),kb=$('.kabar',mj),kr=$('#kr'),tj=$('#tj').checked;
+    if(t.length<6){kb.className='kabar ragu';kb.textContent='Tulis penjelasanmu dulu, minimal beberapa kata.';return ta.focus()}
+    if(!tj&&!adaIsi(t)){kb.className='kabar ragu';kb.textContent=`Penjelasanmu belum menyebut isi matematikanya. Pakai angka, contoh, atau alat peraga supaya ${p.nama} bisa membayangkan.`;return ta.focus()}
+    kr.disabled=ta.disabled=true;ctl=new AbortController();
+    const muatan=x=>{kb.className='kabar muat';kb.innerHTML=`<span class="titik" aria-hidden="true"><i></i><i></i><i></i></span><span>${x}</span>`};muatan(`${p.nama} sedang memikirkan penjelasanmu…`);
+    const m=susunPenilaian(p,tahap,t,tj?A.d(nilai):''),h=await jev(m.state,m.questions,{signal:ctl.signal,onWait:s=>muatan(`JEV sedang ramai. Mencoba lagi dalam ${s} detik.`)});
+    if(!hidup())return;
+    kr.disabled=ta.disabled=false;kb.className='kabar';kb.innerHTML='';
+    const d=h.ok&&h.results.cara;
+    if(!d){kb.className='kabar ragu';kb.innerHTML=`JEV tidak bisa dihubungi, jadi penjelasanmu belum dinilai. Kesempatanmu tidak berkurang. <button class="tautan" id="nl">Nilai sendiri dengan contoh</button>`;$('#nl').onclick=()=>sendiri(t);return}
+    kata(t,true,tj?A.g(nilai):'');ta.value='';
+    reaksi(bacaCara(d));
+  }
+  /* tanpa JEV: siswa membandingkan penjelasannya dengan contoh */
+  function sendiri(t){
+    const kb=$('.kabar',mj);kb.className='kabar';kb.innerHTML=`<p><b>Contoh penjelasan:</b> ${p.contohJelas[tahap]}</p><p style="margin-top:8px">Apakah penjelasanmu memuat alasan yang sama?</p><div class="bawah" style="margin-top:10px"><button class="btn" id="ya">Ya, alasannya sama</button><button class="btn dua" id="tdk">Belum, aku tulis ulang</button></div>`;
+    $('#ya').onclick=()=>{kata(t,true);dipakai+=2;$('#jl').value='';kb.className='kabar';kb.innerHTML='';reaksi('konsep')};$('#tdk').onclick=()=>{kb.innerHTML=''};
+  }
+  function reaksi(c){
+    if(c==='ulang'){wajah('bingung');return kata(p.respon.ulang)} /* JEV ragu: tidak mengurangi kesempatan */
+    dipakai++;jatah--;kartu();
+    if(c==='konsep'||c==='contoh'||(c==='aturan'&&aturan++>0)){
+      aturan=0;kata(c==='aturan'?'Oke, dari dua caramu tadi aku mulai lihat polanya.':tahap===0?p.respon[c]:'Oh, begitu!');
+      if(++tahap<p.tahap.length){wajah('ragu',60);setTimeout(()=>{if(hidup()){kata(p.tahap[tahap].ucap);$('#jl')?.focus({preventScroll:true})}},900);if(jatah<1){jatah=1;kartu()}return}
+      wajah('paham',100);setTimeout(()=>hidup()&&(kata(p.sembuh),pulang()),700);return mj.innerHTML='';
+    }
+    if(c==='aturan')wajah('ragu',tahap?75:40);else if(c==='keliru')wajah('kesal',Math.max(5,isi-15));else wajah('bingung');
+    kata(tahap===0?p.respon[c]:{aturan:'Caranya aku ikuti. Tapi kenapa begitu, Dok?',hanya_jawaban:'Oh, bukan ya? Kenapa, Dok?',keliru:'Berarti dugaanku yang tadi benar, dong?',tidak_nyambung:'Hehe, tapi pertanyaanku tadi bagaimana, Dok?'}[c]);
+    if(jatah<=0)habis();
+  }
+  function habis(){
+    mj.innerHTML=`<h2>Kesempatan habis, tetapi ${p.nama} masih mau belajar</h2><p class="resep"><b>Contoh penjelasan yang mengena:</b> ${p.contohJelas[tahap]}</p><p>Baca contohnya, lalu coba lagi dengan kata-katamu sendiri.</p><div class="bawah"><button class="btn" id="lg">Periksa ${p.nama} lagi</button><button class="btn dua" id="lb">Ruang tunggu</button></div>`;
+    $('#lg').onclick=()=>periksa(p);$('#lb').onclick=lobi;
+  }
+  /* 3. cek sebelum pulang */
+  function pulang(){
+    mj.innerHTML='<h2>Cek sebelum pulang</h2><div id="pg"></div><div id="ak"></div>';
+    pilihanGanda($('#pg'),p.pulang,pas=>{
+      const n=Math.max(1,3-(dipakai>4?2:dipakai>2?1:0)-(pas?0:1));if(!S[p.id]||S[p.id].b<n)S[p.id]={b:n};simpan(KUNCI,S);
+      const i=PASIEN.indexOf(p),ls=PASIEN.slice(i+1).concat(PASIEN.slice(0,i)).find(x=>!S[x.id]);
+      $('#ak').innerHTML=`<div class="akhir" style="margin-top:16px">${bintang(n)}<h2>${p.nama} sembuh</h2><p>${dipakai} penjelasan${pas?', cek pulang benar pada percobaan pertama':''}.</p><div class="bawah" style="margin-top:14px"><button class="btn" id="nx">${ls?'Panggil '+ls.nama:'Ruang tunggu'}</button><button class="btn dua" id="lg">Ulangi ${p.nama}</button></div></div>`;
+      $('#nx').onclick=()=>ls?periksa(ls):lobi();$('#lg').onclick=()=>periksa(p);$('#ak').scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+    mj.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+lobi();
+}
+</script>
+</body>
+</html>

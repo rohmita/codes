@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dingin itu apa?</title>
+<meta name="description" content="Materi suhu dan kalor yang jalur bacanya mengikuti alasanmu.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:light-dark(#fff,#15131f);--card:light-dark(#fff,#1f1c2e);--ink:light-dark(#1c1830,#f1eefb);--mute:light-dark(#5e5878,#b0a9cc);--line:light-dark(#d9d4e8,#3b3652);
+--main:light-dark(#1656d6,#86adff);--mainink:light-dark(#fff,#0b1a3e);--pilih:light-dark(#e6eeff,#26335c);--soft:light-dark(#f1f3fb,#262238);--ok:#12a08a;--awas:#ffb52e;--fokus:#e0447c;--r:14px;
+--panas:#ff5a1f;--dingin:#1a7af0}
+/*@sisip dasar.css*/
+body{font:17px/1.65 Lexend,system-ui,sans-serif}
+.kepala{background:linear-gradient(90deg,#d63f0a 0 50%,#1656d6 50%);color:#fff}
+.kepala .in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;min-height:340px}
+.kepala .in>*{padding:38px 28px 34px 20px}.kepala .in>*+*{padding:0;display:grid;align-items:end}
+h1{font-size:clamp(38px,6.4vw,68px);line-height:.98;font-weight:800;letter-spacing:-.03em}
+.kepala p{margin-top:16px;max-width:34ch;font-size:18px;line-height:1.5}
+.kepala .in>*+*{position:relative}.kepala svg{position:absolute;inset:0;width:100%;height:100%}
+.badan{max-width:1080px;margin:0 auto;padding:36px 20px 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:44px;align-items:start}
+nav{position:sticky;top:20px}nav h2{font-size:16px;font-weight:600;margin-bottom:8px}nav svg{width:100%;display:block}
+article>section{margin-bottom:34px}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.12;font-weight:700;letter-spacing:-.02em}
+h3{font-size:23px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+article p{max-width:66ch}article section>*+*{margin-top:16px}
+.henti{border:3px solid var(--ink);border-radius:22px;padding:clamp(16px,3vw,28px)}
+.jalan{border-left:8px solid var(--panas);padding-left:clamp(16px,3vw,30px)}.jalan.lurus{border-color:var(--dingin)}
+.asal{font-size:15px;color:var(--mute)}.asal q{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.temu{background:var(--soft);border-radius:22px;padding:clamp(18px,3vw,28px)}
+.rumus{white-space:nowrap}
+.sim{background:var(--soft);border-radius:18px;padding:16px}.sim svg{display:block;width:100%;height:auto}
+.sim label{display:block;font-weight:600;font-size:16px;margin-top:8px}.misi{font-weight:600}.misi.sudah{color:light-dark(#0a7263,#5fe0cb)}
+.sim .seg{margin-bottom:12px}.hasil{min-height:1.6em}
+.lain{display:flex;flex-wrap:wrap;gap:10px}.bawah{display:flex;flex-wrap:wrap;gap:12px}
+.muncul{animation:masuk .45s ease-out}@keyframes masuk{from{opacity:0;transform:translateY(16px)}}
+@media(max-width:820px){.badan{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:20px}nav{position:static}nav h2{margin:0}.kepala .in{grid-template-columns:1.35fr 1fr;min-height:0}.kepala .in>*{padding:26px 14px 26px 20px}.kepala{background:linear-gradient(90deg,#d63f0a 0 57.4%,#1656d6 57.4%)}.kepala p{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="kepala"><div class="in"><div><h1>Dingin itu apa?</h1><p>Bacaan tentang suhu dan kalor. Di tiga titik kamu akan ditanya, dan halaman berikutnya mengikuti alasanmu.</p></div>
+<div><svg viewBox="0 0 420 340" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Kaki menginjak ubin, kalor mengalir dari kaki ke ubin"><g fill="#0c3a99"><path d="M0 262h420v78H0z"/></g><g stroke="#5b93ff" stroke-width="4"><path d="M0 262h420M0 304h420M70 262l-28 78M180 262l-12 78M290 262l8 78M390 262l24 78"/></g><path d="M150 0h92v150c0 26 26 38 62 50 34 11 46 30 42 60H150c-12-40-8-80 0-120z" fill="#c98a5e"/><path d="M150 0h92v66h-92z" fill="#ffd23f"/><g fill="none" stroke="#a56a42" stroke-width="4" stroke-linecap="round"><path d="M318 240v18M298 236v22M278 234v24"/></g><g fill="none" stroke="#ff5a1f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M176 246v68m-14-15 14 17 14-17M232 246v68m-14-15 14 17 14-17M288 246v68m-14-15 14 17 14-17"/></g></svg></div></div></header>
+<div class="badan"><nav aria-label="Jalur bacaanmu"><h2>Jalur bacaanmu</h2><div id="peta"></div></nav><article id="a" aria-live="polite"></article></div>
+<script>
+{
+/*@sisip jev.js*/
+/*@sisip materi-bercabang.data.js*/
+const KUNCI='materi-kalor-v1',A=$('#a');let S=muat(KUNCI)||[];
+const warna=k=>k==='paham'?'var(--dingin)':'var(--panas)';
+const sempit=matchMedia('(max-width:820px)');
+function peta(){
+  /* tegak di layar lebar, mendatar di HP: P menukar sumbu */
+  const m=sempit.matches,H=128,kini=S.length,P=(x,y)=>m?`${y} ${x*.6}`:`${x} ${y}`,C=(x,y,r,w)=>{const[a,b]=P(x,y).split(' ');return`<circle cx="${a}" cy="${b}" r="${r}" fill="${w}"/>`},X=j=>30+j*70,L=H*3+34;
+  $('#peta').innerHTML=`<svg viewBox="0 0 ${m?L+' 120':'200 '+L}" role="img" aria-label="${S.length?'Cabang yang sudah kamu tempuh: '+S.map((s,i)=>TITIK[i].cabang[s.kode].judul).join('; '):'Belum ada cabang yang ditempuh'}">${TITIK.map((t,i)=>{const y=16+i*H,ks=Object.keys(t.cabang),pilih=ks.indexOf(S[i]?.kode),garis=(j,w,s)=>`<path d="M${P(100,y)}C${P(100,y+34)} ${P(X(j),y+26)} ${P(X(j),y+60)}S${P(100,y+94)} ${P(100,y+H)}" fill="none" stroke="${w}" stroke-width="${s}" stroke-linecap="round"/>`,[a,b]=P(100,y).split(' ');
+    return ks.map((k,j)=>garis(j,'var(--line)',4)).join('')+(pilih<0?'':garis(pilih,warna(ks[pilih]),8)+C(X(pilih),y+60,9,warna(ks[pilih])))+C(100,y,13,i<=kini?'var(--ink)':'var(--line)')+`<text x="${a}" y="${+b+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--bg)">${i+1}</text>`}).join('')}${C(100,16+3*H,13,S.length===3&&S[2].cek?'var(--ok)':'var(--line)')}</svg>`;
+}
+sempit.addEventListener('change',peta);
+const bagian=(c,h)=>{const s=document.createElement('section');s.className=c;s.innerHTML=h;A.append(s);return s};
+const lihat=s=>{s.classList.add('muncul');s.scrollIntoView({behavior:'smooth',block:'start'})};
+
+function titik(i,gulir){
+  const t=TITIK[i],b=bagian('',`<h2>${t.judul}</h2>${t.buka}`),h=bagian('',`<div class="henti"></div>`),r=S[i];
+  if(gulir)lihat(b);
+  if(r){$('.henti',h).innerHTML=`<p class="soal" style="margin:0">${t.tanya.soal}</p><p style="margin-top:10px">Kamu memilih <b>${t.tanya.opsi.find(o=>o.k===r.pilih)?.t}</b>.</p>`;return cabang(i,false)}
+  tanyaAlasan($('.henti',h),t.tanya,x=>{S[i]={kode:x.kode,pilih:x.pilih,alasan:x.alasan,cara:x.cara};simpan(KUNCI,S);h.remove();b.remove();titik(i);peta();lihat(A.querySelector('.jalan:last-of-type')||A.lastElementChild)});
+}
+function isiCabang(s,i,k,selesai,sudah){
+  const c=TITIK[i].cabang[k];
+  s.insertAdjacentHTML('beforeend',`<h3>${c.judul}</h3>${c.isi}<div class="sim"></div><div class="ck"></div>`);
+  let buka=0;const soal=()=>{if(buka++)return;pilihanGanda($('.ck',s),c.cek,selesai)};
+  SIM[c.sim]($('.sim',s),soal,c.misi);if(sudah)soal();
+}
+function cabang(i,gulir){
+  const t=TITIK[i],r=S[i],tepat=r.pilih===t.tanya.benar,s=bagian('jalan'+(r.kode==='paham'?' lurus':''),`<p class="asal">Kamu ke sini karena menulis <q>${esc(r.alasan)}</q>${r.cara==='jev'?'':', lalu memilih kalimat yang paling mirip'}.${tepat&&r.kode!=='paham'?' Pilihan jawabanmu benar, tetapi alasannya perlu diluruskan.':''}</p>`);
+  if(gulir)lihat(s);
+  const lanjut=g=>{
+    const m=bagian('',`<div class="temu"><h3>Yang perlu dibawa</h3><div style="margin-top:10px">${t.temu}</div></div>${i<2?`<button class="btn">Lanjut membaca</button>`:''}`);
+    if(g){m.classList.add('muncul');m.scrollIntoView({behavior:'smooth',block:'nearest'})}
+    if(i<2){const b=$('.btn',m),go=x=>{b.remove();titik(i+1,x)};if(S[i+1]||S[i].lewat)go(false);else b.onclick=()=>{S[i].lewat=1;simpan(KUNCI,S);go(true)}}
+    else akhir(g);
+  };
+  isiCabang(s,i,r.kode,()=>{if(!r.cek){r.cek=1;simpan(KUNCI,S);peta();lanjut(true)}},!!r.cek);
+  if(r.cek)lanjut(false);
+}
+function akhir(g){
+  const lain=TITIK.flatMap((t,i)=>Object.keys(t.cabang).filter(k=>k!==S[i].kode).map(k=>[i,k]));
+  const s=bagian('',`<h2>Jadi, dingin itu apa?</h2><p>Dingin adalah rasa saat kalor meninggalkan kulitmu. ${TITIK.map(t=>t.ringkas).join(' ')}</p>
+   <h3 style="margin-top:28px">Halaman yang tidak kamu lewati</h3><p>Orang lain menempuh jalur berbeda karena alasannya berbeda. Baca juga jalur mereka.</p><div class="lain">${lain.map(([i,k])=>`<button class="btn dua" data-i="${i}" data-k="${k}">${TITIK[i].cabang[k].judul}</button>`).join('')}</div><div id="tb"></div><div class="bawah" style="margin-top:28px"><button class="btn" id="ul">Baca ulang dari awal</button></div>`);
+  $$('.lain button',s).forEach(b=>b.onclick=()=>{const w=$('#tb');w.innerHTML='<section class="jalan'+(b.dataset.k==='paham'?' lurus':'')+'" style="margin-top:22px"></section>';isiCabang(w.firstChild,+b.dataset.i,b.dataset.k);w.scrollIntoView({behavior:'smooth',block:'nearest'})});
+  $('#ul').onclick=()=>{S=[];simpan(KUNCI,S);A.innerHTML='';peta();titik(0);scrollTo({top:0,behavior:'smooth'})};
+}
+
+/* ---------- simulasi ---------- */
+const misi=(h,t)=>{const p=document.createElement('p');p.className='misi';p.textContent='Coba: '+t;h.prepend(p);let d=0;return()=>{if(d++)return false;p.classList.add('sudah');p.textContent='Selesai: '+t;return true}};
+const kursor=(x,y,s,w)=>`<path d="M${x} ${y}v${s}m-9 ${s>0?-10:10} 9 ${s>0?12:-12} 9 ${s>0?-12:12}" fill="none" stroke="${w}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const SIM={
+/* suhu sentuh dua benda: (e1T1+e2T2)/(e1+e2), e = efusivitas termal (perkiraan) */
+sentuh(h,ok,m){
+  const KULIT=33,EK=1200,B=[['Aluminium',24000,'#9fb0bd'],['Ubin',1500,'#e6d3b8'],['Kayu',400,'#b9834f'],['Karpet',100,'#a35d7c']],cek=new Set;let T=27;
+  h.innerHTML=`<svg viewBox="0 0 ${hp()?'340 524':'700 262'}" role="img" aria-label="Empat benda di ruangan yang sama"></svg>${m==='termo'?'<div class="seg" style="margin-top:12px">'+B.map((b,i)=>`<button type="button" data-i="${i}">Ukur ${b[0].toLowerCase()}</button>`).join('')+'</div>':'<label>Suhu ruangan <span></span><input type="range" min="10" max="70" value="27" aria-label="Suhu ruangan"></label>'}<p class="hasil" role="status"></p>`;
+  const v=$('svg',h),out=$('.hasil',h),dn=misi(h,{termo:'ukur suhu keempat benda dengan termometer',balik:'cari suhu ruangan yang membuat arah kalornya terbalik',panas:'buat aluminium terasa sekitar 20 derajat lebih panas daripada karpet'}[m]);
+  const rasa=e=>(EK*KULIT+e*T)/(EK+e);
+  const g=()=>{v.innerHTML=B.map(([n,e,w],i)=>{const x=20+i*170,c=x+75,tf=rasa(e),q=Math.max(-46,Math.min(46,(KULIT-tf)*5)),lihatT=m!=='termo'||cek.has(i);
+    return`<g transform="translate(${hp()?`${-(i>>1)*340-10} ${(i>>1)*262}`:'0 0'})"><rect x="${x}" y="150" width="150" height="58" rx="8" fill="${w}"/><text x="${c}" y="186" text-anchor="middle" font-size="18" font-weight="700" fill="#1c1830">${n}</text><path d="M${c-24} 44h48v44a24 24 0 0 1-48 0z" fill="#c98a5e"/><path d="M${c-13} 88a13 13 0 0 0 26 0z" fill="#e8b48e"/><text x="${c}" y="30" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">terasa ${f(tf)} °C</text>${Math.abs(q)>1.5?kursor(c,q>0?116-q/4+4:138,q>0?Math.max(9,q*.55):Math.min(-9,q*.55),'var(--panas)'):''}<text x="${c}" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">${lihatT?`termometer ${f(T)} °C`:'belum diukur'}</text></g>`}).join('')};
+  g();
+  if(m==='termo'){out.textContent='Angka di atas jari adalah suhu yang terasa di kulit.';$$('.seg button',h).forEach(b=>b.onclick=()=>{cek.add(+b.dataset.i);b.setAttribute('aria-pressed',true);g();out.textContent=cek.size<4?`${B[b.dataset.i][0]}: ${T} °C.`:'Keempatnya 27 °C, sama dengan suhu ruangan. Yang berbeda hanya rasanya di kulit.';if(cek.size===4&&dn())ok()})}
+  else{const r=$('input',h),l=$('label span',h),u=()=>{T=+r.value;l.textContent=f(T)+' °C';g();const s=rasa(24000)-rasa(100);
+    out.textContent=T<KULIT?`Ruangan lebih dingin dari kulit (33 °C). Kalor keluar dari jari, paling cepat ke aluminium.`:T===KULIT?'Suhunya sama dengan kulit. Tidak ada kalor yang mengalir.':`Ruangan lebih panas dari kulit. Kalor masuk ke jari, paling cepat dari aluminium.`;
+    if((m==='balik'&&T>=36||m==='panas'&&s>=20)&&dn())ok()};r.oninput=u;u()}
+},
+isi(h,ok){
+  const K=[['Selimut kosong',30],['Berisi es',0],['Berisi tubuhmu',34]],s=new Set;
+  h.innerHTML=`<div class="seg">${K.map((k,i)=>`<button type="button" data-i="${i}">${k[0]}</button>`).join('')}</div><svg viewBox="0 0 700 210" role="img" aria-label="Selimut dengan termometer di dalamnya"></svg><p class="hasil" role="status">Ruangan 30 °C. Pilih isi selimutnya.</p>`;
+  const v=$('svg',h),out=$('.hasil',h),dn=misi(h,'periksa suhu di dalam selimut untuk tiga keadaan');
+  const g=i=>{const T=i<0?null:K[i][1];v.innerHTML=`<path d="M60 180c-20-90 60-140 190-140s210 50 190 140z" fill="#7a5bd0"/><path d="M96 180c-10-66 50-104 154-104s164 38 154 104z" fill="var(--card)"/><path d="M70 130q180-70 360 0M64 156q186-70 372 0" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none"/>${i===1?'<path d="M200 178v-52l16-10h66l16 10v52z" fill="#a9dcf5" stroke="#5aaede" stroke-width="3"/>':i===2?'<circle cx="170" cy="150" r="24" fill="#c98a5e"/><path d="M192 176c10-34 60-40 150-28 14 4 14 28 0 28z" fill="var(--panas)"/>':''}<rect x="520" y="22" width="26" height="136" rx="13" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/><circle cx="533" cy="170" r="22" fill="var(--panas)" stroke="var(--ink)" stroke-width="4"/>${T===null?'':`<rect x="527" y="${150-T*3}" width="14" height="${T*3+12}" fill="var(--panas)"/>`}<text x="572" y="104" font-size="30" font-weight="700" fill="var(--ink)">${T===null?'?':(i?'± ':'')+T+' °C'}</text>`};g(-1);
+  $$('.seg button',h).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('.seg button',h).forEach(x=>x.setAttribute('aria-pressed',x===b));s.add(i);g(i);
+    out.textContent=['Sama persis dengan suhu ruangan. Selimut kosong tidak menghasilkan panas.','Tetap dingin di dekat es, karena kalor dari luar lambat masuk.','Hangat, karena tubuhmu menghasilkan panas dan selimut memperlambatnya keluar.'][i];if(s.size===3&&dn())ok()});
+},
+/* laju kalor P = U·A·ΔT; es 1 kg, L = 334 kJ/kg */
+balap(h,ok){
+  const Pw=U=>U*.06*30,sisa=(U,j)=>Math.max(0,1-Pw(U)*j*3600/334000),habis=U=>334000/Pw(U)/3600;
+  const H=hp(),kotak=(t,i)=>H&&i?`<g transform="translate(-350 240)">${t}</g>`:t;h.innerHTML='<svg viewBox="'+(H?'0 0 350 470':'0 0 700 240')+'" role="img" aria-label="Dua balok es"></svg><label>Waktu berjalan <span></span><input type="range" min="0" max="18" step="0.5" value="0" aria-label="Waktu berjalan"></label><p class="hasil" role="status"></p>';
+  const v=$('svg',h),r=$('input',h),out=$('.hasil',h),dn=misi(h,'majukan waktu sampai es yang terbuka habis');
+  const u=()=>{const j=+r.value,a=sisa(10,j),b=sisa(3,j);$('label span',h).textContent=f(j,1)+' jam';
+    const es=(x,s)=>{const k=Math.cbrt(s)*110;return`<ellipse cx="${x}" cy="196" rx="${40+(1-s)*90}" ry="${4+(1-s)*9}" fill="#7cc4ee" opacity="${s<1?.7:0}"/>${s>0?`<rect x="${x-k/2}" y="${194-k}" width="${k}" height="${k}" rx="8" fill="#c4e8fa" stroke="#5aaede" stroke-width="3"/>`:''}`};
+    v.innerHTML=es(180,a)+kotak(es(520,b)+`<path d="M412 198c-8-90 30-136 108-136s116 46 108 136" fill="none" stroke="#7a5bd0" stroke-width="22" stroke-linecap="round"/>`+(b>0?[-1,1].map(d=>`<path d="M${520+d*158} 120h${-d*26}m${d*9} -8 ${-d*10} 8 ${d*10} 8" fill="none" stroke="var(--panas)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join(''):'')+`<text x="520" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Berselimut: sisa ${f(b*100)}%</text>`,1)+
+     (a>0?[-1,1].map(d=>`<path d="M${180+d*132} 120h${-d*52}m${d*14} -12 ${-d*16} 12 ${d*16} 12" fill="none" stroke="var(--panas)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`).join(''):'')+
+     `<g text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)"><text x="180" y="30">Terbuka: sisa ${f(a*100)}%</text></g>`;
+    out.textContent=a<=0?`Es terbuka habis dalam ${f(habis(10),1)} jam. Es berselimut baru habis setelah ${f(habis(3),1)} jam.`:'Panah jingga menunjukkan kalor dari udara yang masuk ke es.';if(a<=0&&dn())ok()};r.oninput=u;u();
+},
+/* es meleleh = m·c·T / L */
+es(h,ok){
+  let a=.2,b=10;const H=hp();const L=(m,T)=>m*4186*T/334000;
+  h.innerHTML='<svg viewBox="'+(H?'0 0 350 450':'0 0 700 230')+'" role="img" aria-label="Dua wadah air dan es yang bisa dilelehkan"></svg><label>Air 90 °C <span></span><input type="range" id="ea" min="0.2" max="10" step="0.2" value="0.2"></label><label>Air 40 °C <span></span><input type="range" id="eb" min="0.2" max="10" step="0.2" value="10"></label><p class="hasil" role="status"></p>';
+  const v=$('svg',h),out=$('.hasil',h),[ra,rb]=$$('input',h),dn=misi(h,'ubah isi wadah sampai air 90 °C melelehkan lebih banyak');
+  const w=(x,m,T,c)=>{const s=Math.cbrt(m/10),W=150*s+20,H=130*s+16,e=L(m,T),n=Math.round(e*10);return`<rect x="${x-W/2}" y="${206-H}" width="${W}" height="${H}" rx="8" fill="${c}"/><path d="M${x-W/2-4} ${196-H}V206a6 6 0 0 0 6 6h${W-4}a6 6 0 0 0 6-6V${196-H}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><text x="${x}" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">melelehkan ${f(e,2)} kg es</text>${Array.from({length:Math.min(120,n)},(_,i)=>`<rect x="${x+104+i%12*11}" y="${200-Math.floor(i/12)*11}" width="9" height="9" rx="2" fill="#7cc4ee"/>`).join('')}`};
+  const u=()=>{a=+ra.value;b=+rb.value;const p=L(a,90),q=L(b,40),s=$$('label span',h);s[0].textContent=f(a,1)+' liter';s[1].textContent=f(b,1)+' liter';v.innerHTML=w(110,a,90,'var(--panas)')+(H?`<g transform="translate(-340 225)">${w(450,b,40,'#ffb27a')}</g>`:w(450,b,40,'#ffb27a'));
+    out.textContent=p>q?'Air 90 °C melelehkan lebih banyak.':p<q?'Air 40 °C melelehkan lebih banyak, walaupun suhunya lebih rendah.':'Keduanya sama kuat.';if(p>q&&dn())ok()};
+  ra.oninput=rb.oninput=u;u();
+}};
+peta();titik(0);
+}
+</script>
+</body>
+</html>
