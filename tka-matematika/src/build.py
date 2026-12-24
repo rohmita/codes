@@ -131,9 +131,16 @@ const {chromium} = require('playwright'); const jobs = require(process.argv[1]);
 """
 
 
-def rakit(daftar, cfg, keluar):
+def rakit(daftar, cfg, keluar, bacaan=()):
     """daftar = [(id, kelas, soal)]; cfg = pengaturan aplikasi (lihat main)."""
-    hasil, svg_jobs = [], []
+    hasil, svg_jobs, teks_baca = [], [], {}
+    for b in bacaan:
+        o = {"judul": b["judul"], "isi": b["isi"]}
+        if b.get("tabel"):
+            o["tabel"] = b["tabel"]
+        if b.get("img"):
+            o["img"] = gambar(b["img"], svg_jobs)
+        teks_baca[b["id"]] = o
     for tag, kelas, q in daftar:
             periksa(q, tag)
             rnd = random.Random(tag)
@@ -156,6 +163,9 @@ def rakit(daftar, cfg, keluar):
                 o["o"] = [token(p) for p, _ in q["pernyataan"]]
                 o["kunci"] = [k for _, k in q["pernyataan"]]
                 o["acak"] = False
+            if q.get("bacaan"):
+                assert q["bacaan"] in teks_baca, f"{tag}: bacaan tidak ada"
+                o["bc"] = q["bacaan"]
             if q["tabel"]:
                 o["tabel"] = [[token(c) for c in row] for row in q["tabel"]]
             if q["img"]:
@@ -168,7 +178,7 @@ def rakit(daftar, cfg, keluar):
     for v in IMG.values():
         v["src"] = uri(v.pop("file"))
 
-    data = json.dumps({"cfg": cfg, "soal": hasil, "eq": EQ, "img": IMG}, ensure_ascii=False, separators=(",", ":"))
+    data = json.dumps({"cfg": cfg, "bacaan": teks_baca, "soal": hasil, "eq": EQ, "img": IMG}, ensure_ascii=False, separators=(",", ":"))
     html = (SRC / "template.html").read_text()
     for mark, isi in (("/*STYLE*/", (SRC / "style.css").read_text()),
                       ("/*DATA*/", "const DB=" + data.replace("</", "<\\/") + ";"),

@@ -91,3 +91,5 @@ dialog::backdrop{background:#11182780}
   table.bs tr{display:block;border-top:1px solid var(--garis);padding:.3rem 0}
   table.daftar .sembunyi{display:none}
 }
+.bacaan{background:#fffdf5;border:1px solid #f3e8c0;border-radius:12px;padding:.4rem 1.1rem;margin:.8rem 0;line-height:1.7}
+.bacaan h3{text-align:center;margin:.6rem 0;font-size:1.1rem}

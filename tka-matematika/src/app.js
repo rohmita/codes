@@ -54,7 +54,19 @@ function pilihDari(daftar, n) {
     for (const a of antre) if (a.length && hasil.length < n) hasil.push(a.shift());
   return hasil;
 }
+function paketBacaan() {
+  const lihatnya = s => data.dilihat[s.id] || 0;
+  const grup = new Map();
+  for (const s of DB.soal) if (s.bc) { if (!grup.has(s.bc)) grup.set(s.bc, []); grup.get(s.bc).push(s); }
+  const urut = acak([...grup.values()]).sort((a, b) => a.reduce((n, s) => n + lihatnya(s), 0) - b.reduce((n, s) => n + lihatnya(s), 0));
+  const pilih = [urut.find(g => g[0].t === "Teks Informasi"), urut.find(g => g[0].t === "Teks Sastra")];
+  pilih.push(urut.find(g => !pilih.includes(g)));
+  const lepas = DB.soal.filter(s => !s.bc);
+  return [...acak(pilih).flat(),
+          ...acak([...pilihDari(lepas.filter(s => s.l === "H"), 4), ...pilihDari(lepas.filter(s => s.l === "L"), 1)])];
+}
 function paketSoal(kelas) {
+  if (CFG.bacaan) return paketBacaan();
   // k = null berarti seluruh bank
   const bagian = !CFG.kelas ? [[null, JUMLAH, HOTS]] : kelas ? [[kelas, JUMLAH, HOTS]] : [[4, 7, 4], [5, 7, 5], [6, 6, 4]];
   const hasil = [];
@@ -147,7 +159,7 @@ function tampilBeranda() {
       <div class="deret"><button data-aksi="buang">Buang</button><button class="primer" data-aksi="lanjut">Lanjutkan</button></div></div>` : ""}
   <div class="kartu">
     <h1>${CFG.sapaan}</h1>
-    <p class="pudar">Setiap sesi berisi ${JUMLAH} soal: ${JUMLAH - HOTS} soal dasar (LOTS) dan ${HOTS} soal penalaran (HOTS). Soal yang belum pernah muncul didahulukan.</p>
+    <p class="pudar">Setiap sesi berisi ${JUMLAH} soal: ${JUMLAH - HOTS} soal dasar (LOTS) dan ${HOTS} soal penalaran (HOTS).${CFG.bacaan ? " Terdiri atas 3 bacaan (15 soal) dan 5 soal kebahasaan." : ""} Soal yang belum pernah muncul didahulukan.</p>
     <label class="deret">Nama kamu <input type="text" id="nama" maxlength="40" value="${esc(data.nama)}" placeholder="tulis nama"></label>
     ${pilihKelas}
     <div class="kisi-kelas">
@@ -160,9 +172,15 @@ function tampilBeranda() {
 }
 
 /* ---------- kuis ---------- */
+const htmlTabel = t => `<div class="gulir"><table class="data">${t.map(r => `<tr>${r.map(c => `<td>${teks(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const htmlGambar = k => { const g = DB.img[k]; return `<figure><img src="${g.src}" width="${g.w}" alt="${esc(g.alt)}"></figure>`; };
+function htmlBacaan(k) {
+  const b = DB.bacaan[k];
+  return `<article class="bacaan"><h3>${esc(b.judul)}</h3>${b.isi.split("\n\n").map(p => `<p>${teks(p)}</p>`).join("")}${b.tabel ? htmlTabel(b.tabel) : ""}${b.img ? htmlGambar(b.img) : ""}</article>`;
+}
 function htmlSoal(s) {
   const g = s.img && DB.img[s.img];
-  return `<div class="stem">${teks(s.q)}</div>
+  return `${s.bc ? htmlBacaan(s.bc) : ""}<div class="stem">${teks(s.q)}</div>
   ${s.tabel ? `<div class="gulir"><table class="data">${s.tabel.map(r => `<tr>${r.map(c => `<td>${teks(c)}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
   ${g ? `<figure><img src="${g.src}" width="${g.w}" alt="${esc(g.alt)}"></figure>` : ""}`;
 }
@@ -335,7 +353,17 @@ function tanya(judul, isi, lanjut, labelYa) {
 function susunDokumen({judul, info, paket, sesi, kunci}) {
   const B = [{j: "h1", t: judul}, {j: "p", t: info}];
   paket.forEach((x, i) => {
-    const s = SOAL.get(x.id), awal = B.length;
+    const s = SOAL.get(x.id);
+    if (s.bc && (!i || SOAL.get(paket[i - 1].id).bc !== s.bc)) {
+      const b = DB.bacaan[s.bc];
+      let akhir = i;
+      while (akhir + 1 < paket.length && SOAL.get(paket[akhir + 1].id).bc === s.bc) akhir++;
+      B.push({j: "h2", t: `Bacalah teks berikut untuk menjawab soal ${i + 1}${akhir > i ? `–${akhir + 1}` : ""}.`},
+             {j: "p", t: b.judul, tebal: true, lanjut: true}, ...b.isi.split("\n\n").map(t => ({j: "p", t})));
+      if (b.tabel) B.push({j: "tabel", baris: b.tabel});
+      if (b.img) B.push({j: "img", k: b.img});
+    }
+    const awal = B.length;
     B.push({j: "h2", t: `Soal ${i + 1}`}, {j: "p", t: s.q});
     if (s.tabel) B.push({j: "tabel", baris: s.tabel});
     if (s.img) B.push({j: "img", k: s.img});
@@ -367,7 +395,7 @@ function keHTML(judul, B) {
     if (b.j === "h2") return `<h2>${esc(b.t)}</h2>`;
     if (b.j === "img") { const g = DB.img[b.k]; return `<p><img src="${g.src}" width="${g.w}" alt="${esc(g.alt)}" style="max-width:100%;height:auto"></p>`; }
     if (b.j === "tabel") return `<table>${b.baris.map(r => `<tr>${r.map(c => `<td>${teks(c)}</td>`).join("")}</tr>`).join("")}</table>`;
-    return `<p style="${b.inden ? "margin:.2em 0 .2em 1.5em;" : ""}${b.miring ? "font-style:italic;color:#555" : ""}">${teks(b.t)}</p>`;
+    return `<p style="${b.tebal ? "font-weight:bold;" : ""}${b.inden ? "margin:.2em 0 .2em 1.5em;" : ""}${b.miring ? "font-style:italic;color:#555" : ""}">${teks(b.t)}</p>`;
   }).join("\n");
   return `<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(judul)}</title>
 <style>body{font:12pt/1.5 Cambria,Georgia,serif;max-width:720px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:16pt}h2{font-size:12pt;margin:1.4em 0 .3em;break-after:avoid}table{border-collapse:collapse}td{border:1px solid #666;padding:3px 10px}img.eq{display:inline-block}p{break-inside:avoid}.baru{break-before:page}@media print{body{margin:0}}</style>
@@ -433,7 +461,7 @@ function keDOCX(B) {
       const lebar = i => b.lebar ? (i ? 900 : 7000) : Math.floor(8800 / kolom);
       return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:jc w:val="center"/><w:tblBorders>${tepi}</w:tblBorders></w:tblPr><w:tblGrid>${b.baris[0].map((_, i) => `<w:gridCol w:w="${lebar(i)}"/>`).join("")}</w:tblGrid>${b.baris.map(r => `<w:tr>${r.map((c, i) => `<w:tc><w:tcPr><w:tcW w:w="${lebar(i)}" w:type="dxa"/></w:tcPr>${par(run(c), (b.lanjut ? "<w:keepNext/>" : "") + (b.lebar && !i ? "" : '<w:jc w:val="center"/>'))}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>${par("", b.lanjut ? "<w:keepNext/>" : "")}`;
     }
-    return par(run(b.t, b.miring ? '<w:i/><w:color w:val="555555"/>' : ""), (b.lanjut ? "<w:keepNext/>" : "") + (b.inden ? '<w:ind w:left="425"/>' : ""));
+    return par(run(b.t, b.miring ? '<w:i/><w:color w:val="555555"/>' : b.tebal ? "<w:b/>" : ""), (b.lanjut ? "<w:keepNext/>" : "") + (b.inden ? '<w:ind w:left="425"/>' : ""));
   }).join("");
   const W = "http://schemas.openxmlformats.org/";
   const dok = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}wordprocessingml/2006/main" xmlns:r="${W}officeDocument/2006/relationships" xmlns:wp="${W}drawingml/2006/wordprocessingDrawing" xmlns:a="${W}drawingml/2006/main" xmlns:pic="${W}drawingml/2006/picture"><w:body>${badan}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
@@ -466,9 +494,14 @@ const TIPE = {
 };
 // File gambar terpisah, diberi nama menurut nomor soal pada dokumen.
 function berkasGambar(paket) {
+  const sudah = new Set();
   return paket.flatMap((x, i) => {
-    const s = SOAL.get(x.id);
-    return s.img ? [[`gambar/soal-${String(i + 1).padStart(3, "0")}.png`, bytesDariURI(DB.img[s.img].src)]] : [];
+    const s = SOAL.get(x.id), no = String(i + 1).padStart(3, "0"), hasil = [];
+    const b = s.bc && !sudah.has(s.bc) && DB.bacaan[s.bc];
+    if (s.bc) sudah.add(s.bc);
+    if (b && b.img) hasil.push([`gambar/bacaan-soal-${no}.png`, bytesDariURI(DB.img[b.img].src)]);
+    if (s.img) hasil.push([`gambar/soal-${no}.png`, bytesDariURI(DB.img[s.img].src)]);
+    return hasil;
   });
 }
 function simpanDokumen(namaFile, judul, blok, format, paket) {
