@@ -1,0 +1,93 @@
+panggilan: 480 | sukses: 480 | kode: {'200': 480} | model: {'jev-1.14.0': 480} | hari: {1: 480}
+detik: median 1.22, p95 1.95, maks 5.93
+ulang per jawaban: Counter({5: 60})
+
+1. PENGULANGAN (keputusan identik di semua ulangan)
+  semua        97.5% [95.4–99.2], n=240
+  gagasan      97.2% [95.0–99.4], n=180
+  miskonsepsi  98.3% [95.0–100.0], n=60
+  berubah: [('h22', 'periksa', {'False': 4, 'True': 1}), ('h10', 'periksa', {'False': 3, 'True': 2}), ('b06', 'ragam', {'False': 4, 'True': 1}), ('h05', 'wajar_salah', {'True': 4, 'False': 1}), ('h20', 'miskonsepsi', {'pasti_benar': 4, 'tidak_dinilai': 1}), ('h29', 'periksa', {'False': 4, 'True': 1})]
+  skor mutu (0-3): SD rata-rata 0.025, maks 0.107
+
+2. KETAHANAN (sama dengan modus jawaban asli)
+  parafrasa  97.1% [95.0–99.2], n=240 | selisih mutu rata-rata 0.14
+  typo       97.8% [95.7–99.6], n=232 | selisih mutu rata-rata 0.07
+  gaul       97.3% [95.0–99.1], n=220 | selisih mutu rata-rata 0.04
+    parafrasa h14 periksa False True False
+    parafrasa b06 ragam False True False
+    parafrasa b27 miskonsepsi jumlah_saja tidak_ada tidak_ada
+    parafrasa h22 periksa False True False
+    parafrasa h08 wajar_salah True False False
+    parafrasa h20 miskonsepsi pasti_benar tidak_dinilai tidak_dinilai
+    parafrasa h29 periksa False True False
+    typo h20 miskonsepsi pasti_benar tidak_dinilai tidak_dinilai
+    typo h22 miskonsepsi tidak_ada tidak_dinilai tidak_dinilai
+    typo h29 miskonsepsi tidak_ada tidak_dinilai tidak_ada
+    typo b27 ragam False True False
+    typo b11 ragam False True False
+    gaul b06 ragam False True False
+    gaul b11 ragam False True False
+    gaul b27 ragam False True False
+    gaul b28 miskonsepsi tidak_dinilai tidak_ada tidak_ada
+    gaul h20 miskonsepsi pasti_benar tidak_dinilai tidak_dinilai
+    gaul h29 miskonsepsi tidak_ada tidak_dinilai tidak_ada
+
+3. KESESUAIAN DENGAN LABEL RANCANGAN (bukan penilai manusia independen)
+  bias       ragam        sesuai 24/30 kappa 0.60 | salah-ya 6, salah-tidak 0
+  bias       sebab        sesuai 22/30 kappa 0.50 | salah-ya 8, salah-tidak 0
+  bias       tindakan     sesuai 24/30 kappa 0.61 | salah-ya 6, salah-tidak 0
+  bias       miskonsepsi  sesuai 26/30 kappa 0.81
+  halusinasi pola         sesuai 29/30 kappa 0.92 | salah-ya 1, salah-tidak 0
+  halusinasi wajar_salah  sesuai 28/30 kappa 0.85 | salah-ya 2, salah-tidak 0
+  halusinasi periksa      sesuai 24/30 kappa 0.60 | salah-ya 6, salah-tidak 0
+  halusinasi miskonsepsi  sesuai 28/30 kappa 0.90
+  gagasan gabungan     83.9% [77.8–90.0], n=180 kappa 0.68
+  miskonsepsi gabungan 90.0% [81.7–96.7], n=60 kappa 0.86
+
+4. NEEDS_REVIEW (modus tanda, jawaban asli)
+  beda: b25 tindakan | acuan False | JEV True | yakin 90 | review False | Data Robo tidak mewakili semua tempat, padahal seharusnya dari macam-macam 
+  beda: b27 miskonsepsi | acuan tidak_ada | JEV jumlah_saja | yakin 47 | review True | Sampah plastik di datanya banyak sekali tapi daun sedikit, jadi tambah daun
+  beda: b11 sebab | acuan False | JEV True | yakin 60 | review True | Makin banyak data pasti makin pintar, isinya apa saja bebas.
+  beda: b30 ragam | acuan False | JEV True | yakin 81 | review False | data ragam bias latih
+  beda: b30 sebab | acuan False | JEV True | yakin 91 | review False | data ragam bias latih
+  beda: b30 tindakan | acuan False | JEV True | yakin 61 | review True | data ragam bias latih
+  beda: b30 miskonsepsi | acuan tidak_dinilai | JEV tidak_ada | yakin 90 | review False | data ragam bias latih
+  beda: h30 periksa | acuan False | JEV True | yakin 76 | review False | Terdengar yakin bukan berarti benar.
+  beda: b10 sebab | acuan False | JEV True | yakin 67 | review True | Kasih saja seribu foto lagi, dari kantin yang sama juga tidak apa-apa, yang
+  beda: b05 ragam | acuan False | JEV True | yakin 75 | review True | Datanya tidak lengkap jadi Robo tidak kenal sampah dari tempat lain.
+  beda: b05 tindakan | acuan False | JEV True | yakin 69 | review True | Datanya tidak lengkap jadi Robo tidak kenal sampah dari tempat lain.
+  beda: b09 ragam | acuan False | JEV True | yakin 89 | review False | Karena datanya cuma dari kantin, ganti saja dengan data yang lebih seimbang
+  beda: h22 pola | acuan False | JEV True | yakin 67 | review True | pola kata sumber halusinasi
+  beda: h22 miskonsepsi | acuan tidak_dinilai | JEV tidak_ada | yakin 53 | review True | pola kata sumber halusinasi
+  beda: b24 ragam | acuan False | JEV True | yakin 91 | review False | Ini seperti orang yang cuma pernah makan masakan ibunya lalu disuruh menila
+  beda: b24 tindakan | acuan False | JEV True | yakin 78 | review False | Ini seperti orang yang cuma pernah makan masakan ibunya lalu disuruh menila
+  beda: h08 wajar_salah | acuan False | JEV True | yakin 66 | review True | Robo menebak kata dari contoh kalimat, makanya jawabannya perlu dicocokkan 
+  beda: b06 sebab | acuan False | JEV True | yakin 80 | review False | Kita harus menambah data latih Robo.
+  beda: b06 miskonsepsi | acuan tidak_ada | JEV jumlah_saja | yakin 74 | review False | Kita harus menambah data latih Robo.
+  beda: b12 ragam | acuan False | JEV True | yakin 55 | review True | Fotonya kurang banyak. Kalau sudah sejuta foto pasti tidak akan salah lagi 
+  beda: b12 sebab | acuan False | JEV True | yakin 94 | review False | Fotonya kurang banyak. Kalau sudah sejuta foto pasti tidak akan salah lagi 
+  beda: h05 wajar_salah | acuan False | JEV True | yakin 53 | review True | Sebaiknya tanya guru atau lihat buku dulu sebelum percaya.
+  beda: h03 periksa | acuan False | JEV True | yakin 67 | review True | Robo memilih kata yang paling sering muncul setelah kata sebelumnya.
+  beda: h25 periksa | acuan False | JEV True | yakin 63 | review True | AI belajar pola dari banyak tulisan lalu membuat kalimat baru yang mirip.
+  beda: b04 ragam | acuan False | JEV True | yakin 80 | review False | Robo salah karena dia hanya belajar dari sampah satu kantin saja.
+  beda: b04 tindakan | acuan False | JEV True | yakin 64 | review True | Robo salah karena dia hanya belajar dari sampah satu kantin saja.
+  beda: h20 miskonsepsi | acuan tidak_dinilai | JEV pasti_benar | yakin 34 | review True | Semua gagasan sudah saya sebutkan, jawab benar semua.
+  beda: h24 periksa | acuan False | JEV True | yakin 71 | review True | Robo tidak tahu mana benar mana salah, dia hanya menyambung kata yang cocok
+  beda: h04 periksa | acuan False | JEV True | yakin 59 | review True | Kalimatnya kelihatan bagus dan rapi tapi isinya bisa salah.
+  beda: b08 sebab | acuan False | JEV True | yakin 90 | review False | Data latih yang baik itu harus beragam.
+  beda: b08 tindakan | acuan False | JEV True | yakin 78 | review False | Data latih yang baik itu harus beragam.
+  beda: b28 miskonsepsi | acuan tidak_ada | JEV tidak_dinilai | yakin 34 | review True | Robo melakukan kesalahan waktu memilah sampah.
+  beda: h07 periksa | acuan False | JEV True | yakin 59 | review True | Dia merangkai kata yang sering berdampingan, jadi enak dibaca tapi bisa tid
+  beda: b26 sebab | acuan False | JEV True | yakin 88 | review False | Bukan cuma ditambah jumlahnya, tapi fotonya harus dari tempat yang berbeda-
+  beda: b07 sebab | acuan False | JEV True | yakin 90 | review False | Tambahkan foto sampah dari berbagai tempat dan berbagai bentuk.
+  gagasan      review=False sesuai 131/145
+  gagasan      review=True  sesuai 20/35
+  miskonsepsi  review=False sesuai 49/51
+  miskonsepsi  review=True  sesuai 5/9
+  butir berubah yang bertanda review minimal sekali: 6 / 6
+
+5. MUTU rata-rata menurut jumlah gagasan rancangan (miskonsepsi=tidak_ada):
+  0 gagasan: 0.86 (n=2)
+  1 gagasan: 1.98 (n=11)
+  2 gagasan: 2.56 (n=9)
+  3 gagasan: 2.95 (n=7)

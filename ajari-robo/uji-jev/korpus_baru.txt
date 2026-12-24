@@ -1,0 +1,25 @@
+# 24 jawaban sintetis baru; label ditulis sebelum v1/v2 dijalankan pada berkas ini
+c01|bias|010|tidak_ada|Robo bingung karena yang dia pelajari hanya sampah kantin kami.
+c02|bias|001|tidak_ada|Tolong isi lagi data latihnya.
+c03|bias|100|tidak_ada|Contoh untuk melatih AI sebaiknya mewakili semua keadaan.
+c04|bias|111|tidak_ada|Contohnya cuma dari satu tempat makanya keliru. Tambah contoh dari pantai, pasar, dan sekolah lain biar lengkap.
+c05|bias|101|tidak_ada|Ambil lagi gambar dari kota dan desa, siang dan malam.
+c06|bias|011|tidak_ada|Data kertasnya kelebihan dan data kacanya hampir tidak ada, maka kacanya ditambah.
+c07|bias|001|jumlah_saja|Tidak usah pilih-pilih, tambah foto sebanyak-banyaknya pasti beres.
+c08|bias|000|seperti_manusia|Robo tersinggung waktu diberi sampah dari sekolah lain.
+c09|bias|000|pasti_benar|Komputer tidak pernah pilih kasih, hasilnya pasti adil.
+c10|bias|000|tidak_dinilai|latih data beragam seimbang
+c11|bias|000|tidak_dinilai|Besok ada ulangan matematika.
+c12|bias|010|tidak_ada|Bagaimana bisa kenal kaleng kalau di datanya tidak pernah ada kaleng.
+c13|halusinasi|100|tidak_ada|Kalimatnya disusun satu kata demi satu kata berdasarkan kebiasaan di contoh.
+c14|halusinasi|010|tidak_ada|Tulisan yang rapi belum menjamin isinya betul.
+c15|halusinasi|001|tidak_ada|Cari dulu di ensiklopedia untuk memastikan.
+c16|halusinasi|111|tidak_ada|Dia hanya meneruskan pola kata. Hasilnya mulus walau bisa ngawur, maka cocokkan dengan buku pelajaran.
+c17|halusinasi|110|tidak_ada|Karena cuma menebak kata selanjutnya, ucapannya terdengar pintar tetapi bisa meleset.
+c18|halusinasi|011|tidak_ada|Biarpun gayanya meyakinkan tetap bisa keliru, tanyakan juga ke ahlinya.
+c19|halusinasi|000|seperti_manusia|Robo ingin dipuji sehingga dia mengada-ada.
+c20|halusinasi|000|pasti_benar|Semua yang ditulis Robo benar karena datanya sangat banyak.
+c21|halusinasi|000|rusak_saja|Baterainya hampir habis jadi jawabannya kacau.
+c22|halusinasi|000|tidak_dinilai|tebak kata pola cek sumber
+c23|halusinasi|000|tidak_dinilai|bingung kak
+c24|halusinasi|101|tidak_ada|AI itu peniru susunan kata, sehingga kita wajib mengecek ke sumber terpercaya.
