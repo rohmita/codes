@@ -1,0 +1,21 @@
+title: Orkestrasi Agen dengan Skills
+subtitle: Tujuh tim agen dengan tugas berbeda, lengkap dengan berkas agen dan perintah siap salin.
+kicker: Panduan Praktik
+edition: Edisi Desember 2026
+author: Disusun untuk repo rohmita/codes
+lang: id
+theme: teknologi
+page_size: A4
+part_label: Skenario
+footer_text: Orkestrasi Agen dengan Skills
+toc: true
+cover:
+  motif: orbit
+  tagline: Satu pengarah, banyak spesialis.
+  title_lines: [Orkestrasi, Agen, {text: dengan Skills, style: accent}]
+  chips: [7 Skenario, 7 Pola, Siap Salin]
+chapters:
+  - chapters/*.md
+output:
+  name: Orkestrasi-Agen
+  formats: [pdf]
