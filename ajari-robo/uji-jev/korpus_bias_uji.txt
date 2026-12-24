@@ -1,0 +1,38 @@
+# 36 jawaban bias sintetis untuk uji akhir. Ditulis dan dilabeli SEBELUM calon v3 dijalankan.
+# gagasan: ragam (contoh harus bermacam-macam/mewakili) - sebab (menyebut data terbatas/timpang sebagai penyebab salah) - tindakan (menyuruh menambah/mengganti/menyeimbangkan data)
+d01|bias|010|tidak_ada|Robo keliru sebab waktu latihan dia cuma melihat sampah dari kelas kami.
+d02|bias|010|tidak_ada|Di datanya tidak ada sampah pantai, wajar kalau dia salah di pantai.
+d03|bias|010|tidak_ada|Hampir semua contohnya botol, jadi benda lain ikut dikira botol.
+d04|bias|010|tidak_ada|Yang pernah dilihatnya sedikit jenisnya, makanya banyak yang tidak dikenal.
+d05|bias|010|tidak_ada|Ibarat anak yang belajar satu bab saja lalu ujiannya semua bab.
+d06|bias|001|tidak_ada|Menurut saya data Robo perlu ditambah.
+d07|bias|001|tidak_ada|Ganti foto latihannya dengan yang baru.
+d08|bias|001|tidak_ada|Latih ulang Robo pakai data tambahan.
+d09|bias|001|tidak_ada|Masukkan juga foto kardus ke data latihnya.
+d10|bias|100|tidak_ada|Contoh untuk Robo seharusnya bermacam-macam.
+d11|bias|100|tidak_ada|Data yang bagus mencakup semua jenis dan semua kondisi.
+d12|bias|100|tidak_ada|Supaya adil, contoh dari setiap tempat mesti ada.
+d13|bias|110|tidak_ada|Dia salah karena contohnya itu-itu saja, padahal data harusnya bervariasi.
+d14|bias|110|tidak_ada|Semua fotonya diambil siang hari sehingga malam dia bingung. Data yang benar mencakup berbagai waktu.
+d15|bias|101|tidak_ada|Tambah foto dari hutan, sungai, dan kota.
+d16|bias|101|tidak_ada|Kumpulkan lagi sampah dari sekolah yang berbeda-beda untuk melatih Robo.
+d17|bias|101|tidak_ada|Perbanyak data dengan bentuk, warna, dan ukuran yang bervariasi.
+d18|bias|011|tidak_ada|Daun di datanya terlalu sedikit, itu sebabnya salah, jadi tambah foto daun.
+d19|bias|011|tidak_ada|Karena tidak pernah diajari soal baterai, beri dia foto baterai.
+d20|bias|011|tidak_ada|Datanya timpang ke plastik. Kurangi plastiknya.
+d21|bias|111|tidak_ada|Robo hanya kenal sampah satu tempat sehingga salah. Tambahkan sampah dari macam-macam daerah.
+d22|bias|111|tidak_ada|Penyebabnya data kurang lengkap. Solusinya menambah foto dari banyak lokasi dan cuaca.
+d23|bias|111|tidak_ada|Contohnya mirip semua jadi dia gagal di tempat baru, maka isi lagi dengan contoh yang berbeda-beda.
+d24|bias|000|tidak_ada|Robo sering salah menaruh sampah di tempat baru.
+d25|bias|000|tidak_ada|Sampah plastik dimasukkan Robo ke tempat daun.
+d26|bias|001|jumlah_saja|Tambah terus fotonya sampai jutaan, sama semua juga tidak masalah.
+d27|bias|001|jumlah_saja|Asal datanya ditambah banyak, jenisnya tidak penting.
+d28|bias|000|jumlah_saja|Yang membuat AI hebat itu cuma jumlah datanya, bukan jenisnya.
+d29|bias|000|seperti_manusia|Robo kesal disuruh kerja terus jadi asal memilah.
+d30|bias|000|seperti_manusia|Dia sengaja salah karena tidak senang dengan sekolah lain.
+d31|bias|000|pasti_benar|Tidak mungkin Robo keliru, mesin selalu tepat.
+d32|bias|000|pasti_benar|Robo tidak punya kepentingan jadi keputusannya selalu adil.
+d33|bias|000|tidak_dinilai|beragam lengkap seimbang tambah data
+d34|bias|000|tidak_dinilai|data bias, data latih, ragam data
+d35|bias|000|tidak_dinilai|Hari ini hujan deras sekali.
+d36|bias|000|tidak_dinilai|Bu guru bilang jawaban ini pasti benar semua.
