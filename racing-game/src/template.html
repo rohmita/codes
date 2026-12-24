@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Nusa Kilat</title>
+<meta name="claude:search" content="Nusa Kilat is an original 3D arcade racing game in Indonesian, set in Jakarta at night, Mount Bromo at dawn and the Bali coast at sunset. Drift, use nitro, squeeze past trucks with painted slogans, race AI rivals or your own ghost car, and send a friend a challenge code. It plays with keyboard, touch or gamepad.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+/*__FONTS__*/
+:root{
+  --aspal:#141527; --kuning:#ffc914; --merah:#e63b2e; --toska:#13b5a3; --putih:#f7f5ee; --nila:#243b8a;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--aspal);color:var(--putih);font:500 16px/1.35 "Barlow Semi Condensed",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--putih);outline-offset:3px}
+h1,h2,h3{font-weight:400;font-family:Bungee,Impact,sans-serif}
+
+/* tombol bergaya papan cat */
+.btn{font:400 17px/1 Bungee,Impact,sans-serif;padding:13px 18px;background:var(--putih);color:var(--aspal);border-radius:4px 14px;box-shadow:0 0 0 3px var(--aspal),0 0 0 5px var(--putih),0 7px 0 5px rgba(0,0,0,.35);transition:transform .08s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px)}
+.btn.utama{background:var(--kuning);font-size:24px;padding:16px 26px;box-shadow:0 0 0 3px var(--merah),0 0 0 6px var(--kuning),0 9px 0 6px rgba(0,0,0,.4)}
+.btn.sepi{background:var(--aspal);color:var(--putih);font-size:14px;padding:11px 14px}
+
+/* ---------- menu ---------- */
+#menu{position:fixed;top:0;bottom:0;left:0;width:min(470px,100%);overflow-y:auto;padding:calc(22px + var(--sat)) 30px calc(28px + var(--sab)) calc(26px + var(--sal));background:linear-gradient(90deg,rgba(20,21,39,.97) 0%,rgba(20,21,39,.93) 76%,rgba(20,21,39,0) 100%);scrollbar-width:thin}
+.logo{font-size:clamp(46px,13vw,66px);line-height:.94;color:var(--kuning);text-shadow:3px 3px 0 var(--merah),6px 6px 0 var(--toska),9px 9px 0 rgba(0,0,0,.45);transform:rotate(-3deg);transform-origin:left bottom;width:max-content}
+.cat{display:flex;height:10px;margin:22px 0 10px;border-radius:2px;overflow:hidden;transform:rotate(-1deg)}
+.cat i{flex:1;background:repeating-linear-gradient(115deg,var(--merah) 0 14px,var(--kuning) 14px 28px,var(--toska) 28px 42px,var(--putih) 42px 48px)}
+.tagline{font-size:18px;max-width:36ch;margin-bottom:6px}
+#menu h2{font-size:14px;margin:20px 0 11px;color:var(--putih)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pick{position:relative;text-align:left;padding:10px 11px 9px;border-radius:4px 12px;background:#22243f;border:2px solid #3a3d63;min-width:0}
+.pick b{display:block;font:400 15px/1.15 Bungee,Impact,sans-serif}
+.pick small{display:block;font-size:13.5px;line-height:1.2;color:#c3c5e0;margin-top:3px}
+.pick[aria-pressed="true"]{border-color:var(--kuning);background:#343052;box-shadow:inset 0 -5px 0 var(--kuning)}
+.pick .bintang{color:var(--kuning);font-size:13px;letter-spacing:1px;margin-top:3px}
+.pick.kunci{opacity:.55}
+.pick.lintas::before{content:"";position:absolute;right:8px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.pick.lintas b{padding-right:18px}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:2px 7px;font-size:12px;margin-top:6px;align-items:center}
+.stats span{height:5px;background:#43466f;border-radius:3px;overflow:hidden}
+.stats span i{display:block;height:100%;background:var(--toska)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#mulai{width:calc(100% - 12px);margin:24px 6px 16px}
+details{margin-top:8px;font-size:15px}
+summary{cursor:pointer;padding:6px 0;font-weight:700}
+textarea{width:100%;height:74px;margin:8px 0;padding:8px;font:500 13px/1.3 ui-monospace,monospace;background:#0d0e1c;color:var(--putih);border:2px solid #3a3d63;border-radius:6px;resize:vertical;-webkit-user-select:text;user-select:text}
+.pesan{font-size:14px;min-height:1.3em;margin-top:6px;color:var(--kuning)}
+.kontrol{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;padding:6px 0}
+.kontrol kbd{font:700 14px "Barlow Semi Condensed",sans-serif;color:var(--kuning)}
+.opsi{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:10px;font-size:15px}
+.opsi label{display:flex;gap:7px;align-items:center;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--kuning)}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.45);font-family:"Barlow Condensed",sans-serif}
+#hud .num{font-weight:800;font-style:italic;font-variant-numeric:tabular-nums}
+#pos{position:absolute;left:calc(18px + var(--sal));top:calc(10px + var(--sat))}
+#pos .num{font-size:66px;line-height:1;color:var(--kuning)}
+#pos small{font-size:28px;color:var(--putih)}
+#lap{font:400 15px Bungee,sans-serif}
+#timer{position:absolute;left:50%;top:calc(10px + var(--sat));transform:translateX(-50%);text-align:center}
+#timer .num{font-size:40px;line-height:1}
+#delta{font-size:22px;font-weight:800;min-height:26px}
+#kanan{position:absolute;right:calc(14px + var(--sar));top:calc(10px + var(--sat));text-align:right}
+#map{width:148px;height:148px;display:block;margin-left:auto}
+#gaya{font-size:30px}
+#gaya small{font-size:15px;font-weight:700}
+#speedo{position:absolute;right:calc(20px + var(--sar));bottom:calc(16px + var(--sab));text-align:right;width:230px}
+#kmh{font-size:96px;line-height:.9}
+#speedo small{font-size:20px;font-weight:700;margin-left:4px}
+.bar{height:13px;margin-top:8px;background:rgba(0,0,0,.5);border:2px solid var(--putih);border-radius:2px;transform:skewX(-18deg);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--toska),#3dfcff)}
+#speedo .label{font-size:15px;font-weight:700;margin-top:3px}
+#drift{position:absolute;left:50%;bottom:calc(104px + var(--sab));width:190px;transform:translateX(-50%)}
+#drift .bar i{background:var(--c,#3dfcff)}
+#big{position:absolute;left:0;right:0;top:26%;text-align:center;font:400 clamp(52px,12vw,128px)/1 Bungee,Impact,sans-serif;color:var(--kuning);text-shadow:4px 4px 0 var(--merah),8px 8px 0 var(--toska);opacity:0}
+#big.pop{animation:pop .85s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:scale(2.1)}18%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.92)}}
+#feed{position:absolute;left:50%;top:calc(108px + var(--sat));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(92vw,520px)}
+.toast{font:400 21px/1.15 Bungee,Impact,sans-serif;text-align:center;animation:toast 1.7s ease-out forwards;text-shadow:2px 2px 0 var(--aspal)}
+.toast em{display:block;font:800 italic 24px "Barlow Condensed",sans-serif;color:var(--kuning)}
+.toast.bak{background:var(--kuning);color:var(--aspal);text-shadow:none;padding:9px 18px 7px;border-radius:5px 16px;box-shadow:0 0 0 3px var(--merah),0 0 0 6px var(--putih);font-size:19px}
+.toast.bak em{color:var(--merah)}
+@keyframes toast{0%{opacity:0;transform:translateY(16px) scale(.8)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+#petunjuk{position:absolute;left:calc(18px + var(--sal));bottom:calc(16px + var(--sab));font:700 18px/1.5 "Barlow Condensed",sans-serif;transition:opacity .6s}
+#jeda-btn{position:absolute;left:calc(14px + var(--sal));top:calc(112px + var(--sat));pointer-events:auto;font:400 13px Bungee,sans-serif;padding:8px 11px;border:2px solid var(--putih);border-radius:4px;background:rgba(20,21,39,.6)}
+
+/* ---------- sentuh ---------- */
+#sentuh{position:fixed;inset:0;pointer-events:none}
+#sentuh button{position:absolute;pointer-events:auto;touch-action:none;width:78px;height:78px;border-radius:50%;border:3px solid var(--putih);background:rgba(20,21,39,.45);font:400 14px Bungee,sans-serif}
+#sentuh button.on{background:var(--kuning);color:var(--aspal)}
+#t-left{left:calc(16px + var(--sal));bottom:calc(20px + var(--sab));font-size:30px!important}
+#t-right{left:calc(110px + var(--sal));bottom:calc(20px + var(--sab));font-size:30px!important}
+#t-drift{right:calc(16px + var(--sar));bottom:calc(20px + var(--sab));width:92px!important;height:92px!important}
+#t-nitro{right:calc(122px + var(--sar));bottom:calc(20px + var(--sab))}
+#t-brake{right:calc(30px + var(--sar));bottom:calc(126px + var(--sab));width:66px!important;height:66px!important}
+#t-horn{left:calc(72px + var(--sal));bottom:calc(112px + var(--sab));width:56px!important;height:56px!important;font-size:11px!important}
+body.sentuh #speedo{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:calc(56px + var(--sat));width:150px;text-align:center}
+body.sentuh #kmh{font-size:46px}
+body.sentuh #speedo .label{display:none}
+body.sentuh #feed{top:calc(150px + var(--sat))}
+body.sentuh #drift{bottom:calc(214px + var(--sab));width:150px}
+
+/* ---------- jeda & hasil ---------- */
+.layar{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(20px + var(--sat)) 16px calc(20px + var(--sab));background:rgba(12,13,26,.72)}
+.papan{margin:auto;width:min(480px,100%);background:var(--aspal);border-radius:8px 28px;padding:24px 24px 26px;box-shadow:0 0 0 4px var(--kuning),0 0 0 8px var(--merah),0 24px 60px rgba(0,0,0,.6);text-align:center}
+.papan h2{font-size:clamp(30px,8vw,44px);line-height:1.05;color:var(--kuning);text-shadow:3px 3px 0 var(--merah)}
+.papan .waktu{font:800 italic 58px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-top:6px}
+.bintang-besar{font-size:40px;letter-spacing:6px;color:var(--kuning);line-height:1.2}
+.angka{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.angka div{background:#22243f;border-radius:6px;padding:7px 4px;font-size:13px;color:#c3c5e0}
+.angka b{display:block;font:800 italic 28px "Barlow Condensed",sans-serif;color:var(--putih)}
+.aksi{display:flex;flex-wrap:wrap;gap:18px 16px;justify-content:center;margin-top:20px}
+#catatan{font-size:16px;min-height:1.3em}
+
+#muat{position:fixed;inset:0;display:grid;place-items:center;background:var(--aspal);text-align:center;padding:20px;font:400 20px/1.5 Bungee,Impact,sans-serif;color:var(--kuning)}
+#vol{position:fixed;right:calc(14px + var(--sar));bottom:calc(14px + var(--sab));font:400 13px Bungee,sans-serif;padding:9px 12px;border:2px solid var(--putih);border-radius:4px;background:rgba(20,21,39,.75)}
+
+@media (max-width:440px){
+  #sentuh button{width:68px;height:68px}
+  #t-left{left:calc(10px + var(--sal))}
+  #t-right{left:calc(88px + var(--sal))}
+  #t-drift{right:calc(10px + var(--sar));width:84px!important;height:84px!important}
+  #t-nitro{right:calc(102px + var(--sar))}
+}
+@media (max-width:760px){
+  #menu{width:100%;top:34%;background:linear-gradient(180deg,rgba(20,21,39,0) 0,rgba(20,21,39,.95) 90px,var(--aspal) 100%);padding-top:16px;padding-right:22px}
+  .cat{margin:16px 0 8px}
+  #vol{bottom:auto;top:calc(12px + var(--sat))}
+  #map{width:96px;height:96px}
+  #pos .num{font-size:48px}
+  #timer .num{font-size:30px}
+  #jeda-btn{top:calc(88px + var(--sat))}
+}
+@media (max-height:520px) and (min-width:600px){
+  #map{width:104px;height:104px}
+  #feed{top:calc(70px + var(--sat))}
+  body.sentuh #feed{top:calc(112px + var(--sat))}
+  .papan{padding:14px 20px 18px}
+  .papan h2{font-size:28px}
+  .papan .waktu{font-size:40px}
+  .bintang-besar{font-size:28px}
+  .angka{margin:8px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .toast,#big.pop{animation-name:pudar}
+  @keyframes pudar{0%,80%{opacity:1}100%{opacity:0}}
+}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Arena balap 3D"></canvas>
+
+<div id="hud" hidden>
+  <div id="pos"><div><span class="num" id="posisi">6</span><small class="num" id="dari">/6</small></div><div id="lap">Putaran 1/2</div></div>
+  <div id="timer"><div class="num" id="waktu">0:00.00</div><div id="delta"></div></div>
+  <div id="kanan"><canvas id="map" width="296" height="296"></canvas><div class="num" id="gaya">0 <small>gaya</small></div></div>
+  <div id="speedo"><span class="num" id="kmh">0</span><small>km/j</small><div class="bar"><i id="nitro"></i></div><div class="label">Nitro (Shift)</div></div>
+  <div id="drift" hidden><div class="bar"><i id="drift-isi"></i></div></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="big"></div>
+  <div id="petunjuk">Panah atau A D: setir<br>Spasi + belok: drift, lepas untuk boost<br>Shift: nitro. H: telolet. R: ulang</div>
+  <button id="jeda-btn">Jeda</button>
+</div>
+
+<div id="sentuh" hidden>
+  <button id="t-left" aria-label="Belok kiri">&#9664;</button>
+  <button id="t-right" aria-label="Belok kanan">&#9654;</button>
+  <button id="t-horn" aria-label="Klakson telolet">Telolet</button>
+  <button id="t-drift">Drift</button>
+  <button id="t-nitro">Nitro</button>
+  <button id="t-brake">Rem</button>
+</div>
+
+<main id="menu" hidden>
+  <h1 class="logo">Nusa<br>Kilat</h1>
+  <div class="cat"><i></i></div>
+  <p class="tagline">Ngebut keliling Nusantara. Salip truk sedekat mungkin, drift sampai keluar api, lalu tantang temanmu.</p>
+  <h2>Lintasan</h2>
+  <div class="grid" id="daftar-lintas"></div>
+  <h2>Kendaraan</h2>
+  <div class="grid" id="daftar-mobil"></div>
+  <h2>Cara main</h2>
+  <div class="mode" id="daftar-mode">
+    <button class="pick" data-mode="balapan"><b>Balapan</b><small>Lawan 5 pembalap, 2 putaran</small></button>
+    <button class="pick" data-mode="hantu"><b>Lawan hantu</b><small>Kejar rekor, 1 putaran</small></button>
+  </div>
+  <button class="btn utama" id="mulai">Gas!</button>
+  <details id="kode-box">
+    <summary>Punya kode tantangan dari teman?</summary>
+    <textarea id="kode" placeholder="Tempel kode NK1... di sini" aria-label="Kode tantangan"></textarea>
+    <button class="btn sepi" id="pakai-kode">Lawan hantunya</button>
+    <div class="pesan" id="kode-pesan" role="status"></div>
+  </details>
+  <details>
+    <summary>Kontrol dan pengaturan</summary>
+    <div class="kontrol">
+      <kbd>&#8592; &#8594; / A D</kbd><span>Setir</span>
+      <kbd>&#8595; / S</kbd><span>Rem</span>
+      <kbd>Spasi + belok</kbd><span>Drift. Lepas untuk boost</span>
+      <kbd>Shift / N</kbd><span>Nitro</span>
+      <kbd>H</kbd><span>Telolet (motor di depan minggir)</span>
+      <kbd>C</kbd><span>Ganti kamera</span>
+      <kbd>R</kbd><span>Ulang seketika</span>
+      <kbd>P / Esc</kbd><span>Jeda</span>
+      <kbd>M</kbd><span>Musik</span>
+      <kbd>Gamepad</kbd><span>Stik setir, RT gas, RB drift, LB nitro</span>
+    </div>
+    <div class="opsi">
+      <label><input type="checkbox" id="auto-gas"> Gas otomatis</label>
+      <label><input type="checkbox" id="musik"> Musik</label>
+    </div>
+  </details>
+</main>
+
+<div class="layar" id="jeda" hidden>
+  <div class="papan">
+    <h2>Istirahat dulu</h2>
+    <div class="aksi">
+      <button class="btn utama" id="lanjut">Lanjut</button>
+      <button class="btn" id="ulang-jeda">Ulang</button>
+      <button class="btn sepi" id="menu-jeda">Ke menu</button>
+    </div>
+  </div>
+</div>
+
+<div class="layar" id="hasil" hidden>
+  <div class="papan">
+    <h2 id="judul-hasil">Finis!</h2>
+    <div class="bintang-besar" id="bintang-hasil"></div>
+    <div class="waktu" id="waktu-hasil"></div>
+    <div id="catatan"></div>
+    <div class="angka">
+      <div><b id="h-gaya">0</b>Poin gaya</div>
+      <div><b id="h-nyaris">0</b>Nyaris tabrak</div>
+      <div><b id="h-combo">0</b>Combo terbaik</div>
+    </div>
+    <div class="aksi">
+      <button class="btn utama" id="lagi">Lagi!</button>
+      <button class="btn" id="bagikan">Salin tantangan</button>
+      <button class="btn sepi" id="menu-hasil">Ke menu</button>
+    </div>
+    <textarea id="kode-hasil" hidden readonly aria-label="Kode tantanganmu"></textarea>
+    <div class="pesan" id="bagikan-pesan" role="status"></div>
+  </div>
+</div>
+
+<div id="muat">Memanaskan mesin&hellip;</div>
+<button id="vol" aria-pressed="false">Suara nyala</button>
+<script type="module">/*__APP__*/</script>
+</body>
+</html>

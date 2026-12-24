@@ -1,0 +1,18 @@
+{
+  "name": "nusa-kilat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nusa Kilat - balapan arcade 3D keliling Nusantara",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "^5.1.0",
+    "@fontsource/barlow-semi-condensed": "^5.1.0",
+    "@fontsource/bungee": "^5.1.0",
+    "esbuild": "^0.24.0",
+    "three": "^0.160.0"
+  }
+}
