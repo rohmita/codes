@@ -12,12 +12,30 @@ Semua jawaban siswa di sini **sintetis** dan labelnya dibuat perancang rubrik, b
 
 Semua kesalahan gagasan adalah "salah-ya": JEV menganggap gagasan sudah disebut padahal belum. v2 dirancang setelah melihat hasil korpus lama, jadi hanya angka "jawaban baru" yang adil untuk membandingkan v1 dan v2.
 
+## Perbaikan rubrik bias (v3)
+Perubahan: (1) teks situasi netral, tanpa bocoran "satu kantin"; (2) pertanyaan ya/tidak per gagasan diganti pilihan berdasarkan isi; (3) penyaring deretan istilah.
+
+Calon dipilih pada 42 jawaban lama (`hasil_bias_pilih.txt`): v2 0,54; A (situasi netral) 0,57; B (tertulis/disimpulkan/tidak ada) 0,67; C (pilihan isi) 0,82; **D = C + penyaring 0,87**. Angka ini optimistis karena datanya dipakai memilih.
+
+Uji akhir pada 36 jawaban bias baru (`hasil_bias_uji.txt`; rubrik dan label dibekukan di commit b01cabf sebelum dijalankan):
+
+| | v2 | v3 |
+|---|---|---|
+| Gagasan | 71/108, kappa 0,38 | 98/108, kappa 0,81 |
+| Miskonsepsi | 27/36, kappa 0,56 | 32/36, kappa 0,80 |
+| Kesalahan gagasan tanpa `needs_review` | 14 | 4 |
+
+v3: 143/144 keputusan sama di 3 ulangan; salah ketik 137/140; bahasa gaul 133/136.
+
+Sisa kelemahan: pendapat umum tentang data yang baik ("Contoh seharusnya bermacam-macam") masih dibaca sebagai penyebab dan saran tindakan. Rubrik ada di `rubrik_bias.py` (versi "D"). Bab halusinasi masih memakai v2.
+
 ## Berkas
 - `rubrik.py`: rubrik v1 dan v2
 - `korpus.txt`, `korpus_baru.txt`: jawaban dan label rancangan
 - `jalankan.py`, `hasil_mentah.jsonl`: 480 panggilan uji utama
 - `analisis.py`, `hasil_analisis.txt`: hasil uji utama
 - `banding.py`, `hasil_banding.jsonl`, `hasil_banding.txt`: 168 panggilan banding v1/v2
+- `rubrik_bias.py`, `banding_bias.py`, `korpus_bias_uji.txt`, `hasil_bias.jsonl`: rubrik v3 dan ujinya
 
 ## Hari kedua
 `python3 jalankan.py --hari 2 --ulang 5 && python3 analisis.py`
