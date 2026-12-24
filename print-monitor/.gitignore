@@ -1,0 +1,4 @@
+server/config.php
+client/config.ini
+client/data/
+__pycache__/

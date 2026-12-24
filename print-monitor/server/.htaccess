@@ -1,0 +1,4 @@
+# PDF/DOCX tidak bisa dibuka langsung dari browser; hanya lewat api.php + token.
+<FilesMatch "(?i)\.(pdf|docx)$">
+    Require all denied
+</FilesMatch>
