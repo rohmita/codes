@@ -1,0 +1,15 @@
+# STEM City 2: Pulau Langit
+
+Buka `index.html` dengan Chrome atau Edge. Tidak perlu memasang apa pun. Internet hanya dipakai untuk AI JEV.
+
+| Tombol | Guna |
+|---|---|
+| WASD, Shift, Spasi, C | Berjalan, berlari, lompat atau naik, turun saat terbang |
+| E | Bicara atau membantu |
+| F | Naik, turun, atau memanggil kendaraan |
+| T, Q | Bicara dengan Zetta, melihat semua kemampuannya |
+| M, J, Esc | Peta, Jurnal, Pengaturan |
+
+Untuk guru: Jurnal → Kemajuan memuat hasil tiap bidang, kalimat penjelasan anak, dan tombol salin laporan.
+
+Mengubah kode: sunting berkas di `src/`, lalu jalankan `npm install` dan `npm run build`. Alasan desain ada di `ANALISIS.md`.
