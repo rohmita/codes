@@ -3,7 +3,7 @@
 Game web 3D dunia terbuka untuk belajar matematika, logika, sains, dan berpikir komputasional (SMP/SMA).
 Pembuat: **@mtamim**. Kota, tokoh, model, dan musiknya orisinal.
 
-**Main:** buka `index.html` di Chrome, Edge, Firefox, atau Safari. Satu file, tidak perlu internet.
+**Main:** buka `index.html` di browser. Satu file, tidak perlu internet. Sudah diuji di Chromium (Chrome/Edge); Firefox dan Safari belum diuji.
 
 ## Isi
 
