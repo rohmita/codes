@@ -7,7 +7,8 @@ Buka `index.html` di peramban. Satu file, tanpa internet.
 - Bentuk soal: pilihan ganda, pilihan ganda kompleks (banyak jawaban), dan benar/salah.
   Soal kompleks bernilai benar hanya bila seluruh jawabannya tepat.
 - Skor, riwayat, dan sesi yang belum selesai disimpan di `localStorage`.
-- Unduhan Word (.docx) atau HTML sudah memuat gambar dan rumus.
+- Unduhan Word (.docx) atau HTML sudah memuat gambar dan rumus; pilihan ZIP juga menyertakan
+  file gambar PNG terpisah.
 
 ## Menambah soal
 
