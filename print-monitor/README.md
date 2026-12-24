@@ -21,7 +21,8 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 ## 2. Server
 
-Unggah ke folder `print` di hosting:
+Buat folder `print` di folder utama situs (biasanya `public_html/print`, sejajar dengan
+`wp-content`), lalu unggah ke sana:
 
 | Berkas | Keterangan |
 |---|---|
@@ -34,6 +35,7 @@ hosting memakai Nginx, `.htaccess` tidak berlaku: blokir `.pdf` dan `.docx` di p
 
 Uji dengan membuka `https://taraka.id/print/api.php`. Jawaban yang benar adalah
 `{"error":"Token salah"}`.
+Bila yang muncul halaman 404 WordPress, foldernya belum berada di tempat yang benar.
 
 ## 3. PC printer (Windows)
 
