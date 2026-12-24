@@ -249,6 +249,18 @@ export class Game {
     });
   }
 
+  // Memutar arah keluaran gerbang seperempat putaran searah jarum jam.
+  putarGerbang(x, y, z) {
+    const w = this.dunia;
+    const id = w.get(x, y, z);
+    if (!BERARAH.has(id)) return false;
+    return this.transaksi('putar gerbang', () => {
+      w.set(x, y, z, id, { arah: (w.getArah(x, y, z) + 1) % 4, pasang: w.dipasang(x, y, z) });
+      this.cekMisi();
+      return true;
+    });
+  }
+
   // ---------- uji gores, alat, rakitan ----------
   ujiGores(a, b, tebak = null) {
     const A = blokDari(a), Bb = blokDari(b);
@@ -549,7 +561,7 @@ export class Game {
       if (jalur) this.selesaikan('m3', bintang(this.batuJembatan(jalur).batu, 2, 6));
     }
     if (m('m4') && this.resep.kaca && this.resep.logam) this.selesaikan('m4', bintang(this.catatan.length, 14, 22));
-    if (m('m5') && this.padiSawah() >= 6) this.selesaikan('m5', bintang(this.biayaEnergi(), 7, 10));
+    if (m('m5') && this.padiSawah() >= 6) this.selesaikan('m5', bintang(this.biayaEnergi(), 9, 12));
   }
   padiSawah() {
     const S = TEMPAT.sawah;
@@ -784,7 +796,7 @@ export class Game {
       `Percobaan di tungku: ${this.catatan.length}, uji gores: ${this.gores.length}`,
       `Resep terbukti (uji terkontrol): ${Object.keys(this.resep).map((k) => resep.PRODUKSI[k].nama).join(', ') || 'belum ada'}`,
     ];
-    if (this.bukaSemua) b.push(`Catatan: mode buka semua misi dipakai (ambil bekal ${this.stat.bekal} kali).`);
+    if (this.bukaSemua || this.stat.bekal) b.push(`Catatan: mode buka semua misi dipakai (ambil bekal ${this.stat.bekal} kali).`);
     return b.join('\n');
   }
 }

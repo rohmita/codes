@@ -215,7 +215,7 @@ export const RANGKAIAN = [
   [[14, 18, 74], 'lampu', 0],
   [[13, 18, 74], 'gerbangDan', 0],
   [[13, 18, 73], 'gerbangTidak', 1],
-  [[12, 18, 73], 'sensorCahaya', 0],
+  [[13, 18, 72], 'sensorCahaya', 0],
   [[13, 18, 75], 'sensorKapal', 0],
 ];
 export function siapkan6(game) {

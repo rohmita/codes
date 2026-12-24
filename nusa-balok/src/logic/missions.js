@@ -70,7 +70,7 @@ export const MISI = [
       'Rakit pompa dan taruh di air ngarai sebelah barat (dekat tangga). Pasang kincir di kaki air terjun dan sambungkan ke pompa dengan kabel. Atau pasang 6 panel surya menempel pada kabel pompa.',
     ],
     bahas: 'Energi tidak bisa diciptakan. Kincir mengubah energi gerak air yang jatuh menjadi listrik, sebesar debit × beda tinggi × efisiensi. Dua kincir pada arus yang sama berbagi daya yang sama. Panel surya hanya bekerja saat terkena cahaya. Tumbuhan memerlukan air dan cahaya untuk berfotosintesis.',
-    batasBintang: 'Bintang 3 bila pompa, pembangkit, dan kabel setara paling banyak 7 logam.',
+    batasBintang: 'Bintang 3 bila pompa, pembangkit, dan kabel setara paling banyak 9 logam (8 kabel = 1 logam).',
   },
   {
     id: 'm6', no: 6, judul: 'Cahaya Mercusuar', materi: 'Logika: DAN, ATAU, TIDAK',
@@ -80,8 +80,8 @@ export const MISI = [
     tebak: { tanya: 'Gerbang apa yang menyala hanya bila kedua syarat terpenuhi?', pilihan: ['DAN', 'ATAU', 'TIDAK'], benar: 0 },
     petunjuk: [
       'Sensor cahaya menyala saat TERANG. Kita justru butuh tanda saat MALAM. Gerbang apa yang membalik tanda?',
-      'Susun: sensor cahaya → TIDAK → DAN, sensor kapal → DAN, DAN → lampu. Panah di atas gerbang menunjukkan arah keluarannya (searah pandanganmu saat memasang).',
-      'Di puncak menara, taruh lampu di dudukan. Di baratnya taruh gerbang DAN menghadap lampu (timur). Di utara DAN taruh TIDAK menghadap selatan, sensor cahaya di barat TIDAK, dan sensor kapal di selatan DAN.',
+      'Susun: sensor cahaya → TIDAK → DAN, sensor kapal → DAN, DAN → lampu. Panah di atas gerbang menunjukkan arah keluarannya. Bidik gerbang lalu tekan Pakai untuk memutarnya.',
+      'Di puncak menara, taruh lampu di dudukan. Di baratnya taruh gerbang DAN menghadap lampu (timur). Di utara DAN taruh TIDAK menghadap selatan, sensor cahaya di utara TIDAK, dan sensor kapal di selatan DAN.',
     ],
     bahas: 'Gerbang logika adalah dasar komputer. DAN menyala bila semua masukan menyala, ATAU bila salah satu menyala, TIDAK membalik masukan. Tabel kebenaran dipakai untuk memeriksa semua kemungkinan, bukan hanya yang sedang terjadi.',
     batasBintang: 'Bintang 3 bila rangkaian memakai paling banyak 2 gerbang.',

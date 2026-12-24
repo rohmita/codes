@@ -80,7 +80,8 @@ tidak mengunci apa pun; kartu itu hanya mencatat dugaan siswa untuk dibandingkan
    yang sama **berbagi** daya itu. Panel surya 150 W (rata-rata siang), 0 W malam. Pompa η = 0,6;
    debit = P·η/(ρ·g·H). Sawah perlu 8 L/s. *Disederhanakan:* rugi kabel dan pipa diabaikan.
 9. **Logika.** Sinyal hidup/mati pada jaringan kabel dan logam. Sensor cahaya menyala saat
-   terang (dan hanya bila kena langit), sensor kapal saat ada kapal. Gerbang punya arah keluaran.
+   terang (dan hanya bila kena langit), sensor kapal saat ada kapal. Gerbang punya arah keluaran, mengikuti
+   arah pandang saat dipasang, dan bisa diputar dengan tombol Pakai.
    *Disederhanakan:* sensor dan gerbang dianggap membawa baterai sendiri.
 
 ### 3.3 Resep (tidak diberitahukan di dalam game)

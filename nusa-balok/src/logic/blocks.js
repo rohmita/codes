@@ -51,6 +51,7 @@ export const PENGHANTAR = new Set([B.LOGAM, B.KABEL]);
 export const ITEM = {
   abu: { kunci: 'abu', nama: 'Abu', warna: '#b9b4ab' },
   garam: { kunci: 'garam', nama: 'Garam', warna: '#f2f5f7' },
+  robot: { kunci: 'robot', nama: 'Robot penambang', warna: '#d98a4b' },
 };
 
 const perKunci = Object.fromEntries(BLOK.map((b) => [b.kunci, b]));
