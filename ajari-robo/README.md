@@ -4,6 +4,7 @@ Prototipe media belajar cara kerja AI untuk SMP. Siswa menjadi guru bagi Robo. A
 
 - `ajari-robo.html`: aplikasi jadi, satu file. Buka langsung di browser. Internet diperlukan untuk JEV.
 - `app/`: kode sumber. Ubah di sini, lalu jalankan `python3 app/bangun.py`.
+- `panduan/panduan-guru.pdf`: panduan guru. Ubah `panduan.html`, lalu jalankan `node panduan/bangun.js`.
 - `uji-jev/`: uji konsistensi JEV dan sumber rubrik yang dipakai aplikasi.
 
 ## Memakai di kelas

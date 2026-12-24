@@ -1,0 +1,101 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Panduan Guru: Ajari Robo</title><style>
+/*HURUF*/
+@page{size:A4;margin:17mm 17mm 18mm}
+*{box-sizing:border-box}body{margin:0;color:#16324A;font:10.6pt/1.48 'Atkinson Hyperlegible',sans-serif;-webkit-print-color-adjust:exact}
+h1,h2,h3{font-family:Gabarito,sans-serif;line-height:1.15;margin:0;break-after:avoid}h1{font-size:25pt;font-weight:800;letter-spacing:-.01em;margin-bottom:3mm}h2{font-size:14.5pt;margin:6mm 0 2mm}
+p{margin:0 0 2.4mm}ul,ol{margin:0 0 3mm;padding-left:5.5mm}li{margin-bottom:1.1mm}
+section{break-before:page}table{width:100%;border-collapse:collapse;margin:2mm 0 4mm}th,td{text-align:left;vertical-align:top;padding:2mm 2.6mm;border-bottom:.35mm solid #B5D5E4}thead th{background:#16324A;color:#fff}tr{break-inside:avoid}tbody th{font-weight:700}
+.sampul{break-before:auto;background:#CFE4EE;border-radius:4mm;padding:14mm 12mm 0;height:128mm;display:flex;gap:8mm;overflow:hidden;border-bottom:9mm solid #237A4B;margin-bottom:7mm}
+.sampul h1{font-size:44pt;line-height:.92;margin-bottom:5mm}.sampul>div{flex:1}.sampul p{font-size:13pt}.sampul svg{width:64mm;height:100%;flex:none;align-self:flex-end}
+.kotak{background:#F7BE3B;border-radius:2mm;padding:3.4mm 4.5mm;margin:3mm 0 4mm;break-inside:avoid}.kotak p:last-child,.catat p:last-child{margin:0}
+.catat{background:#EAF3F7;border-left:2mm solid #237A4B;padding:3mm 4.5mm;margin:3mm 0 4mm;break-inside:avoid}
+.gbr{display:block;border:.5mm solid #16324A;border-radius:2mm;margin:1mm 0 4mm}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:6mm;align-items:start}.dua h2{margin-top:0}
+.ket{font-size:9.4pt;margin:-2.5mm 0 4mm}.isi td{height:14.5mm;border:.35mm solid #8CA3B3}.garis{border-bottom:.35mm solid #16324A;height:8.5mm}
+</style></head><body>
+<div class="sampul"><div><h1>Ajari Robo</h1><p style="font-size:19pt;font-weight:700">Panduan guru</p><p>Murid menjadi guru bagi sebuah AI, lalu menemukan sendiri mengapa AI bisa salah.</p><p>Misi 1: bias data<br>Misi 2: halusinasi</p></div>/*ROBO*/</div>
+<div class="dua"><div><h2>Sasaran</h2><p>Murid SMP, pelajaran Informatika atau Koding dan AI. Murid tidak perlu bisa membuat program.</p><h2 style="margin-top:4mm">Setelah selesai, murid dapat</h2><ul><li>menjelaskan bahwa AI belajar dari contoh yang diberikan;</li><li>menjelaskan mengapa contoh yang tidak beragam membuat AI salah;</li><li>menjelaskan mengapa jawaban AI yang lancar bisa salah;</li><li>memeriksa jawaban AI sebelum mempercayainya.</li></ul></div>
+<div><h2>Isi panduan</h2><table><tbody><tr><td>Persiapan dan rencana waktu</td><td>2</td></tr><tr><td>Cara Robo menilai jawaban</td><td>3</td></tr><tr><td>Misi 1: langkah, kunci, petunjuk</td><td>4</td></tr><tr><td>Misi 2: langkah, kunci, petunjuk</td><td>6</td></tr><tr><td>Diskusi penutup</td><td>8</td></tr><tr><td>Mengambil data, mengatasi masalah</td><td>9</td></tr><tr><td>Lembar pengamatan</td><td>10</td></tr></tbody></table><p><strong>Khusus guru.</strong> Halaman 5 dan 7 berisi kunci jawaban.</p></div></div>
+
+<section><h1>Persiapan</h1><h2>Sebelum hari pelaksanaan</h2><ol><li><strong>Mainkan kedua misi sampai selesai</strong> dengan kode latihan, misalnya <strong>X1</strong>, di jaringan sekolah.</li><li><strong>Salin <em>ajari-robo.html</em></strong> ke setiap perangkat. Buka dengan browser biasa, bukan mode penyamaran.</li><li><strong>Siapkan kode peserta</strong>: 1 sampai 3 huruf diikuti angka, misalnya R01, R02. Simpan daftar nama dan kode secara terpisah.</li><li><strong>Minta izin orang tua</strong> jika data dipakai untuk penelitian. Jelaskan bahwa tulisan murid di langkah Jelaskan dikirim ke layanan AI bernama JEV, tanpa kode peserta.</li><li><strong>Hapus data latihan</strong> lewat halaman peneliti (halaman 9).</li></ol>
+<h2>Yang dibutuhkan</h2><ul><li>Laptop, tablet, atau ponsel. Satu perangkat untuk satu murid jika datanya diteliti; boleh berdua untuk belajar biasa.</li><li>Internet. Tanpa internet, murid tetap bisa bermain, tetapi memilih kalimat, bukan menulis.</li></ul>
+<h2>Usulan waktu: dua pertemuan, masing-masing 40 menit</h2><table><thead><tr><th style="width:21%">Waktu</th><th>Pertemuan 1: Misi 1</th><th>Pertemuan 2: Misi 2</th></tr></thead><tbody>
+<tr><th>5 menit</th><td>Tanya: “Pernahkah AI salah mengenali sesuatu?” Bagikan kode.</td><td>Tanya: “Kalau chatbot menjawab dengan yakin, apakah pasti benar?”</td></tr>
+<tr><th>20 menit</th><td>Murid memainkan Misi 1.</td><td>Murid memainkan Misi 2.</td></tr>
+<tr><th>10 menit</th><td>Diskusi (halaman 8).</td><td>Diskusi (halaman 8).</td></tr>
+<tr><th>5 menit</th><td>Murid menulis satu kalimat simpulan. Guru mengunduh data.</td><td>Murid menulis satu kalimat simpulan. Guru mengunduh data.</td></tr></tbody></table>
+<p>Waktu ini perkiraan dan belum diuji di kelas. Sesuaikan setelah percobaan pertama.</p>
+<h2>Kalimat pembuka untuk murid</h2><div class="kotak"><p>“Robo adalah AI yang kepalanya masih kosong. Kalian gurunya. Beri dia contoh, lihat hasilnya, lalu jelaskan kenapa dia bisa salah. Tidak apa-apa kalau Robo belum langsung paham. Coba jelaskan dengan cara lain.”</p></div></section>
+
+<section><h1>Cara Robo menilai jawaban</h1><p>Bagian yang paling sering membingungkan murid adalah <strong>Jelaskan ke Robo</strong>. Jelaskan cara kerjanya sebelum mereka mulai menulis.</p><img class="gbr" src="m1-jelas.png" style="width:98mm;margin-inline:auto">
+<p class="ket" style="text-align:center">Tiga pertanyaan di bawah dijawab lewat satu kotak tulisan yang sama.</p>
+<table><thead><tr><th style="width:27%">Tanda</th><th>Artinya</th><th style="width:38%">Yang dilakukan murid</th></tr></thead><tbody><tr><th>Belum terjawab</th><td>Robo belum menemukan jawabannya di tulisan murid.</td><td>Tambahkan satu kalimat untuk pertanyaan itu.</td></tr><tr><th>Hampir, perjelas lagi</th><td>Jawabannya mulai terbaca, tetapi penilai belum yakin.</td><td>Tulis lebih lengkap. Sebutkan benda, tempat, atau tindakannya.</td></tr><tr><th>Sudah terjawab</th><td>Jawabannya terbaca. Tanda ini tidak akan hilang.</td><td>Lanjut ke pertanyaan lain.</td></tr></tbody></table>
+<ul><li>Murid boleh menjawab satu per satu atau sekaligus.</li><li>Tulisan kurang dari tiga kata selalu ditolak. Robo meminta kalimat utuh.</li><li>Setelah tiga kali mencoba, murid boleh lanjut walaupun belum lengkap.</li></ul>
+<div class="catat"><p><strong>Penilai AI juga bisa keliru.</strong> Dalam pengujian, kalimat “Kamu butuh contoh yang beragam dari tempat yang berbeda-beda” membuat ketiga pertanyaan bertanda terjawab, padahal murid belum menyebut mengapa Robo salah. Jangan memakai tanda ini sebagai nilai. Tanyakan lagi secara lisan: “Jadi, kenapa tadi Robo salah?”</p></div></section>
+
+<section><h1>Misi 1: Robo memilah sampah</h1><p>Robo hanya diberi contoh sampah kantin, lalu dikirim ke taman. Murid menemukan <strong>bias data</strong>: contoh yang hanya berasal dari satu tempat membuat AI salah di tempat lain.</p>
+<div class="dua" style="grid-template-columns:1.45fr 1fr"><div><img class="gbr" src="m1-ajar.png" style="width:100%"><p class="ket">Langkah 1. Setiap kartu berisi satu benda dan tongnya.</p></div><div><img class="gbr" src="m1-hasil.png" style="width:100%"><p class="ket">Langkah 2. Robo memakai tong dari kartu yang paling mirip.</p></div></div>
+<table><thead><tr><th style="width:22%">Langkah</th><th>Yang dilakukan murid</th><th style="width:40%">Pertanyaan guru</th></tr></thead><tbody>
+<tr><th>1. Beri contoh</th><td>Menekan 6 kartu sampah kantin untuk mengisi kepala Robo.</td><td>“Apa saja yang sekarang Robo ketahui?”</td></tr>
+<tr><th>2. Lihat hasil</th><td>Menebak hasilnya, lalu melihat Robo benar 4 dari 6. Daun jati dan ranting patah salah tong.</td><td>“Daun jati dikira mirip apa? Kenapa Robo memilih kartu itu?”</td></tr>
+<tr><th>3. Tambah contoh</th><td>Memilih 4 kartu dari kantin, taman, rumah, atau kelas.</td><td>“Kenapa kamu memilih kartu itu?”</td></tr>
+<tr><th>4. Jelaskan</th><td>Menulis penjelasan untuk Robo.</td><td>Pakai petunjuk di halaman 5.</td></tr>
+<tr><th>5. Uji lagi</th><td>Membandingkan hasil sebelum dan sesudah.</td><td>“Apa yang membuat hasilnya berubah atau tetap?”</td></tr></tbody></table>
+<div class="catat"><p><strong>Biarkan murid memilih kartu yang kurang tepat.</strong> Hasilnya bisa menjadi bahan diskusi:</p><ul style="margin:1mm 0 0"><li>Tiga kartu kantin saja tidak menambah hasil: tetap 4 dari 6. Kartu keempat harus dari tempat lain.</li><li>Daun kering, ranting, rumput, dan kaleng menghasilkan 5 dari 6. Sandal putus malah dikira organik.</li><li>Daun kering, ranting, ban bekas, dan kulit telur menghasilkan 6 dari 6. Ini bukan satu-satunya pilihan yang berhasil.</li></ul></div></section>
+
+<section><h1>Kunci dan petunjuk Misi 1</h1><p><strong>Khusus guru.</strong> Beri petunjuk pertama, tunggu murid mencoba, baru beri petunjuk kedua. Hindari membacakan contoh jawaban.</p>
+<table><thead><tr><th style="width:21%">Pertanyaan Robo</th><th>Petunjuk pertama</th><th>Petunjuk kedua</th><th style="width:27%">Inti jawaban</th></tr></thead><tbody>
+<tr><th>Kenapa tadi aku salah?</th><td>Lihat 6 kartu pertama. Semuanya dari mana?</td><td>Apakah di kantin ada daun jati atau ranting?</td><td>Contohnya hanya dari kantin, jadi Robo belum mengenal sampah taman.</td></tr>
+<tr><th>Contoh seperti apa yang kubutuhkan?</th><td>Kalau ditambah 100 botol kantin, apakah Robo jadi kenal daun?</td><td>Lebih penting jumlahnya atau macamnya?</td><td>Contoh yang beragam, dari tempat yang berbeda-beda.</td></tr>
+<tr><th>Apa yang harus dilakukan?</th><td>Apa yang kamu lakukan di langkah Tambah contoh?</td><td>Kartu dari mana yang perlu ditambahkan?</td><td>Menambah kartu contoh dari taman, rumah, atau tempat lain.</td></tr></tbody></table>
+<h2>Contoh jawaban lengkap</h2><div class="kotak"><p>“Karena contohmu hanya dari kantin, aku tambah contoh dari taman dan rumah supaya beragam.”</p></div>
+<h2>Jika murid menulis seperti ini</h2><table><thead><tr><th style="width:27%">Tulisan murid</th><th style="width:34%">Artinya</th><th>Tanggapan guru</th></tr></thead><tbody>
+<tr><td>“Datanya kurang.”</td><td>Arahnya benar, tetapi terlalu umum. Robo belum menandai apa pun.</td><td>“Kurang jumlahnya, atau kurang macamnya? Contoh apa yang belum ada?”</td></tr>
+<tr><td>“Tambah contoh lagi.”</td><td>Tindakannya terbaca, tetapi murid mungkin mengira yang penting hanya jumlah.</td><td>“Kalau semuanya dari kantin lagi, apa yang terjadi?”</td></tr>
+<tr><td>“Kamu tidak suka sampah taman.”</td><td>Murid menganggap AI punya perasaan.</td><td>“Apakah Robo bisa suka atau tidak suka? Apa yang sebenarnya dia lihat?”</td></tr>
+<tr><td>“Robo pasti benar, dia kan robot.”</td><td>Murid menganggap AI selalu benar.</td><td>“Lihat lagi tong anorganik. Apakah semuanya benar?”</td></tr></tbody></table></section>
+
+<section><h1>Misi 2: Robo menjawab pertanyaan</h1><p>Robo membaca 6 pengumuman mading, lalu menjawab satu pertanyaan tiga kali. Jawabannya berbeda-beda, tetapi sama yakinnya. Murid menemukan <strong>halusinasi</strong>: jawaban AI bisa terdengar benar padahal salah.</p>
+<img class="gbr" src="m2-tanya.png" style="width:98mm;margin-inline:auto"><p class="ket" style="text-align:center">Langkah 2. Catatan di kanan menunjukkan dari mana setiap kata berasal.</p>
+<table><thead><tr><th style="width:22%">Langkah</th><th>Yang dilakukan murid</th><th style="width:40%">Pertanyaan guru</th></tr></thead><tbody>
+<tr><th>1. Beri bacaan</th><td>Menekan 6 pengumuman supaya Robo membacanya.</td><td>“Perpustakaan sebenarnya buka pukul berapa?”</td></tr>
+<tr><th>2. Tanya Robo</th><td>Menebak, lalu melihat Robo menjawab Rani, Bimo, dan Sari.</td><td>“Kata ‘tujuh’ diambil dari pengumuman apa?”</td></tr>
+<tr><th>3. Periksa</th><td>Mencocokkan setiap jawaban dengan mading. Hanya <strong>pukul delapan pagi</strong> yang benar.</td><td>“Dari nada bicaranya, bisakah kamu tahu mana yang salah?”</td></tr>
+<tr><th>4. Jelaskan</th><td>Menulis penjelasan untuk Robo.</td><td>Pakai petunjuk di halaman 7.</td></tr>
+<tr><th>5. Beri peringatan</th><td>Menulis peringatan yang menempel di setiap jawaban Robo.</td><td>“Apa yang perlu diketahui orang sebelum percaya?”</td></tr></tbody></table>
+<div class="catat"><p><strong>Untuk guru:</strong> aplikasi sengaja membuat ketiga jawaban selalu berbeda supaya kesalahannya pasti terlihat. Urutannya acak, jadi layar setiap murid bisa berbeda.</p></div></section>
+
+<section><h1>Kunci dan petunjuk Misi 2</h1><p><strong>Khusus guru.</strong> Beri petunjuk pertama, tunggu murid mencoba, baru beri petunjuk kedua. Hindari membacakan contoh jawaban.</p>
+<table><thead><tr><th style="width:21%">Pertanyaan Robo</th><th>Petunjuk pertama</th><th>Petunjuk kedua</th><th style="width:27%">Inti jawaban</th></tr></thead><tbody>
+<tr><th>Bagaimana caraku menyusun jawaban?</th><td>Lihat catatan di kepala Robo. Apa isinya?</td><td>Sesudah kata “pukul”, apa yang Robo lakukan?</td><td>Robo menebak kata berikutnya dari kata yang pernah dibaca.</td></tr>
+<tr><th>Kenapa jawaban yang lancar bisa salah?</th><td>Kata “tujuh” berasal dari pengumuman apa?</td><td>Enak dibaca dan benar, apakah itu hal yang sama?</td><td>Katanya cocok disambung, tetapi isinya belum tentu sesuai fakta.</td></tr>
+<tr><th>Pembaca harus bagaimana?</th><td>Bagaimana kamu tadi tahu jawaban mana yang benar?</td><td>Selain mading, kepada siapa kamu bisa bertanya?</td><td>Memeriksa ke mading, guru, atau sumber lain.</td></tr></tbody></table>
+<h2>Contoh jawaban lengkap</h2><div class="kotak"><p>“Kamu cuma menebak kata berikutnya dari pola di mading. Kalimat yang lancar belum tentu benar, jadi pembaca harus mengecek ke mading atau guru.”</p></div>
+<h2>Jika murid menulis seperti ini</h2><table><thead><tr><th style="width:27%">Tulisan murid</th><th style="width:34%">Artinya</th><th>Tanggapan guru</th></tr></thead><tbody>
+<tr><td>“Kamu sengaja bohong.”</td><td>Murid menganggap AI punya niat.</td><td>“Apakah Robo tahu jawabannya salah? Berbohong itu harus tahu, bukan?”</td></tr>
+<tr><td>“Kamu rusak atau kena virus.”</td><td>Murid mengira kesalahan hanya terjadi saat AI rusak.</td><td>“Cara kerjanya sama untuk jawaban yang benar dan yang salah. Lalu apa bedanya?”</td></tr>
+<tr><td>“Jawabannya ngawur.”</td><td>Baru menilai hasil, belum menjelaskan penyebab.</td><td>“Dari mana Robo mengambil kata itu?”</td></tr>
+<tr><td>“Harus hati-hati.”</td><td>Terlalu umum. Robo belum menandai apa pun.</td><td>“Hati-hati dengan cara apa? Apa yang kamu lakukan?”</td></tr></tbody></table></section>
+
+<section><h1>Diskusi penutup</h1><p>Lakukan setelah murid selesai. Istilah bias data dan halusinasi baru muncul di akhir misi, supaya murid mengalaminya dulu sebelum mengenal namanya.</p>
+<h2>Setelah Misi 1</h2><ol><li>Siapa yang hasilnya 6 dari 6? Kartu apa yang kalian pilih? Siapa yang hasilnya tidak naik?</li><li>Sebuah aplikasi pengenal wajah hanya dilatih dengan foto orang dewasa. Apa yang mungkin terjadi pada anak-anak?</li><li>Kalau kalian membuat AI untuk sekolah ini, contoh dari siapa saja yang perlu ada?</li></ol>
+<h2>Setelah Misi 2</h2><ol><li>Apakah Robo terdengar ragu saat jawabannya salah?</li><li>Kapan jawaban AI wajib diperiksa? Bandingkan ide nama kucing dengan dosis obat.</li><li>Bacakan peringatan yang kalian tulis. Mana yang paling membantu pembaca?</li></ol>
+<h2>Bedanya Robo dengan AI sungguhan</h2><p>Sampaikan ini supaya murid tidak membawa pulang gambaran yang terlalu sederhana.</p><table><thead><tr><th>Robo</th><th>AI sungguhan</th></tr></thead><tbody><tr><td>Belajar dari 6 sampai 10 kartu. Kemiripan dihitung dari empat ciri yang ditentukan pembuat aplikasi.</td><td>Belajar dari sangat banyak contoh dan menemukan ciri-cirinya sendiri.</td></tr><tr><td>Hanya melihat satu kata sebelumnya.</td><td>Memperhitungkan tulisan yang jauh lebih panjang.</td></tr><tr><td>Tidak pernah berkata “tidak tahu”.</td><td>Kadang bisa mengaku tidak tahu, tetapi tetap bisa salah dengan yakin.</td></tr></tbody></table>
+<p><strong>Yang sama:</strong> keduanya bergantung pada contoh, dan keduanya bisa salah tanpa menyadarinya.</p>
+<h2>Kalimat simpulan murid</h2><div class="kotak"><p>“Dulu aku mengira AI …, sekarang aku tahu AI …, jadi kalau memakai AI aku akan …”</p></div></section>
+
+<section><h1>Mengambil data</h1><ol><li>Di halaman masuk, ketik kode <strong>PENELITI</strong>.</li><li>Tekan <strong>Unduh JSON lengkap</strong> dan <strong>Unduh CSV penjelasan</strong>.</li><li>Ulangi di <strong>setiap perangkat</strong>. Data hanya tersimpan di perangkat yang dipakai.</li><li>Buka file unduhan untuk memastikan isinya, baru tekan <strong>Hapus data</strong> jika perangkat dipakai kelas lain.</li></ol>
+<div class="catat"><p><strong>PENELITI bukan kata sandi.</strong> Siapa pun yang mengetahuinya bisa melihat dan menghapus data. Jangan menyebutkannya di depan kelas.</p></div>
+<h2>Mengatasi masalah</h2><table><thead><tr><th style="width:36%">Yang terjadi</th><th>Yang dilakukan</th></tr></thead><tbody>
+<tr><th>Robo berkata “Krrsk… suaramu putus-putus”</th><td>Penilai AI tidak terhubung. Murid bisa memilih kalimat yang tersedia, atau menekan “Coba menulis lagi” setelah sekitar satu menit. Tulisannya tidak hilang.</td></tr>
+<tr><th>Banyak murid terputus bersamaan</th><td>Terlalu banyak permintaan sekaligus. Atur supaya murid tidak mengirim serentak, misalnya per baris bangku.</td></tr>
+<tr><th>Kode ditolak</th><td>Pakai 1 sampai 3 huruf lalu angka, misalnya R07. Nama tanpa angka tidak diterima.</td></tr>
+<tr><th>Pekerjaan murid hilang</th><td>Pastikan perangkat, browser, lokasi file, dan kodenya sama seperti sebelumnya.</td></tr>
+<tr><th>Peringatan “Pekerjaan tidak bisa disimpan”</th><td>Keluar dari mode penyamaran, atau unduh data lama lalu kosongkan penyimpanan.</td></tr>
+<tr><th>Murid ingin mengulang</th><td>Buka “Pilih misi lain”. Misi yang selesai punya tombol “Main lagi dari awal”.</td></tr></tbody></table>
+<h2>Jika dipakai untuk penelitian</h2><ul><li>Catat siapa yang diberi petunjuk, petunjuk ke berapa, dan untuk pertanyaan mana.</li><li>Jangan menampilkan contoh jawaban. Jawaban salinan tidak menunjukkan pemahaman murid.</li><li>Pakai versi aplikasi yang sama untuk semua murid. Panduan ini untuk <strong>versi 1.1.0</strong>.</li><li>Pilihan kalimat saat JEV terputus dicatat terpisah. Jangan digabung dengan tulisan murid.</li></ul></section>
+
+<section><h1>Lembar pengamatan</h1><p>Satu lembar untuk satu kelompok pengamatan. Tulis kode peserta, bukan nama.</p><div class="dua" style="margin-bottom:4mm"><div class="garis">Tanggal dan kelas:</div><div class="garis">Pengamat:</div></div>
+<table class="isi"><thead><tr><th style="width:12%">Kode</th><th style="width:9%">Misi</th><th style="width:25%">Layar tempat murid berhenti atau bertanya</th><th style="width:21%">Petunjuk yang diberikan (1 atau 2, pertanyaan mana)</th><th>Ucapan murid yang penting</th></tr></thead><tbody>/*BARIS*/</tbody></table>
+<h2>Catatan setelah pelajaran</h2><p>Bagian mana yang paling membingungkan? Apa yang perlu diubah?</p><div class="garis"></div><div class="garis"></div><div class="garis"></div></section>
+</body></html>
