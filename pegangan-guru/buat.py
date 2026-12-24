@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""PDF pegangan guru (soal, kunci, pembahasan) untuk Seri 1-3, dibaca dari index.html tiap seri.
+"""PDF pegangan guru (soal, kunci, pembahasan) untuk tiap seri, dibaca dari index.html tiap seri.
 Perlu: Chromium + Playwright (Node) dan pdftotext."""
 import html, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SERI = {1: "tka-sd", 2: "tka-sd-seri2", 3: "tka-sd-seri3"}
+SERI = {1: "tka-sd", 2: "tka-sd-seri2", 3: "tka-sd-seri3", 5: "tka-sd-seri5"}
 HURUF = "ABCDE"
 CETAK = """const {chromium} = require('playwright');
 (async () => {
