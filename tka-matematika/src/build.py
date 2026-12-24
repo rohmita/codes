@@ -4,7 +4,7 @@
 Butuh skill geogebra-img dan latex-img (cari otomatis di ~/.claude/plugins, atau set
 SKILLS_ROOT), pdflatex + pdftocairo, numpy/matplotlib/Pillow, serta Node + playwright.
 """
-import base64, glob, json, os, random, re, subprocess, sys, tempfile
+import base64, glob, hashlib, json, os, random, re, subprocess, sys, tempfile
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -174,6 +174,19 @@ def susun_soal(daftar, bacaan, svg_jobs):
     return hasil, teks_baca
 
 
+def jaga_id(daftar_mapel, catatan):
+    """Riwayat dan tanda di localStorage menempel pada ID soal. Tolak build bila sebuah soal
+    berpindah ID (akibat sisip, hapus, atau urut ulang). Mengubah isi soal di tempatnya boleh."""
+    lama = json.loads(catatan.read_text()) if catatan.exists() else {}
+    baru = {tag: hashlib.sha1(json.dumps(q, sort_keys=True, default=str).encode()).hexdigest()[:12]
+            for _, daftar, _ in daftar_mapel for tag, _, q in daftar}
+    di = {h: tag for tag, h in baru.items()}
+    pindah = [f"{tag} -> {di[h]}" for tag, h in lama.items() if h in di and baru.get(tag) != h]
+    if pindah:
+        sys.exit(f"{len(pindah)} soal berpindah ID, contoh: {', '.join(pindah[:3])}. Taruh soal baru di akhir daftar.")
+    catatan.write_text(json.dumps({**lama, **baru}, indent=0, sort_keys=True) + "\n")
+
+
 def rakit_banyak(daftar_mapel, halaman, keluar):
     """daftar_mapel = [(cfg, daftar, bacaan)]; halaman = judul, merek, dan logo aplikasi."""
     svg_jobs, mapel = [], []
@@ -189,7 +202,7 @@ def rakit_banyak(daftar_mapel, halaman, keluar):
     for v in IMG.values():
         v["src"] = uri(v.pop("file"))
 
-    data = json.dumps({"mapel": mapel, "eq": EQ, "img": IMG}, ensure_ascii=False, separators=(",", ":"))
+    data = json.dumps({"kunci": halaman.get("kunci"), "seri": halaman.get("seri"), "mapel": mapel, "eq": EQ, "img": IMG}, ensure_ascii=False, separators=(",", ":"))
     html = (SRC / "template.html").read_text()
     for mark, isi in (("/*STYLE*/", (SRC / "style.css").read_text()),
                       ("/*DATA*/", "const DB=" + data.replace("</", "<\\/") + ";"),

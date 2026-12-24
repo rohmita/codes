@@ -2,7 +2,8 @@
 (() => {
 const MAPEL = DB.mapel;                       // [{cfg, soal, bacaan}]
 const BANYAK = MAPEL.length > 1;
-const KUNCI_UMUM = "tka-sd.v1";               // mapel terakhir dan nama, khusus aplikasi gabungan
+const KUNCI_UMUM = DB.kunci || "tka-sd.v1";   // mapel terakhir dan nama, khusus aplikasi gabungan
+const SERI = DB.seri ? ` ${DB.seri}` : "";
 const JUMLAH = 20, HOTS = 13, DETIK_UJIAN = 40 * 60;
 const SOAL = new Map(MAPEL.flatMap(m => m.soal).map(s => [s.id, s]));
 const BACAAN = Object.assign({}, ...MAPEL.map(m => m.bacaan));
@@ -710,7 +711,7 @@ const AKSI = {
   }, "Hapus"),
   "unduh-hasil": v => {
     const s = lihat, r = rekap(s);
-    const judul = CFG.kelas ? `Hasil Latihan TKA ${CFG.mapel} — ${NAMA_KELAS(s.kelas)}` : `Hasil Latihan ${CFG.mapel} SD`;
+    const judul = CFG.kelas ? `Hasil Latihan TKA ${CFG.mapel} — ${NAMA_KELAS(s.kelas)}` : `Hasil Latihan ${CFG.mapel} SD${SERI}`;
     const blok = susunDokumen({judul, info: `Nama: ${s.nama || "-"}\nTanggal: ${tanggal(s.selesai)}\nSkor: ${r.skor} (benar ${r.benar} dari ${r.n})`, paket: s.soal, sesi: s, kunci: true});
     const nama = `hasil-${CFG.berkas}-${CFG.kelas ? (s.kelas || "campuran") + "-" : ""}skor-${r.skor}`;
     simpanDokumen(nama, judul, blok, v, s.soal);
@@ -720,7 +721,7 @@ const AKSI = {
     const k = +document.getElementById("u-kelas").value, semua = document.getElementById("u-isi").value === "bank";
     const daftar = semua ? M.soal.filter(s => !k || s.k === k) : paketSoal(k);
     const jenis = semua ? "Bank Soal" : "Latihan";
-    const judul = CFG.kelas ? `${jenis} TKA ${CFG.mapel} SD — ${k ? NAMA_KELAS(k) : "Kelas 4–6"}` : `${jenis} ${CFG.mapel} SD`;
+    const judul = CFG.kelas ? `${jenis} TKA ${CFG.mapel} SD — ${k ? NAMA_KELAS(k) : "Kelas 4–6"}` : `${jenis} ${CFG.mapel} SD${SERI}`;
     const blok = susunDokumen({judul, info: `Nama: ______________________${CFG.kelas ? "   Kelas: ______" : ""}\nJumlah soal: ${daftar.length}`, paket: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})), kunci: document.getElementById("u-kunci").checked});
     const nama = `soal-${CFG.berkas}-${CFG.kelas ? (k || "semua") + "-" : ""}${semua ? "bank" : "paket"}`;
     simpanDokumen(nama, judul, blok, v, daftar);
