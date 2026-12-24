@@ -1,0 +1,17 @@
+{
+  "name": "halo-jogja-2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Halo, Jogja! 2 - Jejak Warisan: game dunia terbuka 3D edukatif di browser",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tools/playtest.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/saira-condensed": "^5.3.1",
+    "@fontsource/saira-extra-condensed": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
