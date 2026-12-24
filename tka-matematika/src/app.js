@@ -13,7 +13,8 @@ const app = document.getElementById("app");
 const dialog = document.getElementById("dialog");
 
 /* ---------------------------------------------------------------- penyimpanan */
-const kosong = () => ({nama: "", kelas: 4, mode: "latihan", sesi: null, riwayat: [], dilihat: {}});
+// skema: naikkan bila bentuk data berubah, lalu ubah data lama di muat()
+const kosong = () => ({skema: 1, nama: "", kelas: 4, mode: "latihan", sesi: null, riwayat: [], dilihat: {}, aktivitas: []});
 let simpanGagal = false;
 function muat(m) {
   try {
@@ -21,8 +22,22 @@ function muat(m) {
     const sah = s => s && Array.isArray(s.soal) && s.soal.length && s.soal.every(x => SOAL.has(x.id));
     if (!sah(d.sesi)) d.sesi = null;
     d.riwayat = d.riwayat.filter(sah);
+    if (!d.status) {                          // data lama belum punya tanda: hitung dari riwayat
+      d.status = {};
+      for (const r of [...d.riwayat].reverse()) r.soal.forEach((x, i) => catat(d, x.id, betul(SOAL.get(x.id), r.jawab[i]), r.selesai));
+    }
     return d;
-  } catch (e) { simpanGagal = true; return kosong(); }
+  } catch (e) { simpanGagal = true; return {...kosong(), status: {}}; }
+}
+// status[id] = {ok: jawaban terakhir benar?, salah: berapa kali belum benar, t: waktu terakhir}
+function catat(d, id, ok, t) {
+  const s = d.status[id] || (d.status[id] = {salah: 0});
+  s.ok = ok; s.t = t;
+  if (!ok) s.salah++;
+}
+function catatAktivitas(jenis, rincian) {
+  data.aktivitas.unshift({t: Date.now(), jenis, ...rincian});
+  data.aktivitas.length = Math.min(data.aktivitas.length, 300);
 }
 function tulisSimpan(kunci, isi) {
   try { localStorage.setItem(kunci, JSON.stringify(isi)); simpanGagal = false; }
@@ -99,8 +114,18 @@ const urutanOpsi = s => {
   const i = s.o.map((_, n) => n);
   return s.acak ? acak(i) : i;
 };
-function mulai(daftar, kelas, mode) {
-  data.sesi = {id: Date.now(), kelas, mode, soal: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})),
+const perlu = (d, id) => !!d.status[id] && !d.status[id].ok;
+const jumlahPerlu = i => MAPEL[i].soal.filter(s => perlu(SIMPANAN[i], s.id)).length;
+const jumlahKuasai = i => MAPEL[i].soal.filter(s => SIMPANAN[i].status[s.id] && SIMPANAN[i].status[s.id].ok).length;
+const sesiBaru = d => d.riwayat.filter(r => r.jenis !== "ulang");   // skor latihan ulang tidak dihitung
+function isiHitung() {
+  const n = MAPEL.reduce((a, _, i) => a + jumlahPerlu(i), 0), el = document.getElementById("hitung");
+  el.textContent = n; el.hidden = !n;
+}
+function mulai(daftar, kelas, mode, jenis = "baru") {
+  if (data.sesi) catatAktivitas("buang");
+  catatAktivitas("mulai", {n: daftar.length, mode, ulang: jenis === "ulang"});
+  data.sesi = {id: Date.now(), kelas, mode, jenis, soal: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})),
                jawab: {}, ragu: {}, cek: {}, idx: 0, detik: 0};
   for (const s of daftar) data.dilihat[s.id] = (data.dilihat[s.id] || 0) + 1;
   simpan();
@@ -136,6 +161,9 @@ function selesaikan() {
   if (!s) return;
   s.selesai = Date.now();
   s.nama = data.nama;
+  s.soal.forEach((x, i) => { if (!s.cek[i]) catat(data, x.id, betul(SOAL.get(x.id), s.jawab[i]), s.selesai); });
+  const r = rekap(s);
+  catatAktivitas("selesai", {n: r.n, benar: r.benar, skor: r.skor, mode: s.mode, ulang: s.jenis === "ulang"});
   data.riwayat.unshift(s);
   data.riwayat.length = Math.min(data.riwayat.length, 100);
   data.sesi = null;
@@ -150,6 +178,7 @@ function ganti(nama) {
   clearInterval(timer); timer = null;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
   window.scrollTo(0, 0);
+  isiHitung();
 }
 const peringatan = () => simpanGagal
   ? `<div class="kartu umpan salah">Peramban ini menolak menyimpan data (localStorage). Latihan tetap berjalan, tetapi riwayat akan hilang saat halaman ditutup.</div>` : "";
@@ -159,21 +188,25 @@ function tampilBeranda() {
   const hitung = k => M.soal.filter(s => !k || s.k === k);
   const kartuKelas = [4, 5, 6, 0].map(k => {
     const pool = hitung(k), sudah = pool.filter(s => data.dilihat[s.id]).length;
-    const nilai = data.riwayat.filter(r => r.kelas === k).map(r => rekap(r).skor);
+    const nilai = sesiBaru(data).filter(r => r.kelas === k).map(r => rekap(r).skor);
     return `<button class="pilih ${data.kelas === k ? "aktif" : ""}" data-aksi="kelas" data-nilai="${k}" aria-pressed="${data.kelas === k}">
       <strong>${NAMA_KELAS(k)}</strong><span class="pudar">${pool.length} soal · sudah dicoba ${sudah}</span>
       <span class="bar"><i style="width:${sudah / pool.length * 100}%"></i></span>
       <span class="pudar">Skor terbaik: ${nilai.length ? Math.max(...nilai) : "–"}</span></button>`;
   }).join("");
   const s = data.sesi;
-  const dicoba = M.soal.filter(x => data.dilihat[x.id]).length;
-  const skor = data.riwayat.map(r => rekap(r).skor);
+  const skor = sesiBaru(data).map(r => rekap(r).skor);
+  const kemajuan = i => {
+    const n = MAPEL[i].soal.length, k = jumlahKuasai(i), p = jumlahPerlu(i);
+    return `<span class="pudar">✅ ${k} benar · 🔁 ${p} perlu dipelajari</span>
+      <span class="bar dua"><i class="kuasai" style="width:${k / n * 100}%"></i><i class="ulang" style="width:${p / n * 100}%"></i></span>`;
+  };
   const kartuMapel = !BANYAK ? "" : MAPEL.map((m, i) => {
-    const d = SIMPANAN[i], sudah = m.soal.filter(x => d.dilihat[x.id]).length;
-    const nilai = d.riwayat.map(r => rekap(r).skor);
+    const d = SIMPANAN[i];
+    const nilai = sesiBaru(d).map(r => rekap(r).skor);
     return `<button class="pilih ${m === M ? "aktif" : ""}" data-aksi="mapel" data-nilai="${i}" aria-pressed="${m === M}">
-      <strong>${m.cfg.logo} ${m.cfg.mapel}</strong><span class="pudar">${m.soal.length} soal · sudah dicoba ${sudah}</span>
-      <span class="bar"><i style="width:${sudah / m.soal.length * 100}%"></i></span>
+      <strong>${m.cfg.logo} ${m.cfg.mapel}</strong><span class="pudar">${m.soal.length} soal</span>
+      ${kemajuan(i)}
       <span class="pudar">Skor terbaik: ${nilai.length ? Math.max(...nilai) : "–"}</span>${d.sesi ? `<span class="label H">Belum selesai</span>` : ""}</button>`;
   }).join("");
   const langkah = [];
@@ -181,8 +214,8 @@ function tampilBeranda() {
   let pilihan = "";
   if (BANYAK) pilihan += `${judulLangkah("Pilih mata pelajaran")}<div class="kisi-kelas">${kartuMapel}</div>`;
   if (CFG.kelas) pilihan += `${judulLangkah("Pilih kelas")}<div class="kisi-kelas">${kartuKelas}</div>`;
-  else if (!BANYAK) pilihan += `<p class="pudar">Bank soal: <b>${M.soal.length}</b> · sudah dicoba <b>${dicoba}</b> · skor terbaik <b>${skor.length ? Math.max(...skor) : "–"}</b></p>
-    <div class="bar"><i style="width:${dicoba / M.soal.length * 100}%"></i></div>`;
+  else if (!BANYAK) pilihan += `<p class="pudar">Bank soal: <b>${M.soal.length}</b> · skor terbaik <b>${skor.length ? Math.max(...skor) : "–"}</b></p>
+    <p>${kemajuan(0)}</p>`;
   pilihan += judulLangkah("Pilih cara berlatih");
   app.innerHTML = `${peringatan()}
   ${s ? `<div class="kartu deret" style="justify-content:space-between;border-color:var(--kuning)">
@@ -221,7 +254,7 @@ function htmlJawab(x, j, terkunci) {
   if (s.tipe === "bs") {
     return `<table class="bs">${s.o.map((p, i) => {
       const v = j ? j[i] : null;
-      const kelas = terkunci ? (v === s.kunci[i] ? "benar" : "salah") : "";
+      const kelas = terkunci && j ? (v === s.kunci[i] ? "benar" : "salah") : "";
       return `<tr class="${kelas}"><td>${teks(p)}${terkunci ? ` <b>(${s.kunci[i] ? "Benar" : "Salah"})</b>` : ""}</td><td class="pil">
         <button class="${v === true ? "dipilih" : ""}" aria-pressed="${v === true}" data-aksi="bs" data-i="${i}" data-nilai="1" ${mati}>Benar</button>
         <button class="${v === false ? "dipilih" : ""}" aria-pressed="${v === false}" data-aksi="bs" data-i="${i}" data-nilai="0" ${mati}>Salah</button></td></tr>`;
@@ -273,9 +306,10 @@ function gambarKuis() {
   }).join("");
   const umpan = terkunci ? `<div class="umpan ${betul(s, j) ? "benar" : "salah"}" role="status">
       <b>${betul(s, j) ? "Hebat, jawabanmu benar! 🎉" : "Belum tepat. Yuk pelajari caranya."}</b><div>${teks(s.b)}</div></div>` : "";
+  isiHitung();
   app.innerHTML = `<div class="kuis">
     <section class="kartu">
-      <div class="deret" style="justify-content:space-between"><b>${BANYAK ? `${CFG.mapel} · ` : ""}Soal ${i + 1} dari ${k.soal.length}</b><span>${htmlLabel(s)}</span></div>
+      <div class="deret" style="justify-content:space-between"><b>${BANYAK ? `${CFG.mapel} · ` : ""}Soal ${i + 1} dari ${k.soal.length}</b><span>${htmlLabel(s)}${perlu(data, s.id) ? ` <span class="label tanda">🔁 Perlu dipelajari</span>` : ""}</span></div>
       ${htmlSoal(s)}
       <p class="pudar">${PETUNJUK[s.tipe]}</p>
       ${htmlJawab(x, j, terkunci)}
@@ -343,21 +377,56 @@ function isiTinjau() {
     isi.innerHTML = `${htmlLabel(s)}${htmlSoal(s)}${htmlJawab(x, sesi.jawab[i], true)}<div class="umpan" style="background:var(--utama-muda)"><b>Pembahasan</b><div>${teks(s.b)}</div></div>`;
   }));
 }
+function teksAktivitas(a) {
+  if (a.jenis === "mulai") return `Mulai ${a.ulang ? "mempelajari ulang" : "latihan"} ${a.n} soal (${a.mode})`;
+  if (a.jenis === "selesai") return `Selesai${a.ulang ? " mempelajari ulang" : ""}: skor ${a.skor} (benar ${a.benar} dari ${a.n})`;
+  if (a.jenis === "unduh") return `Mengunduh ${a.file}`;
+  return "Membuang sesi yang belum selesai";
+}
 function tampilRiwayat() {
   ganti("riwayat");
   const r = MAPEL.flatMap((m, i) => SIMPANAN[i].riwayat.map((s, n) => ({c: m.cfg, i, n, s, skor: rekap(s).skor})))
     .sort((a, b) => b.s.selesai - a.s.selesai);
+  const log = MAPEL.flatMap((m, i) => SIMPANAN[i].aktivitas.map(a => ({c: m.cfg, a}))).sort((a, b) => b.a.t - a.a.t);
   const rata = d => Math.round(d.reduce((a, x) => a + x.skor, 0) / d.length);
-  const perMapel = MAPEL.map((m, i) => [m.cfg.mapel, r.filter(x => x.i === i)]).filter(([, d]) => d.length);
+  const perMapel = MAPEL.map((m, i) => [m.cfg.mapel, r.filter(x => x.i === i && x.s.jenis !== "ulang")]).filter(([, d]) => d.length);
   const kolom = BANYAK ? "Mapel" : CFG.kelas ? "Kelas" : "";
+  const dikerjakan = r.reduce((a, {s}) => a + s.soal.filter((x, i) => terjawab(SOAL.get(x.id), s.jawab[i])).length, 0);
+  const menit = Math.round(r.reduce((a, x) => a + x.s.detik, 0) / 60);
+  const hari = new Set([...log.map(x => x.a.t), ...r.map(x => x.s.selesai)].map(t => new Date(t).toDateString())).size;
+  const angka = [["Sesi selesai", r.length], ["Soal dikerjakan", dikerjakan], ["Menit belajar", menit], ["Hari aktif", hari]];
   app.innerHTML = `${peringatan()}<div class="kartu"><h1>Riwayat latihan</h1>
-    ${!r.length ? `<p>Belum ada latihan yang selesai.</p><button class="primer" data-aksi="beranda">Mulai berlatih</button>` : `
-    <p class="pudar">${BANYAK ? `Rata-rata skor: ${perMapel.map(([nama, d]) => `${nama} <b>${rata(d)}</b> (${d.length} sesi)`).join(" · ")}` : `Rata-rata skor: <b>${rata(r)}</b> dari ${r.length} sesi`} · disimpan di peramban ini.</p>
-    <table class="daftar"><tr><th>Waktu</th>${kolom ? `<th>${kolom}</th>` : ""}<th class="sembunyi">Nama / mode</th><th>Skor</th><th></th></tr>
-    ${r.map(({c, i, n, s, skor}) => `<tr><td>${tanggal(s.selesai)}</td>${kolom ? `<td>${BANYAK ? sebutan(s.kelas, c) : NAMA_KELAS(s.kelas, c)}</td>` : ""}<td class="sembunyi">${esc(s.nama || "–")} · ${s.mode}</td>
-      <td><b>${skor}</b></td><td><button data-aksi="buka" data-nilai="${i}:${n}">Lihat</button></td></tr>`).join("")}</table>
+    ${!r.length && !log.length ? `<p>Belum ada latihan.</p><button class="primer" data-aksi="beranda">Mulai berlatih</button>` : `
+    <div class="angka">${angka.map(([t, v]) => `<div><b>${v}</b><span class="pudar">${t}</span></div>`).join("")}</div>
+    ${perMapel.length ? `<p class="pudar">Rata-rata skor: ${perMapel.map(([nama, d]) => `${BANYAK ? nama + " " : ""}<b>${rata(d)}</b> (${d.length} sesi)`).join(" · ")}. Latihan ulang tidak dihitung.</p>` : ""}
+    ${r.length ? `<table class="daftar"><tr><th>Waktu</th>${kolom ? `<th>${kolom}</th>` : ""}<th class="sembunyi">Nama / mode</th><th>Skor</th><th></th></tr>
+    ${r.map(({c, i, n, s, skor}) => `<tr><td>${tanggal(s.selesai)}</td>${kolom ? `<td>${BANYAK ? sebutan(s.kelas, c) : NAMA_KELAS(s.kelas, c)}</td>` : ""}<td class="sembunyi">${esc(s.nama || "–")} · ${s.mode}${s.jenis === "ulang" ? " · pelajari lagi" : ""}</td>
+      <td><b>${skor}</b></td><td><button data-aksi="buka" data-nilai="${i}:${n}">Lihat</button></td></tr>`).join("")}</table>` : ""}
+    <details class="log"><summary>Catatan aktivitas (${log.length})</summary>
+      <ul>${log.slice(0, 100).map(({c, a}) => `<li><span class="pudar">${tanggal(a.t)}</span> ${BANYAK ? `<b>${c.mapel}</b> · ` : ""}${esc(teksAktivitas(a))}</li>`).join("")}</ul></details>
     <p><button data-aksi="hapus">Hapus semua riwayat</button></p>`}
   </div>`;
+}
+function tampilPelajari() {
+  ganti("pelajari");
+  const daftar = M.soal.filter(s => perlu(data, s.id)).sort((a, b) => data.status[b.id].t - data.status[a.id].t);
+  const pemilih = !BANYAK ? "" : `<div class="deret">${MAPEL.map((m, i) => `<button class="${m === M ? "primer" : ""}" aria-pressed="${m === M}" data-aksi="mapel-pelajari" data-nilai="${i}">${m.cfg.logo} ${m.cfg.mapel} (${jumlahPerlu(i)})</button>`).join("")}</div>`;
+  app.innerHTML = `${peringatan()}<div class="kartu"><h1>Pelajari lagi</h1>
+    <p class="pudar">Soal yang jawaban terakhirnya belum benar, termasuk yang dikosongkan. Tandanya hilang setelah soal itu dijawab benar.</p>
+    ${pemilih}
+    ${daftar.length ? `<p><button class="primer" data-aksi="latih-ulang">Kerjakan ulang ${Math.min(JUMLAH, daftar.length)} soal →</button></p>`
+      : `<p>Tidak ada soal yang perlu dipelajari di ${CFG.mapel}. ${Object.keys(data.status).length ? "Bagus! 🌟" : "Kerjakan latihan dulu di Beranda."}</p>`}
+  </div>
+  ${daftar.map(s => `<details class="tinjau salah" data-id="${s.id}"><summary>🔁 ${esc(ringkas(polos(s.q)))} <span class="pudar">· ${esc(s.t)} · belum benar ${data.status[s.id].salah}×</span></summary><div></div></details>`).join("")}`;
+  app.querySelectorAll("details.tinjau").forEach(d => d.addEventListener("toggle", () => {
+    const isi = d.querySelector("div");
+    if (!d.open || isi.innerHTML) return;
+    const s = SOAL.get(d.dataset.id), x = {id: s.id, urut: s.o.map((_, n) => n)};
+    const pilihan = s.tipe === "bs" ? `<ul>${s.o.map(p => `<li>${teks(p)}</li>`).join("")}</ul>`
+      : `<ol type="A">${s.o.map(p => `<li>${teks(p)}</li>`).join("")}</ol>`;
+    isi.innerHTML = `${htmlLabel(s)}${htmlSoal(s)}<p class="pudar">${PETUNJUK[s.tipe]}</p>${pilihan}
+      <details class="jawaban"><summary>Lihat jawaban dan pembahasan</summary>${htmlJawab(x, null, true)}<div class="umpan" style="background:var(--utama-muda)"><b>Pembahasan</b><div>${teks(s.b)}</div></div></details>`;
+  }));
 }
 function tampilUnduh() {
   ganti("unduh");
@@ -558,6 +627,20 @@ function simpanDokumen(namaFile, judul, blok, format, paket) {
 /* ---------------------------------------------------------------- aksi */
 const AKSI = {
   beranda: tampilBeranda, riwayat: tampilRiwayat, unduh: tampilUnduh, lanjut: tampilKuis,
+  pelajari: () => {
+    // bila mapel aktif sudah bersih, buka mapel pertama yang masih punya tanda
+    const i = MAPEL.findIndex((_, n) => jumlahPerlu(n));
+    if (i >= 0 && !jumlahPerlu(MAPEL.indexOf(M))) pilihMapel(i);
+    tampilPelajari();
+  },
+  "mapel-pelajari": v => { pilihMapel(+v); tampilPelajari(); fokus(`[data-aksi=mapel-pelajari][data-nilai="${v}"]`); },
+  "latih-ulang": () => {
+    // yang paling lama tidak dikerjakan didahulukan; soal sebacaan tetap berdampingan
+    const daftar = M.soal.filter(s => perlu(data, s.id)).sort((a, b) => data.status[a.id].t - data.status[b.id].t)
+      .slice(0, JUMLAH).sort((a, b) => (a.bc || "").localeCompare(b.bc || ""));
+    const go = () => mulai(daftar, data.kelas, "latihan", "ulang");
+    data.sesi ? tanya("Mulai sesi ulang?", "Latihan yang belum selesai akan dibuang.", go, "Mulai") : go();
+  },
   mapel: v => { pilihMapel(+v); tampilBeranda(); fokus(`[data-aksi=mapel][data-nilai="${v}"]`); },
   kelas: v => { data.kelas = +v; simpan(); tampilBeranda(); },
   mode: v => { data.mode = v; simpan(); tampilBeranda(); },
@@ -565,7 +648,7 @@ const AKSI = {
     const go = () => mulai(paketSoal(data.kelas), data.kelas, data.mode);
     data.sesi ? tanya("Mulai sesi baru?", "Latihan yang belum selesai akan dibuang.", go, "Mulai baru") : go();
   },
-  buang: () => tanya("Buang latihan?", "Jawaban pada sesi ini akan hilang.", () => { data.sesi = null; simpan(); tampilBeranda(); }, "Buang"),
+  buang: () => tanya("Buang latihan?", "Jawaban pada sesi ini akan hilang.", () => { catatAktivitas("buang"); data.sesi = null; simpan(); tampilBeranda(); }, "Buang"),
   ke: v => { data.sesi.idx = +v; simpan(); gambarKuis(); },
   opsi: v => {
     const k = data.sesi, s = SOAL.get(k.soal[k.idx].id), n = +v;
@@ -586,7 +669,12 @@ const AKSI = {
     simpan(); gambarKuis(); fokus(`[data-aksi=bs][data-i="${i}"][data-nilai="${v}"]`);
   },
   ragu: () => { const k = data.sesi; k.ragu[k.idx] = !k.ragu[k.idx]; simpan(); gambarKuis(); },
-  periksa: () => { const k = data.sesi; k.cek[k.idx] = true; delete k.ragu[k.idx]; simpan(); gambarKuis(); },
+  periksa: () => {
+    const k = data.sesi, s = SOAL.get(k.soal[k.idx].id);
+    k.cek[k.idx] = true; delete k.ragu[k.idx];
+    catat(data, s.id, betul(s, k.jawab[k.idx]), Date.now());
+    simpan(); gambarKuis();
+  },
   selesai: () => {
     const k = data.sesi;
     const belum = k.soal.filter((x, i) => !terjawab(SOAL.get(x.id), k.jawab[i])).length;
@@ -602,7 +690,7 @@ const AKSI = {
   ulang: () => {
     const sesi = lihat;
     const salah = sesi.soal.filter((x, i) => !betul(SOAL.get(x.id), sesi.jawab[i])).map(x => SOAL.get(x.id));
-    const go = () => mulai(salah, sesi.kelas, "latihan");
+    const go = () => mulai(salah, sesi.kelas, "latihan", "ulang");
     data.sesi ? tanya("Mulai sesi ulang?", "Latihan yang belum selesai akan dibuang.", go, "Mulai") : go();
   },
   saring: (v, el) => {
@@ -616,15 +704,17 @@ const AKSI = {
     pilihMapel(i);
     tampilHasil(data.riwayat[n], true);
   },
-  hapus: () => tanya("Hapus semua riwayat?", `Skor dan catatan soal yang sudah dicoba ${BANYAK ? "pada semua mata pelajaran " : ""}akan dihapus.`, () => {
-    SIMPANAN.forEach((d, i) => { d.riwayat = []; d.dilihat = {}; tulisSimpan(MAPEL[i].cfg.kunci, d); });
+  hapus: () => tanya("Hapus semua riwayat?", `Skor, aktivitas, dan tanda soal ${BANYAK ? "pada semua mata pelajaran " : ""}akan dihapus.`, () => {
+    SIMPANAN.forEach((d, i) => { d.riwayat = []; d.dilihat = {}; d.status = {}; d.aktivitas = []; tulisSimpan(MAPEL[i].cfg.kunci, d); });
     tampilRiwayat();
   }, "Hapus"),
   "unduh-hasil": v => {
     const s = lihat, r = rekap(s);
     const judul = CFG.kelas ? `Hasil Latihan TKA ${CFG.mapel} — ${NAMA_KELAS(s.kelas)}` : `Hasil Latihan ${CFG.mapel} SD`;
     const blok = susunDokumen({judul, info: `Nama: ${s.nama || "-"}\nTanggal: ${tanggal(s.selesai)}\nSkor: ${r.skor} (benar ${r.benar} dari ${r.n})`, paket: s.soal, sesi: s, kunci: true});
-    simpanDokumen(`hasil-${CFG.berkas}-${CFG.kelas ? (s.kelas || "campuran") + "-" : ""}skor-${r.skor}`, judul, blok, v, s.soal);
+    const nama = `hasil-${CFG.berkas}-${CFG.kelas ? (s.kelas || "campuran") + "-" : ""}skor-${r.skor}`;
+    simpanDokumen(nama, judul, blok, v, s.soal);
+    catatAktivitas("unduh", {file: `${nama}.${v}`}); simpan();
   },
   "unduh-soal": v => {
     const k = +document.getElementById("u-kelas").value, semua = document.getElementById("u-isi").value === "bank";
@@ -632,7 +722,9 @@ const AKSI = {
     const jenis = semua ? "Bank Soal" : "Latihan";
     const judul = CFG.kelas ? `${jenis} TKA ${CFG.mapel} SD — ${k ? NAMA_KELAS(k) : "Kelas 4–6"}` : `${jenis} ${CFG.mapel} SD`;
     const blok = susunDokumen({judul, info: `Nama: ______________________${CFG.kelas ? "   Kelas: ______" : ""}\nJumlah soal: ${daftar.length}`, paket: daftar.map(s => ({id: s.id, urut: urutanOpsi(s)})), kunci: document.getElementById("u-kunci").checked});
-    simpanDokumen(`soal-${CFG.berkas}-${CFG.kelas ? (k || "semua") + "-" : ""}${semua ? "bank" : "paket"}`, judul, blok, v, daftar);
+    const nama = `soal-${CFG.berkas}-${CFG.kelas ? (k || "semua") + "-" : ""}${semua ? "bank" : "paket"}`;
+    simpanDokumen(nama, judul, blok, v, daftar);
+    catatAktivitas("unduh", {file: `${nama}.${v}`}); simpan();
   },
 };
 function fokus(sel) { const el = app.querySelector(sel); if (el) el.focus({preventScroll: true}); }

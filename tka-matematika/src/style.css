@@ -98,3 +98,20 @@ dialog::backdrop{background:#11182780}
   .pilih{padding:.6rem .7rem}
   .pilih strong{font-size:1.05rem}
 }
+.bar.dua{display:flex}
+.bar.dua>i{border-radius:0}
+.bar>i.kuasai{background:var(--hijau)}.bar>i.ulang{background:var(--kuning)}
+.label.tanda{background:var(--merah-muda);color:var(--merah)}
+.hitung{display:inline-block;min-width:1.5em;border-radius:99px;padding:0 .35em;font-size:.75rem;font-weight:700;text-align:center;background:var(--merah);color:#fff}
+.hitung[hidden]{display:none}
+.angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
+.angka div{display:flex;flex-direction:column;border:1px solid var(--garis);border-radius:12px;padding:.5rem .8rem}
+.angka b{font-size:1.5rem}
+details.log summary,details.jawaban summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+.versi{font-size:.72rem;font-weight:600;color:var(--pudar);border:1px solid var(--garis);border-radius:99px;padding:0 .5rem}
+@media(max-width:520px){
+  nav{width:100%;justify-content:space-between;gap:0}
+  nav button{padding:.4rem .35rem;font-size:.9rem}
+}
+nav button{white-space:nowrap}
+details.jawaban table.bs td.pil{display:none}

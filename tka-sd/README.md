@@ -1,20 +1,45 @@
-# Latihan TKA SD: tiga mata pelajaran
+# Latihan TKA SD: versi 1
 
-Buka `index.html` di peramban. Satu file, tanpa internet.
+Matematika, Bahasa Indonesia, dan IPA dalam satu file. Buka `index.html` di peramban, tanpa internet.
 
-| Mata pelajaran | Soal | Kelas |
-|---|---|---|
-| Matematika | 154 | pilih 4, 5, 6, atau campuran |
-| Bahasa Indonesia | 129 (20 bacaan) | tanpa label |
-| IPA | 127 | tanpa label |
+| Mata pelajaran | Soal |
+|---|---|
+| Matematika | 154 |
+| Bahasa Indonesia | 129 (20 bacaan) |
+| IPA | 127 |
 
-- Satu sesi 20 soal (13 HOTS, 7 LOTS), mode Latihan atau Simulasi ujian 40 menit.
-- Tiap mata pelajaran menyimpan riwayat dan sesi yang belum selesai sendiri di `localStorage`,
-  dengan kunci yang sama seperti aplikasi terpisahnya.
-- Riwayat ditampilkan gabungan; unduhan Word/HTML/ZIP dipilih per mata pelajaran.
+Tidak ada pemilahan kelas.
 
-Soal ditulis di folder masing-masing (`../tka-matematika`, `../tka-bindo`, `../tka-ipa`).
-Setelah mengubahnya, rakit ulang:
+## Isi versi 1
+
+- Sesi 20 soal (13 HOTS, 7 LOTS), mode Latihan atau Simulasi ujian 40 menit.
+- **Pelajari:** soal yang jawaban terakhirnya belum benar (salah atau kosong) ditandai, bisa dibaca
+  beserta pembahasannya atau dikerjakan ulang. Tanda hilang setelah dijawab benar.
+- **Riwayat:** skor, ringkasan belajar, dan catatan aktivitas. Skor latihan ulang tidak ikut
+  rata-rata dan skor terbaik.
+- **Unduh:** Word, HTML, atau ZIP beserta gambarnya.
+
+## Data di localStorage (perlu dijaga pada versi berikutnya)
+
+| Kunci | Isi |
+|---|---|
+| `tka-mtk-sd.v1`, `tka-bindo-sd.v1`, `tka-ipa-sd.v1` | per mata pelajaran: `skema`, `nama`, `mode`, `sesi`, `riwayat`, `dilihat`, `status`, `aktivitas` |
+| `tka-sd.v1` | mata pelajaran terakhir dan nama |
+
+`status[id] = {ok, salah, t}`. Tanda dan riwayat menempel pada ID soal (`4-001`, `bin-001`,
+`ipa-001`), yang dibuat dari urutan soal. Soal baru **harus berada di akhir daftar ID**:
+
+- Matematika: di akhir `bank4.py`, `bank5.py`, atau `bank6.py`.
+- IPA: di akhir `bank_fisik.py`.
+- Bahasa Indonesia: soal kebahasaan di akhir `bank_bahasa.py`. Bacaan baru perlu daftar tambahan
+  yang digabung setelah soal kebahasaan di `mapel_bindo.py`.
+
+`buat.py` membandingkan dengan `id_soal.json` dan berhenti bila ada soal yang bergeser. Bila bentuk data
+berubah, naikkan `skema` dan ubah data lama di `muat()` (`../tka-matematika/src/app.js`).
+
+## Merakit ulang
+
+Soal ditulis di folder masing-masing (`../tka-matematika`, `../tka-bindo`, `../tka-ipa`), lalu:
 
 ```bash
 python3 tka-sd/buat.py
