@@ -39,4 +39,4 @@ npm run build   # menghasilkan index.html
 | `src/missions/` | alur dan dialog misi |
 | `src/world/`, `src/game/`, `src/ui/` | kota 3D, permainan, tampilan |
 
-Alasan desain dan saran pemakaian di kelas ada di [ANALISIS.md](ANALISIS.md).
+Fitur dan cara main lengkap ada di [PANDUAN.md](PANDUAN.md). Alasan desain ada di [ANALISIS.md](ANALISIS.md).
