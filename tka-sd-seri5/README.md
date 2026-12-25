@@ -1,6 +1,6 @@
 # Latihan TKA SD: Seri 5
 
-Soal baru, tidak mengulang Seri 1, 2, dan 3. Belum ada Seri 4. Buka `index.html` di peramban, satu file, tanpa internet.
+Soal baru, tidak mengulang Seri 1, 2, dan 3. Tidak ada soal yang sama persis dengan Seri 4. Buka `index.html` di peramban, satu file, tanpa internet.
 
 | Mata pelajaran | Soal |
 |---|---|

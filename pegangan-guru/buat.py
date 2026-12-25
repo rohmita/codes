@@ -5,7 +5,7 @@ import html, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SERI = {1: "tka-sd", 2: "tka-sd-seri2", 3: "tka-sd-seri3", 5: "tka-sd-seri5"}
+SERI = {1: "tka-sd", 2: "tka-sd-seri2", 3: "tka-sd-seri3", 4: "tka-sd-seri4", 5: "tka-sd-seri5"}
 HURUF = "ABCDE"
 CETAK = """const {chromium} = require('playwright');
 (async () => {
