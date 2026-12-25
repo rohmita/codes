@@ -23,7 +23,7 @@ const UJI = {
   },
   async perintah() {
     const { b, p } = await buka({ simpan: bebas() }); await mulai(p); await p.evaluate(() => { SC6.jeda = true; });
-    const K = { 'jadikan malam': /Malam/, 'nyalakan senter': /Senter/, 'turunkan hujan': /Hujan/, 'buatkan roket': /Roket jadi/, 'perbesar roketnya': /Roket kubesarkan/, 'kecilkan roketnya': /Roket kukecilkan/, 'panggil kumbang': /Kumbang robot datang/, 'jadikan bajuku merah': /merah/, 'warnai langit ungu': /ungu/, 'perbaiki mesin': /baut|perbaik/i, 'kenapa daun hijau?': /Klorofil/, 'berapa 12 x 8 + 4': /= 100/, 'kenapa langit biru': /menghamburkan/, 'bagaimana roket terbang': /mendorong/, 'apa misiku': /makhluk/, 'asdf qwer': /belum/, 'beri teka-teki': /Tingkat/, 'jadikan aku sekecil sel': /Sel/, 'bawa aku ke dapur': /pindah/ };
+    const K = { 'antar ke misi': /tempat khusus|Sampai/, 'jadikan malam': /Malam/, 'nyalakan senter': /Senter/, 'turunkan hujan': /Hujan/, 'buatkan roket': /Roket jadi/, 'perbesar roketnya': /Roket kubesarkan/, 'kecilkan roketnya': /Roket kukecilkan/, 'panggil kumbang': /Kumbang robot datang/, 'jadikan bajuku merah': /merah/, 'warnai langit ungu': /ungu/, 'perbaiki mesin': /baut|perbaik/i, 'kenapa daun hijau?': /Klorofil/, 'berapa 12 x 8 + 4': /= 100/, 'kenapa langit biru': /menghamburkan/, 'bagaimana roket terbang': /mendorong/, 'apa misiku': /makhluk/, 'asdf qwer': /belum/, 'beri teka-teki': /Tingkat/, 'jadikan aku sekecil sel': /Sel/, 'bawa aku ke dapur': /pindah/ };
     for (const k in K) { const r = await bilang(p, k); cek(K[k].test(r), `${k} → ${r.slice(0, 70)}`); } return { b, p };
   },
   async simpan() {
