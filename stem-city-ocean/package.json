@@ -1,0 +1,17 @@
+{
+  "name": "stem-city-ocean",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "STEM City 3: OCEAN, gim belajar STEM 3D di laut (satu file HTML, luring)",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/periksa.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/lexend": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  }
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>STEM City 3: OCEAN</title>
+<meta name="claude:search" content="Gim petualangan 3D dunia terbuka ramah anak di laut dekat STEM City. Pemain memilih Raka atau Dina, menyelam bersama robot Zetta, dan menyelesaikan delapan misi STEM. Alat peraga digital, simulasi laut, belajar IPA dan matematika.">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="kanvas" aria-label="Dunia laut 3D"></canvas>
+<div id="kabur"></div>
+<div id="hud" hidden>
+  <section id="misi" class="kartu"><button id="misiBuka" aria-label="Buka jurnal"><b id="mJudul"></b><span id="mTeks"></span></button><button id="mTeka" class="tb kuning" hidden>Buka teka-teki</button>
+    <div class="baris"><span>Laut sehat</span><i class="bar"><i id="mSehat"></i></i><b id="mSehatT"></b></div>
+    <div class="baris"><span>Nada</span><div id="mNada"></div><b id="mLevel"></b></div></section>
+  <div id="kananAtas"><button id="peta" aria-label="Buka peta (M)"><canvas id="petaK" width="200" height="200"></canvas></button><div class="deret"><span id="jam"></span><button id="bJurnal" class="ik" aria-label="Jurnal (J)"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></button><button id="bAtur" class="ik" aria-label="Pengaturan (Esc)"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></div>
+  <div id="dalam" aria-label="Pengukur kedalaman"><canvas id="dalamK" width="180" height="520"></canvas></div>
+  <div id="tanda"><i></i><span></span></div>
+  <div id="aksi" hidden><kbd>E</kbd><span></span><i></i></div>
+  <div id="spanduk"></div>
+  <div id="zetta"><div id="balon" class="gelap" hidden><b id="bJudul"></b><p id="bTeks"></p><div id="bChip"></div><small id="bMeta"></small></div>
+    <form id="bilah"><button type="button" id="wajah" aria-label="Menu Zetta (Q)"><svg viewBox="0 0 48 48"><circle class="alas" cx="24" cy="24" r="21"/><circle id="energi" cx="24" cy="24" r="21" pathLength="100"/><rect x="9" y="13" width="30" height="22" rx="10"/><g><ellipse cx="18" cy="22" rx="2.6" ry="4"/><ellipse cx="30" cy="22" rx="2.6" ry="4"/></g><path d="M20 28q4 4 8 0"/></svg></button>
+      <input id="tulis" maxlength="200" autocomplete="off" placeholder="Bicara dengan Zetta (T)" aria-label="Bicara dengan Zetta"><button type="button" id="menuZ">Menu Zetta</button><button type="button" id="mik" class="bulat" aria-label="Bicara lewat mikrofon" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="kirim" class="bulat hijau" aria-label="Kirim"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>
+  <div id="tuas"><i></i></div>
+  <div id="tombol"><button data-k="aksi" aria-label="Aksi"><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4.5-1.5-7-6a1.6 1.6 0 0 1 2.6-1.8z"/></svg></button><button data-k="naik" aria-label="Kendaraan"><svg viewBox="0 0 24 24"><path d="M3 13c3-5 15-5 18 0-3 5-15 5-18 0zM9 9V6h5v3"/><circle cx="8" cy="13" r="1"/><circle cx="13" cy="13" r="1"/></svg></button><button data-k="lari" aria-label="Cepat"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></button><button data-k="atas" aria-label="Naik atau lompat"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button><button data-k="bawah" aria-label="Menyelam turun"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></button></div>
+</div>
+<div id="dialog" class="gelap" hidden><div id="dNama"></div><p id="dTeks"></p><div id="dPilih"></div><form id="dForm" hidden><input id="dTulis" maxlength="200" autocomplete="off" aria-label="Tulis pertanyaanmu"><button class="tb hijau">Tanya</button></form><small id="dMeta"></small></div>
+<div id="layar" hidden><div id="jendela" role="dialog" aria-modal="true"><header><h2 id="jJudul"></h2><button id="jTutup" class="ik" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="jIsi"></div><footer id="jKaki"></footer></div></div>
+<div id="awal"><h1><span>STEM City</span>OCEAN</h1><div id="awalIsi"></div></div>
+<div id="lewati" hidden><p></p><button class="tb">Lewati</button></div>
+<div id="muat"><b>Mengisi laut dengan air...</b></div>
+<script>/*__APP__*/</script>
+</body>
+</html>
