@@ -193,6 +193,7 @@ let layar = "beranda", timer = null, lihat = null, saringSalah = false;
 function ganti(nama) {
   layar = nama;
   clearInterval(timer); timer = null;
+  document.body.classList.toggle("dikuis", nama === "kuis");
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
   window.scrollTo(0, 0);
   isiHitung();
@@ -334,11 +335,14 @@ function gambarKuis() {
       <p class="pudar">${PETUNJUK[s.tipe]}</p>
       ${htmlJawab(x, j, terkunci)}
       ${umpan}
-      <div class="deret" style="justify-content:space-between;margin-top:1.1rem">
-        <button data-aksi="ke" data-nilai="${i - 1}" ${i ? "" : "disabled"}>← Sebelumnya</button>
-        ${k.mode === "latihan" && !terkunci ? `<button class="primer" data-aksi="periksa" ${terjawab(s, j) ? "" : "disabled"}>Periksa jawaban</button>` : ""}
-        ${!terkunci ? `<button data-aksi="ragu" aria-pressed="${!!k.ragu[i]}" style="${k.ragu[i] ? "background:var(--kuning-muda)" : ""}">🚩 Ragu-ragu</button>` : ""}
-        ${i < k.soal.length - 1 ? `<button data-aksi="ke" data-nilai="${i + 1}">Berikutnya →</button>` : `<button class="primer" data-aksi="selesai">Selesai ✓</button>`}
+      ${!terkunci ? `<div class="alat">
+        ${k.mode === "latihan" ? `<button class="periksa" data-aksi="periksa" ${terjawab(s, j) ? "" : "disabled"}>✔ Periksa jawaban</button>` : ""}
+        <button data-aksi="ragu" aria-pressed="${!!k.ragu[i]}" style="${k.ragu[i] ? "background:var(--kuning-muda)" : ""}">🚩 Ragu-ragu</button>
+      </div>` : ""}
+      <div class="navsoal" role="group" aria-label="Pindah soal">
+        <button class="mundur" data-aksi="ke" data-nilai="${i - 1}" ${i ? "" : "disabled"}>← Sebelumnya</button>
+        <span class="posisi" aria-hidden="true">${i + 1}/${k.soal.length}</span>
+        ${i < k.soal.length - 1 ? `<button class="maju" data-aksi="ke" data-nilai="${i + 1}">Berikutnya →</button>` : `<button class="akhir" data-aksi="selesai">Selesai ✓</button>`}
       </div>
     </section>
     <aside class="sisi kartu">
@@ -346,7 +350,7 @@ function gambarKuis() {
       <div class="pudar">Terjawab ${jumlahJawab}/${k.soal.length}</div>
       <div class="bar"><i style="width:${jumlahJawab / k.soal.length * 100}%"></i></div>
       <div class="nomor">${nomor}</div>
-      <button class="primer" data-aksi="selesai" style="width:100%">Kumpulkan</button>
+      <button class="kumpul" data-aksi="selesai">Kumpulkan jawaban</button>
     </aside></div>`;
   isiWaktu(document.getElementById("waktu"));
 }
@@ -476,13 +480,14 @@ function tampilUnduh() {
 }
 
 /* ---------------------------------------------------------------- dialog */
-function tanya(judul, isi, lanjut, labelYa) {
+function tanya(judul, isi, lanjut, labelYa, labelBatal = "Batal", utamakanBatal = false) {
   dialog.innerHTML = `<h2 style="margin-top:0">${esc(judul)}</h2><p>${esc(isi)}</p>
-    <div class="deret" style="justify-content:flex-end">${lanjut ? `<button id="d-batal">Batal</button>` : ""}<button class="primer" id="d-ya">${esc(labelYa)}</button></div>`;
+    <div class="deret" style="justify-content:flex-end">${lanjut ? `<button id="d-batal" class="${utamakanBatal ? "primer" : ""}">${esc(labelBatal)}</button>` : ""}<button class="${utamakanBatal ? "" : "primer"}" id="d-ya">${esc(labelYa)}</button></div>`;
   dialog.showModal();
   dialog.querySelector("#d-ya").onclick = () => { dialog.close(); if (lanjut) lanjut(); };
   const batal = dialog.querySelector("#d-batal");
   if (batal) batal.onclick = () => dialog.close();
+  if (batal && utamakanBatal) batal.focus();
 }
 
 /* ---------------------------------------------------------------- dokumen unduhan */
@@ -674,7 +679,11 @@ const AKSI = {
     data.sesi ? tanya("Mulai sesi baru?", "Latihan yang belum selesai akan dibuang.", go, "Mulai baru") : go();
   },
   buang: () => tanya("Buang latihan?", "Jawaban pada sesi ini akan hilang.", () => { catatAktivitas("buang"); data.sesi = null; simpan(); tampilBeranda(); }, "Buang"),
-  ke: v => { data.sesi.idx = +v; simpan(); gambarKuis(); },
+  ke: (v, el) => {
+    data.sesi.idx = +v; simpan(); gambarKuis();
+    window.scrollTo(0, 0);                    // soal baru selalu terbaca dari atas
+    if (el && el.classList) fokus(`.navsoal .${el.classList.contains("mundur") ? "mundur" : "maju"}:not(:disabled)`);
+  },
   opsi: v => {
     const k = data.sesi, s = SOAL.get(k.soal[k.idx].id), n = +v;
     if (k.cek[k.idx]) return;
@@ -705,7 +714,7 @@ const AKSI = {
     const belum = k.soal.filter((x, i) => !terjawab(SOAL.get(x.id), k.jawab[i])).length;
     const ragu = Object.values(k.ragu).filter(Boolean).length;
     const isi = belum ? `Masih ada ${belum} soal yang belum dijawab${ragu ? ` dan ${ragu} soal ragu-ragu` : ""}.` : ragu ? `Ada ${ragu} soal yang masih ragu-ragu.` : "Semua soal sudah dijawab.";
-    tanya("Kumpulkan jawaban?", isi, selesaikan, "Kumpulkan");
+    tanya("Kumpulkan jawaban?", isi, selesaikan, "Kumpulkan", "Kembali mengerjakan", belum + ragu > 0);
   },
   baru: () => {
     const k = lihat.kelas, mode = lihat.mode, t = lihat.tingkat || data.tingkat;
