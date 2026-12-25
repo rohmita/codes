@@ -1,5 +1,6 @@
 // Klien JEV: satu-satunya bagian yang memakai internet.
 import { S } from './save.js';
+import { terbuka } from './kunci.js';
 const URL_JEV = 'https://taraka.id/api/jev.php';
 const simpanan = new Map();
 let jedaSampai = 0;
@@ -12,7 +13,7 @@ export function saring(t) {
     .replace(/https?:\/\/\S+|www\.\S+/gi, '[tautan]')
     .replace(/(?:\+?\d[\s.-]?){8,}/g, '[nomor]');
 }
-export const siap = () => S.set.ai && navigator.onLine !== false && Date.now() > jedaSampai;
+export const siap = () => S.set.ai && (!KODE_AI || terbuka()) && navigator.onLine !== false && Date.now() > jedaSampai;
 
 export async function jev(state, questions, batas = 8000) {
   if (!siap()) return null;

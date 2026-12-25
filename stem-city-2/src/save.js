@@ -1,5 +1,6 @@
 // Semua kemajuan disimpan di localStorage perangkat ini saja.
-const KEY = 'stemcity2-v1';
+// KODE_AI diisi oleh build.mjs: true untuk versi yang AI-nya butuh kode.
+const LAMA = 'stemcity2-v1', KEY = KODE_AI ? 'stemcity2-kode-v1' : LAMA;
 const awal = () => ({
   v: 1, tokoh: null, pos: null, jam: 8.6, main: 0,
   misi: {},            // id -> {langkah, selesai, bintang}
@@ -14,15 +15,16 @@ const awal = () => ({
   pakai: {},           // kemampuan yang pernah dipakai
   cetak: [], warna: {}, kristal: [], balap: null,
   jelas: [],           // penjelasan anak yang dinilai lengkap
-  set: { ai: true, suara: true, bicara: true, mutu: 'auto', gerak: false, teks: 1 },
+  set: { ai: !KODE_AI, suara: true, bicara: true, mutu: 'auto', gerak: false, teks: 1 },
 });
 let mem = null, bisa = true;
 export const S = awal();
 export function muat() {
   try {
-    mem = localStorage.getItem(KEY);
+    mem = localStorage.getItem(KEY); if (KODE_AI && !mem) mem = localStorage.getItem(LAMA); // kemajuan versi lama ikut terbawa, berkasnya tidak diubah
     if (mem) { const d = JSON.parse(mem), a = awal(); Object.assign(S, a, d, { set: { ...a.set, ...(d.set || {}) } }); }
   } catch { bisa = false; }
+  if (KODE_AI) S.set.ai = false; // setiap kali dibuka, mulai tanpa AI
   return S;
 }
 export function simpan() { try { localStorage.setItem(KEY, JSON.stringify(S)); bisa = true; } catch { bisa = false; } return bisa; }

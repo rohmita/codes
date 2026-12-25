@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "kode": "node ganti-kode.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/unbounded": "^5.3.1",

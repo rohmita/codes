@@ -1,0 +1,1 @@
+export const SIDIK = '9a5f89d2e664ab664eb118dd0b76aa2611d4c17db64e0ab6fbbd04c0bd61eb72';

@@ -17,3 +17,10 @@ Mengubah kode: sunting berkas di `src/`, lalu jalankan `npm install` dan `npm ru
 ## Buku panduan
 
 `Panduan-STEM-City-2.pdf` (13 halaman A4) dibuat dari `panduan/panduan.html`. Setelah mengubahnya, jalankan `node panduan/buat-pdf.cjs` (butuh Playwright dan `npm install`).
+
+## Dua versi
+
+- `index.html`: AI JEV menyala sejak awal.
+- `index-kode-ai.html`: selalu mulai tanpa AI. AI baru menyala setelah kodenya dimasukkan, di layar awal atau di Pengaturan. Kemajuannya disimpan terpisah dari `index.html`.
+
+Ganti kode dengan `npm run kode -- KODEBARU`, lalu `npm run build -- index-kode-ai.html`. Berkas hanya menyimpan sidik kodenya. Kunci ini mencegah anak menyalakan AI sendiri, tetapi bukan pengaman server: orang yang paham pemrograman tetap bisa melewatinya.

@@ -1,0 +1,11 @@
+.cara{margin:0 0 16px;max-width:560px}.cara>span{display:block;font-weight:700;margin-bottom:8px}
+.cara>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(34,30,91,.82);border-radius:18px;padding:4px}
+.cara button{border-radius:14px;padding:9px 14px;min-height:52px;text-align:left;font-weight:700;color:#fff}
+.cara button small{display:block;font-weight:400;font-size:.875rem;color:#e8e5ff}
+.cara button.on{background:#fff;color:var(--tinta)}.cara button.on small{color:var(--redup)}
+dialog.kecil{width:min(460px,calc(100vw - 24px))}
+#fkode label{display:block;font-weight:700;margin:12px 0 6px}
+#fkode input{width:100%;border:2px solid var(--garis);border-radius:13px;padding:10px 14px;min-height:56px;font:700 1.35rem var(--isi);letter-spacing:.14em;text-transform:uppercase}
+#fkode input[aria-invalid=true]{border-color:var(--salah)}
+#fkode .pesan{min-height:1.5em;margin:8px 0 0;color:var(--salah);font-weight:700}
+.kecil .ki{padding-top:0}
