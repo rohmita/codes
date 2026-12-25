@@ -13,3 +13,7 @@ Buka `index.html` dengan Chrome atau Edge. Tidak perlu memasang apa pun. Interne
 Untuk guru: Jurnal → Kemajuan memuat hasil tiap bidang, kalimat penjelasan anak, dan tombol salin laporan.
 
 Mengubah kode: sunting berkas di `src/`, lalu jalankan `npm install` dan `npm run build`. Alasan desain ada di `ANALISIS.md`.
+
+## Buku panduan
+
+`Panduan-STEM-City-2.pdf` (13 halaman A4) dibuat dari `panduan/panduan.html`. Setelah mengubahnya, jalankan `node panduan/buat-pdf.cjs` (butuh Playwright dan `npm install`).

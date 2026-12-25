@@ -82,7 +82,7 @@ LAB.laser = (() => {
   // koordinat bidang: u ke kanan layar (+z), v menjauh (+x)
   const RD = [
     { E: [-11, -6], M: [[3, -6]], S: [3, 8], tembok: [], teks: 'Putar cermin supaya sinar mengenai kristal kuning.', mulai: [5] },
-    { E: [-11, -6], M: [[8, -6], [-5, 1], [6, 6]], S: [-8, 9.5], tembok: [[-9, -1, 5, .8], [0, 9.5, .8, 4]], teks: 'Ada tembok. Pantulkan sinar lewat tiga cermin.', mulai: [-6, 5, -7] }];
+    { E: [-11, -6], M: [[8, -6], [-5, 1], [6, 6]], S: [-8, 9.5], tembok: [[-9, -1, 5, .8], [-6.6, 5.6, 3.6, .8]], teks: 'Ada tembok. Pantulkan sinar lewat tiga cermin.', mulai: [-6, 5, -7] }];
   const sud = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
   const pas = r => { const P = [r.E, ...r.M, r.S]; return r.M.map((m, i) => { const a = sud(P[i], m), b = sud(m, P[i + 2]); return (a + b) / 2; }); }; // arah permukaan cermin yang tepat
   const arahC = i => pas(RD[R])[i] + n[i] * 5 * Math.PI / 180;
