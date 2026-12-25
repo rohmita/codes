@@ -79,8 +79,8 @@ table.bs tr.benar{background:var(--hijau-muda)}table.bs tr.salah{background:var(
 .navsoal .maju{background:var(--utama);color:#fff}
 .navsoal .akhir{background:var(--hijau);border-color:var(--hijau);color:#fff}
 .posisi{font-weight:700;color:var(--pudar);font-variant-numeric:tabular-nums}
-/* Kumpulkan sengaja tidak menonjol dan dijauhkan dari navigasi */
-.kumpul{display:block;margin:1.4rem auto 0;background:transparent;border:1px dashed #9ca3af;color:var(--pudar);font-size:.92rem}
+/* Kumpulkan: warna jelas, tetapi beda warna dan dijauhkan dari navigasi */
+.kumpul{display:block;margin:1.4rem auto 0;background:#b45309;border:2px solid #b45309;color:#fff;font-weight:700;font-size:1rem;padding-left:1.4rem;padding-right:1.4rem}
 /* HP dan tablet: navigasi menempel di bawah layar, selalu di tempat yang sama */
 @media(max-width:820px),(pointer:coarse){
   .navsoal{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;background:#fff;box-shadow:0 -4px 16px #0000001a;
