@@ -48,6 +48,29 @@ Mutu jawaban terutama ditentukan oleh pertanyaannya.
 - **Pisahkan fakta dari ucapan pengguna.** Gunakan `--json-state`, misalnya `{"stok": 0, "pesan_pelanggan": "..."}`, agar tulisan bebas tidak dibaca sebagai fakta.
 - **Tanyakan satu hal per pertanyaan.**
 
+## Pesan campuran
+
+Satu pesan pelanggan sering memuat beberapa maksud. `--choice` hanya memberi satu jenis, sehingga maksud yang penting bisa tertutup. Pada uji nyata, "kemarin abis makan nasi goreng anak saya kok mual ya.. btw hari ini buka gak? mau pesan lagi sih" terbaca `tanya` (keyakinan 40), sedangkan pertanyaan ya/tidak soal keamanan pangan menjawab `true` (keyakinan 94).
+
+Karena itu, untuk memilah pesan pelanggan:
+
+1. Selain `jenis`, ajukan satu `--yesno` untuk tiap maksud yang tidak boleh terlewat: penipuan, sakit atau keselamatan, komplain, urusan uang, dan pesanan.
+2. Tentukan prioritas dari jawaban ya/tidak, apa pun isi `jenis`. Urutannya: penipuan, lalu sakit atau keselamatan, lalu komplain atau uang, lalu pesanan, baru `jenis`.
+3. Pada penipuan dan keselamatan, jawaban ragu (`needs_review`) berarti perlu dicek manusia, bukan berarti tidak.
+4. Bila lebih dari satu jawaban "ya", laporkan semua maksudnya dan tangani yang paling atas lebih dulu.
+
+Di dalam aplikasi, tulis urutan ini sebagai kode agar hasilnya pasti.
+
+```bash
+python3 scripts/jev.py --batch pesan.txt \
+  --choice jenis "Apa maksud utama pesan ini?" "pesan=Memesan" "tanya=Bertanya" "komplain=Keluhan" "bayar=Urusan pembayaran" "lain=Tidak termasuk di atas" \
+  --yesno penipuan "Apakah pesan ini berciri penipuan terhadap penjual?" "File APK, tautan mencurigakan, kelebihan transfer mendesak, atau minta OTP" "Pesan pelanggan biasa" \
+  --yesno sakit "Apakah ada keluhan sakit atau keamanan?" "Sakit, mual, keracunan, makanan basi, benda asing, atau bahaya" "Tidak ada" \
+  --yesno komplain "Apakah pesan ini memuat keluhan?" "Ada yang kurang, salah, rusak, terlambat, atau mengecewakan" "Tidak ada keluhan" \
+  --yesno uang "Apakah pesan ini menyangkut uang yang sudah atau harus dibayar?" "Sudah transfer, salah bayar, atau minta uang kembali" "Tidak ada urusan pembayaran" \
+  --yesno memesan "Apakah pengirim ingin memesan?" "Memesan sekarang atau menyatakan mau memesan" "Tidak memesan"
+```
+
 ## Membaca hasil
 
 - `needs_review: true` berarti keyakinan di bawah 75. Sampaikan sebagai belum pasti dan lihat `probabilities`.
