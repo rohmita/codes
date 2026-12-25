@@ -6,7 +6,8 @@
   "description": "STEM City 3: OCEAN, gim belajar STEM 3D di laut (satu file HTML, luring)",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/periksa.mjs"
+    "test": "node test/periksa.mjs",
+    "panduan": "node panduan/buat.mjs"
   },
   "devDependencies": {
     "@fontsource/baloo-2": "^5.3.1",
