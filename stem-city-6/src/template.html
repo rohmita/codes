@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>STEM City 6: MICROWORLD</title>
+<meta name="description" content="Petualangan 3D mengecil sampai seukuran semut, sel, dan atom bersama Raka, Dina, dan robot Zetta.">
+<meta name="author" content="@mtamim">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/*FONT*/
+/*CSS*/
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Dunia permainan 3D"></canvas>
+<div id="tepi"></div>
+<div id="hud" hidden>
+  <section id="misi" class="kaca" aria-live="polite"><b id="mN"></b><div><h2 id="mJ"></h2><p id="mT"></p><div id="mB"></div></div></section>
+  <nav id="penggaris" aria-label="Penggaris skala"><canvas id="pg"></canvas><div id="pgT"></div></nav>
+  <div id="kanan">
+    <button id="cawan" aria-label="Buka peta. Kesehatan kebun"><canvas id="mini" width="248" height="248"></canvas></button>
+    <div id="sehat" class="kaca"><canvas id="tunas" width="72" height="72"></canvas><span>Kesehatan kebun<b id="sN"></b></span></div>
+    <div class="tbl"><button id="bPeta" aria-label="Peta"></button><button id="bBuku" aria-label="Buku catatan"></button><button id="bAtur" aria-label="Pengaturan"></button></div>
+  </div>
+  <div id="tanda" aria-hidden="true"><i></i><span></span></div>
+  <div id="bawah">
+    <button id="aksi" hidden><kbd>E</kbd><span></span></button>
+    <div id="cakap" class="gelap" hidden></div>
+    <form id="zb" class="kaca" autocomplete="off"><button type="button" id="zM" aria-label="Menu Zetta"><canvas id="zW" width="96" height="72"></canvas></button><i id="zG" title="Gula, tenaga Zetta"><b></b></i><input id="zI" maxlength="200" enterkeyhint="send" aria-label="Bicara dengan Zetta"><button id="zK" type="submit" aria-label="Kirim"></button></form>
+  </div>
+  <div id="sentuh" hidden><div id="tuas"><i></i></div><div id="tekan"></div></div>
+</div>
+<canvas id="iris" hidden></canvas>
+<div id="papan" aria-live="polite"><b></b><span></span></div>
+<div id="kabar" aria-live="polite"></div>
+<div id="jendela" hidden></div>
+<main id="awal"><div id="muat"><b></b></div></main>
+<script>/*JS*/</script>
+</body>
+</html>

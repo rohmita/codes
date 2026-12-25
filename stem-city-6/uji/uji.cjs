@@ -1,0 +1,5 @@
+// npm test: menjalankan semua uji, beberapa sekaligus.
+const { spawn } = require('child_process'), path = require('path'), os = require('os');
+const D = [...Array(8).keys()].map(i => ['misi.cjs', String(i)]).concat(['makhluk', 'molekul', 'perintah', 'simpan', 'sandi', 'putus'].map(x => ['lain.cjs', x])), N = Math.max(1, Math.min(4, os.cpus().length - 1)); let gagal = 0;
+const satu = ([f, a]) => new Promise(r => { let o = ''; const t = Date.now(), c = spawn(process.execPath, [path.join(__dirname, f), a]); c.stdout.on('data', d => o += d); c.stderr.on('data', d => o += d); const w = setTimeout(() => c.kill('SIGKILL'), 130000); c.on('close', k => { clearTimeout(w); const n = f === 'misi.cjs' ? 'misi ' + (+a + 1) : a; console.log(`${k === 0 ? 'LULUS' : 'GAGAL'}  ${n.padEnd(9)} ${((Date.now() - t) / 1000).toFixed(0)} dtk`); if (k !== 0) { gagal++; console.log(o); } r(); }); });
+(async () => { await Promise.all(Array.from({ length: N }, async () => { while (D.length) await satu(D.shift()); })); console.log(gagal ? `${gagal} uji gagal` : 'Semua uji lulus'); process.exit(gagal ? 1 : 0); })();

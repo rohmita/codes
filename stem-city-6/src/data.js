@@ -1,0 +1,196 @@
+// Isi pelajaran: tempat, tokoh, makhluk, kartu ilmu, teka-teki, penjelasan akhir misi.
+export const SKALA = [
+  { n: 'Semut', u: '5 mm', log: -2.3, d: 'Berjalan di air, jatuh tidak sakit' },
+  { n: 'Sel', u: '0,01 mm', log: -5, d: 'Air terasa kental, benda kecil bergetar' },
+  { n: 'Atom', u: '0,3 nm', log: -9.5, d: 'Atom saling menarik dan menolak' }
+];
+export const TEMPAT = {
+  dapur: { n: 'Dapur Rumah & Lab', w: 'makro', s: 0, p: [-24, 50, 72], yaw: -1.9, d: 'Meja dapur yang kini seluas lapangan. Mesin pengecil ada di sini.', c: '#ffb45c' },
+  kebun: { n: 'Kebun kota', w: 'makro', s: 0, p: [-10, 0, -8], yaw: 0, d: 'Rumput setinggi pohon, kolam selebar danau.', c: '#3fae5a' },
+  tetes: { n: 'Setetes air kolam', w: 'tetes', s: 1, p: [8, 4, 6], yaw: 0, d: 'Satu tetes air, penuh penghuni.', c: '#19b5d6' },
+  daun: { n: 'Bagian dalam daun', w: 'daun', s: 1, p: [-30, 1, 56], yaw: 0, d: 'Pabrik gula bertenaga cahaya.', c: '#8fd14a' },
+  tanah: { n: 'Akar dan tanah', w: 'tanah', s: 1, p: [-46, 10, 54], yaw: -.2, d: 'Lorong gelap di antara butir tanah.', c: '#b9793f' },
+  molekul: { n: 'Dunia molekul', w: 'molekul', s: 2, p: [0, 0, 0], yaw: 0, d: 'Atom beterbangan dan bisa dirakit.', c: '#7a4bd0' }
+};
+export const GERBANG = [
+  { ke: 'tetes', p: [36, -1, -119], r: 13, n: 'tetes air di buluh kolam' },
+  { ke: 'daun', p: [-62, 0, -52], r: 12, n: 'daun tomat yang rendah' },
+  { ke: 'tanah', p: [-30, 0, -98], r: 12, n: 'lubang akar' }
+];
+export const TOKOH = {
+  zetta: { n: 'Zetta', p: 'Robot pendamping' },
+  bada: { n: 'Bada', p: 'Semut pekerja', w: 'makro', sapa: ['Jalan cepat itu mudah. Jalan sambil bawa gula, itu baru kerja.', 'Aku bisa mengangkat beban puluhan kali beratku. Badan kecil punya untungnya sendiri.'],
+    t: { kuat: ['Kenapa semut kuat?', 'Ototku kecil, tetapi berat badanku jauh lebih kecil lagi. Kalau aku sebesar gajah dengan bentuk yang sama, kakiku malah patah.', 'kuat|otot|angkat|beban', 'Mengapa semut kuat mengangkat beban'], jatuh: ['Jatuh tidak sakit?', 'Tidak! Tubuhku ringan sekali dan udara menahanku. Aku melayang turun, lalu jalan lagi. Coba saja dari jendela.', 'jatuh|sakit|lompat|jendela', 'Mengapa semut tidak sakit saat jatuh'], semut: ['Bagaimana semut mengobrol?', 'Dengan bau! Kami meninggalkan jejak wangi supaya teman tahu jalan ke makanan.', 'bicara|obrol|bau|jejak|teman', 'Cara semut berkomunikasi'] } },
+  nenek: { n: 'Nenek Sari', p: 'Peracik tempe dan tape', w: 'makro', sapa: ['Suaramu kecil sekali, Nak! Untung Zetta membawa pengeras suara.', 'Awas kecemplung sayur, ya.'],
+    t: { tempe: ['Tempe itu apa?', 'Kedelai yang dijahit kapang baik. Benang putihnya mengikat biji sampai padat. Lebih enak, lebih mudah dicerna.', 'tempe|kapang|jamur|kedelai', 'Pembuatan tempe dan kapang'], tape: ['Kalau tape?', 'Ragi memakan gula dan pati singkong, lalu membuat rasa manis, asam, dan gelembung gas. Pekerja kecil, hasilnya besar.', 'tape|ragi|singkong|fermentasi', 'Pembuatan tape dan ragi'], kompos: ['Sisa sayur dibuang?', 'Jangan! Nenek masukkan ke bak kompos di kebun. Mikroba mengubahnya menjadi makanan tanah.', 'kompos|sisa|sampah|sayur', 'Kompos dari sisa sayur'] } },
+  lila: { n: 'Lila', p: 'Kepik penjaga daun', w: 'makro', sapa: ['Dulu di sini ramai. Sekarang aku bisa mendengar kakiku sendiri.', 'Ada kutu daun? Aku lapar.'],
+    t: { makan: ['Kamu makan apa?', 'Kutu daun! Satu kepik bisa memakan puluhan sehari. Aku pengendali hama yang tidak perlu botol semprot.', 'makan|kutu|lapar|hama', 'Makanan kepik'], sepi: ['Mengapa kebun sepi?', 'Sejak kabut dari botol ungu sering turun, teman-temanku pergi. Semut tanah, ekor pegas, semuanya.', 'sepi|kabut|botol|pergi|semprot', 'Mengapa kebun menjadi sepi'], layu: ['Tanamannya kenapa?', 'Aku cuma tahu dari atas. Daunnya kuning walau disiram. Mungkin jawabannya ada di tempat yang lebih kecil daripada aku.', 'layu|kuning|sakit|tanaman', 'Mengapa tanaman layu'] } },
+  darma: { n: 'Pak Darma', p: 'Tukang kebun kota', w: 'makro', sapa: ['Eh? Ada yang memanggil dari dekat sepatu saya?', 'Saya sudah coba semuanya. Air, sinar, semprot. Tetap layu.'],
+    t: { semprot: ['Berapa kali disemprot?', 'Tiga kali seminggu. Saya takut hamanya datang lagi. Labelnya bilang sebulan sekali, tetapi saya pikir lebih banyak lebih baik.', 'semprot|racun|hama|botol|berapa', 'Berapa sering racun hama disemprotkan'], sayang: ['Bapak sayang kebun ini?', 'Kebun ini memberi makan satu kota. Ayah saya yang menanam pohon pertamanya. Saya cuma ingin menjaganya.', 'sayang|cinta|kebun|ayah|jaga', 'Perasaan Pak Darma tentang kebun'], sepatu: ['Sepatu Bapak besar sekali!', 'Hahaha! Tunggu di situ, saya tidak akan bergerak satu senti pun.', 'sepatu|besar|kaki|raksasa', 'Ukuran Pak Darma'] } },
+  ameng: { n: 'Ameng', p: 'Amuba yang santai', w: 'tetes', sapa: ['Bentukku? Tunggu sebentar. Nah, sekarang lain lagi.', 'Pelan-pelan saja. Di air sekental ini, tidak ada yang bisa meluncur.'],
+    t: { gerak: ['Kok bisa berubah bentuk?', 'Aku menjulurkan kaki semu, lalu isi tubuhku mengalir ke sana. Satu sel, tanpa tulang, tanpa repot.', 'bentuk|gerak|kaki|jalan', 'Cara amuba bergerak'], kental: ['Kenapa airnya kental?', 'Airnya sama. Kamulah yang mengecil. Untuk tubuh sekecil ini, gesekan air menang jauh atas laju. Berhenti mengayuh, langsung diam.', 'kental|air|berhenti|madu', 'Mengapa air terasa kental'], getar: ['Kenapa semua bergetar?', 'Molekul air menabrak dari segala arah. Kadang kiri lebih ramai, kadang kanan. Namanya gerak Brown.', 'getar|goyang|brown|gemetar', 'Gerak Brown'] } },
+  klora: { n: 'Klora', p: 'Kloroplas juru masak', w: 'daun', sapa: ['Selamat datang di dapur cahaya! Jangan berdiri di depan sinarku.', 'Aku sibuk. Eh, tidak juga. Bahannya kurang.'],
+    t: { hijau: ['Kenapa kamu hijau?', 'Klorofilku menyerap cahaya merah dan biru, lalu memantulkan hijau. Yang kamu lihat adalah warna yang tidak kupakai.', 'hijau|warna|klorofil', 'Mengapa daun hijau'], masak: ['Apa resepmu?', 'Enam karbon dioksida, enam air, dan cahaya. Hasilnya satu gula dan enam oksigen.', 'masak|resep|gula|bahan', 'Resep fotosintesis'], pucat: ['Kenapa kamu pucat?', 'Klorofil butuh nitrogen. Sudah lama tidak ada kiriman dari akar.', 'pucat|kuning|nitrogen|akar', 'Mengapa kloroplas pucat'] } },
+  oksi: { n: 'Oksi', p: 'Atom oksigen', w: 'molekul', sapa: ['Aku punya dua tangan kosong. Rasanya kurang lengkap.', 'Jangan terlalu dekat. Eh, jangan terlalu jauh juga.'],
+    t: { ikat: ['Bagaimana atom berikatan?', 'Kami berbagi elektron. Hidrogen punya satu tangan, aku dua, nitrogen tiga, karbon empat.', 'ikat|tangan|elektron|bagi', 'Cara atom berikatan'], jarak: ['Kenapa ditarik lalu ditolak?', 'Dari jauh kami saling tertarik. Kalau terlalu dekat, awan elektron kami saling menolak. Di antaranya ada jarak yang pas.', 'tarik|tolak|jarak|dekat', 'Gaya tarik dan tolak antaratom'], bintang: ['Kamu lahir di mana?', 'Di dalam bintang, miliaran tahun lalu! Bintang itu meledak dan menyebarkanku. Sekarang aku bisa saja ada di napasmu.', 'lahir|asal|bintang|angkasa', 'Asal atom dari bintang'] } },
+  rhiza: { n: 'Rhiza', p: 'Bakteri Rhizobium', w: 'tanah', sapa: ['Sst. Aku kira aku yang terakhir.', 'Kami kecil, tetapi kalau bersama, kami bisa memberi makan pohon.'],
+    t: { kerja: ['Apa pekerjaanmu?', 'Aku mengambil nitrogen dari udara dan mengubahnya menjadi amonia. Akar memberiku gula. Kami saling membutuhkan.', 'kerja|tugas|nitrogen|amonia', 'Pekerjaan bakteri Rhizobium'], jahat: ['Bukankah bakteri itu jahat?', 'Sebagian kecil bisa membuat sakit, jadi tetaplah cuci tangan. Namun kebanyakan tidak mengganggu, dan banyak yang menolong.', 'jahat|penyakit|kuman|sakit', 'Apakah semua bakteri jahat'], banyak: ['Seberapa cepat kalian bertambah?', 'Satu jadi dua, dua jadi empat. Kalau tempatnya nyaman, sehari semalam aku bisa punya ratusan keturunan.', 'cepat|banyak|belah|tambah', 'Kecepatan bakteri membelah'] } },
+  miko: { n: 'Miko', p: 'Jamur mikoriza', w: 'tanah', sapa: ['Tarik napas. Dengar. Ada benang yang tersambung di sebelah sana.', 'Benangku tipis, tetapi panjangnya bisa bermeter-meter.'],
+    t: { benang: ['Benangmu untuk apa?', 'Benangku menjangkau celah yang terlalu sempit untuk akar. Kubawakan air dan fosfor, lalu akar memberiku gula.', 'benang|guna|akar|fosfor', 'Kegunaan benang mikoriza'], racun: ['Apa yang terjadi di sini?', 'Racun hama merembes ke tanah berkali-kali. Sedikit masih bisa diurai. Terlalu sering, para pengurainya sendiri yang hilang.', 'racun|terjadi|kabut|ungu', 'Apa yang terjadi di tanah'], pulih: ['Bisakah pulih?', 'Bisa. Hentikan racunnya, beri kompos, kembalikan teman-temanku. Tanah itu sabar.', 'pulih|sembuh|tolong|kembali', 'Cara memulihkan tanah'] } }
+};
+
+/* id: [nama, tempat, posisi, ukuran asli, fakta, besar, gerak, petunjuk] */
+export const MAKHLUK = {
+  kapang: ['Kapang tempe', 'dapur', [-72, 55.2, 98], 'benang selebar 0,01 mm', 'Rhizopus menjahit biji kedelai menjadi tempe yang padat.', .95, 'diam', 'Di piring dekat Nenek Sari'],
+  ragi: ['Ragi', 'dapur', [-72, 50, 57], '0,005 mm', 'Jamur satu sel yang memakan gula dan melepas gas. Ia membuat tape manis dan roti mengembang.', 1.15, 'diam', 'Dekat toples tape'],
+  tungau: ['Tungau debu', 'dapur', [36, 53, 105], '0,3 mm', 'Berkerabat dengan laba-laba. Memakan serpihan kulit mati di debu rumah.', .85, 'jalan', 'Di atas buku'],
+  ekorpegas: ['Ekor pegas', 'kebun', [-46, 0, -86], '1 sampai 3 mm', 'Punya ekor yang menjentik seperti pegas untuk melompat jauh. Ia mengurai daun gugur.', 1, 'jalan', 'Dekat lubang akar'],
+  beruangair: ['Beruang air', 'kebun', [66, 3.2, -82], '0,5 mm', 'Bisa mengering lalu hidup lagi saat basah. Pada 2007 beberapa selamat setelah terkena ruang hampa di orbit.', 1, 'jalan', 'Di batu berlumut'],
+  kutudaun: ['Kutu daun', 'kebun', [-84, 0, -62], '2 mm', 'Mengisap cairan manis dari batang. Jumlahnya terkendali kalau ada kepik.', .95, 'diam', 'Di kaki pohon tomat'],
+  tungaumerah: ['Tungau beludru', 'kebun', [48, 0, -34], '3 mm', 'Pemburu kecil berbulu merah. Sering muncul di tanah sesudah hujan.', 1, 'jalan', 'Di antara bayam'],
+  amuba: ['Amuba', 'tetes', [-30, -20, 14], '0,5 mm', 'Satu sel yang bergerak dengan kaki semu dan menelan makanan dengan memeluknya.', 1.5, 'pelan', 'Di dasar tetes'],
+  paramecium: ['Paramecium', 'tetes', [28, 8, -20], '0,2 mm', 'Seluruh tubuhnya berambut getar. Rambut itu mendayungnya sambil berputar.', 1.5, 'renang', 'Berenang di tengah'],
+  euglena: ['Euglena', 'tetes', [-18, 22, -26], '0,05 mm', 'Bisa memasak makanan dengan cahaya, dan bisa juga makan. Bintik merahnya mencari terang.', 1.4, 'renang', 'Di sisi atas yang terang'],
+  volvox: ['Volvox', 'tetes', [36, 24, 20], '0,5 mm', 'Bola dari ratusan sampai ribuan sel hijau yang bergerak serempak. Bola kecil di dalamnya adalah anaknya.', 1.8, 'pelan', 'Bola hijau besar'],
+  rotifera: ['Rotifera', 'tetes', [2, -30, 38], '0,3 mm', 'Dua roda rambut di kepalanya mengisap makanan seperti pusaran air.', 1.6, 'pelan', 'Dekat dasar, arah belakang'],
+  kutuair: ['Kutu air', 'tetes', [44, -16, 8], '2 mm', 'Bukan kutu, tetapi kerabat udang. Jantungnya terlihat berdetak dari luar.', 2.3, 'lompat', 'Pelompat di sisi kanan'],
+  diatom: ['Diatom', 'tetes', [-6, -4, -46], '0,05 mm', 'Ganggang bercangkang kaca. Diatom dan plankton laut lain membuat kira-kira separuh oksigen baru di Bumi.', 1.5, 'pelan', 'Kotak kaca yang melayang'],
+  hidra: ['Hidra', 'tetes', [18, -50, -24], '1 cm', 'Tubuhnya bisa tumbuh lagi kalau terpotong. Lengannya menyengat kutu air kecil.', 2.2, 'diam', 'Berdiri di dasar'],
+  metilo: ['Metilobakteri', 'daun', [62, -28, 42], '0,002 mm', 'Bakteri merah muda yang tinggal di daun. Ia memakan metanol buangan daun dan membantu tanaman tumbuh.', 1.2, 'diam', 'Dekat stomata sebelah kanan'],
+  khamirdaun: ['Khamir daun', 'daun', [-74, -30, -14], '0,008 mm', 'Jamur satu sel di permukaan daun. Ia melontarkan sporanya ke udara.', 1.3, 'diam', 'Di sisi kiri, bagian bawah'],
+  endofit: ['Kapang endofit', 'daun', [30, 0, -36], 'benang selebar 0,003 mm', 'Hidup di sela sel daun tanpa menyakiti. Beberapa jenis membuat tanaman lebih tahan kering.', 1.4, 'diam', 'Dekat pipa xilem'],
+  rhizobium: ['Rhizobium', 'tanah', [-22, 14, 36], '0,002 mm', 'Tinggal di bintil akar kacang-kacangan dan menangkap nitrogen dari udara.', 1.5, 'diam', 'Dekat Rhiza'],
+  mikoriza: ['Mikoriza', 'tanah', [4, -26, 40], 'benang selebar 0,005 mm', 'Jamur yang bekerja sama dengan akar. Sebagian besar tumbuhan darat bersahabat dengannya.', 1.5, 'diam', 'Tidak jauh dari Miko'],
+  streptomyces: ['Streptomyces', 'tanah', [-64, 20, 22], 'benang selebar 0,001 mm', 'Pembuat bau tanah sesudah hujan. Banyak antibiotik berasal darinya.', 1.6, 'diam', 'Di ujung kiri'],
+  azotobacter: ['Azotobacter', 'tanah', [60, 14, 30], '0,002 mm', 'Menangkap nitrogen tanpa perlu menumpang di akar.', 1.5, 'pelan', 'Di ujung kanan'],
+  nematoda: ['Nematoda', 'tanah', [10, 30, 34], '1 mm', 'Cacing gilig mungil. Kebanyakan memakan bakteri dan melepas pupuk bagi akar.', 1.9, 'pelan', 'Meliuk di bagian atas'],
+  trichoderma: ['Trichoderma', 'tanah', [-20, -30, 42], 'spora 0,003 mm', 'Jamur hijau yang mengalahkan jamur perusak akar.', 1.4, 'diam', 'Di dasar tanah']
+};
+
+const K = (id, kat, judul, isi, kw) => ({ id, kat, judul, isi, kw: kw.split('|') });
+export const KATEGORI = { ukuran: 'Ukuran dan gerak', hidup: 'Makhluk hidup', tumbuhan: 'Tumbuhan', kimia: 'Atom dan molekul', tanah: 'Tanah dan kebun', mtk: 'Matematika', angkasa: 'Dari atom ke angkasa', tekno: 'Alat dan robot' };
+export const KARTU = [
+  K('tegangan', 'ukuran', 'Tegangan permukaan', 'Molekul air di permukaan saling menarik ke samping dan ke dalam, sehingga permukaannya seperti kulit yang tegang. Serangga ringan bisa berdiri di atasnya.', 'tegangan permukaan|kulit air|berjalan di air|jalan di air|anggang anggang|kenapa tidak tenggelam'),
+  K('sabun', 'ukuran', 'Sabun melemahkan kulit air', 'Molekul sabun menyelip di antara molekul air, sehingga tarikannya melemah. Itu sebabnya air sabun mudah membasahi dan mengangkat minyak.', 'sabun|deterjen|busa|gelembung sabun'),
+  K('jatuh', 'ukuran', 'Mengapa semut tidak sakit saat jatuh', 'Kalau tubuh 10 kali lebih kecil, luasnya 100 kali lebih kecil, tetapi massanya 1.000 kali lebih kecil. Hambatan udara jadi lebih berarti, sehingga laju jatuhnya rendah.', 'jatuh|tidak sakit|laju jatuh|hambatan udara'),
+  K('kubus', 'ukuran', 'Luas dan volume', 'Kubus bersisi 2 punya luas 4 kali dan volume 8 kali kubus bersisi 1. Karena itu raksasa berbentuk manusia akan patah kakinya, dan semut tampak sangat kuat.', 'kuadrat kubus|luas dan volume|raksasa|kenapa semut kuat|semut kuat'),
+  K('kental', 'ukuran', 'Air terasa kental', 'Bagi makhluk sangat kecil, gesekan air jauh lebih berpengaruh daripada kelembaman. Bakteri berhenti begitu ekornya berhenti berputar. Ilmuwan mengukurnya dengan bilangan Reynolds.', 'kental|reynolds|air seperti madu|berhenti tiba tiba'),
+  K('brown', 'ukuran', 'Gerak Brown', 'Butiran kecil di air bergetar karena ditabrak molekul air dari segala arah. Makin panas, makin cepat getarannya. Penjelasannya menjadi bukti kuat bahwa atom itu ada.', 'gerak brown|brown|bergetar|getar|gemetar'),
+  K('perbesaran', 'ukuran', 'Perbesaran', 'Perbesaran = ukuran gambar dibagi ukuran asli. Sel 0,05 mm yang tampak 20 mm berarti diperbesar 400 kali.', 'perbesaran|mikroskop 400|berapa kali besar|skala gambar'),
+  K('satuan', 'ukuran', 'Milimeter, mikrometer, nanometer', '1 mm = 1.000 mikrometer. 1 mikrometer = 1.000 nanometer. Semut sekitar 5 mm, sel daun 50 mikrometer, molekul air sekitar 0,3 nanometer.', 'mikrometer|nanometer|milimeter|satuan|mikron|seberapa kecil'),
+  K('kapiler', 'ukuran', 'Kapilaritas', 'Air merambat naik di pipa sempit karena tertarik dinding pipa dan saling tarik antar molekulnya. Ini membantu air bergerak di tanah dan batang.', 'kapiler|kapilaritas|air naik|merambat naik'),
+  K('mikroskop', 'tekno', 'Mikroskop', 'Mikroskop cahaya memakai dua lensa untuk membesarkan benda sampai sekitar 1.000 kali. Untuk melihat virus dan atom diperlukan mikroskop elektron atau alat lain yang lebih peka.', 'mikroskop|lensa|leeuwenhoek|kaca pembesar'),
+  K('pewarna', 'tekno', 'Pewarna preparat', 'Kebanyakan sel hampir bening. Ilmuwan memberi pewarna, misalnya ungu untuk inti sel dan merah muda untuk isi sel, supaya bagiannya terlihat.', 'pewarna|preparat|warna sel|ungu dan merah muda'),
+  K('robot', 'tekno', 'Robot', 'Robot punya sensor untuk merasakan, pengolah untuk memutuskan, dan penggerak untuk bertindak.', 'robot|cara kerja robot'),
+  K('ai', 'tekno', 'Kecerdasan buatan', 'AI mengenali pola dari banyak contoh. AI bisa keliru, jadi periksa jawabannya dari sumber lain. Aku juga bisa salah paham, lho!', 'kecerdasan buatan|ai|jev|kamu pintar|artificial'),
+  K('nano', 'tekno', 'Teknologi nano', 'Teknologi nano merancang benda berukuran 1 sampai 100 nanometer. Contohnya bagian di dalam cip ponsel dan pembawa obat yang sangat kecil.', 'nano|nanoteknologi|teknologi nano|cip'),
+  K('sel', 'hidup', 'Sel', 'Sel adalah satuan terkecil makhluk hidup. Bakteri hanya satu sel. Tubuh orang dewasa punya sekitar 30 triliun sel.', 'apa itu sel|sel|sel hidup|satuan terkecil'),
+  K('inti', 'hidup', 'Inti sel dan DNA', 'Inti sel menyimpan DNA, petunjuk untuk membangun dan menjalankan tubuh. Bakteri punya DNA tetapi tidak punya inti sel.', 'inti sel|nukleus|dna|gen'),
+  K('mitokondria', 'hidup', 'Mitokondria', 'Mitokondria mengubah gula dan oksigen menjadi tenaga yang siap dipakai. Sel otot punya sangat banyak mitokondria.', 'mitokondria|tenaga sel|respirasi|atp'),
+  K('selhewan', 'hidup', 'Sel hewan dan sel tumbuhan', 'Sel tumbuhan punya dinding sel, kloroplas, dan vakuola besar. Sel hewan tidak punya dinding sel dan kloroplas.', 'sel hewan|beda sel|sel tumbuhan'),
+  K('membran', 'hidup', 'Membran sel', 'Membran adalah lapisan tipis yang mengatur apa yang masuk dan keluar sel. Tebalnya hanya sekitar 7 nanometer.', 'membran|selaput sel'),
+  K('bakteri', 'hidup', 'Bakteri', 'Bakteri hidup hampir di mana saja. Sebagian kecil bisa membuat sakit, tetapi banyak yang menolong: di usus, di tanah, dan di makanan seperti yoghurt.', 'bakteri|kuman|bakteri baik|bakteri jahat'),
+  K('virus', 'hidup', 'Virus', 'Virus jauh lebih kecil daripada bakteri dan bukan sel. Ia hanya bisa memperbanyak diri di dalam sel makhluk lain.', 'virus|corona|flu'),
+  K('cucitangan', 'hidup', 'Mengapa cuci tangan', 'Sabun mengangkat minyak bersama kuman yang menempel, dan bisa merusak selubung sebagian virus. Gosok sekitar 20 detik, lalu bilas.', 'cuci tangan|20 detik|bersih tangan'),
+  K('jamur', 'hidup', 'Jamur, kapang, dan ragi', 'Jamur bukan tumbuhan, karena tidak memasak makanan dengan cahaya. Kapang membuat tempe, ragi membuat roti mengembang.', 'jamur|kapang|ragi|tempe|tape|roti|fermentasi'),
+  K('air_tetes', 'hidup', 'Kehidupan di setetes air', 'Setetes air kolam bisa berisi ganggang, protozoa, rotifera, dan sangat banyak bakteri. Jangan diminum, tetapi asyik diamati dengan mikroskop.', 'setetes air|air kolam|protozoa|kehidupan di air'),
+  K('jaring', 'hidup', 'Jaring makanan', 'Energi berpindah dari cahaya ke ganggang, lalu ke pemakan ganggang, lalu ke pemangsa. Pengurai mengembalikan sisa menjadi bahan baru.', 'jaring makanan|rantai makanan|produsen|konsumen|pengurai'),
+  K('ganggang', 'hidup', 'Ganggang', 'Ganggang memasak dengan cahaya seperti tumbuhan. Plankton laut membuat kira-kira separuh oksigen baru di Bumi.', 'ganggang|alga|plankton'),
+  K('langitbiru', 'angkasa', 'Mengapa langit biru', 'Molekul udara menghamburkan cahaya biru jauh lebih kuat daripada merah, jadi biru datang dari segala arah. Di Bulan tidak ada udara, maka langitnya hitam walau siang.', 'langit biru|warna langit|langit berwarna|langit hitam'),
+  K('roket', 'angkasa', 'Bagaimana roket terbang', 'Roket menyemburkan gas panas ke bawah, lalu gas itu mendorong roket ke atas. Karena membawa oksigennya sendiri, roket tetap bisa menyala di ruang hampa.', 'roket terbang|roket|peluncuran'),
+  K('tardigrada', 'angkasa', 'Beruang air di angkasa', 'Pada 2007, beruang air dibawa ke orbit dan terkena ruang hampa selama 10 hari. Sebagian hidup lagi setelah diberi air di Bumi.', 'beruang air|tardigrada|tardigrade'),
+  K('fotosintesis', 'tumbuhan', 'Fotosintesis', 'Daun memakai cahaya, air, dan karbon dioksida untuk membuat gula, lalu melepas oksigen. Ini terjadi di dalam kloroplas.', 'fotosintesis|daun membuat makanan|tumbuhan makan'),
+  K('stomata', 'tumbuhan', 'Stomata', 'Stomata adalah mulut kecil di daun. Karbon dioksida masuk dan oksigen serta uap air keluar lewat sini. Dua sel penjaga membuka dan menutupnya.', 'stomata|mulut daun|pori daun'),
+  K('klorofil', 'tumbuhan', 'Klorofil', 'Klorofil menyerap cahaya merah dan biru serta memantulkan hijau. Untuk membuatnya, tanaman butuh nitrogen dan magnesium.', 'klorofil|daun hijau|kenapa daun hijau|warna hijau'),
+  K('vakuola', 'tumbuhan', 'Mengapa tanaman layu', 'Vakuola yang penuh air menekan dinding sel sehingga batang tegak. Kalau kekurangan air, vakuola mengempis dan daun terkulai.', 'layu|vakuola|terkulai|kenapa layu'),
+  K('xilem', 'tumbuhan', 'Xilem dan floem', 'Xilem membawa air dari akar ke daun. Floem membawa gula dari daun ke seluruh tubuh tanaman.', 'xilem|floem|pembuluh|pengangkut'),
+  K('pembatas', 'tumbuhan', 'Faktor pembatas', 'Laju fotosintesis ditentukan oleh bahan yang paling kurang. Menambah cahaya tidak menolong kalau karbon dioksidanya habis.', 'faktor pembatas|pembatas|bahan kurang'),
+  K('akar', 'tumbuhan', 'Bulu akar', 'Bulu akar adalah sel yang memanjang. Jumlahnya sangat banyak sehingga luas serapan air bertambah berkali-kali lipat.', 'bulu akar|akar'),
+  K('atom', 'kimia', 'Atom', 'Atom adalah butiran penyusun benda. Di tengahnya ada inti, dan elektron ada di sekelilingnya. Garis tengahnya sekitar 0,1 nanometer.', 'atom|elektron|proton|inti atom'),
+  K('molekul', 'kimia', 'Molekul', 'Molekul adalah dua atom atau lebih yang berikatan. Air, H₂O, terdiri atas satu oksigen dan dua hidrogen.', 'molekul|h2o|molekul air'),
+  K('ikatan', 'kimia', 'Ikatan', 'Dalam ikatan kovalen, atom berbagi elektron. Hidrogen membuat 1 ikatan, oksigen 2, nitrogen 3, karbon 4.', 'ikatan|kovalen|berbagi elektron|valensi'),
+  K('gaya', 'kimia', 'Tarik dan tolak antaratom', 'Dari jarak sedang, atom saling menarik lemah. Kalau terlalu dekat, mereka saling menolak kuat. Karena itu benda padat sulit dimampatkan.', 'saling menarik|saling menolak|tarik menarik|tolak menolak'),
+  K('suhu', 'kimia', 'Suhu', 'Suhu menunjukkan seberapa cepat partikel bergerak. Memanaskan berarti membuat atom dan molekul bergerak lebih cepat.', 'suhu|panas|dingin|temperatur'),
+  K('wujud', 'kimia', 'Padat, cair, gas', 'Pada benda padat, partikel bergetar di tempat. Pada cairan, partikel saling melewati. Pada gas, partikel beterbangan berjauhan.', 'padat|cair|gas|wujud|es|mencair'),
+  K('setara', 'kimia', 'Persamaan reaksi', 'Atom tidak hilang saat bereaksi, hanya berganti pasangan. Karena itu jumlah tiap atom di kiri dan kanan harus sama: 2H₂ + O₂ → 2H₂O.', 'persamaan reaksi|setara|penyetaraan|reaksi kimia'),
+  K('gula', 'kimia', 'Gula', 'Glukosa, C₆H₁₂O₆, menyimpan tenaga dari cahaya. Hampir semua makhluk hidup memakainya, dan aku juga!', 'gula|glukosa|energi zetta|dayamu'),
+  K('ph', 'kimia', 'Asam dan basa', 'Skala pH menunjukkan asam atau basa. Air murni 7, jeruk nipis sekitar 2, air sabun sekitar 9 sampai 10. Banyak tanaman suka tanah ber-pH 6 sampai 7.', 'asam|basa|ph'),
+  K('nitrogen', 'tanah', 'Nitrogen', 'Nitrogen mengisi 78% udara, tetapi ikatannya terlalu kuat untuk dibuka tumbuhan. Bakteri tertentu mengubahnya menjadi amonia yang bisa dipakai akar.', 'nitrogen|n2|pupuk|amonia'),
+  K('rhizobium', 'tanah', 'Rhizobium', 'Rhizobium tinggal di bintil akar kacang-kacangan. Tanaman memberi gula, bakteri memberi nitrogen. Kerja sama ini disebut simbiosis mutualisme.', 'rhizobium|bintil akar|kacang|simbiosis'),
+  K('mikoriza', 'tanah', 'Mikoriza', 'Mikoriza adalah kerja sama jamur dan akar. Benang jamur menjangkau air dan fosfor yang tidak terjangkau akar.', 'mikoriza|benang jamur|jamur akar'),
+  K('tanah', 'tanah', 'Tanah itu hidup', 'Satu sendok teh tanah subur bisa berisi ratusan juta sampai satu miliar bakteri. Mereka mengurai sisa dan memberi makan tanaman.', 'tanah|tanah subur|isi tanah|penghuni tanah'),
+  K('racun', 'tanah', 'Racun hama', 'Racun hama dibuat untuk menekan hama. Dosis berlebihan bisa ikut mengurangi makhluk yang menolong. Penggunaannya tugas orang dewasa, sesuai label. Anak-anak tidak boleh menyentuhnya.', 'racun|pestisida|racun hama|semprot'),
+  K('kompos', 'tanah', 'Kompos', 'Kompos adalah sisa sayur dan daun yang diurai mikroba. Ia memberi makan tanah dan membantu tanah menyimpan air.', 'kompos|sisa sayur|pupuk alami'),
+  K('hamabaik', 'tanah', 'Pengendali hama alami', 'Kepik, laba-laba, dan burung memakan hama. Menanam beragam bunga mengundang mereka datang.', 'kepik|hama|musuh alami|kutu daun'),
+  K('dua', 'mtk', 'Berlipat dua', 'Satu menjadi 2, 4, 8, 16. Setelah 10 kali berlipat dua hasilnya 1.024, dan setelah 20 kali lebih dari sejuta.', 'berlipat dua|kelipatan dua|lipat dua|membelah|eksponen'),
+  K('pangkat', 'mtk', 'Pangkat', 'Pangkat adalah perkalian berulang. 2⁵ = 2 × 2 × 2 × 2 × 2 = 32. Bilangan 10³ sama dengan 1.000.', 'pangkat|perpangkatan|dua pangkat'),
+  K('desimal', 'mtk', 'Bilangan desimal kecil', '0,1 artinya sepersepuluh, 0,01 seperseratus, 0,001 seperseribu. Mikrometer adalah 0,001 milimeter.', 'desimal|koma|seperseribu'),
+  K('pecahan', 'mtk', 'Pecahan', 'Pecahan adalah bagian dari keseluruhan. Setengah = 2/4 = 50%. Untuk menjumlahkan pecahan, samakan dulu penyebutnya.', 'pecahan|penyebut|setengah'),
+  K('persen', 'mtk', 'Persen', 'Persen berarti per seratus. 25% dari 80 sama dengan 20. Tanyakan saja "berapa 25% dari 80"!', 'persen'),
+  K('volume', 'mtk', 'Volume', 'Volume balok = panjang × lebar × tinggi. Volume bola = 4/3 × π × r³. Jari-jari 2 kali lebih besar membuat volumenya 8 kali lipat.', 'volume|balok|kubus|isi bola'),
+  K('grafik', 'mtk', 'Grafik pertumbuhan', 'Pertumbuhan berlipat dua tampak landai di awal lalu melonjak. Di alam, lonjakan itu berhenti saat makanan atau tempat habis.', 'grafik|pertumbuhan|kurva'),
+  K('bintang', 'angkasa', 'Atommu dari bintang', 'Hidrogen terbentuk sesaat setelah alam semesta lahir. Oksigen, karbon, dan nitrogen dibuat di dalam bintang, lalu tersebar saat bintang itu mati.', 'atom dari bintang|debu bintang|asal atom|bintang'),
+  K('airangkasa', 'angkasa', 'Air di stasiun antariksa', 'Tanpa terasa berat, tegangan permukaan menarik air menjadi bola yang melayang. Astronaut harus berhati-hati supaya tetesnya tidak masuk ke alat.', 'air di stasiun|air di angkasa|air melayang|bola air'),
+  K('mars', 'angkasa', 'Berkebun di Mars', 'Tanah Mars tidak punya mikroba penyubur dan mengandung garam perklorat yang beracun. Untuk berkebun di sana, kita perlu membawa air, udara, dan mikroba baik.', 'mars|kebun di mars|tanah mars'),
+  K('astrobiologi', 'angkasa', 'Mencari kehidupan', 'Kalau ada kehidupan di luar Bumi, kemungkinan besar yang pertama ditemukan berukuran mikro. Ilmuwan mencarinya di Mars dan di laut bawah es Europa.', 'alien|kehidupan di luar|astrobiologi|europa'),
+  K('matahari', 'angkasa', 'Matahari dan kebun', 'Cahaya Matahari butuh sekitar 8 menit 20 detik untuk tiba di daun. Tenaga di gula yang kamu makan berawal dari sana.', 'matahari|cahaya matahari|8 menit'),
+  K('jagat', 'angkasa', 'Dari atom ke jagat raya', 'Kalau atom diperbesar sampai sebesar jeruk, jeruknya akan sebesar Bumi. Manusia ada di antara dunia yang sangat kecil dan sangat besar.', 'jagat|alam semesta|sebesar bumi|galaksi')
+];
+
+const Q = (lv, q, a, w, y) => ({ lv, q, a, w, y });
+export const KUIS = [
+  Q(1, 'Apa yang membuat semut bisa berdiri di atas air?', 'Tegangan permukaan', ['Kaki magnet', 'Air yang membeku'], 'Molekul air saling menarik, membentuk permukaan seperti kulit.'),
+  Q(1, 'Alat apa yang dipakai untuk melihat sel?', 'Mikroskop', ['Teleskop', 'Termometer'], 'Teleskop untuk benda jauh, mikroskop untuk benda kecil.'),
+  Q(1, 'Mana yang paling kecil?', 'Atom', ['Bakteri', 'Semut'], 'Urutannya: semut, bakteri, lalu atom.'),
+  Q(1, 'Makhluk apa yang membuat tempe?', 'Kapang', ['Semut', 'Cacing'], 'Kapang Rhizopus mengikat biji kedelai.'),
+  Q(1, 'Apa yang dilepas daun saat berfotosintesis?', 'Oksigen', ['Asap', 'Garam'], 'Oksigen keluar lewat stomata.'),
+  Q(1, 'Bagian sel mana yang menangkap cahaya?', 'Kloroplas', ['Inti sel', 'Dinding sel'], 'Kloroplas berisi klorofil yang hijau.'),
+  Q(1, 'Satu bakteri membelah menjadi dua. Setelah 3 kali membelah ada berapa?', '8', ['6', '3'], '1, 2, 4, 8.'),
+  Q(1, 'Molekul air terdiri atas atom apa saja?', 'Hidrogen dan oksigen', ['Karbon dan besi', 'Emas dan oksigen'], 'H₂O: dua hidrogen dan satu oksigen.'),
+  Q(1, 'Mengapa kita mencuci tangan dengan sabun?', 'Sabun mengangkat minyak dan kuman', ['Supaya tangan harum saja', 'Sabun mengubah kuman jadi air'], 'Sabun mengikat minyak, lalu semuanya terbilas.'),
+  Q(1, 'Hewan mana yang memakan kutu daun?', 'Kepik', ['Kupu-kupu', 'Siput'], 'Kepik adalah pengendali hama alami.'),
+  Q(1, 'Bintang mana yang memberi cahaya untuk daun?', 'Matahari', ['Sirius', 'Bintang kutub'], 'Cahayanya tiba dalam sekitar 8 menit.'),
+  Q(1, 'Ada berapa milimeter dalam 1 sentimeter?', '10', ['100', '1.000'], '1 cm = 10 mm.'),
+  Q(2, 'Benda 0,05 mm tampak 20 mm di mikroskop. Berapa perbesarannya?', '400 kali', ['40 kali', '1.000 kali'], '20 : 0,05 = 400.'),
+  Q(2, 'Mengapa butiran kecil di air terus bergetar?', 'Ditabrak molekul air', ['Tertiup angin', 'Karena gempa kecil'], 'Itulah gerak Brown.'),
+  Q(2, 'Sebuah bakteri membelah tiap 20 menit. Dalam 1 jam, 1 bakteri menjadi berapa?', '8', ['3', '6'], '60 : 20 = 3 kali membelah, 2 × 2 × 2 = 8.'),
+  Q(2, 'Gas apa yang paling banyak di udara?', 'Nitrogen', ['Oksigen', 'Karbon dioksida'], 'Nitrogen 78%, oksigen 21%.'),
+  Q(2, 'Bagian mana yang dimiliki sel tumbuhan tetapi tidak dimiliki sel hewan?', 'Dinding sel', ['Inti sel', 'Mitokondria'], 'Dinding sel membuat batang bisa tegak.'),
+  Q(2, 'Lewat mana karbon dioksida masuk ke daun?', 'Stomata', ['Bunga', 'Xilem'], 'Stomata kebanyakan ada di sisi bawah daun.'),
+  Q(2, 'Kubus bersisi 3 cm punya volume berapa kali kubus bersisi 1 cm?', '27 kali', ['9 kali', '3 kali'], '3 × 3 × 3 = 27.'),
+  Q(2, 'Atom karbon membuat paling banyak berapa ikatan?', '4', ['1', '2'], 'Contohnya metana, CH₄.'),
+  Q(2, 'Apa bentuk air yang melayang di stasiun antariksa?', 'Bola', ['Kubus', 'Lembaran'], 'Tegangan permukaan menariknya ke bentuk paling ringkas.'),
+  Q(2, 'Di mana oksigen dan karbon di tubuhmu dibuat?', 'Di dalam bintang', ['Di dasar laut', 'Di awan'], 'Bintang melebur atom ringan menjadi atom berat.'),
+  Q(2, 'Makhluk mikro mana yang pernah selamat dari ruang hampa?', 'Beruang air', ['Kutu air', 'Kepik'], 'Percobaannya dilakukan di orbit pada 2007.'),
+  Q(2, '0,005 mm sama dengan berapa mikrometer?', '5', ['50', '0,5'], '1 mm = 1.000 mikrometer, jadi 0,005 × 1.000 = 5.'),
+  Q(3, 'Sebuah cawan penuh bakteri pada jam ke-24. Mereka berlipat dua tiap jam. Kapan cawan itu setengah penuh?', 'Jam ke-23', ['Jam ke-12', 'Jam ke-20'], 'Satu jam sebelum penuh, isinya setengah.'),
+  Q(3, 'Berapa kali membelah supaya 1 bakteri menjadi lebih dari 1.000?', '10 kali', ['20 kali', '500 kali'], '2 pangkat 10 = 1.024.'),
+  Q(3, 'Lengkapi: 2H₂ + O₂ → ... H₂O', '2', ['1', '4'], 'Di kiri ada 4 H dan 2 O, jadi perlu 2 molekul air.'),
+  Q(3, 'Kalau jari-jari tetesan menjadi 2 kali, volumenya menjadi berapa kali?', '8 kali', ['2 kali', '4 kali'], 'Volume mengikuti pangkat tiga.'),
+  Q(3, 'Mengapa tumbuhan tidak bisa langsung memakai nitrogen di udara?', 'Ikatannya terlalu kuat', ['Jumlahnya terlalu sedikit', 'Warnanya bening'], 'N₂ punya ikatan rangkap tiga.'),
+  Q(3, 'Cahaya sudah terang, tetapi fotosintesis lambat karena CO₂ sedikit. CO₂ disebut apa?', 'Faktor pembatas', ['Pengurai', 'Pewarna'], 'Laju ditentukan bahan yang paling kurang.'),
+  Q(3, 'Mengapa bakteri memakai ekor berputar, bukan dayung biasa?', 'Di air kental, gerak bolak-balik saling membatalkan', ['Supaya tidak basah', 'Karena dayung terlalu mahal'], 'Pada bilangan Reynolds kecil, ulir yang berputar tetap menghasilkan dorongan.'),
+  Q(3, 'Apa bahaya garam perklorat di tanah Mars?', 'Beracun bagi manusia', ['Membuat tanah terbakar sendiri', 'Membuat robot berkarat'], 'Tanahnya harus dibersihkan sebelum dipakai berkebun.'),
+  Q(3, 'Sel 0,02 mm digambar dengan perbesaran 1.000 kali. Berapa ukuran gambarnya?', '20 mm', ['2 mm', '200 mm'], '0,02 × 1.000 = 20.'),
+  Q(3, 'Berapa molekul CO₂ untuk membuat satu glukosa, C₆H₁₂O₆?', '6', ['1', '12'], 'Glukosa punya 6 karbon, dan tiap CO₂ menyumbang satu.')
+];
+
+/** Penjelasan akhir misi. AI: dinilai JEV. Tanpa AI: pilihan. */
+export const JELASKAN = [
+  { q: 'Mengapa semut bisa berjalan di atas air?', kunci: 'Molekul air di permukaan saling menarik sehingga permukaannya seperti kulit yang menahan tubuh ringan semut.', p: ['Karena molekul air saling menarik dan menahan tubuhnya yang ringan', 'Karena semut bisa berenang sangat cepat', 'Karena air di dapur lebih keras'] },
+  { q: 'Apa arti perbesaran 400 kali?', kunci: 'Gambar yang terlihat 400 kali lebih besar daripada ukuran aslinya. Perbesaran adalah ukuran gambar dibagi ukuran asli.', p: ['Gambarnya 400 kali ukuran asli', 'Bendanya tumbuh 400 kali', 'Mikroskopnya berisi 400 lensa'] },
+  { q: 'Apa yang terjadi kalau ganggang di air kolam hilang?', kunci: 'Hewan pemakan ganggang kehilangan makanan, lalu pemangsanya juga kelaparan, dan oksigen berkurang. Jaring makanan terganggu.', p: ['Pemakannya lapar, lalu pemangsanya ikut lapar', 'Tidak ada yang berubah', 'Airnya berubah menjadi tanah'] },
+  { q: 'Mengapa daun menjadi layu?', kunci: 'Vakuola kekurangan air sehingga mengempis dan tidak menekan dinding sel, jadi sel tidak kencang dan daun terkulai.', p: ['Vakuola kekurangan air, sel tidak kencang lagi', 'Inti selnya tertidur', 'Dinding selnya mencair'] },
+  { q: 'Bagaimana daun membuat makanannya?', kunci: 'Kloroplas memakai cahaya untuk mengubah air dan karbon dioksida menjadi gula dan melepas oksigen.', p: ['Cahaya, air, dan karbon dioksida diubah menjadi gula', 'Akar memakan tanah lalu mengirimnya ke daun', 'Daun mengisap gula dari udara'] },
+  { q: 'Mengapa satu oksigen berikatan dengan dua hidrogen?', kunci: 'Oksigen bisa membuat dua ikatan sedangkan hidrogen hanya satu, jadi oksigen butuh dua hidrogen supaya lengkap.', p: ['Oksigen punya dua tempat ikatan, hidrogen hanya satu', 'Karena oksigen lebih merah', 'Karena hidrogen selalu berjumlah genap di alam'] },
+  { q: 'Mengapa jumlah bakteri bisa melonjak?', kunci: 'Setiap bakteri membelah menjadi dua, jadi jumlahnya berlipat dua terus menerus: 1, 2, 4, 8, 16, makin lama makin cepat bertambah.', p: ['Setiap kali membelah, jumlahnya berlipat dua', 'Setiap kali membelah, jumlahnya bertambah satu', 'Bakteri datang dari udara setiap jam'] },
+  { q: 'Mengapa terlalu banyak racun hama justru membuat kebun layu?', kunci: 'Racun berlebihan ikut membunuh mikroba baik di tanah yang memberi nitrogen dan air bagi akar, jadi tanaman kekurangan makanan.', p: ['Mikroba baik yang memberi makan akar ikut hilang', 'Racunnya menutupi cahaya Matahari', 'Tanamannya menjadi terlalu kenyang'] }
+];
+export const SEDERHANA = [
+  ['Meja dapur bisa dilintasi dalam belasan detik', 'Bagi semut 5 mm, meja 2 meter setara lapangan sekitar 560 meter bagi kita'], ['Nenek Sari tampak 50 kali tinggi badanmu', 'Seharusnya sekitar 300 kali'],
+  ['Amuba, kutu air, dan sel tampak berukuran mirip', 'Kutu air 2 mm bisa 40 kali lebih panjang daripada Euglena'], ['Makhluk mikro dan atom bisa berbicara', 'Tidak. Mereka hidup atau bereaksi tanpa pikiran seperti kita'],
+  ['Atom berwarna dan licin', 'Atom tidak berwarna. Warna di sini mengikuti model yang dipakai ilmuwan'], ['Atom bisa dipegang dan dirakit satu per satu', 'Reaksi terjadi pada triliunan molekul sekaligus, dan sebagian butuh panas atau katalis'],
+  ['Tubuhmu bisa mengecil', 'Atom tidak bisa dikecilkan, jadi mesin pengecil hanya khayalan'], ['Rhizobium menolong semua tanaman kebun', 'Rhizobium terutama tinggal di akar kacang-kacangan, lalu nitrogennya menyuburkan tanah'],
+  ['Kebun pulih dalam sehari', 'Memulihkan tanah butuh berbulan-bulan sampai bertahun-tahun'], ['Bakteri berlipat dua tanpa henti', 'Pertumbuhannya melambat saat makanan atau tempat habis']
+];
+export const GELAR = ['Pengamat Baru', 'Pejalan Air', 'Pembaca Skala', 'Penyelam Tetes', 'Sahabat Sel', 'Juru Masak Cahaya', 'Perakit Atom', 'Penghitung Lipat Dua', 'Penjaga Tanah', 'Ahli Dunia Mikro'];
