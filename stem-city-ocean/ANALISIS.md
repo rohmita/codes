@@ -65,6 +65,8 @@ Akibatnya pada rancangan:
 
 ### Dua pilihan di awal
 
+Berkas terbaru `STEM-City-OCEAN-v2.html`: **tanpa AI adalah bawaan**, dan mode AI JEV dibuka dengan kode akses. `index.html` adalah versi pertama.
+
 | | Dengan AI | Tanpa AI |
 |---|---|---|
 | Bicara dengan Zetta | Kalimat bebas, ketik atau suara | Menu Zetta: tombol kemampuan |
@@ -73,7 +75,9 @@ Akibatnya pada rancangan:
 | Penjelasan ilmiah | Tulis sendiri, dinilai | Pilih penjelasan terbaik |
 | Internet | Perlu | Tidak ada permintaan jaringan sama sekali |
 
-Keduanya bisa menamatkan semua misi, dan bisa ditukar di Pengaturan.
+Keduanya bisa menamatkan semua misi, dan bisa ditukar di Pengaturan. Menyalakan AI selalu meminta kode; mematikannya mencabut izin.
+
+Kode akses adalah **pagar untuk anak, bukan pengaman**. Yang tersimpan di berkas hanya sidiknya, tetapi pemeriksaannya terjadi di peramban, jadi orang yang paham pemrograman bisa melewatinya. Pengaman sungguhan harus dipasang di server JEV (token).
 
 ## 5. Keselamatan anak
 
@@ -90,14 +94,16 @@ Keduanya bisa menamatkan semua misi, dan bisa ditukar di Pengaturan.
 
 ## 7. Teknik
 
-Satu file HTML, tanpa unduhan (three.js dan huruf tertanam). Semua model dan suara dibuat kode. Kemajuan disimpan di `localStorage` kunci `stemcity3-ocean`.
+Satu file HTML, tanpa unduhan (three.js dan huruf tertanam). Semua model dan suara dibuat kode. Kemajuan disimpan di `localStorage` kunci `stemcity3-ocean-v2` (versi pertama: `stemcity3-ocean`).
 `npm install`, lalu `npm run build`. Uji: `npm test`.
 
 ## 8. Yang diuji, dan yang belum
 
 `npm test` menjalankan pemain otomatis di Chromium dengan waktu game yang dipercepat. Ia menyetir, menekan tombol, dan menjawab teka-teki lewat antarmuka yang sama dengan pemain:
 
-- kedelapan misi sampai penutup, tanpa AI, dan tanpa satu pun permintaan jaringan;
+- kedelapan misi dari layar pembuka sampai penutup dalam satu permainan, tanpa AI, dengan internet diputus;
+- semua pilihan di Menu Zetta dan pertanyaan warga di mode tanpa AI;
+- kode akses: kosong, salah, dan simpanan yang diubah tangan ditolak (kode benar diuji bila `KODE_AI` diberikan);
 - 35 kemampuan Zetta;
 - mode AI dengan JEV tiruan: yakin, ragu, gagal, dan HTTP 429, serta penyamaran email dan nomor telepon;
 - layar sentuh mendatar, simpan dan muat ulang, serta `localStorage` yang diblokir.

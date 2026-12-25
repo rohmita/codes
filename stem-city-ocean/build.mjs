@@ -1,4 +1,6 @@
-// Membuat satu index.html luring: three.js, huruf, gaya, dan kode tertanam.
+// index.html adalah versi pertama dan sengaja tidak disentuh lagi.
+const HASIL = 'STEM-City-OCEAN-v2.html';
+// Membuat satu berkas HTML luring: three.js, huruf, gaya, dan kode tertanam.
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
 const res = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020', legalComments: 'none' });
@@ -9,5 +11,5 @@ const fonts = [['Baloo 2', 700, 'baloo-2/files/baloo-2-latin-700-normal'], ['Bal
 const html = readFileSync('src/template.html', 'utf8')
   .replace('/*__CSS__*/', () => fonts + '\n' + readFileSync('src/style.css', 'utf8'))
   .replace('/*__APP__*/', () => js);
-writeFileSync('index.html', html);
-console.log('index.html', (html.length / 1024).toFixed(0) + ' KB');
+writeFileSync(HASIL, html);
+console.log(HASIL, (html.length / 1024).toFixed(0) + ' KB');
