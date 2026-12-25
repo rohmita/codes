@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taraka STEM Arcade</title>
+<meta name="claude:search" content="Landing page for a 3D educational game hub. Four low-poly dioramas (City, Ocean, Sky, Jungle) sit in front of a giant hanging STEM wordmark; scrolling lifts each one into a labelled layer diagram, then into a rotating ring of game cards. Visitors drag to orbit, filter games by subject or world, and open a launch window with controls and game details.">
+<style>
+/*__FONTS__*/
+:root{color-scheme:light;--ink:#fff;--key:#ffb02e;--keyInk:#22282e;--panel:#46525e;--wall:#74828f;--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 16px/1.45 "Wix Madefor Text",system-ui,sans-serif;overflow-x:clip;transition:color .8s,background-color .8s;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0}ul{list-style:none}
+h1,h2,dialog h2{font-family:"Gasoek One","Arial Black",sans-serif;font-weight:400;line-height:1.05;text-wrap:balance}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:12px}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline-offset:-6px}
+canvas#c.drag{cursor:grabbing}canvas#c.hit{cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+nav{position:fixed;z-index:4;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:14px clamp(16px,3vw,40px);pointer-events:none}
+nav>*{pointer-events:auto}
+nav .brand{margin-right:auto;display:flex;align-items:center;gap:10px;font-weight:750;text-decoration:none;min-height:44px;padding-block:6px}
+nav svg{width:30px;height:30px}
+nav a{background:var(--panel);border-radius:12px;padding:10px 14px;transition:background-color .5s,color .5s}nav a:not(.brand){text-decoration:none;font-weight:650}
+nav a:not(.brand):hover{background:color-mix(in srgb,var(--panel),var(--ink) 14%)}nav a[aria-current]{background:var(--ink);color:var(--panel)}
+
+.stage{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;visibility:hidden}
+.stage.on{visibility:visible}.stage.on .hit{pointer-events:auto}
+#track{height:560vh;position:relative;pointer-events:none}#track i{position:absolute;width:1px;height:1px}
+#hero header{position:absolute;left:clamp(16px,3vw,40px);bottom:clamp(20px,4vh,40px);max-width:26rem}#hero p{max-width:21rem}
+#hero h1{font-size:clamp(32px,3.1vw,48px);margin-bottom:10px}
+#layers h2{position:absolute;top:84px;left:clamp(16px,3vw,40px);max-width:11em;font-size:clamp(24px,2.7vw,38px)}
+
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.key{border:0;cursor:pointer;min-height:44px;padding:10px 16px 11px;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:650;line-height:1.3;white-space:nowrap;
+ box-shadow:0 4px 0 color-mix(in srgb,var(--panel),#000 28%);transition:background-color .5s,color .5s,transform .12s,box-shadow .12s}
+.key:hover{background:color-mix(in srgb,var(--panel),var(--ink) 14%)}
+.key:active,.key[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--panel),#000 28%)}
+.key[aria-pressed=true],.key.go{background:var(--key);color:var(--keyInk)}
+.key.go{box-shadow:0 4px 0 color-mix(in srgb,var(--key),#000 30%)}.key.go:hover{background:color-mix(in srgb,var(--key),#fff 14%)}.key.go:active{box-shadow:0 1px 0 color-mix(in srgb,var(--key),#000 30%)}
+#dock{position:fixed;z-index:3;right:clamp(16px,3vw,40px);bottom:clamp(20px,4vh,40px);transition:opacity .3s,visibility .3s}
+.off{opacity:0!important;visibility:hidden}
+
+.lab{position:absolute;top:0;left:0;width:15.5rem;will-change:transform}
+.lab p{text-wrap:balance}.lab h3{font-size:20px;font-weight:750;line-height:1.2}
+.lab.l{text-align:right}
+#wires{position:absolute;inset:0;width:100%;height:100%}#wires path{fill:none;stroke:var(--ink);stroke-width:1.75}#wires circle{fill:var(--ink)}
+
+#ring .bar{position:absolute;left:0;right:0;bottom:clamp(14px,3vh,30px);display:grid;gap:12px;justify-items:center}
+.row{display:flex;gap:8px;max-width:100%;overflow-x:auto;padding:3px 16px 7px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}.row .key{flex:none}
+#ring .turn{position:absolute;top:46%;width:52px;height:52px;padding:0;display:grid;place-items:center}
+.turn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#prev{left:clamp(12px,3vw,40px)}#next{right:clamp(12px,3vw,40px)}
+[hidden]{display:none!important}
+#none{position:absolute;top:54%;left:50%;translate:-50% 0;text-align:center;width:min(22rem,90vw)}#none p{font-size:20px;margin-bottom:14px}
+#leave{position:fixed;z-index:5;left:50%;translate:-50% 0;bottom:clamp(20px,4vh,40px)}
+
+dialog{border:0;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:22px;background:#fffdf8;color:#1f2a2e;overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 80px #0006}
+dialog::backdrop{background:color-mix(in srgb,var(--panel),transparent 25%)}
+dialog[open]{animation:pop .4s var(--e)}@keyframes pop{from{transform:translateY(28px) scale(.96);opacity:0}}
+#box{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+#pic{width:100%;height:100%;min-height:200px;object-fit:cover;display:block;background:var(--wall)}
+#info{padding:30px 30px 26px;display:grid;gap:18px;align-content:start}
+#info h2{font-size:38px;padding-right:48px}#info h3{font-size:16px;font-weight:750;margin-bottom:8px}
+#info dl.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+dl.meta dt{font-size:14px;color:#56646a}dl.meta dd{font-weight:700}
+dl.ctl{display:grid;gap:8px}dl.ctl div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);align-items:center;gap:12px}
+kbd{display:inline-block;font:650 15px/1 "Wix Madefor Text",sans-serif;padding:8px 10px;margin-right:5px;border-radius:8px;background:#ebe7dc;box-shadow:0 3px 0 #c9c3b3}
+#close{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;border-radius:12px;background:#ebe7dc;box-shadow:0 3px 0 #c9c3b3;cursor:pointer;display:grid;place-items:center}
+#close svg{width:18px;height:18px;stroke:#1f2a2e;stroke-width:3;stroke-linecap:round}
+#start{font-size:18px;padding:13px 22px 14px;text-align:center;text-decoration:none;justify-self:start}
+#note{font-size:14px;color:#56646a}
+details summary{cursor:pointer;font-weight:650;min-height:32px}
+details pre{margin:6px 0 0;padding:14px;border-radius:12px;background:#ebe7dc;font:13px/1.5 ui-monospace,Menlo,monospace;overflow:auto;max-height:220px}
+
+footer{position:relative;z-index:3;background:var(--panel);transition:background-color .8s;padding:44px clamp(16px,3vw,40px) 40px;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between}
+footer p{max-width:30rem}footer b{display:block;font:400 30px/1.1 "Gasoek One","Arial Black",sans-serif;margin-bottom:8px}
+footer a{font-weight:700;text-underline-offset:4px;display:inline-block;padding:10px 0}
+#fail{display:none;position:relative;z-index:3;padding:110px 16px 40px;max-width:46rem;margin:auto}
+.nogl #fail{display:block}.nogl :is(.stage,#dock,#c,#track){display:none}
+.nogl #fail ul{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+
+@media(max-width:760px){
+ nav a:not(.brand){padding:10px}nav .w{display:none}
+ #hero header{bottom:92px;max-width:none;right:16px}#hero h1{font-size:34px;max-width:8em}
+ #dock{left:16px;right:16px;bottom:20px;flex-wrap:nowrap;gap:6px}#dock .key{flex:1;padding-inline:4px}
+ #layers h2{top:70px;right:16px;font-size:24px;max-width:none}
+ .lab{width:auto;right:16px;text-align:left!important}.lab p{text-wrap:balance}.lab h3{font-size:17px}.lab p{font-size:15px;line-height:1.3}
+ .row{width:100%}#ring .turn{top:auto;bottom:160px}
+ #box{grid-template-columns:minmax(0,1fr)}#pic{height:180px;min-height:0}#info{padding:22px 20px}#info h2{font-size:32px;padding-right:0}
+ dl.ctl div{grid-template-columns:7.5rem minmax(0,1fr)}
+}
+@media(max-height:620px) and (min-width:761px){#hero h1{font-size:30px}#layers h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" role="img" aria-label="3D diorama. Drag or use the left and right arrow keys to turn it."></canvas>
+<nav aria-label="Main">
+ <a class="brand" href="#worlds"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 1 28 8 15 15 2 8Z" fill="var(--key)"/><path d="M2 12.5 15 19.5 28 12.5v3L15 22.5 2 15.500Z" fill="currentColor"/><path d="M2 19.500 15 26.500 28 19.500v3L15 29.500 2 22.500Z" fill="currentColor" opacity=".6"/></svg>Taraka</a>
+ <a class="w" href="#worlds">Worlds</a><a href="#layers-at">Layers</a><a href="#games">Games</a>
+</nav>
+
+<main>
+<div id="track"><i id="worlds" style="top:0"></i><i id="layers-at"></i><i id="games"></i></div>
+<section class="stage" id="hero" aria-label="Worlds">
+ <header><h1>Taraka STEM Arcade</h1><p>Four small worlds you learn by playing. Drag to turn one, scroll to lift it apart.</p></header>
+</section>
+<section class="stage" id="layers" aria-label="What each world teaches">
+ <h2 id="topic"></h2><svg id="wires" aria-hidden="true"></svg><div id="labs"></div>
+</section>
+<section class="stage" id="ring" aria-label="Games">
+ <button class="key turn hit" id="prev" aria-label="Previous game"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+ <button class="key turn hit" id="next" aria-label="Next game"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+ <div id="none" class="hit" hidden><p>No games match both filters yet.</p><button class="key go" id="reset">Show all games</button></div>
+ <ul class="sr" id="list"></ul><p class="sr" id="live" aria-live="polite"></p>
+ <div class="bar"><div class="row hit" id="fw" role="group" aria-label="Filter by world"></div><div class="row hit" id="fs" role="group" aria-label="Filter by subject"></div></div>
+</section>
+<div class="keys" id="dock" role="group" aria-label="Choose a world"></div>
+<button class="key go off" id="leave">Back to the arcade</button>
+<section id="fail"><h2>Taraka STEM Arcade</h2><p>The 3D scene needs WebGL, which this browser has turned off. The games are listed here.</p><ul></ul></section>
+</main>
+<footer><p><b>Taraka STEM Arcade</b>Games for grades 3 to 10 in physics, engineering, computing, math, biology and earth science. The game list is sample data until the builds are linked.</p><a href="https://taraka.id/">Visit taraka.id</a></footer>
+
+<dialog id="dlg" aria-labelledby="gt"><div id="box"><img id="pic" alt=""><div id="info">
+ <h2 id="gt"></h2><p id="gb"></p><dl class="meta" id="gm"></dl>
+ <div><h3>Controls</h3><dl class="ctl" id="gc"></dl></div>
+ <a class="key go" id="start" href="#"></a><p id="note"></p>
+ <details><summary>Game data (JSON)</summary><pre id="gj" tabindex="0"></pre></details>
+</div></div><button id="close" aria-label="Close"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3 3 15"/></svg></button></dialog>
+
+<script type="application/json" id="data">/*__GAMES__*/</script>
+<script type="module">/*__APP__*/</script>
+</body>
+</html>

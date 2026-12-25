@@ -1,0 +1,516 @@
+[
+  {
+    "id": "green-wave",
+    "title": "Green Wave",
+    "world": "city",
+    "subject": "Engineering",
+    "grades": "4–6",
+    "minutes": 15,
+    "players": "1",
+    "blurb": "Time the lights so every car meets green.",
+    "learn": [
+      "Traffic flow",
+      "Signal timing",
+      "Averages"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Click"
+        ],
+        "action": "Switch a signal"
+      },
+      {
+        "keys": [
+          "Space"
+        ],
+        "action": "Start rush hour"
+      },
+      {
+        "keys": [
+          "R"
+        ],
+        "action": "Reset the street"
+      }
+    ],
+    "shot": {
+      "yaw": 0.55,
+      "pitch": 0.75,
+      "zoom": 0.62,
+      "y": 1.2
+    },
+    "url": ""
+  },
+  {
+    "id": "ballast",
+    "title": "Ballast",
+    "world": "ocean",
+    "subject": "Physics",
+    "grades": "5–8",
+    "minutes": 20,
+    "players": "1–2",
+    "blurb": "Load the hull until it floats level.",
+    "learn": [
+      "Buoyancy",
+      "Density",
+      "Balance"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Drag"
+        ],
+        "action": "Move cargo"
+      },
+      {
+        "keys": [
+          "Q",
+          "E"
+        ],
+        "action": "Pump water in or out"
+      },
+      {
+        "keys": [
+          "R"
+        ],
+        "action": "Empty the hull"
+      }
+    ],
+    "shot": {
+      "yaw": 0.4,
+      "pitch": 0.24,
+      "zoom": 0.55,
+      "y": 4.1
+    },
+    "url": ""
+  },
+  {
+    "id": "lift-lab",
+    "title": "Lift Lab",
+    "world": "sky",
+    "subject": "Engineering",
+    "grades": "6–9",
+    "minutes": 25,
+    "players": "1",
+    "blurb": "Shape a wing, then find its stall angle.",
+    "learn": [
+      "Lift and drag",
+      "Angle of attack",
+      "Fair tests"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "W",
+          "S"
+        ],
+        "action": "Pitch the nose"
+      },
+      {
+        "keys": [
+          "A",
+          "D"
+        ],
+        "action": "Bank left or right"
+      },
+      {
+        "keys": [
+          "Shift"
+        ],
+        "action": "Add thrust"
+      }
+    ],
+    "shot": {
+      "yaw": 1.2,
+      "pitch": 0.3,
+      "zoom": 0.5,
+      "y": 3.7
+    },
+    "url": ""
+  },
+  {
+    "id": "leaf-works",
+    "title": "Leaf Works",
+    "world": "jungle",
+    "subject": "Biology",
+    "grades": "4–7",
+    "minutes": 15,
+    "players": "1",
+    "blurb": "Run a leaf on light, water and air.",
+    "learn": [
+      "Photosynthesis",
+      "Inputs and outputs",
+      "Energy"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Drag"
+        ],
+        "action": "Turn the leaf"
+      },
+      {
+        "keys": [
+          "1",
+          "2",
+          "3"
+        ],
+        "action": "Open light, water, air"
+      },
+      {
+        "keys": [
+          "Space"
+        ],
+        "action": "Make sugar"
+      }
+    ],
+    "shot": {
+      "yaw": 0.3,
+      "pitch": 0.55,
+      "zoom": 0.5,
+      "y": 4
+    },
+    "url": ""
+  },
+  {
+    "id": "crane-shift",
+    "title": "Crane Shift",
+    "world": "city",
+    "subject": "Physics",
+    "grades": "5–8",
+    "minutes": 20,
+    "players": "1",
+    "blurb": "Lift the beam without tipping the crane.",
+    "learn": [
+      "Levers",
+      "Torque",
+      "Balance"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "A",
+          "D"
+        ],
+        "action": "Swing the jib"
+      },
+      {
+        "keys": [
+          "W",
+          "S"
+        ],
+        "action": "Move the trolley"
+      },
+      {
+        "keys": [
+          "Space"
+        ],
+        "action": "Grab or drop"
+      }
+    ],
+    "shot": {
+      "yaw": 0.95,
+      "pitch": 0.14,
+      "zoom": 0.6,
+      "y": 3.8
+    },
+    "url": ""
+  },
+  {
+    "id": "echo-deep",
+    "title": "Echo Deep",
+    "world": "ocean",
+    "subject": "Math",
+    "grades": "6–9",
+    "minutes": 20,
+    "players": "1",
+    "blurb": "Map the seabed from echo times.",
+    "learn": [
+      "Sonar",
+      "Speed, distance, time",
+      "Graphs"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Space"
+        ],
+        "action": "Send a ping"
+      },
+      {
+        "keys": [
+          "Arrows"
+        ],
+        "action": "Steer the sub"
+      },
+      {
+        "keys": [
+          "M"
+        ],
+        "action": "Mark the map"
+      }
+    ],
+    "shot": {
+      "yaw": 0.6,
+      "pitch": 0.12,
+      "zoom": 0.5,
+      "y": 1.8
+    },
+    "url": ""
+  },
+  {
+    "id": "cloud-kitchen",
+    "title": "Cloud Kitchen",
+    "world": "sky",
+    "subject": "Earth science",
+    "grades": "3–5",
+    "minutes": 10,
+    "players": "1–2",
+    "blurb": "Mix warm air and vapor to make rain.",
+    "learn": [
+      "Condensation",
+      "Air temperature",
+      "Water cycle"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Drag"
+        ],
+        "action": "Add heat or vapor"
+      },
+      {
+        "keys": [
+          "Click"
+        ],
+        "action": "Pop a cloud"
+      },
+      {
+        "keys": [
+          "R"
+        ],
+        "action": "Clear the sky"
+      }
+    ],
+    "shot": {
+      "yaw": 2.2,
+      "pitch": 0.35,
+      "zoom": 0.6,
+      "y": 2.2
+    },
+    "url": ""
+  },
+  {
+    "id": "canopy-chain",
+    "title": "Canopy Chain",
+    "world": "jungle",
+    "subject": "Biology",
+    "grades": "3–6",
+    "minutes": 15,
+    "players": "1–4",
+    "blurb": "Keep every animal in the forest fed.",
+    "learn": [
+      "Food webs",
+      "Producers and consumers",
+      "Balance"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Drag"
+        ],
+        "action": "Link two species"
+      },
+      {
+        "keys": [
+          "Click"
+        ],
+        "action": "Inspect an animal"
+      },
+      {
+        "keys": [
+          "Space"
+        ],
+        "action": "Skip a season"
+      }
+    ],
+    "shot": {
+      "yaw": 0.1,
+      "pitch": 0.35,
+      "zoom": 0.6,
+      "y": 2
+    },
+    "url": ""
+  },
+  {
+    "id": "metro-loop",
+    "title": "Metro Loop",
+    "world": "city",
+    "subject": "Computing",
+    "grades": "6–9",
+    "minutes": 25,
+    "players": "1",
+    "blurb": "Plan routes that move the most people.",
+    "learn": [
+      "Shortest paths",
+      "Networks",
+      "Capacity"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Drag"
+        ],
+        "action": "Draw a line"
+      },
+      {
+        "keys": [
+          "Click"
+        ],
+        "action": "Add a train"
+      },
+      {
+        "keys": [
+          "Z"
+        ],
+        "action": "Undo"
+      }
+    ],
+    "shot": {
+      "yaw": 0.0,
+      "pitch": 0.2,
+      "zoom": 0.6,
+      "y": 1
+    },
+    "url": ""
+  },
+  {
+    "id": "reef-keeper",
+    "title": "Reef Keeper",
+    "world": "ocean",
+    "subject": "Biology",
+    "grades": "3–5",
+    "minutes": 15,
+    "players": "1–2",
+    "blurb": "Bring a pale reef back to color.",
+    "learn": [
+      "Habitats",
+      "Symbiosis",
+      "Water temperature"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Click"
+        ],
+        "action": "Plant coral"
+      },
+      {
+        "keys": [
+          "Drag"
+        ],
+        "action": "Guide the fish"
+      },
+      {
+        "keys": [
+          "Space"
+        ],
+        "action": "Next season"
+      }
+    ],
+    "shot": {
+      "yaw": -0.85,
+      "pitch": 0.4,
+      "zoom": 0.42,
+      "y": 0.9
+    },
+    "url": ""
+  },
+  {
+    "id": "crosswind",
+    "title": "Crosswind",
+    "world": "sky",
+    "subject": "Math",
+    "grades": "7–10",
+    "minutes": 20,
+    "players": "1",
+    "blurb": "Add vectors to land in a side wind.",
+    "learn": [
+      "Vectors",
+      "Angles",
+      "Estimation"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "A",
+          "D"
+        ],
+        "action": "Set heading"
+      },
+      {
+        "keys": [
+          "W",
+          "S"
+        ],
+        "action": "Set speed"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "Fly the plan"
+      }
+    ],
+    "shot": {
+      "yaw": 3.6,
+      "pitch": 0.5,
+      "zoom": 0.72,
+      "y": 2.8
+    },
+    "url": ""
+  },
+  {
+    "id": "rain-engine",
+    "title": "Rain Engine",
+    "world": "jungle",
+    "subject": "Earth science",
+    "grades": "5–8",
+    "minutes": 20,
+    "players": "1",
+    "blurb": "See how a forest makes its own rain.",
+    "learn": [
+      "Transpiration",
+      "Water cycle",
+      "Climate"
+    ],
+    "controls": [
+      {
+        "keys": [
+          "Drag"
+        ],
+        "action": "Plant trees"
+      },
+      {
+        "keys": [
+          "Q",
+          "E"
+        ],
+        "action": "Change the season"
+      },
+      {
+        "keys": [
+          "Space"
+        ],
+        "action": "Run the weather"
+      }
+    ],
+    "shot": {
+      "yaw": 1.0,
+      "pitch": 0.28,
+      "zoom": 0.62,
+      "y": 2.4
+    },
+    "url": ""
+  }
+]
