@@ -1,0 +1,15 @@
+{
+  "name": "stem-city-5-outer-space",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/lexend": "^5.3.1",
+    "esbuild": "^0.24.2",
+    "three": "^0.169.0"
+  }
+}

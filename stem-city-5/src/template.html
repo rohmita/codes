@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>STEM City 5: Outer Space</title>
+<meta name="description" content="Petualangan 3D menjelajah tata surya bersama Raka, Dina, dan robot Zetta. Belajar STEM antariksa sambil bermain.">
+<meta name="author" content="@mtamim">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+/*__FONTS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Dunia permainan 3D"></canvas>
+<div id="speed"></div>
+<div id="hud" hidden>
+  <section id="misi" class="card" aria-live="polite"><h2 id="mT"></h2><p id="mS"></p><div id="pesan" title="35 titik pesan"></div><div id="lv"><span id="lvT"></span><i><b id="lvB"></b></i></div></section>
+  <div id="kanan"><canvas id="mini" width="240" height="240" role="button" aria-label="Buka peta" tabindex="0"></canvas><div class="tb"><button id="bPeta" aria-label="Peta tata surya"></button><button id="bJur" aria-label="Jurnal"></button><button id="bSet" aria-label="Pengaturan"></button></div>
+    <div id="alat" class="card"><div class="gr"><b id="gV"></b><span id="gT"></span></div><div class="lt"><span>Cahaya</span><i><b id="ltB"></b></i><b id="ltV"></b></div></div></div>
+  <div id="tanda"><i></i><span></span></div>
+  <div id="bawah"><button id="aksi" hidden><kbd>E</kbd><span></span><i></i></button><div id="bic" hidden></div>
+    <form id="zb" autocomplete="off"><button type="button" id="zF" aria-label="Menu Zetta"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" class="t"/><circle cx="24" cy="24" r="21" class="e" id="zE"/></svg><canvas id="zC" width="64" height="48"></canvas></button><input id="zI" maxlength="160" aria-label="Bicara dengan Zetta"><button type="button" id="zM">Menu Zetta<kbd>Q</kbd></button></form></div>
+  <div id="sentuh" hidden><div id="joy"><i></i></div><div id="tbl"><button data-k="KeyF" aria-label="Kendaraan"></button><button data-k="ShiftLeft" aria-label="Cepat"></button><button data-k="Space" aria-label="Naik atau lompat"></button><button data-k="KeyR" aria-label="Pindai"></button><button data-k="KeyC" aria-label="Turun"></button><button data-k="KeyE" aria-label="Tangan"></button></div></div>
+</div>
+<div id="ban" aria-live="polite"><b></b><span></span></div>
+<div id="toast" aria-live="polite"></div>
+<div id="fade"></div>
+<div id="modal" hidden></div>
+<main id="awal"><div id="muat"><b></b></div></main>
+<script>/*__APP__*/</script>
+</body>
+</html>
