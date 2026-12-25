@@ -12,3 +12,5 @@ Lima aplikasi belajar (SD) tentang cara robot AI bekerja. Tiap `SD-*.html` di fo
 
 Mengubah: sunting `src/`, lalu jalankan `node robot-ai/build.mjs`.
 `core.js` dipakai semua aplikasi, `engine-label.js` dipakai empat aplikasi berlabel.
+
+Panduan guru: `panduan/Panduan_Guru_Seri_Robot_AI.pdf` (naskah di `panduan/chapters/`).

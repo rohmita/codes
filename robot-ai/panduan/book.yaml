@@ -1,0 +1,29 @@
+title: Panduan Guru Seri Robot AI
+subtitle: Enam aplikasi untuk mengajak murid SD memahami cara robot AI belajar, menebak, dan keliru.
+kicker: Panduan Guru
+edition: Edisi 2026
+lang: id
+theme: edukasi
+page_size: A4
+part_label: Aplikasi
+footer_text: Panduan Guru Seri Robot AI
+highlight_placeholders: false
+toc: true
+toc_after: Tentang Panduan Ini
+cover:
+  motif: orbit
+  tagline: Murid menjadi gurunya, robot menjadi muridnya.
+  title_lines:
+    - Panduan Guru
+    - {text: Seri, style: small}
+    - {text: Robot AI, style: accent}
+  chips: [6 aplikasi, Kunci latihan, Lembar murid]
+back_cover:
+  quote: '"Robot tidak tahu mana yang benar. Ia hanya meniru contoh dan mengejar nilai yang kita berikan."'
+  blurb: Panduan ini menemani enam aplikasi belajar tentang cara robot AI bekerja. Isinya persiapan, rancangan pelajaran, petunjuk tiap aplikasi, kunci latihan, dan lembar kerja.
+  bullets: [Tanpa internet, Tanpa akun, Bisa di laptop dan ponsel]
+chapters:
+  - chapters/*.md
+output:
+  name: Panduan_Guru_Seri_Robot_AI
+  formats: [pdf]
