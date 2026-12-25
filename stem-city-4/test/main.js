@@ -1,0 +1,41 @@
+// Pemain otomatis yang berjalan di dalam halaman (butuh #uji).
+window.pemainOtomatis = async (n, batas = 90000) => {
+  const u = window.uji, tidur = ms => new Promise(r => setTimeout(r, ms)), $$ = s => [...document.querySelectorAll(s)], kl = e => e && e.click(), t0 = performance.now(), log = [];
+  const tampak = s => $$(s).filter(e => !e.disabled && e.offsetParent !== null), tombol = re => tampak('#lapis button').find(b => re.test(b.textContent)), isi = (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+  let coretan = 0;
+  async function jendela() {
+    const jd = document.querySelector('#lapis h2')?.textContent || '', box = '#lapis .isi', teks = document.querySelector(box)?.textContent || '';
+    if (log[log.length - 1] !== jd) log.push(jd);
+    if (/^Titik/.test(jd)) { const inp = tampak(box + ' input')[0]; if (inp) { const a = $$(box + ' td:nth-child(2)').map(e => +e.textContent), v = a.reduce((x, y) => x + y, 0) / a.length; isi(inp, v.toFixed(2).replace('.', ',')); kl(tombol(/^Periksa/)); return tidur(1000); } const lanjut = tombol(/Hewan berikutnya|Hitung skor/); if (lanjut) return kl(lanjut); return kl(tampak(box + ' .opsi button:not(.n)')[0]); }
+    if (/Di mana masalahnya/.test(jd)) { if ($$(box + ' .opsi .y').length) return tidur(400); return kl(tampak(box + ' .opsi button:not(.n)')[0]); }
+    if (/Ruang uji daun/.test(jd)) { const s = tombol(/^Selesai/); if (s) return kl(s); const r = tampak(box + ' input[type=range]'); if (r.length === 3) { const m = r.reduce((a, b) => (+a.value <= +b.value ? a : b)); isi(m, 10); m.dispatchEvent(new Event('change')); return tidur(1600); } if (!$$(box + ' .opsi .y').length) return kl(tampak(box + ' .opsi button')[0]); return tidur(200); }
+    if (/mengundang siapa/.test(jd)) { const s = tombol(/^Selesai/); if (s) return kl(s); const [a, b] = $$(box + ' .dua .opsi'); const k = [...a.children].find(e => !e.disabled); kl(k); for (const r of [...b.children]) if (!r.disabled) { r.click(); if (r.disabled) break; } return; }
+    if (/dengan gema/.test(jd)) { const m = teks.match(/setelah ([\d,]+) detik/); if (document.querySelector(box + ' .nilai.ok')) return tidur(500); isi(tampak(box + ' input')[0], String(Math.round(parseFloat(m[1].replace(',', '.')) * 170))); return kl(tombol(/^Periksa/)); }
+    if (/tidak cocok dengan bukti/.test(jd)) { const s = tombol(/tinggal satu/); if (s) return kl(s); const b = $$(box + ' .baris').find(e => !/Beruang/.test(e.textContent) && !e.querySelector('button').disabled); return kl(b.querySelector('button')); }
+    if (/Tiga bak/.test(jd)) { const s = tombol(/Lanjut ke lereng/); if (s) return kl(s); if (tampak(box + ' .opsi button').length) return kl(tampak(box + ' .opsi button')[0]); const bd = $$(box + ' .baris button').find(b => /gerimis|landai/.test(b.textContent)); if (bd) return kl(bd); kl(tombol(/^Siram/)); return tidur(3200); }
+    if (/12 bibit/.test(jd)) { const s = tombol(/Pakai rencana/); if (s) return kl(s); const p = $$(box + ' button[aria-pressed]'); for (const i of [8, 10, 12, 14, 25, 27, 29, 31, 40, 42, 44, 46]) if (p[i].getAttribute('aria-pressed') !== 'true') p[i].click(); return kl(tombol(/Uji dengan hujan/)); }
+    if (/Grafik suhu/.test(jd)) { const i = tampak(box + ' input')[0]; if (/meter ia harus/.test(teks)) isi(i, '1.000'); else isi(i, '0,6'); if (/Benar, 1/.test(teks)) return tidur(600); kl(tombol(/^Periksa/)); return tidur(1400); }
+    if (/^Simpul/.test(jd)) { const s = tombol(/Nyalakan simpul/); if (s) return kl(s); const c = $$(box + ' li').length; for (const b of $$(box + ' .opsi button')) { b.click(); if ($$(box + ' li').length > c) break; } return; }
+    if (/Berbagi gula/.test(jd)) {
+      const c = document.querySelector(box + ' [data-c]'); if (c) { c.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; } if (/Semua cukup|hidup lagi/.test(document.querySelector(box + ' .nilai')?.textContent || '')) return tidur(500);
+      const N = () => $$(box + ' [data-n]'), v = N().map(e => +e.querySelector('text').textContent), E = /Jaringan 1/.test(teks) ? [[0, 1], [1, 2], [2, 3]] : [[0, 1], [0, 2], [1, 2], [3, 5], [4, 5], [3, 4], [2, 4]], a = v.findIndex(x => x > 0), dari = Array(v.length).fill(-1), q = [a]; dari[a] = a; let tj = -1; while (q.length) { const i = q.shift(); if (v[i] < 0) { tj = i; break; } for (const [x, y] of E) for (const [p, r] of [[x, y], [y, x]]) if (p === i && dari[r] < 0) { dari[r] = i; q.push(r); } }
+      if (tj < 0) return; const jl = [tj]; while (jl[0] !== a) jl.unshift(dari[jl[0]]); const k = i => N()[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); if (N()[a].querySelector('circle').getAttribute('stroke') !== '#fff') k(a); return k(jl[1]);
+    }
+    if (/^(Jelaskan|Kesimpulan|Bantu)/.test(jd)) { const s = tombol(/^Selesai/); if (s) return kl(s); const kt = tombol(/Susun dari kartu/); if (kt) return kl(kt); const op = $$(box + ' .opsi button').filter(b => !b.classList.contains('n')); const p = op.filter(b => b.classList.contains('p')); for (const b of op) if ($$(box + ' .opsi .p').length < 2 && !p.includes(b)) b.click(); kl(tombol(/^Periksa/)); return; }
+    if (/ selesai$/.test(jd)) return kl(tombol(/Lanjutkan|Jelajahi/));
+    const ct = tombol(/Catat di buku/); if (ct) return kl(ct); if (tampak(box + ' .opsi button').length) return kl(tampak(box + ' .opsi button')[0]);
+    throw new Error('jendela tak dikenal: ' + jd);
+  }
+  u.henti(true); let macet = 0, tl = '';
+  while (!(u.S().misi[n]?.selesai && !u.sibuk() && !u.lapis())) {
+    if (performance.now() - t0 > batas) return { ok: false, log, macet: `${n} tahap ${u.S().misi[n]?.t} | ${document.querySelector('#lapis')?.textContent.slice(0, 200)} | ${document.querySelector('#bicara')?.textContent.slice(0, 200)} | aksi ${u.aksi()?.t} | pos ${[u.pem.x, u.pem.y, u.pem.z].map(Math.round)}` };
+    u.maju(0.4, 1 / 20); await tidur(12); const id = (u.S().misi[n]?.t || 0) + (document.querySelector('#lapis h2')?.textContent || ''); if (id === tl) macet++; else { macet = 0; tl = id; }
+    if (u.lapis()) { await jendela(); continue; } if (u.blok()) { const b = document.querySelector('#bicara .tb button'); kl(b); continue; } if (u.sibuk() || u.kam.paksa) { await tidur(20); continue; }
+    if (u.gua.aktif) { const b = u.bayi.find(x => !x.ikut); if (b) { u.tekanAksi(); u.pindahKe(b.x + 1, b.z, 0.1); u.maju(0.3); } else { const k = u.tujuPanah(); u.pindahKe(k.x + 0.5, k.z + 0.3, 0.1); u.maju(0.2); u.tekanAksi(); } continue; }
+    if (u.pem.drone) { const d = u.pem.drone, m = u.S().misi[3], B = u.W.bangunan.bunga; const j = ['surya', 'lonceng', 'bulan'].find(q => (m.isi || []).filter(i => B[i].j === q).length < 2), mm = j === 'bulan' ? 22 : 11; if (Math.abs(u.env.t - mm) > 2) { await u.perintah(j === 'bulan' ? 'jadikan malam' : 'jadikan siang'); u.maju(6, 1 / 15); } const sj = B.map((b, i) => i).filter(i => B[i].j === (m.bawa || j)); const i = m.bawa ? sj.find(i => i !== m.dari && !m.isi.includes(i)) : (sj.find(i => m.isi.includes(i)) ?? sj[0]); const b = B[i]; d.x = b.x; d.y = b.y; d.z = b.z; d.vx = d.vy = d.vz = 0; u.maju(0.1); await tidur(950); continue; }
+    if (u.S().misi[n]?.selesai) continue; const k = u.M.kini(); if (!k || k.n !== n) { u.M.mulaiMisi(n); continue; } if (n === 2 && k.m.t === 2) { u.pindahKe(-155, 41); if (k.m.air < 1) { if (u.env.tR < 0.5) await u.perintah('turunkan hujan'); } else { if (u.env.tR > 0) await u.perintah('cerahkan langit'); if (u.malam()) await u.perintah('jadikan siang'); } u.maju(4, 1 / 15); continue; }
+    if (n === 7 && k.m.t === 3) { const q = await u.jalur(100); u.pindahKe(q.x, q.z); u.maju(0.2); u.tekanAksi(); continue; } if (n === 6 && k.m.t === 4) { u.pindahKe(222, -48); await u.perintah('turunkan hujan'); u.maju(12, 1 / 15); continue; }
+    const q = u.tujuPanah(); if (q) { u.pindahKe(q.x + (q.r > 1 ? 0.6 : 0), q.z + (q.r > 1 ? 0.9 : 0), q.y != null ? q.y + 0.1 : undefined); u.maju(0.3); if (u.aksi()) u.tekanAksi(); } await tidur(20); void macet; void coretan;
+  }
+  await tidur(150); u.henti(false); return { ok: true, sibukAkhir: u.sibuk(), ms: Math.round(performance.now() - t0), bintang: u.S().misi[n].bintang, salah: u.S().misi[n].salah, pulih: u.S().pulih, aktif: u.S().aktif, tamat: u.S().tamat, poin: u.S().poin, log };
+};
