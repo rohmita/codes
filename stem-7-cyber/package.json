@@ -1,0 +1,12 @@
+{
+  "name": "stem-7-cyber",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "test": "node test/run.mjs" },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "^5.0.0",
+    "@fontsource/unbounded": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "three": "0.169.0"
+  }
+}
